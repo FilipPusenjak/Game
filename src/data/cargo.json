@@ -1,0 +1,73 @@
+[
+  {
+    "id": "settler",
+    "name": "Person",
+    "plural": "People",
+    "note": "Eats, breathes and works. Comes with a seat, a bed and six months of air.",
+    "type": "people",
+    "tonnes": 3,
+    "priceMillions": 1,
+    "onlyTo": ["mars"],
+    "needs": []
+  },
+  {
+    "id": "packedFood",
+    "name": "Food, 1 tonne",
+    "plural": "Food",
+    "note": "Feeds 30 people for a month.",
+    "type": "supplies",
+    "tonnes": 1,
+    "priceMillions": 0.1,
+    "onlyTo": ["mars"],
+    "needs": [],
+    "brings": { "food": 30 }
+  },
+  {
+    "id": "spareParts",
+    "name": "Spare parts, 1 tonne",
+    "plural": "Spare parts",
+    "note": "Keeps machines running and mends them when they break.",
+    "type": "supplies",
+    "tonnes": 1,
+    "priceMillions": 0.5,
+    "onlyTo": ["mars"],
+    "needs": [],
+    "brings": { "parts": 1 }
+  },
+  {
+    "id": "lifeSupportUnit",
+    "name": "Life support unit",
+    "plural": "Life support units",
+    "note": "Air and water for 20 people. Worn out after 30 months.",
+    "type": "machine",
+    "group": "life support",
+    "tonnes": 5,
+    "priceMillions": 5,
+    "onlyTo": [],
+    "needs": [],
+    "priority": 1,
+    "workers": 0,
+    "powerKw": 10,
+    "makes": { "air": 20 },
+    "wearsOutAfterMonths": 30,
+    "partsEachMonth": 0.1
+  },
+  {
+    "id": "reactor",
+    "name": "Reactor",
+    "plural": "Reactors",
+    "note": "100 kW for 7 years. Its fuel is sealed in on Earth and cannot be replaced on Mars.",
+    "type": "machine",
+    "group": "reactors",
+    "tonnes": 10,
+    "priceMillions": 20,
+    "onlyTo": [],
+    "needs": [],
+    "priority": 0,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": { "power": 100 },
+    "wearsOutAfterMonths": 84,
+    "partsEachMonth": 0.1
+  }
+]

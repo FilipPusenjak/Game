@@ -27,6 +27,12 @@ export interface Settings {
     breakCostMonthsOfPay: number;
   };
   satellites: { priceMillions: number; lastMonths: number; earnMillions: number[] };
+  packing: {
+    coverMonths: number;
+    smallColonyPeople: number;
+    smallColonyCoverMonths: number;
+    firstFlightPeople: number;
+  };
 }
 
 export interface ContractKind {
@@ -46,12 +52,72 @@ export interface World {
   colour: string;
   travelMonths: number;
   windows: { firstMonth: number; everyMonths: number };
+  ship: {
+    priceMillions: number;
+    carriesTonnes: number;
+    /** leave both out for no limit */
+    mostShipsFirstFlight?: number;
+    moreShipsEachFlight?: number;
+  };
+  peopleLiveHere: boolean;
+  /** the most of each good that can be stored */
+  stores: Record<string, number>;
+  eachPersonBrings: Record<string, number>;
+  upkeepMillions: { fixed: number; perPerson: number };
+  earnsMillions: { perPerson: number; firstPeople: number };
+  localEffects: Effect[];
+}
+
+/** What running short of a good does. These are the only behaviours the rules know. */
+export type WhenShort =
+  | { rule: 'peopleDie'; graceMonths: number; shareDyingPercent: number }
+  | { rule: 'machinesStop' }
+  | { rule: 'machinesBreak'; breakTimes: number };
+
+export interface Good {
+  id: string;
+  name: string;
+  note: string;
+  unit: string;
+  eachPersonNeeds: number;
+  whenShort: WhenShort;
+  /** the most of any use that goods made on this world can cover */
+  localAtMostPercent: number;
+  /** the cargo that the Pack the essentials button uses to supply it */
+  packWith: string;
+}
+
+export interface Cargo {
+  id: string;
+  name: string;
+  plural: string;
+  note: string;
+  type: 'people' | 'supplies' | 'machine';
+  tonnes: number;
+  priceMillions: number;
+  /** ids of the only worlds it can go to; empty means anywhere */
+  onlyTo: string[];
+  needs: Condition[];
+  // supplies
+  brings?: Record<string, number>;
+  // machines
+  group?: string;
+  /** lower numbers get workers and power first */
+  priority?: number;
+  workers?: number;
+  powerKw?: number;
+  makes?: Record<string, number>;
+  /** machines that wear out count as coming from Earth, since only a ship can replace them */
+  wearsOutAfterMonths?: number | null;
+  partsEachMonth?: number;
 }
 
 export interface GameData {
   settings: Settings;
   contracts: ContractKind[];
   worlds: World[];
+  goods: Good[];
+  cargo: Cargo[];
 }
 
 // ---------- the state of one game ----------
@@ -70,6 +136,44 @@ export interface Satellite {
   id: number;
   worksFrom: number;
   endsMonth: number;
+}
+
+/** How many of each cargo item, by id. */
+export type Load = Record<string, number>;
+
+export interface Flight {
+  id: string;
+  world: string;
+  launched: number;
+  lands: number;
+  /** what each ship carries */
+  ships: Load[];
+}
+
+export interface Machine {
+  /** permanent name, such as "mars/greenhouse/3" */
+  id: string;
+  cargo: string;
+  arrived: number;
+}
+
+/** Goods in store, kept apart by where they came from. */
+export interface Stock {
+  earth: number;
+  local: number;
+}
+
+export interface Colony {
+  people: number;
+  deaths: number;
+  stores: Record<string, Stock>;
+  machines: Machine[];
+  /** how many of each machine have ever arrived, used for their names */
+  arrivals: Record<string, number>;
+  /** months in a row that people have gone short of each good */
+  shortMonths: Record<string, number>;
+  flightsSent: number;
+  biggestFlight: number;
 }
 
 /** "investment" is money spent on things that last; it does not count as a loss. */
@@ -93,6 +197,7 @@ export interface MonthRecord {
   month: number;
   cash: number;
   net: number;
+  people: number;
 }
 
 export interface Outcome {
@@ -112,6 +217,8 @@ export interface GameState {
   pads: Pad[];
   satellites: Satellite[];
   satellitesEver: number;
+  flights: Flight[];
+  colonies: Record<string, Colony>;
   /** money moved so far this month, line by line */
   money: MoneyLine[];
   /** the whole of last month, kept for the screens */
@@ -127,6 +234,7 @@ export type Action =
   | { do: 'sign'; pad: number; contract: string }
   | { do: 'breakContract'; pad: number }
   | { do: 'buildPad' }
-  | { do: 'launchSatellites' };
+  | { do: 'launchSatellites' }
+  | { do: 'launch'; world: string; load: Load };
 
 export type Move = { month: number; action: Action };

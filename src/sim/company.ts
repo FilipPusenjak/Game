@@ -1,5 +1,6 @@
 // The Earth side of the game: launch pads, customer contracts, satellites and bills.
 import { januariesSoFar, nextWindow } from './calendar';
+import { colonyMoney } from './colony';
 import { happens, roll } from './luck';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
@@ -74,6 +75,10 @@ export function companyCost(data: GameData, month: number): number {
 export function usualMonthlyNet(data: GameData, s: GameState): number {
   let net = satelliteIncome(data, s) - companyCost(data, s.month);
   for (const pad of s.pads) if (pad.job?.kind === 'contract') net += pad.job.pay;
+  for (const world of data.worlds) {
+    const { cost, income } = colonyMoney(world, s.colonies[world.id]);
+    net += income - cost;
+  }
   return cents(net);
 }
 

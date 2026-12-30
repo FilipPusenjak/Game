@@ -4,9 +4,18 @@
     "year": 2030,
     "calendarMonth": 5,
     "cashMillions": 250,
-    "firstContract": { "contract": "companySatellites", "payMillions": 5, "monthsLeft": 8 }
+    "firstContract": {
+      "contract": "companySatellites",
+      "payMillions": 5,
+      "monthsLeft": 8
+    }
   },
-  "pads": { "atStart": 2, "most": 6, "priceMillions": 60, "buildMonths": 1 },
+  "pads": {
+    "atStart": 2,
+    "most": 6,
+    "priceMillions": 60,
+    "buildMonths": 1
+  },
   "company": {
     "note": "Offices, engineers and insurance. The bill goes up every January.",
     "costMillions": 8,
@@ -25,6 +34,19 @@
     "note": "Each batch earns less than the one before, because the market fills up.",
     "priceMillions": 50,
     "lastMonths": 60,
-    "earnMillions": [2, 1.8, 1.5, 1.3, 1]
+    "earnMillions": [
+      2,
+      1.8,
+      1.5,
+      1.3,
+      1
+    ]
+  },
+  "packing": {
+    "note": "Used by the Pack the essentials button.",
+    "coverMonths": 30,
+    "smallColonyPeople": 15,
+    "smallColonyCoverMonths": 55,
+    "firstFlightPeople": 4
   }
 }

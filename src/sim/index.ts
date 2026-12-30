@@ -1,9 +1,13 @@
 // The only door into the rules. The screens and the bots import from here and nowhere deeper.
 export * from './types';
-export { gameData } from './data';
+export { gameData, worldOf, cargoOf, goodOf } from './data';
 export { newGame } from './game';
 export { apply, whyNot, breakCost } from './actions';
 export { advance, skip, monthsOfCash } from './month';
 export { replay } from './replay';
 export { offersThisMonth, freePads, padIsBuilt, satelliteIncome, companyCost, usualMonthlyNet, contractKind, type Offer } from './company';
 export * from './calendar';
+export { planMonth, percentFromEarth, colonyMoney, type Flow, type Plan } from './colony';
+export { cargoFor, dealToShips, flightPrice, loadPrice, loadTonnes, mostShips, nextPossibleLanding, peopleIn, shipsNeeded } from './flights';
+export { lookAhead, FAR, type Outlook } from './outlook';
+export { packEssentials, outlookAfter } from './pack';

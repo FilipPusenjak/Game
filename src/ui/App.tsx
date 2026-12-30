@@ -1,17 +1,48 @@
 import { useState } from 'react';
-import { gameData as data, monthName, monthsOfCash, nextWindow, usualMonthlyNet, windowOpen } from '../sim';
+import { gameData as data, monthName, monthsOfCash, nextWindow, usualMonthlyNet, windowOpen, type Load } from '../sim';
 import { money, signed } from './parts';
 import { Company } from './screens/Company';
+import { LoadShips } from './screens/LoadShips';
+import { WorldScreen } from './screens/World';
 import { useGame, type Play } from './useGame';
+
+type Tab = 'world' | 'company' | 'load';
 
 export function App() {
   const play = useGame();
   const s = play.game;
+  const world = data.worlds[0];
+  const [tab, setTab] = useState<Tab>('company');
+  const [load, setLoad] = useState<{ month: number; load: Load }>({ month: 0, load: {} });
+  const canLoad = windowOpen(world, s.month) && !s.flights.some(f => f.world === world.id && f.launched === s.month);
+  const showing: Tab = tab === 'load' && !canLoad ? 'world' : tab;
+  const tabs: [Tab, string][] = [['world', world.name], ['company', 'Company']];
+  if (canLoad) tabs.push(['load', 'Load the ships']);
+
   return (
     <>
       <TopBar play={play} />
+      {!s.outcome && (
+        <nav>
+          {tabs.map(([id, name]) => (
+            <button key={id} type="button" className={showing === id ? 'on' : ''} aria-current={showing === id ? 'page' : undefined} onClick={() => setTab(id)}>
+              {name}
+            </button>
+          ))}
+        </nav>
+      )}
       <main>
-        <div className="screen">{s.outcome ? <TheEnd play={play} /> : <Company play={play} />}</div>
+        <div className="screen">
+          {s.outcome ? (
+            <TheEnd play={play} />
+          ) : showing === 'company' ? (
+            <Company play={play} />
+          ) : showing === 'load' ? (
+            <LoadShips play={play} world={world} load={load.month === s.month ? load.load : {}} setLoad={l => setLoad({ month: s.month, load: l })} onLaunched={() => setTab('world')} />
+          ) : (
+            <WorldScreen play={play} world={world} onLoad={() => setTab('load')} />
+          )}
+        </div>
         <aside>
           <NewsList play={play} />
           <LuckNumber play={play} />
@@ -38,7 +69,13 @@ function TopBar({ play }: { play: Play }) {
             <dt>Cash</dt>
             <dd>{money(s.cash)}</dd>
             <small>
-              {signed(net)} a month{left !== null && `, gone in ${left} months`}
+              {signed(net)} a month
+              {left !== null && (
+                <>
+                  <br />
+                  gone in {left} months
+                </>
+              )}
             </small>
           </div>
           <div>
@@ -46,13 +83,17 @@ function TopBar({ play }: { play: Play }) {
             <dd>{open ? 'Open now' : `${wait} ${wait === 1 ? 'month' : 'months'}`}</dd>
             <small>{open ? `next ${monthName(data, nextWindow(world, s.month + 1))}` : monthName(data, nextWindow(world, s.month))}</small>
           </div>
+          <div>
+            <dt>People on {world.name}</dt>
+            <dd>{s.colonies[world.id].people}</dd>
+          </div>
         </dl>
         <div className="go">
           <button type="button" disabled={!!s.outcome} onClick={play.next}>
             Next month
           </button>
           <button type="button" className="quiet" disabled={!!s.outcome} onClick={play.skipAhead}>
-            Skip until something needs me
+            Skip quiet months
           </button>
         </div>
       </div>

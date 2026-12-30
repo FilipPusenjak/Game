@@ -5,6 +5,13 @@
     "note": "Help is always more than two years away.",
     "colour": "#d1512d",
     "travelMonths": 7,
-    "windows": { "firstMonth": 10, "everyMonths": 26 }
+    "windows": { "firstMonth": 10, "everyMonths": 26 },
+    "ship": { "priceMillions": 50, "carriesTonnes": 50, "mostShipsFirstFlight": 1, "moreShipsEachFlight": 1 },
+    "peopleLiveHere": true,
+    "stores": { "air": 400, "food": 1200, "parts": 40 },
+    "eachPersonBrings": { "air": 6 },
+    "upkeepMillions": { "fixed": 1, "perPerson": 0.08 },
+    "earnsMillions": { "perPerson": 0.3, "firstPeople": 20 },
+    "localEffects": []
   }
 ]

@@ -1,4 +1,5 @@
-import type { GameData, GameState } from './types';
+import { newColony } from './colony';
+import type { Colony, GameData, GameState, Stock } from './types';
 
 export function newGame(data: GameData, luck: string): GameState {
   const { start, pads } = data.settings;
@@ -11,6 +12,8 @@ export function newGame(data: GameData, luck: string): GameState {
     pads: [],
     satellites: [],
     satellitesEver: 0,
+    flights: [],
+    colonies: Object.fromEntries(data.worlds.map(w => [w.id, newColony(data)])),
     money: [],
     lastMoney: [],
     history: [],
@@ -29,8 +32,16 @@ export function copyGame(s: GameState): GameState {
     ...s,
     pads: s.pads.map(p => ({ ...p, job: p.job ? { ...p.job } : null })),
     satellites: s.satellites.map(b => ({ ...b })),
+    flights: s.flights.slice(), // a flight never changes once it has left
+    colonies: Object.fromEntries(Object.entries(s.colonies).map(([id, c]) => [id, copyColony(c)])),
     money: s.money.map(l => ({ ...l })),
     history: s.history.slice(),
     news: s.news.slice(),
   };
+}
+
+export function copyColony(c: Colony): Colony {
+  const stores: Record<string, Stock> = {};
+  for (const id in c.stores) stores[id] = { earth: c.stores[id].earth, local: c.stores[id].local };
+  return { ...c, stores, machines: c.machines.map(m => ({ ...m })), arrivals: { ...c.arrivals }, shortMonths: { ...c.shortMonths } };
 }

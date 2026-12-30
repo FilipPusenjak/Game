@@ -1,0 +1,42 @@
+[
+  {
+    "id": "air",
+    "name": "Air and water",
+    "note": "One row, because the same machines make both.",
+    "unit": "person-months",
+    "eachPersonNeeds": 1,
+    "whenShort": { "rule": "peopleDie", "graceMonths": 0, "shareDyingPercent": 100 },
+    "localAtMostPercent": 100,
+    "packWith": "lifeSupportUnit"
+  },
+  {
+    "id": "food",
+    "name": "Food",
+    "note": "People can go hungry for two months before anyone dies.",
+    "unit": "person-months",
+    "eachPersonNeeds": 1,
+    "whenShort": { "rule": "peopleDie", "graceMonths": 2, "shareDyingPercent": 25 },
+    "localAtMostPercent": 100,
+    "packWith": "packedFood"
+  },
+  {
+    "id": "power",
+    "name": "Power",
+    "note": "Homes get power first, then the most important machines.",
+    "unit": "kW",
+    "eachPersonNeeds": 1,
+    "whenShort": { "rule": "machinesStop" },
+    "localAtMostPercent": 100,
+    "packWith": "reactor"
+  },
+  {
+    "id": "parts",
+    "name": "Spare parts",
+    "note": "Every running machine uses a little every month.",
+    "unit": "t",
+    "eachPersonNeeds": 0,
+    "whenShort": { "rule": "machinesBreak", "breakTimes": 5 },
+    "localAtMostPercent": 60,
+    "packWith": "spareParts"
+  }
+]

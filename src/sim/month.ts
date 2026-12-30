@@ -1,6 +1,8 @@
 // Moves the whole game forward by one month.
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { runCompany, startOfMonth, usualMonthlyNet } from './company';
+import { payForColony, runColony } from './colony';
+import { landFlights } from './flights';
 import { copyGame } from './game';
 import { cents } from './money';
 import { tell } from './news';
@@ -17,16 +19,21 @@ export function advance(data: GameData, before: GameState): GameState {
 /** The same, but changes the game it is given. Used for trial runs, where speed matters. */
 export function finishMonth(data: GameData, s: GameState): void {
   runCompany(data, s);
-  checkBankruptcy(data, s);
+  for (const world of data.worlds) {
+    payForColony(s, world);
+    runColony(data, s, world);
+  }
+  if (!s.outcome) checkBankruptcy(data, s);
 
   const net = cents(s.money.reduce((sum, l) => sum + l.amount, 0));
-  s.history.push({ month: s.month, cash: s.cash, net });
+  s.history.push({ month: s.month, cash: s.cash, net, people: Object.values(s.colonies).reduce((n, c) => n + c.people, 0) });
   s.lastMoney = s.money;
   s.money = [];
   if (s.outcome) return;
 
   s.month += 1;
   startOfMonth(data, s);
+  landFlights(data, s);
   remindAboutWindows(data, s);
 }
 

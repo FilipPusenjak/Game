@@ -1,6 +1,7 @@
 // Everything a player can decide. The screens, the bots, the tests and the
 // replays all come through here, so nobody can do anything the others cannot.
 import { contractKind, freePads, offersThisMonth } from './company';
+import { launch, whyNotLaunch } from './flights';
 import { copyGame } from './game';
 import { cents, moveMoney } from './money';
 import type { Action, GameData, GameState } from './types';
@@ -28,6 +29,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       if (s.satellites.length >= data.settings.satellites.earnMillions.length) return 'The market is full. Wait for a batch to wear out.';
       if (freePads(s).length === 0) return 'You need a free launch pad this month.';
       return cannotPay(data.settings.satellites.priceMillions);
+    case 'launch':
+      return whyNotLaunch(data, s, a.world, a.load);
   }
 }
 
@@ -67,6 +70,9 @@ export function apply(data: GameData, before: GameState, a: Action): GameState {
       s.satellites.push({ id: s.satellitesEver, worksFrom: s.month + 1, endsMonth: s.month + 1 + lastMonths });
       break;
     }
+    case 'launch':
+      launch(data, s, a.world, a.load);
+      break;
   }
   return s;
 }
