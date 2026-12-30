@@ -2,6 +2,7 @@
 import { calmRules, finishMonth, freePads, newGame, planPrice, rehearseHold, tryTo, worldOf, type GameData, type GameState, type Load } from '../sim';
 import { answerAlarm } from './alarm';
 import { decide } from './choices';
+import { sendRovers } from './explore';
 import { boardCrew, hireSomebody } from './crew';
 import { MARS, planFleet, unpack, type FleetPlan } from './fleet';
 import { promise, shipsFromTheMoon } from './moon';
@@ -30,7 +31,7 @@ const ROAD: Load[] = [
   { settler: 8, habitat: 1, solarField: 1, fuelWorks: 1 },
   { moonMine: 1, solarField: 1 },
   { rocketYard: 1, solarField: 1 },
-  { settler: 10, habitat: 1 },
+  { settler: 10, habitat: 1, rover: 1 },
   { moonFactory: 1, solarField: 1 },
   { fuelWorks: 1, rocketYard: 1 },
   { settler: 8, habitat: 1, solarField: 1 },
@@ -115,6 +116,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
     }
     const ships = window + 1 < bot.firstWindow ? 0 : Math.min(bot.mostShips, window + 1);
     decide(data, s, !!bot.company.careless, pick);
+    sendRovers(data, s, !!bot.company.careless);
     promise(data, s, !!bot.company.careless, pick);
     hireSomebody(data, s, !!bot.company.careless);
     if (bot.load.fun) careForTowns(data, s);

@@ -173,6 +173,23 @@ const rescueStation: Draw = (x, y, z) => {
   );
 };
 
+const rover: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  return (
+    <>
+      <Shadow p={[a, b]} r={36} />
+      <Box x={x + 0.12} y={y + 0.16} w={0.76} d={0.68} z={z} h={3} c={['#8d8296', '#6f6579', '#5f5669']} />
+      <g transform={`translate(${a - 4} ${b - 1}) scale(1.55)`}>
+        <path d="M-15 -5l3 -11h20l8 6v6z" fill="#fffaf4" /><path d="M2 -14.5h5l5 5H2z" fill="#69c3dd" /><path d="M-15 -7h31v4h-31z" fill="#e4572e" />
+        {[-10, 0, 10].map(k => <circle key={k} cx={k} cy={-1} r={4} fill="#3a2230" />)}
+        <path d="M-9 -16v-7" stroke="#6b5360" strokeWidth={1.6} /><circle cx={-9} cy={-24} r={2} fill="#ffb52e" />
+      </g>
+    </>
+  );
+};
+/** Where a rover stands when it is at home. */
+const emptyPlace: Draw = (x, y, z) => <Box x={x + 0.12} y={y + 0.16} w={0.76} d={0.68} z={z} h={3} c={['#8d8296', '#6f6579', '#5f5669']} />;
+
 const plain: Draw = (x, y, z) => (
   <>
     <Shadow p={at(x + 0.5, y + 0.5, z)} r={36} />
@@ -289,7 +306,7 @@ const rocketYard: Draw = (x, y, z) => {
   );
 };
 
-const DRAWINGS: Record<string, Draw> = { rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
+const DRAWINGS: Record<string, Draw> = { rover, emptyPlace, rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
 
 export const Building = ({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) => <>{(DRAWINGS[kind] ?? plain)(x, y, z)}</>;
 

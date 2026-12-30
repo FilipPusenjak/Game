@@ -21,6 +21,8 @@ export function checkData(data: GameData): string[] {
     ['rocketParts.json', data.rocketParts],
     ['townRules.json', data.townRules],
     ['emergencies.json', data.emergencies],
+    ['exploring.json', data.exploring.landforms],
+    ['exploring.json', data.exploring.finds],
   ];
   const ids = (list: { id: string }[]) => list.map(x => x.id);
   const say = (file: string, thing: string, words: string) => problems.push(`${file}, "${thing}": ${words}`);
@@ -52,7 +54,7 @@ export function checkData(data: GameData): string[] {
       else if ('mood' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('running' in n) mustExist(file, thing, n.running, data.cargo, 'cargo');
       else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
-      else if (!('after' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" or "mood" with "on", "running", "crew" or "after".');
+      else if (!('after' in n) && !('helpers' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" or "mood" with "on", "running", "crew", "after" or "helpers".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -184,6 +186,17 @@ export function checkData(data: GameData): string[] {
     needs('emergencies.json', e.id, e.needs);
     if (e.risk?.length !== 3) say('emergencies.json', e.id, '"risk" needs three numbers, for strength 1, 2 and 3.');
     if (!['flames', 'jets', 'sparks', 'rubble'].includes(e.look)) say('emergencies.json', e.id, '"look" must be flames, jets, sparks or rubble.');
+  }
+  mustExist('exploring.json', 'stuckCard', data.exploring.stuckCard, data.choices, 'choice');
+  for (const l of data.exploring.landforms) number('exploring.json', l.id, l, 'riskTimes');
+  for (const l of data.exploring.lands) mustExist('exploring.json', 'lands', l.world, data.worlds, 'world');
+  for (const f of data.exploring.finds) {
+    mustExist('exploring.json', f.id, f.world, data.worlds, 'world');
+    for (const k of ['from', 'count']) number('exploring.json', f.id, f, k, 1);
+    for (const on of f.on) mustExist('exploring.json', f.id, on, data.exploring.landforms, 'landform');
+    if (f.card) mustExist('exploring.json', f.id, f.card, data.choices, 'choice');
+    if (!f.card === !f.brings) say('exploring.json', f.id, 'it needs either a "card" or "brings".');
+    for (const g of Object.keys(f.brings?.goods ?? {})) mustExist('exploring.json', f.id, g, data.goods, 'good');
   }
   const { levels, strike } = data.settings.mood;
   if (levels[0]?.from !== 0) say('settings.json', 'mood', 'the first level must start "from" 0.');

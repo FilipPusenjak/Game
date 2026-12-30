@@ -12,6 +12,11 @@ function isMet(s: GameState, n: Condition): boolean {
   if ('people' in n) return (s.colonies[n.on]?.people ?? 0) >= n.people;
   if ('crew' in n) return s.crew.some(p => p.job === n.crew && (p.skills[n.crew] ?? 0) > 0);
   if ('after' in n) return s.month >= n.after;
+  if ('helpers' in n) {
+    const c = s.colonies[s.card?.world ?? ''];
+    const kind = c?.machines.find(m => m.id === s.card?.trip)?.cargo;
+    return !!kind && c.machines.filter(m => m.cargo === kind && m.spot !== null && !m.repair && !c.trips.some(t => t.machine === m.id)).length >= n.helpers;
+  }
   return Object.values(s.colonies).some(c => c.machines.some(m => m.cargo === n.running));
 }
 
@@ -25,6 +30,7 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
     if ('people' in n) return `${n.people} ${n.people === 1 ? 'person' : 'people'} on ${worldOf(data, n.on).name}`;
     if ('mood' in n) return `happier people on ${worldOf(data, n.on).name}`;
     if ('crew' in n) return `a good ${midSentence(data, data.crew.jobs.find(j => j.id === n.crew)?.name ?? n.crew)}`;
+    if ('helpers' in n) return 'another one that is at home and not broken';
     if ('after' in n) return `to wait until ${monthName(data, n.after)}`;
     return `a working ${midSentence(data, cargoOf(data, n.running).name)}`;
   });

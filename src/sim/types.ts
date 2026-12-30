@@ -9,7 +9,9 @@ export type Condition =
   | { mood: number; on: string }
   | { running: string }
   | { crew: string }
-  | { after: number };
+  | { after: number }
+  /** only on a card about a trip: so many others of the same kind are at home */
+  | { helpers: number };
 
 export type Effect = { change: string; to?: number; times?: number; plus?: number };
 
@@ -58,6 +60,19 @@ export interface Settings {
   packing: { extraMonths: number; worksShareOfTime: number };
   moving: { monthsOut: number };
   mood: MoodRules;
+  exploring: {
+    teamPeople: number;
+    /** so many people must stay in town */
+    stayHome: number;
+    /** there and back */
+    monthsFixed: number;
+    monthsEachStep: number;
+    /** the chance to get into trouble */
+    riskFixed: number;
+    riskEachStep: number;
+    riskTimes: number;
+    allSeenConfidence: number;
+  };
   emergencies: {
     first: number;
     gapLow: number;
@@ -187,6 +202,10 @@ export interface Result {
   stops?: { cargo?: string; count: number; months: number };
   destroys?: { cargo: string };
   who?: 'leaves';
+  /** people who die, in the town the card is about */
+  dead?: number;
+  /** what happens to the team that the card is about: it goes on as planned, or comes home without what it drove */
+  scouts?: 'home' | 'gone';
   /** another card that may come later, and what the news says then if it does not */
   later?: { card: string; percent: number; low: number; high: number; otherwise?: string };
 }
@@ -287,6 +306,54 @@ export interface MoodLevel {
   /** what investors think when a town sinks to this level */
   confidence: number;
   effects: Effect[];
+}
+
+/** What the land around the towns looks like, and what is hidden there. */
+export interface Landform {
+  id: string;
+  name: string;
+  note: string;
+  riskTimes: number;
+  patches?: number;
+  tilesLow?: number;
+  tilesHigh?: number;
+}
+export interface Find {
+  id: string;
+  name: string;
+  world: string;
+  /** the landforms where it can be */
+  on: string[];
+  /** at least so many steps away */
+  from: number;
+  count: number;
+  icon: string;
+  /** a card that asks what to do with it, or what it brings at once */
+  card?: string;
+  brings?: Result;
+}
+export interface Exploring {
+  /** the card that comes when a team is in trouble */
+  stuckCard: string;
+  landforms: Landform[];
+  lands: { world: string; wide: number; deep: number; ground: World['map']['ground'] | null }[];
+  finds: Find[];
+}
+/** One square of the land around a town. */
+export interface Land {
+  form: string;
+  find: string | null;
+  seen: boolean;
+}
+/** A team that is out exploring. */
+export interface Trip {
+  /** the permanent name of what they drive */
+  machine: string;
+  spot: number;
+  left: number;
+  back: number;
+  /** decided when they leave, and never told to the player */
+  trouble: boolean;
 }
 
 /** Something that goes wrong in a town while time stands still. It has a strength from 1 to 3 in every building it reaches. */
@@ -462,6 +529,8 @@ export interface Cargo {
   breaksTimes?: number;
   /** how much it lifts the mood, and of how many people */
   cheers?: { points: number; people: number };
+  /** teams it can take out to explore */
+  scouts?: number;
   /** teams it adds in an emergency */
   teams?: number;
   /** worked out from where it stands: how much the people who live in it like the place */
@@ -594,6 +663,7 @@ export interface GameData {
   rocketParts: RocketPart[];
   townRules: TownRule[];
   emergencies: Emergency[];
+  exploring: Exploring;
 }
 
 // ---------- the state of one game ----------
@@ -745,6 +815,11 @@ export interface Colony {
   mourned: number;
   /** the option chosen for each town rule */
   rules: Record<string, string>;
+  /** the land around the town, row by row, with the town in the middle. Empty if nobody can explore there */
+  land: Land[];
+  trips: Trip[];
+  /** true if teams choose by themselves where to go next */
+  roaming: boolean;
   /** the next month in which unhappy people may stop working */
   nextStrike: number;
 }
@@ -798,7 +873,8 @@ export interface GameState {
   /** people who want to be hired now */
   applicants: Person[];
   /** what must be decided now */
-  card: { id: string; who: number | null } | null;
+  /** "world" and "trip" are set if it is about a town or a team that explores */
+  card: { id: string; who: number | null; world?: string; trip?: string } | null;
   cardsSeen: string[];
   /** something is going wrong now, and time stands still */
   alarm: Alarm | null;
@@ -872,6 +948,8 @@ export type Action =
   | { do: 'townRule'; world: string; rule: string; option: string }
   | { do: 'order'; spot: number; order: Order }
   | { do: 'nextHour' }
+  | { do: 'explore'; world: string; machine: string; spot: number }
+  | { do: 'roam'; world: string; on: boolean }
   | { do: 'handOver' }
   | { do: 'hold'; world: string }
   | { do: 'askInvestors' };

@@ -28,5 +28,6 @@ export { billFor, portOf, shipStats, withYards, yardsOn, type Bill } from './por
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
 export { levelOf, moodReasons, moodTarget, type Reason } from './mood';
 export { builtOn, dangerOf, emergencyOf, teamsIn, threatened, troubled } from './alarms';
+export { atHome, canReach, easiest, findOf, landformOf, landMap, peopleOut, stepsTo, townSpot, tripMonths, tripRisk, vehicles } from './exploring';
 export { rehearseHold, type Rehearsal } from './hold';
 export { investorOffer, mayKeep, payoutOn, whyNotAsk } from './investors';

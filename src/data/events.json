@@ -22,6 +22,10 @@
       {
         "change": "settings.breakdowns.percentEachMonth",
         "times": 2
+      },
+      {
+        "change": "settings.exploring.riskTimes",
+        "times": 2
       }
     ],
     "ifWatched": {

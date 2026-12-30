@@ -1441,5 +1441,536 @@
         }
       }
     ]
+  },
+  {
+    "id": "roverStuck",
+    "title": "The rover is stuck",
+    "text": "The wheels are deep in soft sand, a day from anywhere. Three people are inside, and the air lasts for six days.",
+    "art": "stuck",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Send another rover",
+        "note": "It could get stuck in the same sand, and then people die.",
+        "needs": [
+          {
+            "helpers": 1
+          }
+        ],
+        "chance": {
+          "percent": 85,
+          "good": {
+            "says": "They pulled it out with a rope. Everybody goes on as planned.",
+            "scouts": "home"
+          },
+          "bad": {
+            "says": "The rope broke. Two people did not live to see the second try, and the rover is under the sand.",
+            "scouts": "gone",
+            "dead": 2
+          }
+        }
+      },
+      {
+        "label": "Let them walk home",
+        "note": "The rover stays there for ever, and somebody may not make it.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "Forty kilometres on foot. They arrived with a quarter of an hour of air left.",
+            "scouts": "gone"
+          },
+          "bad": {
+            "says": "One of them sat down to rest and did not get up again.",
+            "scouts": "gone",
+            "dead": 1
+          }
+        }
+      },
+      {
+        "label": "Tell them to dig",
+        "note": "If it works, nothing is lost. If not, nobody comes home.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "They dug for four days, and the wheels turn again.",
+            "scouts": "home"
+          },
+          "bad": {
+            "says": "They dug until the air was gone. Nobody came home.",
+            "scouts": "gone",
+            "dead": 3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "findLake",
+    "title": "A lake under the ground",
+    "text": "The ground sounded hollow. The team drilled a small hole, and water came up. It is salty, it is cold, and there is a lot of it.",
+    "art": "lake",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Lay a pipe to the town",
+        "note": "Every water plant makes 20% more, for ever.",
+        "now": {
+          "says": "The pipe hums at night. People say it is a good sound.",
+          "cash": -35,
+          "name": "The long pipe",
+          "effects": [
+            {
+              "change": "waterPlant.makes.air",
+              "times": 1.2
+            }
+          ]
+        }
+      },
+      {
+        "label": "Drill deep and look for life",
+        "note": "Nobody knows what is down there.",
+        "now": {
+          "says": "",
+          "cash": -15
+        },
+        "chance": {
+          "percent": 45,
+          "good": {
+            "says": "Something down there is alive, and very small. The whole world wants pictures.",
+            "cash": 100,
+            "confidence": 12
+          },
+          "bad": {
+            "says": "Salt, and more salt.",
+            "confidence": -2
+          }
+        }
+      },
+      {
+        "label": "Sell the water",
+        "note": "A film company wants to dive in it.",
+        "now": {
+          "says": "The film is terrible. The money is not.",
+          "cash": 25
+        }
+      }
+    ]
+  },
+  {
+    "id": "findIron",
+    "title": "A hill full of iron",
+    "text": "The compass turned in circles. The whole hill is metal with a little dust on it.",
+    "art": "iron",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Build a road to it",
+        "note": "Every workshop makes 25% more spare parts, for ever.",
+        "now": {
+          "says": "Trucks go there and back all day.",
+          "cash": -30,
+          "name": "The iron road",
+          "effects": [
+            {
+              "change": "workshop.makes.parts",
+              "times": 1.25
+            }
+          ]
+        }
+      },
+      {
+        "label": "Sell the hill to a mining company",
+        "note": "People here do not like strangers with big machines.",
+        "now": {
+          "says": "They paid at once. They also dig at night.",
+          "cash": 70,
+          "mood": -10
+        }
+      }
+    ]
+  },
+  {
+    "id": "findTunnel",
+    "title": "A dry tunnel",
+    "text": "Long ago, lava ran through here. Now it is an empty tunnel, twenty metres high, and no dust gets in.",
+    "art": "tunnel",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Put the spare machines inside",
+        "note": "Buildings break down 15% less often, for ever.",
+        "now": {
+          "says": "It is the tidiest place on Mars.",
+          "cash": -25,
+          "name": "The dry tunnel",
+          "effects": [
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 0.85
+            }
+          ]
+        }
+      },
+      {
+        "label": "Make it a concert hall",
+        "note": "Everybody is a little happier, for ever.",
+        "now": {
+          "says": "The first concert was a cello and a drum made of a fuel tank.",
+          "cash": -15,
+          "mood": 8,
+          "name": "The concert hall",
+          "effects": [
+            {
+              "change": "mars.moodPlus",
+              "plus": 5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Give it to the scientists",
+        "note": "Universities pay for a place to work.",
+        "now": {
+          "says": "They have moved in, and will not come out.",
+          "cash": 20,
+          "confidence": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "findLife",
+    "title": "Something green",
+    "text": "At the bottom of the canyon, where the ice melts for an hour a day, there is a green spot. It is as big as a hand. Yesterday it was smaller.",
+    "art": "life",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Tell the whole world",
+        "note": "Strict rules to protect it: everybody gets 6% less work done for three years.",
+        "now": {
+          "says": "Nobody on Earth will ever forget this day.",
+          "cash": 120,
+          "confidence": 15,
+          "name": "Keep the green stuff clean",
+          "months": 36,
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.94
+            }
+          ]
+        }
+      },
+      {
+        "label": "Grow it at home, in secret",
+        "note": "Greenhouses grow 20% more. Secrets have a way of coming out.",
+        "now": {
+          "says": "It loves the greenhouses. Only five people know.",
+          "name": "The green secret",
+          "effects": [
+            {
+              "change": "greenhouse.makes.food",
+              "times": 1.2
+            }
+          ],
+          "later": {
+            "card": "secretOut",
+            "percent": 60,
+            "low": 10,
+            "high": 30
+          }
+        }
+      },
+      {
+        "label": "Leave it alone",
+        "note": "Nobody will ever know that you saw it.",
+        "now": {
+          "says": "The team put a small fence around it. Nobody at home believes their story.",
+          "mood": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "secretOut",
+    "title": "The green secret is out",
+    "text": "Somebody talked. Every newspaper on Earth asks what else you are hiding on Mars.",
+    "art": "life",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Say sorry, and share it",
+        "note": "The greenhouses must be cleaned.",
+        "now": {
+          "says": "It was a long week. The green stuff is in a museum now.",
+          "confidence": -6,
+          "ends": "The green secret"
+        }
+      },
+      {
+        "label": "Say that it is your own invention",
+        "note": "Some will believe it.",
+        "chance": {
+          "percent": 45,
+          "good": {
+            "says": "It worked. You even got a prize for it.",
+            "confidence": 6
+          },
+          "bad": {
+            "says": "Nobody believed a word.",
+            "confidence": -18,
+            "ends": "The green secret"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "findSteam",
+    "title": "Steam from the ground",
+    "text": "There is a crack in the rock, and warm steam comes out of it. The team dried their socks over it.",
+    "art": "steam",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Heat every home with it",
+        "note": "People need only half as much power, for ever.",
+        "now": {
+          "says": "Bare feet on Mars, for the first time.",
+          "cash": -35,
+          "name": "Warm homes",
+          "effects": [
+            {
+              "change": "power.eachPersonNeeds",
+              "times": 0.5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Build a hot bath",
+        "note": "Everybody is a little happier, for ever.",
+        "now": {
+          "says": "There is a queue every evening.",
+          "cash": -12,
+          "mood": 8,
+          "name": "The hot bath",
+          "effects": [
+            {
+              "change": "mars.moodPlus",
+              "plus": 5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Only write it down",
+        "note": "Scientists pay for the numbers.",
+        "now": {
+          "says": "The numbers are in a book. The socks are dry.",
+          "cash": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "findLander",
+    "title": "A lost lander",
+    "text": "It landed here before you were born, and nobody ever heard from it. One of its lamps is still on.",
+    "art": "robot",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Send it home to a museum",
+        "note": "Its builders are old now.",
+        "now": {
+          "says": "One of the people who built it came to see it. She was ninety-one.",
+          "cash": 40,
+          "confidence": 5
+        }
+      },
+      {
+        "label": "Put it in the middle of town",
+        "note": "Everybody is a little happier, for ever.",
+        "now": {
+          "says": "Children on Earth write letters to it.",
+          "mood": 6,
+          "name": "The old lander",
+          "effects": [
+            {
+              "change": "mars.moodPlus",
+              "plus": 4
+            }
+          ]
+        }
+      },
+      {
+        "label": "Take it apart",
+        "note": "It was built to last.",
+        "now": {
+          "says": "Every screw still turns.",
+          "goods": {
+            "parts": 7
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "findOldIce",
+    "title": "Ice that never saw the Sun",
+    "text": "At the bottom of the crater it is always night. The ice there is older than the seas on Earth.",
+    "art": "ice",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Build a road to it",
+        "note": "Every fuel works makes 30% more, for ever.",
+        "now": {
+          "says": "Lamps stand along the road, all the way down.",
+          "cash": -25,
+          "name": "The night road",
+          "effects": [
+            {
+              "change": "fuelWorks.digs.fuel",
+              "times": 1.3
+            }
+          ]
+        }
+      },
+      {
+        "label": "Sell it to other companies",
+        "note": "They need fuel too.",
+        "now": {
+          "says": "They paid by the bucket.",
+          "cash": 50
+        }
+      }
+    ]
+  },
+  {
+    "id": "findBigStone",
+    "title": "A stone as big as a house",
+    "text": "It fell from the sky a billion years ago, and it is made of iron and nickel.",
+    "art": "iron",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Dig it up",
+        "note": "Every mine on the Moon digs 30% more metal, for ever.",
+        "now": {
+          "says": "It rings like a bell when you hit it.",
+          "cash": -20,
+          "name": "The big stone",
+          "effects": [
+            {
+              "change": "moonMine.digs.metal",
+              "times": 1.3
+            }
+          ]
+        }
+      },
+      {
+        "label": "Sell slices of it",
+        "note": "Collectors have too much money.",
+        "now": {
+          "says": "One slice is now a table in a bank.",
+          "cash": 45
+        }
+      }
+    ]
+  },
+  {
+    "id": "findFootprints",
+    "title": "Old footprints",
+    "text": "Nobody has walked here for a very long time, but the footprints look as if they were made this morning. The flag has turned white.",
+    "art": "footprints",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Build a glass roof over them",
+        "note": "Every Moon hotel earns 30% more, for ever.",
+        "now": {
+          "says": "Guests cry a little, and then buy a postcard.",
+          "cash": -18,
+          "name": "The footprints",
+          "effects": [
+            {
+              "change": "moonHotel.earnsMillions",
+              "times": 1.3
+            }
+          ]
+        }
+      },
+      {
+        "label": "Leave everything as it is",
+        "note": "The people who watch you will notice.",
+        "now": {
+          "says": "You drove home in your own tracks. The world liked that.",
+          "confidence": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "findMoonTunnel",
+    "title": "A tunnel under the Moon",
+    "text": "It is quiet in here. No stones from space, no hot days, no cold nights.",
+    "art": "tunnel",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Test the engines inside",
+        "note": "Rockets are lost 12% less often, for ever.",
+        "now": {
+          "says": "It is very loud in there now.",
+          "cash": -20,
+          "name": "The engine tunnel",
+          "effects": [
+            {
+              "change": "settings.rocket.riskTimes",
+              "times": 0.88
+            }
+          ]
+        }
+      },
+      {
+        "label": "Give it to the crew",
+        "note": "People on the Moon are happier, for ever.",
+        "now": {
+          "says": "They have built a bowling alley. The balls fly very far.",
+          "cash": -6,
+          "mood": 10,
+          "name": "The bowling alley",
+          "effects": [
+            {
+              "change": "moon.moodPlus",
+              "plus": 8
+            }
+          ]
+        }
+      },
+      {
+        "label": "Leave it to the scientists",
+        "note": "They pay a little.",
+        "now": {
+          "says": "They measure the silence.",
+          "cash": 12
+        }
+      }
+    ]
   }
 ]

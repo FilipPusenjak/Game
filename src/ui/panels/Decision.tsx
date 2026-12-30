@@ -23,6 +23,7 @@ function sure(o: CardOption): { text: string; good: boolean }[] {
   if (mood) list.push({ text: `${mood > 0 ? '+' : '\u2212'}${Math.abs(mood)} mood`, good: mood > 0 });
   if (confidence) list.push({ text: `${confidence > 0 ? '+' : '\u2212'}${Math.abs(confidence)} confidence`, good: confidence > 0 });
   for (const [good, n] of Object.entries(goods)) list.push({ text: `${n > 0 ? '+' : '\u2212'}${Math.abs(n)} ${goodOf(data, good).name.toLowerCase()}`, good: n > 0 });
+  if (o.now?.dead) list.push({ text: `${o.now.dead} dead`, good: false });
   if (o.chance) list.push({ text: `goes well ${o.chance.percent} times in 100`, good: o.chance.percent >= 50 });
   return list;
 }

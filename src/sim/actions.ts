@@ -1,6 +1,7 @@
 // Everything a player can decide. The screens, the bots, the tests and the
 // replays all come through here, so nobody can do anything the others cannot.
 import { launch, whyNotLaunch } from './flights';
+import { explore, whyNotExplore } from './exploring';
 import { giveOrder, nextHour, onTheirOwn, whyNotOrder } from './alarms';
 import { monthName, nextWindow } from './calendar';
 import { goodOf, missionOf, worldOf } from './data';
@@ -70,7 +71,10 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       return whyNotOrder(data, s, a.spot, a.order);
     case 'nextHour':
     case 'handOver':
+    case 'roam':
       return null;
+    case 'explore':
+      return whyNotExplore(data, s, a.world, a.machine, a.spot);
     case 'townRule':
       return whyNotTownRule(data, s, a.world, a.rule, a.option);
     case 'hold':
@@ -168,6 +172,12 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       break;
     case 'order':
       giveOrder(data, s, a.spot, a.order);
+      break;
+    case 'explore':
+      explore(data, s, a.world, a.machine, a.spot);
+      break;
+    case 'roam':
+      s.colonies[a.world].roaming = a.on;
       break;
     case 'nextHour':
       nextHour(data, s);

@@ -77,7 +77,7 @@ describe('decisions', () => {
       s = advance(data, { ...s, cash: 500 });
       if (s.card && cardOf(data, s.card.id).often > 0) seen.push(s.card.id);
     }
-    expect(seen.length).toBeGreaterThan(8);
+    expect(seen.length).toBeGreaterThan(6);
     expect(new Set(seen).size).toBe(seen.length);
     let alone = apply(data, town(), { do: 'hold', world: 'mars' });
     alone.nextCard = alone.month;

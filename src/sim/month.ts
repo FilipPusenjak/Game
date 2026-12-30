@@ -4,6 +4,7 @@ import { runCompany, startOfMonth, usualMonthlyNet } from './company';
 import { payForColony, runColony } from './colony';
 import { answerForThem, drawCard } from './choices';
 import { onTheirOwn, startAlarm } from './alarms';
+import { exploreMonth } from './exploring';
 import { settlers } from './conditions';
 import { crewMonth } from './crew';
 import { worldOf } from './data';
@@ -57,6 +58,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   finishHold(data, s);
   if (s.outcome) return;
   drawCard(data, s);
+  exploreMonth(data, s);
   startAlarm(data, s);
   watchPrices(data, s);
   investorsJudge(data, s);

@@ -1,0 +1,292 @@
+{
+  "stuckCard": "roverStuck",
+  "landforms": [
+    {
+      "id": "flatLand",
+      "name": "Flat land",
+      "note": "Easy to drive on. Old machines from Earth came down here.",
+      "riskTimes": 0.6
+    },
+    {
+      "id": "craters",
+      "name": "Craters",
+      "note": "Something heavy fell here. Cold, dark holes can hide ice.",
+      "riskTimes": 1,
+      "patches": 2,
+      "tilesLow": 3,
+      "tilesHigh": 4
+    },
+    {
+      "id": "hills",
+      "name": "Hills",
+      "note": "Steep and slow. The rocks are full of metal, and the view is good.",
+      "riskTimes": 1.2,
+      "patches": 2,
+      "tilesLow": 2,
+      "tilesHigh": 4
+    },
+    {
+      "id": "canyons",
+      "name": "Canyons",
+      "note": "Deep, narrow and dangerous. If something wonderful is out there, it is probably down here.",
+      "riskTimes": 2,
+      "patches": 2,
+      "tilesLow": 2,
+      "tilesHigh": 3
+    }
+  ],
+  "lands": [
+    {
+      "world": "mars",
+      "wide": 5,
+      "deep": 5,
+      "ground": null
+    },
+    {
+      "world": "moon",
+      "wide": 5,
+      "deep": 3,
+      "ground": {
+        "craters": {
+          "patches": 1,
+          "tilesLow": 4,
+          "tilesHigh": 5
+        },
+        "hills": {
+          "patches": 1,
+          "tilesLow": 2,
+          "tilesHigh": 3
+        },
+        "canyons": {
+          "patches": 1,
+          "tilesLow": 2,
+          "tilesHigh": 2
+        }
+      }
+    }
+  ],
+  "finds": [
+    {
+      "id": "underLake",
+      "name": "A lake under the ground",
+      "world": "mars",
+      "on": [
+        "craters"
+      ],
+      "from": 2,
+      "count": 1,
+      "icon": "drop",
+      "card": "findLake"
+    },
+    {
+      "id": "ironHill",
+      "name": "A hill full of iron",
+      "world": "mars",
+      "on": [
+        "hills"
+      ],
+      "from": 1,
+      "count": 1,
+      "icon": "metal",
+      "card": "findIron"
+    },
+    {
+      "id": "dryTunnel",
+      "name": "A dry tunnel",
+      "world": "mars",
+      "on": [
+        "canyons",
+        "craters"
+      ],
+      "from": 2,
+      "count": 1,
+      "icon": "tunnel",
+      "card": "findTunnel"
+    },
+    {
+      "id": "greenStuff",
+      "name": "Something green",
+      "world": "mars",
+      "on": [
+        "canyons"
+      ],
+      "from": 2,
+      "count": 1,
+      "icon": "leaf",
+      "card": "findLife"
+    },
+    {
+      "id": "hotGround",
+      "name": "Steam from the ground",
+      "world": "mars",
+      "on": [
+        "canyons",
+        "hills"
+      ],
+      "from": 1,
+      "count": 1,
+      "icon": "steam",
+      "card": "findSteam"
+    },
+    {
+      "id": "lostLander",
+      "name": "A lost lander",
+      "world": "mars",
+      "on": [
+        "flatLand"
+      ],
+      "from": 2,
+      "count": 1,
+      "icon": "lander",
+      "card": "findLander"
+    },
+    {
+      "id": "fallenStar",
+      "name": "A fallen star",
+      "world": "mars",
+      "on": [
+        "flatLand",
+        "craters"
+      ],
+      "from": 1,
+      "count": 2,
+      "icon": "star",
+      "brings": {
+        "says": "A stone from space, as heavy as a piano. A university on Earth pays well for it.",
+        "cash": 16
+      }
+    },
+    {
+      "id": "wideView",
+      "name": "A view to the end of the world",
+      "world": "mars",
+      "on": [
+        "hills",
+        "canyons"
+      ],
+      "from": 1,
+      "count": 2,
+      "icon": "view",
+      "brings": {
+        "says": "They only took pictures. Now everybody wants to go there on their day off.",
+        "mood": 7
+      }
+    },
+    {
+      "id": "usefulWreck",
+      "name": "A useful wreck",
+      "world": "mars",
+      "on": [
+        "flatLand",
+        "craters"
+      ],
+      "from": 1,
+      "count": 2,
+      "icon": "box",
+      "brings": {
+        "says": "Something from Earth crashed here long ago. The good pieces are now spare parts.",
+        "goods": {
+          "parts": 4
+        }
+      }
+    },
+    {
+      "id": "stripedStones",
+      "name": "Striped stones",
+      "world": "mars",
+      "on": [
+        "hills",
+        "canyons",
+        "craters"
+      ],
+      "from": 2,
+      "count": 2,
+      "icon": "stone",
+      "brings": {
+        "says": "Red, white, red, white. Scientists on Earth have not slept since they saw the picture.",
+        "confidence": 4
+      }
+    },
+    {
+      "id": "oldIce",
+      "name": "Very old ice",
+      "world": "moon",
+      "on": [
+        "craters"
+      ],
+      "from": 1,
+      "count": 1,
+      "icon": "drop",
+      "card": "findOldIce"
+    },
+    {
+      "id": "metalStone",
+      "name": "A stone as big as a house",
+      "world": "moon",
+      "on": [
+        "hills",
+        "craters"
+      ],
+      "from": 1,
+      "count": 1,
+      "icon": "metal",
+      "card": "findBigStone"
+    },
+    {
+      "id": "oldFootprints",
+      "name": "Old footprints",
+      "world": "moon",
+      "on": [
+        "flatLand"
+      ],
+      "from": 2,
+      "count": 1,
+      "icon": "lander",
+      "card": "findFootprints"
+    },
+    {
+      "id": "moonTunnel",
+      "name": "A tunnel under the Moon",
+      "world": "moon",
+      "on": [
+        "canyons"
+      ],
+      "from": 1,
+      "count": 1,
+      "icon": "tunnel",
+      "card": "findMoonTunnel"
+    },
+    {
+      "id": "earthView",
+      "name": "The best place to see the Earth",
+      "world": "moon",
+      "on": [
+        "hills",
+        "flatLand"
+      ],
+      "from": 1,
+      "count": 1,
+      "icon": "view",
+      "brings": {
+        "says": "The crew drives there every Sunday now, and nobody talks for an hour.",
+        "mood": 8
+      }
+    },
+    {
+      "id": "glassBeads",
+      "name": "Orange glass",
+      "world": "moon",
+      "on": [
+        "craters",
+        "flatLand"
+      ],
+      "from": 1,
+      "count": 1,
+      "icon": "star",
+      "brings": {
+        "says": "Tiny beads of orange glass, older than everything on Earth. Jewellers fight over them.",
+        "cash": 18
+      }
+    }
+  ]
+}

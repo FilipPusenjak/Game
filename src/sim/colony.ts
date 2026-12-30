@@ -7,6 +7,7 @@ import { cargoOf, eventOf, midSentence } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
 import { tell } from './news';
+import { drawLand, peopleOut } from './exploring';
 import { freshMood, moodMonth } from './mood';
 import { asBuilt, beside, drawMap, settle } from './map';
 import { madeNow, outputOf, shareOutWork } from './staffing';
@@ -20,7 +21,7 @@ export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), flightsSent: 0, parked: null, ...freshMood(data) };
+  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, ...freshMood(data) };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -119,8 +120,8 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     // An ordinary month: steady wear, plus the average cost of breakdowns.
     return kinds.reduce((sum, kind, k) => sum + (kind.partsEachMonth ? on[k] * (kind.partsEachMonth + averageRepair * (kind.breaksTimes ?? 1)) : 0), 0);
   };
-  // Whoever has no bed cannot work. A good commander gets a little more out of everybody else.
-  const most = Math.floor(Math.min(c.people, beds) * data.settings.work.handsTimes + TINY);
+  // Whoever has no bed or is out exploring cannot work. A good commander gets a little more out of everybody else.
+  const most = Math.floor(Math.min(c.people - peopleOut(data, c), beds) * data.settings.work.handsTimes + TINY);
   const job = { kinds, ready: working.map(list => list.length), people: c.people, hands: most, goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
   const { on, handsLeft } = shareOutWork(job);
 

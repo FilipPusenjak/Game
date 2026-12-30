@@ -398,6 +398,30 @@
     "atMost": 2
   },
   {
+    "id": "rover",
+    "name": "Rover",
+    "plural": "Rovers",
+    "note": "Six wheels and beds for three. It takes a team out to explore the land around the town.",
+    "type": "machine",
+    "tonnes": 4,
+    "priceMillions": 10,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [],
+    "priority": 10,
+    "workers": 0,
+    "powerKw": 3,
+    "makes": {},
+    "scouts": 1,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.01,
+    "spots": [],
+    "kit": true,
+    "atMost": 3
+  },
+  {
     "id": "moonMine",
     "name": "Mine",
     "plural": "Mines",

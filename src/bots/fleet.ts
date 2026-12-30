@@ -88,6 +88,7 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
     power += solar ? (high-- > 0 ? 60 : 40) : 100;
     steady += solar ? 8 : 100;
   }
+  if (plan.factories && !first && people >= 16) for (let n = c.machines.filter(m => m.cargo === 'rover').length; n < (plan.fun ? 2 : 1); n++) list.push('rover');
   if (plan.fun && !first && people >= 20) {
     const count = (id: string) => c.machines.filter(m => m.cargo === id).length;
     for (let n = count('gardenDome'); n < Math.floor((people + 15) / 50); n++) list.push('gardenDome');

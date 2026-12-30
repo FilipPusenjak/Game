@@ -27,6 +27,8 @@ export function startHold(data: GameData, s: GameState, worldId: string): void {
   // Investors hold their breath too: a goal that needs ships would be unfair now.
   s.goal = null;
   s.suggested = [];
+  // Every team that is out exploring turns round and comes home.
+  for (const w of data.worlds) s.colonies[w.id].trips = [];
   tell(s, 'plain', `Every ship held back`, `${world.name} is on its own until ${monthName(data, ends)}. It needs ${world.independence!.aliveToWin} people alive on that day.`, false);
 }
 

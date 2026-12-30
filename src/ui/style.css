@@ -228,6 +228,22 @@ button:disabled { cursor: not-allowed; }
 .what summary { font: 600 1.1rem Fredoka, sans-serif; min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .what ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.92rem; }
 .what li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; }
+.outside { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); gap: 20px 26px; align-items: start; }
+.outside .map { width: 100%; height: auto; border-radius: 20px; background: linear-gradient(#f6c9a6, #e7a27b); }
+.at-moon .outside .map { background: linear-gradient(#2b2347, #59507d); }
+.land .open { fill: #fff; fill-opacity: 0.08; stroke: #fff; stroke-width: 2.6; stroke-dasharray: 7 6; stroke-linejoin: round; }
+.land .can:hover .open { fill-opacity: 0.32; }
+.unknown { pointer-events: none; }
+.outside .side { display: grid; gap: 16px; }
+.outside h3 { margin: 0 0 4px; }
+.outside .goal { display: grid; gap: 8px; background: var(--tint); border-radius: 16px; padding: 14px 16px; }
+.outside .numbers b { font: 600 1.05rem Fredoka, sans-serif; }
+.outside .numbers .no { color: var(--bad); }
+.outside ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 5px; }
+.outside .btn + .note { margin-top: 9px; }
+.outside .btn { margin-top: 6px; }
+.outside li { display: flex; align-items: center; gap: 10px; }
+.outside .btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .alarm { display: grid; gap: 12px; border: 3px solid #e4572e; }
 .alarm header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .alarm h2 { font-size: 1.5rem; color: #b3261a; }
@@ -476,6 +492,7 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .panel footer { margin-inline: -16px; padding-inline: 16px; }
   .loading { display: block; }
   .workshop { grid-template-columns: 1fr; gap: 16px; }
+  .outside { grid-template-columns: 1fr; }
   .stand, .verdict { position: static; }
   .stand > .icon { height: 190px; }
   .workshop > .icon { height: 200px; justify-self: center; }
@@ -497,6 +514,7 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .heart-up { animation: drift-up 6.5s ease-out infinite; }
   .cloud { animation: bob 2.6s ease-in-out infinite alternate; }
   .flutter { animation: flutter 7s ease-in-out infinite; }
+  .drives { transition: transform 0.5s linear; }
   .fire { animation: lick 0.42s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
   .jet { animation: hiss 0.24s linear infinite alternate; }
   .zap { animation: zap 0.9s steps(1) infinite; }

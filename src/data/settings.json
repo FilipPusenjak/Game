@@ -162,8 +162,8 @@
   "choices": {
     "note": "Something happens that asks for a decision. The first comes early, and then one every few months.",
     "first": 4,
-    "gapLow": 8,
-    "gapHigh": 13
+    "gapLow": 9,
+    "gapHigh": 15
   },
   "mood": {
     "note": "How people feel, from 0 to 100. Every month it moves towards what their life is like now.",
@@ -262,5 +262,16 @@
     "rescueRiskTimes": 2,
     "mostHours": 9,
     "allSafeConfidence": 3
+  },
+  "exploring": {
+    "note": "Rover teams explore the land around a town. The numbers for months count the way there and back.",
+    "teamPeople": 3,
+    "stayHome": 5,
+    "monthsFixed": 2,
+    "monthsEachStep": 1,
+    "riskFixed": 5,
+    "riskEachStep": 3,
+    "riskTimes": 1,
+    "allSeenConfidence": 8
   }
 }

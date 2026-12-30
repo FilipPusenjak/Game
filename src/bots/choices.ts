@@ -14,6 +14,7 @@ function worth(data: GameData, r: Result | undefined, deep = true): number {
   if (r.destroys) total -= 60;
   if (r.goodsTimes) total -= 30;
   if (r.who === 'leaves') total -= 40;
+  total -= (r.dead ?? 0) * 25 + (r.scouts === 'gone' ? 12 : 0);
   if (r.later && deep) total += (r.later.percent / 100) * Math.max(...cardOf(data, r.later.card).options.map(o => value(data, o, false)));
   return total;
 }

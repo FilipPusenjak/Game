@@ -14,6 +14,7 @@ import { freshDraft, Launch, type Draft } from './panels/Launch';
 import { Menu } from './panels/Menu';
 import { OutpostCard } from './panels/Moon';
 import { MoodCard, Town } from './panels/Town';
+import { Explore, ExploreCard } from './panels/Explore';
 import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
 import { Research } from './panels/Research';
@@ -31,7 +32,7 @@ const HOME = data.worlds[0].id;
 const EARTH = 'earth';
 const mistakes = checkData(data);
 
-export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -140,6 +141,7 @@ function Game() {
         {s.hold && <OnTheirOwn game={s} world={world} />}
         {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
         {!earth && !alarm && view.peopleLiveHere && <MoodCard game={s} world={view} plan={plan} open={() => open('town')} />}
+        {!earth && !alarm && view.peopleLiveHere && <ExploreCard game={s} world={view} open={() => open('explore')} />}
         {earth || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => open('send')} plans={canLoad ? 1 : 0} /> : view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : null}
         <News play={play} />
       </aside>
@@ -155,6 +157,7 @@ function Game() {
       {screen === 'hold' && <HoldPanel play={play} world={world} close={shut} />}
       {screen === 'send' && !earth && view.id !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
       {screen === 'town' && !earth && c.people > 0 && <Town play={play} world={view} close={shut} />}
+      {screen === 'explore' && !earth && c.people > 0 && <Explore play={play} world={view} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
       {screen === 'load' && canLoad && <Launch play={play} world={world} draft={draft.month === s.month && draft.world === HOME ? draft : freshDraft(s.month, HOME)} setDraft={setDraft} close={shut} />}
     </div>
@@ -193,7 +196,7 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, busy, calls, decide }
         </div>
         <div>
           <b>{c.people} {c.people === 1 ? 'person' : 'people'}</b>
-          <span className={beds < c.people ? 'worry' : ''}>{beds < c.people ? `only ${beds} beds` : `${beds - c.people} beds free`}</span>
+          <span className={beds < c.people ? 'worry' : ''}>{beds < c.people ? `only ${beds} beds` : `${beds - c.people} ${beds - c.people === 1 ? 'bed' : 'beds'} free`}</span>
         </div>
       </div>
       {!busy && <div className="go">

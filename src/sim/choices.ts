@@ -1,7 +1,9 @@
 // Things that happen and ask for a decision. What they say and do is in choices.json.
 // A decision can change the rules for a while or for ever, and can come back later.
 import { stillNeeds, met } from './conditions';
-import { crewAt } from './crew';
+import { crewAt, crewDeaths } from './crew';
+import { worldOf } from './data';
+import { endTrouble } from './exploring';
 import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
 import { settle, standing } from './map';
@@ -38,7 +40,7 @@ export function whyNotChoose(data: GameData, s: GameState, i: number): string | 
 }
 
 export function choose(data: GameData, s: GameState, i: number): void {
-  const { id, who } = s.card!;
+  const { id, who, world, trip } = s.card!;
   const card = cardOf(data, id);
   const option: CardOption = card.options[i];
   const { chance, now } = option;
@@ -46,12 +48,14 @@ export function choose(data: GameData, s: GameState, i: number): void {
   const results = [now, chance && (lucky ? chance.good : chance.bad)].filter((r): r is Result => !!r);
   const words = results.map(r => r.says).filter(Boolean).join(' ');
   tell(s, lucky ? 'plain' : 'bad', withName(s, card.title), withName(s, words), false);
-  results.forEach((r, n) => carry(data, s, r, `${id}${i}${lucky}${n}`, who));
+  results.forEach((r, n) => carry(data, s, r, `${id}${i}${lucky}${n}`, who, world));
+  for (const r of results) if (r.scouts && world && trip) endTrouble(data, s, world, trip, r.scouts);
   s.card = null;
 }
 
-function carry(data: GameData, s: GameState, r: Result, name: string, who: number | null): void {
-  const world = data.worlds.find(w => w.peopleLiveHere)!;
+/** Does what a result says. Without a world it is about the first one where people live. */
+export function carry(data: GameData, s: GameState, r: Result, name: string, who: number | null, worldId?: string): void {
+  const world = worldId ? worldOf(data, worldId) : data.worlds.find(w => w.peopleLiveHere)!;
   const c = s.colonies[world.id];
   if (r.cash) moveMoney(s, 'Decisions', r.cash, r.cash > 0 ? 'income' : 'cost');
   if (r.confidence) changeConfidence(s, r.confidence, 'What you decided');
@@ -78,6 +82,12 @@ function carry(data: GameData, s: GameState, r: Result, name: string, who: numbe
     const lost = standing(c).find(m => m.cargo === r.destroys!.cargo);
     c.machines = c.machines.filter(m => m !== lost);
     settle(data, world, c);
+  }
+  if (r.dead) {
+    const dead = Math.min(r.dead, c.people - 1);
+    c.people -= dead;
+    c.deaths += dead;
+    crewDeaths(data, s, world.id, dead, c.people, `A trip on ${world.name} went wrong.`);
   }
   if (r.who === 'leaves') s.crew = s.crew.filter(p => p.id !== who);
   if (r.later) {
