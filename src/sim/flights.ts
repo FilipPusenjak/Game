@@ -158,6 +158,7 @@ export function landFlights(files: GameData, s: GameState): void {
         killed += peopleIn(data, ship.load);
         return;
       }
+      c.parked = { build: ship.build, paint: ship.paint };
       for (const [good, n] of Object.entries(unload(data, world, c, ship.load, s.month))) wasted[good] = (wasted[good] ?? 0) + n;
     });
     c.deaths += killed;

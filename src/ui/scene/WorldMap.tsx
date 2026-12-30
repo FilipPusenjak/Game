@@ -112,7 +112,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
               <>
                 <ellipse cx={a} cy={b} rx={44} ry={22} fill="#f4e6da" />
                 <ellipse cx={a} cy={b} rx={33} ry={16} fill="none" stroke="#e4572e" strokeWidth={4} />
-                {c.machines.length > 0 && <g transform={`translate(${a} ${b + 2}) scale(0.36)`}><Rocket parts={game.designs[0].build} paint={game.designs[0].paint} /></g>}
+                {c.parked && <g transform={`translate(${a} ${b + 2}) scale(0.36)`}><Rocket parts={c.parked.build} paint={c.parked.paint} /></g>}
               </>
             )}
             {value !== null && value !== undefined && <polygon points={face} className={`spot ${value > 0.05 ? 'good' : value < -0.05 ? 'poor' : 'fine'}`} />}

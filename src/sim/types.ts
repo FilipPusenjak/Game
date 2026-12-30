@@ -334,6 +334,8 @@ export interface Stock {
 }
 
 export interface Colony {
+  /** the last ship that landed, still standing on the landing site */
+  parked: { build: Record<string, string>; paint: number } | null;
   people: number;
   deaths: number;
   stores: Record<string, Stock>;

@@ -36,6 +36,14 @@ describe('rockets', () => {
   });
 });
 
+test('the rocket you drew stands on the landing site after it lands', () => {
+  let s = pads(at(10));
+  s = apply(calm, s, { do: 'design', id: 3, name: 'Stork', paint: 4, build: s.designs[0].build });
+  expect(s.colonies.mars.parked).toBeNull();
+  s = go(calm, send(s, [{ ...FIRST, design: 3 }], calm), 7);
+  expect(s.colonies.mars.parked).toEqual({ paint: 4, build: s.designs[0].build });
+});
+
 describe('loading for Mars', () => {
   test('the ship must be able to land, and big things and people need the right nose', () => {
     let s = pads(at(10));
