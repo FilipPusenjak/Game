@@ -2,6 +2,9 @@
 
 You run a private space company. Grow a colony on Mars until it can live through 26 months without a single ship from Earth.
 
+## Playing it
+The game is on Vercel. Every change pushed to GitHub is put online there by itself, about a minute later. Your saved game stays in your own browser.
+
 ## Playing it on your own computer
 You need [Node.js](https://nodejs.org) (the "LTS" version). Then, in this folder:
 

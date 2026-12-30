@@ -4,7 +4,7 @@ import { cargoOf, eventOf, goodOf } from './data';
 import type { Colony, GameData, GameState, Good, World } from './types';
 import type { Plan } from './colony';
 
-const REASONS = { broken: 'were broken', noWorkers: 'had nobody to run them', noPower: 'had no power' };
+const REASONS = { broken: 'were broken', noWorkers: 'had nobody to run them', noPower: 'had no power', useless: 'could make nothing at all' };
 /** How far back to look for the payments or the warning that began it. */
 const LOOK_BACK = 60;
 const THREE_YEARS = 36;
@@ -17,7 +17,7 @@ export function whyShort(data: GameData, s: GameState, world: World, c: Colony, 
   const troubles = s.events.filter(e => eventOf(data, e.id).world === world.id).map(e => eventOf(data, e.id).name.toLowerCase());
   const during = troubles.length ? ` There was a ${troubles.join(' and a ')} at the time.` : '';
   if (makers.length === 0) return `No machine on ${world.name} was making ${name}, and the supplies from Earth were used up.${during}`;
-  const stopped = plan.idle.filter(i => makes(i.machine.cargo));
+  const stopped = plan.idle.filter(i => makes(i.machine.cargo) && i.why !== 'spare');
   if (stopped.length === 0) return `All ${makers.length} machines that make ${name} were running, but they covered only ${Math.floor((100 * plan.flows[good.id].made) / plan.flows[good.id].need)}% of what was needed, and the store was empty.${during}`;
   const count = (why: keyof typeof REASONS) => stopped.filter(i => i.why === why).length;
   const list = (Object.keys(REASONS) as (keyof typeof REASONS)[]).filter(why => count(why) > 0).map(why => `${count(why)} ${REASONS[why]}`);

@@ -116,6 +116,7 @@ function After({ play, data, world, load }: { play: Play; data: GameData; world:
   const plan = planMonth(data, onArrival, lands);
   const noWorkers = plan.idle.filter(i => i.why === 'noWorkers').length;
   const noPower = plan.idle.filter(i => i.why === 'noPower').length;
+  const spare = plan.idle.filter(i => i.why === 'spare').length;
   const loss = checkLosses(data, s, world, load, help);
   const wasted = Object.entries(after.wasted).filter(([, n]) => n >= 1);
   const odds = `About 1 ship in ${Math.round(100 / world.ship.lostPercent)} is lost at landing.`;
@@ -142,6 +143,12 @@ function After({ play, data, world, load }: { play: Play; data: GameData; world:
       <p className={noWorkers > 0 ? 'no' : ''}>
         {noWorkers > 0 ? `${noWorkers} ${noWorkers === 1 ? 'machine' : 'machines'} would stand idle, because there are not enough people to run ${noWorkers === 1 ? 'it' : 'them'}.` : `${plan.jobs} of ${people} people would have a job running machines.`}
       </p>
+      {spare > 0 && (
+        <p>
+          {spare} {noWorkers > 0 ? 'more ' : ''}
+          {spare === 1 ? 'machine' : 'machines'} would stand idle, because {spare === 1 ? 'it' : 'they'} would not be needed yet.
+        </p>
+      )}
       {noPower > 0 && (
         <p className="no">
           {noPower} {noPower === 1 ? 'machine' : 'machines'} would stand idle, because there is not enough power.

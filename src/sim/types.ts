@@ -121,7 +121,7 @@ export interface Cargo {
   brings?: Record<string, number>;
   // machines
   group?: string;
-  /** lower numbers get workers and power first */
+  /** lower numbers are looked after first: mended first, and staffed first when nobody can be spared for both */
   priority?: number;
   workers?: number;
   powerKw?: number;

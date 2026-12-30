@@ -98,7 +98,7 @@ export function WorldScreen({ play, world, go }: { play: Play; world: World; go:
   );
 }
 
-const WHY_IDLE = { broken: 'broken', noWorkers: 'waiting for workers', noPower: 'waiting for power' };
+const WHY_IDLE = { broken: 'broken', noWorkers: 'waiting for workers', noPower: 'waiting for power', spare: 'not needed now', useless: 'able to make nothing this month' };
 
 function Machines({ game: s, world, plan }: { game: GameState; world: World; plan: Plan }) {
   const data = rulesFor(gameData, s, world.id);
@@ -124,7 +124,7 @@ function Machines({ game: s, world, plan }: { game: GameState; world: World; pla
                 <td>
                   {all.length} {all.length === 1 ? kind.name.toLowerCase() : kind.plural.toLowerCase()}
                 </td>
-                <td className={idle.length ? 'no' : ''}>
+                <td className={idle.some(i => i.why !== 'spare') ? 'no' : ''}>
                   {idle.length === 0 ? 'All running' : `${running} running, ${reasons.join(', ')}`}
                   {waiting > 0 && ` (${waiting} with no parts to mend ${waiting === 1 ? 'it' : 'them'})`}
                 </td>

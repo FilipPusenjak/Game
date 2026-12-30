@@ -1,6 +1,6 @@
 // Looks ahead: how long would each good last if no more ships came?
 // It repeats an ordinary month with average luck. Nothing here changes the real game.
-import { partsGood, planMonth, startRepair, useStores } from './colony';
+import { mendBroken, partsGood, planMonth, useStores } from './colony';
 import { copyColony } from './game';
 import { eventOf } from './data';
 import { unload } from './flights';
@@ -52,12 +52,12 @@ export function lookAhead(now: GameData, world: World, from: Colony, month: numb
       if (good.whenShort.rule !== 'machinesStop') useStores(world, c, good, flow);
     }
     if (until && runsOut[until] !== null) break;
-    for (const broken of c.machines) {
-      if (!broken.repair) continue;
-      if (broken.repair.tonnes <= 0) broken.repair.months -= 1;
-      else if (parts) startRepair(parts, c, broken);
-      if (broken.repair.months <= 0) broken.repair = null;
+    for (const m of c.machines) {
+      if (!m.repair || m.repair.tonnes > 0) continue;
+      m.repair.months -= 1;
+      if (m.repair.months <= 0) m.repair = null;
     }
+    if (parts) mendBroken(data, parts, c);
   }
   return { runsOut, wasted, end: c };
 }

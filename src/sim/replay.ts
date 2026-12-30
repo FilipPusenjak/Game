@@ -15,9 +15,15 @@ export function replay(data: GameData, luck: string, moves: Move[], untilMonth: 
   }
 }
 
-/** A short number that changes whenever the data files change. */
+/**
+ * Raise this by one whenever a change to the code (not the data files) makes the same decisions
+ * play out differently. 2: workers, power and repairs go where they are needed.
+ */
+const RULES = 2;
+
+/** A short number that changes whenever the data files or the rules change. Older saves and codes are then refused. */
 export function fingerprint(data: GameData): string {
-  const text = JSON.stringify(data) + Object.keys(newGame(data, '')).join();
+  const text = JSON.stringify(data) + Object.keys(newGame(data, '')).join() + RULES;
   let n = 7;
   for (let i = 0; i < text.length; i++) n = (n * 31 + text.charCodeAt(i)) % 1000000007;
   return String(n);

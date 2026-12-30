@@ -6,6 +6,7 @@ import { cargoOf, midSentence } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
 import { tell } from './news';
+import { madeNow, outputOf, shareOutWork } from './staffing';
 import type { Cargo, Colony, GameData, GameState, Good, Machine, Stock, World } from './types';
 
 const TINY = 1e-6;
@@ -36,11 +37,16 @@ export interface Flow {
   spareEarth: number;
 }
 
-export type Idle = 'broken' | 'noWorkers' | 'noPower';
+/**
+ * "spare" means there is nobody to run it, but this world already makes all it needs of that good.
+ * "useless" means that it could make nothing this month, such as a greenhouse during crop disease.
+ */
+export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'useless';
 export interface Plan {
   flows: Record<string, Flow>;
   running: Machine[];
   idle: { machine: Machine; why: Idle }[];
+  /** people running a machine this month */
   jobs: number;
 }
 
@@ -92,47 +98,50 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     else working[k].push(m);
   }
 
-  // Keeps the first machines of a kind that a limited amount of something can cover.
-  const keep = (list: Machine[], each: number, left: number, why: Idle): number => {
-    const n = each <= 0 ? list.length : Math.min(list.length, Math.max(0, Math.floor((left + TINY) / each)));
-    for (const m of list.splice(n)) idle.push({ machine: m, why });
-    return n * each;
+  /** power wanted by machines that have a crew but stand dark */
+  let wanted = 0;
+  const needOf = (good: Good, on: number[]): number => {
+    if (good === power) return kinds.reduce((sum, kind, k) => sum + (kind.powerKw ?? 0) * on[k], c.people * good.eachPersonNeeds + wanted);
+    if (good.whenShort.rule !== 'machinesBreak') return c.people * good.eachPersonNeeds;
+    // An ordinary month: steady wear, plus the average cost of breakdowns.
+    return kinds.reduce((sum, kind, k) => sum + (kind.partsEachMonth ? on[k] * (kind.partsEachMonth + averageRepair * (kind.breaksTimes ?? 1)) : 0), 0);
   };
+  const job = { kinds, ready: working.map(list => list.length), people: c.people, goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
+  const { on, handsLeft } = shareOutWork(job);
 
-  let workers = c.people;
-  kinds.forEach((kind, k) => (workers -= keep(working[k], kind.workers ?? 0, workers, 'noWorkers')));
-
-  let powerNeed = 0;
-  if (power) {
-    const homes = c.people * power.eachPersonNeeds;
-    let left = -homes;
-    powerNeed = homes;
+  // Says why the others stand idle. Power comes last, because it depends on who is left in the dark.
+  let hands = handsLeft;
+  const makesPower = (kind: Cargo) => !!power && outputOf(kind, power) > 0;
+  // If a machine that makes power stands idle, then people are what is missing, not power.
+  const morePower = kinds.some((kind, k) => makesPower(kind) && on[k] < job.ready[k]);
+  for (const powerLast of [false, true]) {
     kinds.forEach((kind, k) => {
-      left += (kind.makes?.[power.id] ?? 0) * upTime * working[k].length;
-      powerNeed += (kind.powerKw ?? 0) * working[k].length;
+      if (makesPower(kind) !== powerLast) return;
+      const makes = data.goods.filter(g => outputOf(kind, g) > 0);
+      for (const machine of working[k].splice(on[k])) {
+        const crew = kind.workers ?? 0;
+        if (kind.powerKw && crew <= hands && !morePower) {
+          hands -= crew;
+          wanted += kind.powerKw;
+          idle.push({ machine, why: 'noPower' });
+          continue;
+        }
+        const enough = makes.length > 0 && makes.every(g => {
+          const { local, localMost } = madeNow(job, g, on);
+          return local >= localMost - TINY;
+        });
+        const useless = makes.length === 0 && Object.keys(kind.makes ?? {}).length > 0;
+        idle.push({ machine, why: useless ? 'useless' : enough ? 'spare' : 'noWorkers' });
+      }
     });
-    if (freePower) left = Infinity;
-    kinds.forEach((kind, k) => (left -= keep(working[k], kind.powerKw ?? 0, left, 'noPower')));
   }
 
   const flows: Record<string, Flow> = {};
   for (const good of data.goods) {
-    let local = 0;
-    let earthMade = 0;
-    let partsNeed = 0;
-    kinds.forEach((kind, k) => {
-      const n = working[k].length;
-      if (n === 0) return;
-      const made = (kind.makes?.[good.id] ?? 0) * upTime * n;
-      if (kind.wearsOutAfterMonths) earthMade += made;
-      else local += made;
-      // An ordinary month: steady wear, plus the average cost of breakdowns.
-      if (kind.partsEachMonth) partsNeed += n * (kind.partsEachMonth + averageRepair * (kind.breaksTimes ?? 1));
-    });
-    const need = good === power ? powerNeed : good.whenShort.rule === 'machinesBreak' ? partsNeed : c.people * good.eachPersonNeeds;
-    flows[good.id] = share(good, need, local, earthMade, good === power ? EMPTY : c.stores[good.id]);
+    const { need, local, fromEarth } = madeNow(job, good, on);
+    flows[good.id] = share(good, need, local, fromEarth, good === power ? EMPTY : c.stores[good.id]);
   }
-  return { flows, running: working.flat(), idle, jobs: c.people - workers };
+  return { flows, running: working.flat(), idle, jobs: c.people - handsLeft };
 }
 const EMPTY: Stock = { earth: 0, local: 0 };
 
@@ -247,13 +256,8 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
     justBroke.add(m);
   }
 
-  // Parts go to the most important broken machines first.
-  const waiting = c.machines.filter(m => m.repair && m.repair.tonnes > 0);
-  waiting.sort((a, b) => (cargoOf(data, a.cargo).priority ?? 9) - (cargoOf(data, b.cargo).priority ?? 9));
   const stuck: Machine[] = [];
-  for (const m of waiting) {
-    const { tonnes, months } = m.repair!;
-    const mended = startRepair(good, c, m);
+  for (const { machine: m, tonnes, months, mended } of mendBroken(data, good, c)) {
     const name = midSentence(data, cargoOf(data, m.cargo).name);
     if (!mended) stuck.push(m);
     else if (!justBroke.has(m)) continue;
@@ -267,8 +271,38 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
   }
 }
 
+/**
+ * Hands out spare parts to the broken machines: first to those whose good this world cannot make
+ * enough of without them, then to the most important. The look ahead mends in the same order.
+ */
+export function mendBroken(data: GameData, parts: Good, c: Colony): { machine: Machine; tonnes: number; months: number; mended: boolean }[] {
+  const { kinds, place, energy: power, averageRepair } = knownAbout(data);
+  const kindOf = (m: Machine) => kinds[place.get(m.cargo)!];
+  const waiting = c.machines.filter(m => m.repair && m.repair.tonnes > 0).sort((a, b) => place.get(a.cargo)! - place.get(b.cargo)!);
+  if (waiting.length === 0) return [];
+  const able = c.machines.filter(m => !waiting.includes(m));
+  const isShort = (good: Good) => {
+    const total = (what: (kind: Cargo) => number) => able.reduce((sum, m) => sum + what(kindOf(m)), 0);
+    let need = c.people * good.eachPersonNeeds;
+    if (good === power) need += total(kind => kind.powerKw ?? 0);
+    else if (good === parts) need = (total(kind => (kind.partsEachMonth ? kind.partsEachMonth + averageRepair * (kind.breaksTimes ?? 1) : 0)) * good.localAtMostPercent) / 100;
+    return total(kind => outputOf(kind, good)) < need - TINY;
+  };
+  const done = [];
+  while (waiting.length > 0) {
+    const short = data.goods.filter(isShort);
+    const needed = waiting.findIndex(m => short.some(g => outputOf(kindOf(m), g) > 0));
+    const [machine] = waiting.splice(Math.max(0, needed), 1);
+    const { tonnes, months } = machine.repair!;
+    const mended = startRepair(parts, c, machine);
+    if (mended) able.push(machine);
+    done.push({ machine, tonnes, months, mended });
+  }
+  return done;
+}
+
 /** Takes the parts a repair needs out of the store. False if there are not enough. */
-export function startRepair(good: Good, c: Colony, m: Machine): boolean {
+function startRepair(good: Good, c: Colony, m: Machine): boolean {
   if (!m.repair || m.repair.tonnes <= 0) return true;
   const store = c.stores[good.id];
   const local = Math.min(store.local, (m.repair.tonnes * good.localAtMostPercent) / 100);

@@ -23,6 +23,8 @@ explain every decision in plain English, in chat and in commit messages.
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad on a contract cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
 - **"% from Earth"** is the share of this month's full need that was met by something only a ship can replace: packed supplies, reactors with sealed fuel, and life support units that wear out. What Mars made earlier and stored is shown separately. Always rounded up, never averaged across goods. Each row also shows how long it lasts with no more ships.
+- **Workers and power go where they are needed.** First nobody goes short this month, then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
+- **Repairs** go first to machines whose good Mars cannot make enough of, then to the most important ones.
 - **Spare parts leave Earth last.** Mars workshops can cover at most 60% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
 - **The first 20 people on Mars earn a little** (TV and research). Mars still loses money for years.
 - **Moon flights use the same code and cargo as Mars**, with different numbers. A machine that has run on the Moon for a year breaks down half as often on Mars.
@@ -50,6 +52,7 @@ explain every decision in plain English, in chat and in commit messages.
 - **No name from the data files may appear in `src/sim`.** The rules read behaviour from the data, so new worlds, cargo and tech need no code. A test enforces it.
 - All luck comes from `src/sim/luck.ts`: each roll is worked out from the luck number, the event, the month and the permanent name of the thing. There is no running sequence, so one decision never shifts unrelated luck.
 - In `src/sim` use only + - x / and rounding, so every browser gets the same answer.
+- When a change to the code makes the same decisions play out differently, raise `RULES` in `src/sim/replay.ts` by one. That, or changing a data file, throws away the game a player has saved in their browser, so say so to the owner.
 - Player, bots, tests and replays all go through the same `apply` and `advance` functions.
 - Run `npm test` before every commit. After any rule or number change, run `npm run bots` and put the win rates in the commit message.
 - Build in small playable steps, with one commit per step.

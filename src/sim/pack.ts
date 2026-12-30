@@ -33,14 +33,18 @@ export function packEssentials(data: GameData, s: GameState, world: World, wante
   // Life support first, then the power to run it all, then parts for everything.
   const rank = { peopleDie: 0, machinesStop: 1, machinesBreak: 2 };
   const inOrder = [...data.goods].sort((a, b) => rank[a.whenShort.rule] - rank[b.whenShort.rule]);
-  for (const good of inOrder) {
+  // Food and air are first worked out as if there were power for everything. Once the power is chosen they are
+  // checked again, because crews that must look after solar fields cannot look after greenhouses.
+  const lifeSupport = inOrder.filter(g => g.whenShort.rule === 'peopleDie');
+  const steps = [...inOrder.map(good => ({ good, freePower: lifeSupport.includes(good) })), ...lifeSupport.map(good => ({ good, freePower: false }))];
+  for (const { good, freePower } of steps) {
     const item = allowed.find(c => c.id === good.packWith);
     if (!item) continue;
     delete load[item.id];
     const enough = (n: number) => {
       if (n > 0) load[item.id] = n;
       else delete load[item.id];
-      const { month, people, full } = lastsUntil(good.id, good.whenShort.rule === 'peopleDie');
+      const { month, people, full } = lastsUntil(good.id, freePower);
       const small = people <= smallColonyPeople && item.type === 'supplies';
       const target = Math.max(nextLanding + 2, landing + (small ? smallColonyCoverMonths : coverMonths) - 1);
       if (month === null || month >= target || (full && item.type === 'supplies')) return true;
