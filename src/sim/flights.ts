@@ -33,6 +33,7 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, loa
   const world = worldOf(data, worldId);
   const c = s.colonies[worldId];
   if (!windowOpen(world, s.month)) return `The ${world.name} window is closed. It opens in ${monthName(data, nextWindow(world, s.month))}.`;
+  if (s.hold?.world === worldId) return `You are holding every ship back until ${monthName(data, s.hold.ends)}.`;
   if (s.flights.some(f => f.world === worldId && f.launched === s.month)) return 'This month’s ships have already left.';
   const items = Object.entries(load).filter(([, n]) => n !== 0);
   if (items.length === 0) return 'The ships are empty.';

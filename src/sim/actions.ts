@@ -3,6 +3,7 @@
 import { contractKind, freePads, offersThisMonth } from './company';
 import { launch, whyNotLaunch } from './flights';
 import { copyGame } from './game';
+import { startHold, whyNotHold } from './hold';
 import { cents, moveMoney } from './money';
 import { startResearch, whyNotResearch } from './research';
 import type { Action, GameData, GameState } from './types';
@@ -34,6 +35,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       return whyNotLaunch(data, s, a.world, a.load);
     case 'research':
       return whyNotResearch(data, s, a.tech);
+    case 'hold':
+      return whyNotHold(data, s, a.world);
   }
 }
 
@@ -47,6 +50,18 @@ export function apply(data: GameData, before: GameState, a: Action): GameState {
   const problem = whyNot(data, before, a);
   if (problem) throw new Error(problem);
   const s = copyGame(before);
+  carryOut(data, s, a);
+  return s;
+}
+
+/** The same decision made directly on a game that is only a trial. True if it was allowed. */
+export function tryTo(data: GameData, s: GameState, a: Action): boolean {
+  if (whyNot(data, s, a)) return false;
+  carryOut(data, s, a);
+  return true;
+}
+
+function carryOut(data: GameData, s: GameState, a: Action): void {
   switch (a.do) {
     case 'sign': {
       const offer = offersThisMonth(data, s).find(o => o.kind.id === a.contract)!;
@@ -79,6 +94,8 @@ export function apply(data: GameData, before: GameState, a: Action): GameState {
     case 'research':
       startResearch(data, s, a.tech);
       break;
+    case 'hold':
+      startHold(data, s, a.world);
+      break;
   }
-  return s;
 }

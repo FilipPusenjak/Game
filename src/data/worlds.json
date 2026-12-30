@@ -34,6 +34,10 @@
       "perPerson": 0.3,
       "firstPeople": 20
     },
-    "localEffects": []
+    "localEffects": [],
+    "independence": {
+      "peopleToHold": 100,
+      "aliveToWin": 75
+    }
   }
 ]

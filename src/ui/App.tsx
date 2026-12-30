@@ -18,7 +18,7 @@ export function App() {
   const world = worldOf(rulesFor(data, s, HOME), HOME);
   const [tab, setTab] = useState<Tab>('company');
   const [load, setLoad] = useState<{ month: number; load: Load }>({ month: 0, load: {} });
-  const canLoad = windowOpen(world, s.month) && !s.flights.some(f => f.world === world.id && f.launched === s.month);
+  const canLoad = !s.outcome && s.hold?.world !== world.id && windowOpen(world, s.month) && !s.flights.some(f => f.world === world.id && f.launched === s.month);
   const showing: Tab = tab === 'load' && !canLoad ? 'world' : tab;
   const tabs: [Tab, string][] = [['world', world.name], ['company', 'Company'], ['research', 'Research']];
   if (canLoad) tabs.push(['load', 'Load the ships']);
@@ -177,7 +177,10 @@ function TheEnd({ play }: { play: Play }) {
   return (
     <section className="end">
       <h2>{end.title}</h2>
-      <p className="lead">{monthName(data, end.month)}</p>
+      <p className="lead">
+        {monthName(data, end.month)}
+        {end.kind === 'won' && '. You won.'}
+      </p>
       {end.why.map(w => (
         <p key={w}>{w}</p>
       ))}

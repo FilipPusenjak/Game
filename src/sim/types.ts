@@ -73,6 +73,8 @@ export interface World {
   eachPersonBrings: Record<string, number>;
   upkeepMillions: { fixed: number; perPerson: number };
   earnsMillions: { perPerson: number; firstPeople: number };
+  /** the final test: hold back every ship for one whole gap between windows. Null where it does not apply. */
+  independence: { peopleToHold: number; aliveToWin: number } | null;
   localEffects: Effect[];
 }
 
@@ -240,6 +242,8 @@ export interface GameState {
   satellitesEver: number;
   flights: Flight[];
   colonies: Record<string, Colony>;
+  /** set while the player is holding every ship back from a world */
+  hold: { world: string; started: number; ends: number; peopleAtStart: number } | null;
   tech: { done: string[]; current: { id: string; endsMonth: number } | null };
   /** money moved so far this month, line by line */
   money: MoneyLine[];
@@ -258,6 +262,7 @@ export type Action =
   | { do: 'buildPad' }
   | { do: 'launchSatellites' }
   | { do: 'launch'; world: string; load: Load }
-  | { do: 'research'; tech: string };
+  | { do: 'research'; tech: string }
+  | { do: 'hold'; world: string };
 
 export type Move = { month: number; action: Action };

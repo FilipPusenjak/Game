@@ -5,6 +5,7 @@ import { payForColony, runColony } from './colony';
 import { worldOf } from './data';
 import { landFlights } from './flights';
 import { copyGame } from './game';
+import { finishHold } from './hold';
 import { finishResearch } from './research';
 import { rulesFor } from './rules';
 import { cents } from './money';
@@ -39,6 +40,8 @@ export function finishMonth(data: GameData, s: GameState): void {
   startOfMonth(data, s);
   finishResearch(data, s);
   landFlights(data, s);
+  finishHold(data, s);
+  if (s.outcome) return;
   remindAboutWindows(data, s);
 }
 

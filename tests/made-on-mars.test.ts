@@ -35,7 +35,7 @@ describe('factories', () => {
     expect(percentFromEarth(planMonth(rulesFor(data, s, 'mars'), c, 5).flows.parts)).toBe(0);
   });
   test('0% is only shown when nothing at all came from Earth', () => {
-    expect(percentFromEarth({ need: 1000, made: 999, ownStore: 0, earth: 1, missing: 0, spareEarth: 0, spareLocal: 0 })).toBe(1);
+    expect(percentFromEarth({ need: 1000, made: 999, ownStore: 0, earth: 1, crates: 1, missing: 0, spareEarth: 0, spareLocal: 0 })).toBe(1);
   });
 });
 

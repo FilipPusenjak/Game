@@ -19,5 +19,8 @@ Open the address it prints. To make a single file you can open or share, run `np
 | Command | What it does |
 |---|---|
 | `npm test` | Checks that the rules still work |
+| `npm run check-data` | Finds mistakes in the data files and says how to fix them |
+| `npm run bots` | Seven computer players play 1,000 games each and report how often they win |
+| `npm run bots -- 100 careful beginner` | The same with 100 games, for only the players you name |
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).

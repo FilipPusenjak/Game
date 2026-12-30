@@ -7,6 +7,7 @@ import {
 import { money, Tag } from '../parts';
 import { Skyline } from '../Skyline';
 import type { Play } from '../useGame';
+import { HoldBox, OnTheirOwn } from './Hold';
 
 export function WorldScreen({ play, world, onLoad }: { play: Play; world: World; onLoad: () => void }) {
   const s = play.game;
@@ -44,12 +45,14 @@ export function WorldScreen({ play, world, onLoad }: { play: Play; world: World;
           {colony.people} {colony.people === 1 ? 'person lives' : 'people live'} here
           {plan.jobs > 0 && `, and ${plan.jobs} ${plan.jobs === 1 ? 'has a job' : 'have jobs'} running machines`}.
         </p>
-        {windowOpen(world, s.month) && (
+        {windowOpen(world, s.month) && !s.hold && !flying.some(f => f.launched === s.month) && (
           <button type="button" onClick={onLoad}>
             The window is open: load the ships
           </button>
         )}
       </section>
+
+      {s.hold?.world === world.id ? <OnTheirOwn game={s} world={world} /> : <HoldBox play={play} world={world} />}
 
       <section className="goods" aria-label={`What ${world.name} needs`}>
         <div className="goods-head">

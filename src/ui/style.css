@@ -128,8 +128,8 @@ nav button.on { background: var(--mars); color: light-dark(#fff, #2a120a); }
 .vital { padding: 18px 0; border-top: 2px solid var(--line); }
 .vital h3 { margin-bottom: 4px; }
 .vital p { margin: 6px 0 0; font-size: 15px; }
-.vital .percent { font-size: 36px; font-weight: 800; line-height: 1; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
-.vital .percent small { font-weight: 400; }
+p.percent, .vital p.percent { font-size: 36px; font-weight: 800; line-height: 1; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.percent small { font-weight: 400; }
 .waiting .vital { grid-template-columns: 190px minmax(0, 1fr); padding: 10px 0; }
 .waiting .vital p { margin: 0; color: var(--soft); }
 .source, .lasts, .weight { display: flex; height: 26px; border-radius: 4px; background: var(--line); overflow: hidden; }
@@ -172,3 +172,12 @@ caption { text-align: left; color: var(--soft); font-size: 15px; padding-bottom:
 .busy { background: var(--panel); border-radius: 8px; padding: 14px 16px; }
 .mistakes { display: block; }
 .mistakes li { margin-bottom: 10px; }
+
+.hold { background: var(--panel); border: 3px solid var(--mars); border-radius: 8px; padding: 20px; }
+.hold .weight { max-width: 420px; }
+.sure { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.months { list-style: none; display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; margin: 14px 0; padding: 0; }
+.months li { height: 38px; border-radius: 4px; background: var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.months .done { background: var(--mars); color: light-dark(#fff, #2a120a); }
+.months .now { outline: 3px solid var(--ink); }
+@media (max-width: 860px) { .months li { font-size: 0; height: 26px; } }

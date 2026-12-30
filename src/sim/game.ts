@@ -14,6 +14,7 @@ export function newGame(data: GameData, luck: string): GameState {
     satellitesEver: 0,
     flights: [],
     colonies: Object.fromEntries(data.worlds.map(w => [w.id, newColony(data)])),
+    hold: null,
     tech: { done: [], current: null },
     money: [],
     lastMoney: [],
@@ -35,6 +36,7 @@ export function copyGame(s: GameState): GameState {
     satellites: s.satellites.map(b => ({ ...b })),
     flights: s.flights.slice(), // a flight never changes once it has left
     colonies: Object.fromEntries(Object.entries(s.colonies).map(([id, c]) => [id, copyColony(c)])),
+    hold: s.hold && { ...s.hold },
     tech: { done: s.tech.done.slice(), current: s.tech.current && { ...s.tech.current } },
     money: s.money.map(l => ({ ...l })),
     history: s.history.slice(),

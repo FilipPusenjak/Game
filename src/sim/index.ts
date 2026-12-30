@@ -4,9 +4,9 @@ export { gameData, worldOf, cargoOf, goodOf, techOf } from './data';
 export { rulesFor, withEffects } from './rules';
 export { met, stillNeeds } from './conditions';
 export { checkData } from './checkData';
-export { newGame } from './game';
-export { apply, whyNot, breakCost } from './actions';
-export { advance, skip, monthsOfCash } from './month';
+export { copyGame, newGame } from './game';
+export { apply, tryTo, whyNot, breakCost } from './actions';
+export { advance, finishMonth, skip, monthsOfCash } from './month';
 export { replay } from './replay';
 export { offersThisMonth, freePads, padIsBuilt, satelliteIncome, companyCost, usualMonthlyNet, contractKind, type Offer } from './company';
 export * from './calendar';
@@ -14,3 +14,4 @@ export { planMonth, percentFromEarth, colonyMoney, type Flow, type Plan } from '
 export { cargoFor, dealToShips, flightPrice, loadPrice, loadTonnes, mostShips, nextPossibleLanding, peopleIn, shipsNeeded } from './flights';
 export { lookAhead, FAR, type Outlook } from './outlook';
 export { packEssentials, outlookAfter, checkLosses, type LossCheck } from './pack';
+export { rehearseHold, type Rehearsal } from './hold';

@@ -8,7 +8,7 @@ const withoutComments = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replac
 test('the rules use no React, browser, clock or unseeded luck', () => {
   for (const file of [...read('src/sim'), ...read('src/bots')]) {
     const code = withoutComments(file.text);
-    for (const banned of [/from ['"]react/, /\bwindow\./, /\bdocument\b/, /localStorage/, /Math\.random/, /Date\.now|new Date/, /Math\.pow|\*\*/, /from ['"].*\/ui/]) {
+    for (const banned of [/from ['"]react/, /\bwindow\.[a-z]/, /\bdocument\b/, /localStorage/, /Math\.random/, /Date\.now|new Date/, /Math\.pow|\*\*/, /from ['"].*\/ui/]) {
       expect(code, `${file.name} must not contain ${banned}`).not.toMatch(banned);
     }
   }

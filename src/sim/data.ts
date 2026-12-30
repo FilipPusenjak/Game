@@ -12,6 +12,9 @@ export const gameData = { settings, contracts, worlds, goods, cargo, technology 
 const byId = new WeakMap<object, Map<string, unknown>>();
 
 function find<T extends { id: string }>(list: T[], id: string, what: string): T {
+  if (list.length < 12) {
+    for (const x of list) if (x.id === id) return x; // quicker than a lookup for short lists
+  }
   let known = byId.get(list) as Map<string, T> | undefined;
   if (!known) byId.set(list, (known = new Map(list.map(x => [x.id, x]))));
   const item = known.get(id);

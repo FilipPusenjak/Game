@@ -24,7 +24,7 @@ export function packEssentials(data: GameData, s: GameState, world: World, wante
     if (c.people === 0) return { month: null, people: 0, full: false };
     const store = c.stores[good];
     const full = store.earth + store.local >= (world.stores[good] ?? 0) - 0.5 && good in world.stores;
-    return { month: lookAhead(data, world, c, landing, { months: smallColonyCoverMonths, upTime: CAREFUL, freePower }).runsOut[good], people: c.people, full };
+    return { month: lookAhead(data, world, c, landing, { months: smallColonyCoverMonths, upTime: CAREFUL, freePower, until: good }).runsOut[good], people: c.people, full };
   };
 
   // Life support first, then the power to run it all, then parts for everything.
