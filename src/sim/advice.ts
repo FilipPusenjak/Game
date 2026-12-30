@@ -26,8 +26,11 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   const add = (id: string, urgent: boolean, where: Need['where'], text: string) => list.push({ id, urgent, where, text });
 
   for (const world of data.worlds) {
-    if (world.windows.everyMonths === 1) continue;
     const c = s.colonies[world.id];
+    if (world.windows.everyMonths === 1) {
+      if (c.people > 0 && c.shortNow.length > 0) add('short', false, 'world', `${goodOf(data, c.shortNow[0]).name} on ${world.name} is running short, so some machines stand still.`);
+      continue;
+    }
     const flying = s.flights.filter(f => f.world === world.id);
     const holding = s.hold?.world === world.id;
     const open = windowOpen(world, s.month);

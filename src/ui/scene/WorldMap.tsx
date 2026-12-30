@@ -1,6 +1,6 @@
 // The map of a world: its ground, the buildings on it, and the squares you can choose.
-import { useMemo, useState } from 'react';
-import { gameData as data, cargoOf, eventOf, spotWorth, whyNotPlace, type GameState, type Idle, type World } from '../../sim';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { gameData as data, cargoOf, eventOf, portOf, spotWorth, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
 import { Alive, Flame, GroundCloud, useStill, Walker, walks, type Step } from './moving';
@@ -17,6 +17,7 @@ const LOOK: Record<string, Record<string, Ground>> = {
   moon: {
     openGround: { tops: ['#c9c6cf', '#c4c1ca', '#cfccd5'], sides: ['#8f8b99', '#7b7786'], high: 0 },
     highGround: { tops: ['#e3e0e6', '#dedbe2', '#e7e5ea'], sides: ['#a39fad', '#8d8998'], high: 34 },
+    metalGround: { tops: ['#a59a9c', '#9f9496', '#aba0a2'], sides: ['#776d72', '#665d63'], high: 6 },
     iceField: { tops: ['#bfe3ee', '#b6dfeb', '#c8e8f1'], sides: ['#7fb2c6', '#6a9db2'], high: -6 },
   },
 };
@@ -39,6 +40,22 @@ export interface MapProps {
   placing: { machine: string; cargo: string } | null;
   chosen: number | null;
   onChoose: (spot: number) => void;
+}
+
+/** The ships that left this world in the month that just ended. */
+function useLifting(s: GameState, world: string): Ship[] {
+  const before = useRef(s);
+  const [list, setList] = useState<Ship[]>([]);
+  useEffect(() => {
+    const old = before.current;
+    before.current = s;
+    if (s.flights === old.flights) return;
+    const fresh = s.flights.filter(f => !old.flights.some(o => o.id === f.id)).flatMap(f => f.ships.filter(x => x.from === world));
+    if (fresh.length === 0) return;
+    setList(fresh);
+    setTimeout(() => setList([]), 3400);
+  }, [s, world]);
+  return list;
 }
 
 const HEAD = 92;
@@ -66,6 +83,12 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const height = ((wide + deep) * TILE.h) / 2;
   const middle = ((wide - deep) * TILE.w) / 4;
   const storm = game.events.some(e => eventOf(data, e.id).world === world.id && !eventOf(data, e.id).hits);
+  const lifting = useLifting(game, world.id);
+  // A yard with enough metal and fuel shows the ship it could send.
+  const port = portOf(data, game, world.id);
+  const ready = port ? Math.min(...Object.entries(port.uses).map(([id, n]) => Math.floor(c.materials[id] / n))) : 0;
+  const yards = c.machines.filter(m => m.spot !== null && cargoOf(data, m.cargo).port).map(m => m.id);
+  const shown = game.designs[Math.min(1, game.designs.length - 1)];
   const ghostAt = placing ? (over !== null && worth?.[over] !== null ? over : chosen) : null;
 
   return (
@@ -134,6 +157,13 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             {value !== null && value !== undefined && <polygon points={face} className={`spot ${value > 0.05 ? 'good' : value < -0.05 ? 'poor' : 'fine'}`} />}
             {chosen === i && <polygon points={face} className="chosen" />}
             {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}</g>}
+            {m && yards.includes(m.id) && m.id !== placing?.machine && (
+              <g transform={`translate(${a + 4} ${b + 2}) scale(0.42)`} className="nohit">
+                {lifting[yards.indexOf(m.id)] && !still ? (
+                  <><GroundCloud fill="#e3e0e6" /><g className="lift"><Flame /><Rocket parts={lifting[yards.indexOf(m.id)].build} paint={lifting[yards.indexOf(m.id)].paint} /></g></>
+                ) : yards.indexOf(m.id) < ready ? <Rocket parts={shown.build} paint={shown.paint} /> : null}
+              </g>
+            )}
             {ghostAt === i && placing && <g opacity={0.8}><Building kind={placing.cargo} x={x} y={y} z={z} /></g>}
             {why && why !== 'spare' && (
               <g transform={`translate(${a + 26} ${b - 40})`}>

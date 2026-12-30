@@ -51,6 +51,8 @@ export function lookAhead(now: GameData, world: World, from: Colony, month: numb
     const plan = planMonth(data, c, m, upTime, freePower);
     for (const good of data.goods) {
       const flow = plan.flows[good.id];
+      // Whatever a supply line brings never runs out.
+      if (world.supplyLine?.priceMillions[good.id] !== undefined) continue;
       if (flow.missing > 0 && runsOut[good.id] === null) runsOut[good.id] = m;
       if (good.whenShort.rule !== 'machinesStop') useStores(world, c, good, flow);
     }

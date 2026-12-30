@@ -14,9 +14,15 @@
         "heatShield",
         "legs"
       ],
-      "firstShipAlwaysLands": true
+      "firstShipAlwaysLands": true,
+      "carriesTimes": 0.82
     },
-    "firstShip": { "settler": 7, "habitat": 1, "airMaker": 1, "reactor": 1 },
+    "firstShip": {
+      "settler": 4,
+      "habitat": 1,
+      "airMaker": 1,
+      "reactor": 1
+    },
     "map": {
       "wide": 9,
       "deep": 7
@@ -49,7 +55,7 @@
   {
     "id": "moon",
     "name": "the Moon",
-    "note": "Three days away, and open every month. Nobody lives there for long, so nobody can die there.",
+    "note": "Three days away, and open every month. A small crew can turn it into the best road to Mars.",
     "colour": "#b9b6c2",
     "travelMonths": 1,
     "windows": {
@@ -60,24 +66,30 @@
       "mustHave": [
         "legs"
       ],
-      "firstShipAlwaysLands": true
+      "firstShipAlwaysLands": true,
+      "carriesTimes": 1
     },
     "map": {
-      "wide": 5,
-      "deep": 4,
+      "wide": 6,
+      "deep": 5,
       "ground": {
         "highGround": {
           "patches": 1,
-          "tilesLow": 2,
-          "tilesHigh": 3
+          "tilesLow": 3,
+          "tilesHigh": 4
         },
         "iceField": {
+          "patches": 1,
+          "tilesLow": 3,
+          "tilesHigh": 4
+        },
+        "metalGround": {
           "patches": 1,
           "tilesLow": 2,
           "tilesHigh": 3
         },
         "boulders": {
-          "patches": 2,
+          "patches": 3,
           "tilesLow": 1,
           "tilesHigh": 1
         },
@@ -88,20 +100,62 @@
         }
       }
     },
-    "peopleLiveHere": false,
-    "stores": {},
+    "peopleLiveHere": true,
+    "stores": {
+      "air": 120,
+      "food": 120,
+      "parts": 20
+    },
     "eachPersonBrings": {},
     "localEffects": [],
     "independence": null,
     "incomeName": "Moon hotels",
     "upkeepMillions": {
-      "fixed": 0,
-      "perPerson": 0
+      "fixed": 0.5,
+      "perPerson": 0.05
     },
     "earnsMillions": {
       "perPerson": 0,
       "firstPeople": 0
     },
-    "spendingIs": "investment"
+    "spendingIs": "investment",
+    "firstShip": {
+      "settler": 7,
+      "habitat": 1,
+      "solarField": 1,
+      "fuelWorks": 1
+    },
+    "supplyLine": {
+      "priceMillions": {
+        "air": 0.12,
+        "food": 0.1,
+        "parts": 2
+      },
+      "monthsKept": 3,
+      "keeps": {
+        "parts": 3
+      }
+    },
+    "road": {
+      "title": "What a ship from here needs",
+      "steps": [
+        {
+          "cargo": "fuelWorks",
+          "words": "A fuel works, best on ice"
+        },
+        {
+          "cargo": "moonMine",
+          "words": "A mine, best on metal ground"
+        },
+        {
+          "cargo": "rocketYard",
+          "words": "A rocket yard"
+        },
+        {
+          "cargo": "moonFactory",
+          "words": "Later, a factory for building kits"
+        }
+      ]
+    }
   }
 ]

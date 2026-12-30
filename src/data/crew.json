@@ -50,6 +50,27 @@
       ]
     },
     {
+      "id": "foreman",
+      "on": "moon",
+      "name": "Moon boss",
+      "skill": "digging",
+      "note": "Mines, fuel works and factories on the Moon make 25% more.",
+      "effects": [
+        {
+          "change": "moonMine.digs.metal",
+          "times": 1.25
+        },
+        {
+          "change": "fuelWorks.digs.fuel",
+          "times": 1.25
+        },
+        {
+          "change": "moonFactory.digs.kits",
+          "times": 1.25
+        }
+      ]
+    },
+    {
       "id": "commander",
       "on": "mars",
       "name": "Commander",

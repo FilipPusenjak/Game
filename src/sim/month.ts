@@ -3,6 +3,7 @@ import { monthName, nextWindow, windowOpen } from './calendar';
 import { runCompany, startOfMonth, usualMonthlyNet } from './company';
 import { payForColony, runColony } from './colony';
 import { answerForThem, drawCard } from './choices';
+import { settlers } from './conditions';
 import { crewMonth } from './crew';
 import { worldOf } from './data';
 import { landFlights } from './flights';
@@ -40,7 +41,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   if (!s.outcome) checkBankruptcy(data, s);
 
   const net = cents(s.money.reduce((sum, l) => sum + l.amount, 0));
-  s.history.push({ month: s.month, cash: s.cash, net, people: Object.values(s.colonies).reduce((n, c) => n + c.people, 0) });
+  s.history.push({ month: s.month, cash: s.cash, net, people: settlers(data, s) });
   s.lastMoney = s.money;
   s.money = [];
   if (s.outcome) return;

@@ -8,6 +8,7 @@ export function checkData(data: GameData): string[] {
   const lists: [string, { id: string; name: string }[]][] = [
     ['worlds.json', data.worlds],
     ['goods.json', data.goods],
+    ['materials.json', data.materials],
     ['cargo.json', data.cargo],
     ['technology.json', data.technology],
     ['missions.json', data.missions],
@@ -118,6 +119,7 @@ export function checkData(data: GameData): string[] {
     }
     if (!['people', 'supplies', 'machine'].includes(c.type)) say('cargo.json', c.id, '"type" must be "people", "supplies" or "machine".');
     for (const good of Object.keys({ ...c.brings, ...c.makes })) mustExist('cargo.json', c.id, good, data.goods, 'good');
+    for (const x of Object.keys({ ...c.digs, ...c.usesUp, ...c.port?.uses, ...(c.port ? { [c.port.madeOf]: 1 } : {}) })) mustExist('cargo.json', c.id, x, data.materials, 'material');
     if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
   }
   for (const w of data.worlds) {
@@ -125,8 +127,9 @@ export function checkData(data: GameData): string[] {
     number('worlds.json', w.id, w.windows ?? {}, 'everyMonths', 1);
     for (const k of ['wide', 'deep']) number('worlds.json', w.id, w.map ?? {}, k, 3);
     for (const k of Object.keys(w.map.ground ?? {})) mustExist('worlds.json', w.id, k, data.terrain, 'kind of ground');
+    for (const x of w.road?.steps ?? []) mustExist('worlds.json', w.id, x.cargo, data.cargo, 'cargo');
     for (const x of w.ship.mustHave) if (!data.rocketParts.some(p => p.can.includes(x))) say('worlds.json', w.id, `no rocket part has "${x}" in its "can" list.`);
-    for (const good of Object.keys({ ...w.stores, ...w.eachPersonBrings })) mustExist('worlds.json', w.id, good, data.goods, 'good');
+    for (const good of Object.keys({ ...w.stores, ...w.eachPersonBrings, ...w.supplyLine?.priceMillions, ...w.supplyLine?.keeps })) mustExist('worlds.json', w.id, good, data.goods, 'good');
     effects('worlds.json', w.id, w.localEffects);
     if (!['cost', 'investment'].includes(w.spendingIs)) say('worlds.json', w.id, '"spendingIs" must be "cost" or "investment".');
   }

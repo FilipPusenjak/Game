@@ -133,6 +133,14 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
       return <circle cx={a} cy={b - 41} r={2.6} fill="#ff6a4d" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     case 'greenhouse':
       return <ellipse cx={a} cy={b - 18} rx={30} ry={13} fill="#f7ffd9" className="glow" style={{ animationDelay: `${-seed * 0.7}s` }} />;
+    case 'moonMine':
+      return <><circle cx={a - 20} cy={b - 50} r={3} fill="#e4572e" className="blink" /><g className="drill"><path d={`M${a - 25} ${b - 14}h10l-5 16z`} fill="#6b6478" /></g></>;
+    case 'moonFactory':
+      return <Puffs a={a + 22} b={b - 36} fill="#eaf6f8" />;
+    case 'fuelWorks':
+      return <Puffs a={a} b={b - 34} fill="#f1edf6" />;
+    case 'moonHotel':
+      return <circle cx={a} cy={b - 60} r={3} fill="#ffd36b" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     case 'solarField':
       return <path d={`M${a - 14} ${b - 6}l22 -11`} stroke="#fff" strokeWidth={4} strokeLinecap="round" className="glint" style={{ animationDelay: `${-seed * 0.8}s` }} />;
     default:

@@ -193,7 +193,53 @@ const testYard: Draw = (x, y, z) => {
   );
 };
 
-const DRAWINGS: Record<string, Draw> = { fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
+const moonMine: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  return (
+    <>
+      <Shadow p={[a, b]} r={38} />
+      <ellipse cx={a - 20} cy={b + 6} rx={17} ry={8} fill="#5b5470" />
+      <path d={`M${a + 6} ${b + 14}l14 -16 12 5 8 9 -14 9z`} fill="#c58a26" />
+      <path d={`M${a + 20} ${b - 2}l12 5 -8 8 -11 -4z`} fill="#f0b94a" />
+      <path d={`M${a - 34} ${b + 8}l14 -58 14 58M${a - 30} ${b - 8}h20M${a - 26} ${b - 26}h12`} fill="none" stroke="#e4572e" strokeWidth={4.5} strokeLinejoin="round" />
+      <path d={`M${a - 20} ${b - 48}v52`} stroke="#3a2230" strokeWidth={2.5} />
+      <Box x={x + 0.52} y={y + 0.14} w={0.34} d={0.3} z={z} h={22} c={['#fffaf4', '#cbc4d2', '#aea6b8']} />
+      <circle cx={a - 20} cy={b - 50} r={7} fill="#ffb52e" stroke="#3a2230" strokeWidth={2.5} />
+    </>
+  );
+};
+
+const moonFactory: Draw = (x, y, z) => {
+  const saw = (q: number) => (
+    <g key={q}>
+      <polygon points={points([at(x + q, y + 0.84, z + 24), at(x + q + 0.25, y + 0.84, z + 24), at(x + q, y + 0.84, z + 40)])} fill="#17707f" />
+      <polygon points={points([at(x + q, y + 0.84, z + 40), at(x + q + 0.25, y + 0.84, z + 24), at(x + q + 0.25, y + 0.16, z + 24), at(x + q, y + 0.16, z + 40)])} fill="#cdeef2" />
+    </g>
+  );
+  return (
+    <>
+      <Shadow p={at(x + 0.5, y + 0.5, z)} r={44} />
+      <Box x={x + 0.12} y={y + 0.16} w={0.75} d={0.68} z={z} h={24} c={['#8fd0d9', '#1f8a9c', '#17707f']} />
+      {[0.12, 0.37, 0.62].map(saw)}
+      <polygon points={points([at(x + 0.3, y + 0.84, z), at(x + 0.58, y + 0.84, z), at(x + 0.58, y + 0.84, z + 16), at(x + 0.3, y + 0.84, z + 16)])} fill="#ffd36b" />
+    </>
+  );
+};
+
+const rocketYard: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  const plate = [at(x + 0.06, y + 0.06, z), at(x + 0.94, y + 0.06, z), at(x + 0.94, y + 0.94, z), at(x + 0.06, y + 0.94, z)];
+  return (
+    <>
+      <polygon points={points(plate)} fill="#8a8498" />
+      <ellipse cx={a} cy={b} rx={32} ry={16} fill="#f4e6da" />
+      <ellipse cx={a} cy={b} rx={24} ry={11} fill="none" stroke="#e4572e" strokeWidth={3.5} />
+      <path d={`M${a - 34} ${b - 2}v-86M${a - 24} ${b + 3}v-86M${a - 34} ${b - 18}l10 5M${a - 34} ${b - 38}l10 5M${a - 34} ${b - 58}l10 5M${a - 34} ${b - 78}l10 5M${a - 34} ${b - 88}l46 -8M${a - 24} ${b - 83}l36 -13M${a + 12} ${b - 96}v14`} fill="none" stroke="#e4572e" strokeWidth={3.5} strokeLinejoin="round" />
+    </>
+  );
+};
+
+const DRAWINGS: Record<string, Draw> = { moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
 
 export const Building = ({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) => <>{(DRAWINGS[kind] ?? plain)(x, y, z)}</>;
 

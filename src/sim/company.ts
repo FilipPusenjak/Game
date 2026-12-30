@@ -1,6 +1,6 @@
 // The Earth side of the game month by month: launch pads, bills and what the company can expect to earn.
 import { isJanuary, januariesSoFar } from './calendar';
-import { colonyMoney } from './colony';
+import { colonyMoney, supplyBill } from './colony';
 import { finishMission, officeSigns, refreshOffers } from './missions';
 import { payoutOn } from './investors';
 import { cents, moveMoney } from './money';
@@ -20,7 +20,7 @@ function steadyNet(data: GameData, s: GameState): number {
   let net = satelliteIncome(data, s) - companyCost(data, s);
   for (const world of data.worlds) {
     const { cost, income } = colonyMoney(data, world, s.colonies[world.id], s.month);
-    net += income - cost;
+    net += income - cost - supplyBill(rulesFor(data, s, world.id), world, s.colonies[world.id], s.month);
   }
   return net;
 }

@@ -12,7 +12,7 @@ The game is at https://missed-window.vercel.app. Every change pushed to GitHub i
 4. **Go on.** Time runs until there is something to decide.
 5. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
 6. **Map.** Unpack the crates and choose the squares. Ice, metal ground, high ground and neighbours all matter.
-7. **The Moon.** Fuel works, hotels, a telescope or a test yard help from there, in any month.
+7. **The Moon.** Send a small crew in any month. A mine, a fuel works and a rocket yard can build ships there. A ship from the Moon carries 2.5 times as much to Mars and needs no launch pad.
 8. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
 
 Do not leave Mars empty for long. Customers pay less every year after the fourth, unless people live on Mars. From the fourth January, investors take the cash you do not use.

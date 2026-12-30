@@ -1,7 +1,7 @@
 // Work for customers. Each job says what it asks of a rocket, and the player
 // chooses which job to take and which rocket flies it.
 import { isJanuary, januariesSoFar, nextWindow, windowOpen } from './calendar';
-import { met } from './conditions';
+import { met, settlers } from './conditions';
 import { missionOf } from './data';
 import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
@@ -19,7 +19,7 @@ export const monthsFor = (data: GameData, s: GameState, kind: Mission) => Math.m
  * learn to fly, but a company with people on another world is famous, and wins some of that back. */
 export function payPercent(data: GameData, s: GameState, month = s.month): number {
   const { fullPayYears, payFallsEachJanuaryPercent, lowestPayPercent, fameForEachPersonPercent } = data.settings.missions;
-  const people = Object.values(s.colonies).reduce((n, c) => n + c.people, 0);
+  const people = settlers(data, s);
   const fallen = Math.max(lowestPayPercent, 100 - payFallsEachJanuaryPercent * Math.max(0, januariesSoFar(data, month) - fullPayYears));
   return Math.min(100, Math.round(fallen + people * fameForEachPersonPercent));
 }

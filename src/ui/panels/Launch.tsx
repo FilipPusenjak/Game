@@ -1,8 +1,10 @@
 // Loading rockets for the open window. Food and spare parts pack themselves.
 import { useMemo } from 'react';
 import {
-  bedsFor, cargoFor, crewAt, flawOf, cargoOf, gameData as data, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, planPrice, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
-  type Cover, type GameData, type Load, type ShipPlan, type World,
+  billFor, portOf, shipStats, withYards, yardsOn,
+  bedsFor, cargoFor, crewAt, flawOf, cargoOf, gameData as data, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
+  howMany,
+  type Cargo, type Cover, type GameData, type GameState, type Load, type RocketStats, type ShipPlan, type World,
 } from '../../sim';
 import { BuildingIcon } from '../scene/Building';
 import { Face } from '../scene/Face';
@@ -10,13 +12,15 @@ import { talents } from './Crew';
 import { RocketPicture } from '../scene/Rocket';
 import { money, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
+import { whatItNeeds } from '../words';
 
 export interface Draft {
   month: number;
+  world: string;
   cover: Cover;
   ships: ShipPlan[];
 }
-export const freshDraft = (month: number): Draft => ({ month, cover: 'afterNext', ships: [{ design: 1, load: {} }] });
+export const freshDraft = (month: number, world: string): Draft => ({ month, world, cover: 'afterNext', ships: [{ design: 1, load: {} }] });
 
 export function Launch({ play, world, draft, setDraft, close }: { play: Play; world: World; draft: Draft; setDraft: (d: Draft) => void; close: () => void }) {
   const s = play.game;
@@ -31,47 +35,54 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
   const { beds, people } = bedsFor(rules, s, world, packed.ships);
   const action = { do: 'launch' as const, world: world.id, ships: packed.ships };
   const problem = whyNot(data, s, action);
-  const price = planPrice(rules, s, packed.ships);
+  const bill = billFor(rules, s, packed.ships);
+  const price = bill.rockets + bill.cargo + bill.freight;
+  const near = !!world.supplyLine;
+  /** where one more ship could still leave from: Earth, or a yard */
+  const builders = withYards(data, s).filter(w => w.id !== world.id).map(w => ({ world: w, free: yardsOn(data, s, w.id).length - draft.ships.filter(x => x.from === w.id).length }));
+  const freeYard = builders.find(b => b.free > 0);
+  const freePad = draft.ships.filter(x => !x.from).length < pads;
   const missing = Object.keys(packed.wanted).filter(id => (packed.packed[id] ?? 0) < packed.wanted[id]);
   const change = (i: number, ship: ShipPlan) => setDraft({ ...draft, ships: draft.ships.map((x, k) => (k === i ? ship : x)) });
   const alive = s.colonies[world.id].people + peopleOnBoard(rules, packed.ships) > 0;
 
   return (
-    <Panel wide title={`Load for ${world.name}`} note={`The window closes at the end of this month. The next ships could land in ${monthName(data, help)}. Food and spare parts pack themselves.`} onClose={close}>
+    <Panel wide title={`Load for ${world.name}`} note={near ? `Ships can leave in any month, and take ${world.travelMonths === 1 ? 'a month' : `${world.travelMonths} months`}. Air, food and spare parts follow by themselves, for a price.` : `The window closes at the end of this month. The next ships could land in ${monthName(data, help)}. Food and spare parts pack themselves.`} onClose={close}>
       <div className="loading">
       <div className="ships">
         {draft.ships.map((ship, i) => (
           <ShipCard key={i} play={play} rules={rules} world={world} ship={ship} full={packed.ships[i]} taken={draft.ships.flatMap((x, k) => (k === i ? [] : x.crew ?? []))} change={x => change(i, x)} remove={draft.ships.length > 1 ? () => setDraft({ ...draft, ships: draft.ships.filter((_, k) => k !== i) }) : undefined} />
         ))}
-        <button type="button" className="addship" disabled={draft.ships.length >= pads} onClick={() => setDraft({ ...draft, ships: [...draft.ships, { design: s.designs[Math.min(1, s.designs.length - 1)].id, load: {} }] })}>
+        <button type="button" className="addship" disabled={!freePad && !freeYard} onClick={() => setDraft({ ...draft, ships: [...draft.ships, { design: s.designs[Math.min(1, s.designs.length - 1)].id, load: {}, ...(freePad ? {} : { from: freeYard!.world.id }) }] })}>
           <b>+</b> Another ship
-          <small>{pads} free {pads === 1 ? 'pad' : 'pads'}</small>
+          <small>{pads} free {pads === 1 ? 'pad' : 'pads'} on Earth{builders.map(b => `, ${b.free + draft.ships.filter(x => x.from === b.world.id).length} ${b.free + draft.ships.filter(x => x.from === b.world.id).length === 1 ? 'yard' : 'yards'} on ${b.world.name}`).join('')}</small>
         </button>
       </div>
 
       <div className="beside">
-      <fieldset className="cover">
+      {!near && <fieldset className="cover">
         <legend>How much food and spare parts?</legend>
         {([['next', 'Enough until the next ship'], ['afterNext', 'Enough even if the next ship is lost']] as [Cover, string][]).map(([id, words]) => (
           <label key={id}>
             <input type="radio" name="cover" checked={draft.cover === id} onChange={() => setDraft({ ...draft, cover: id })} /> {words}
           </label>
         ))}
-      </fieldset>
+      </fieldset>}
 
       {!alive && world.firstShip && (
         <section className="check">
           <h3>A good first ship</h3>
           <ul>{Object.entries(world.firstShip).map(([id, n]) => <li key={id}>{n} {(n === 1 ? cargoOf(data, id).name : cargoOf(data, id).plural).toLowerCase()}</li>)}</ul>
-          <p className="note">The rest of the space fills with food and spare parts.</p>
+          <p className="note">{near ? 'Enough to live there and start making fuel. A mine and a rocket yard can follow.' : 'The rest of the space fills with food and spare parts.'}</p>
           <button type="button" className="btn quiet" onClick={() => setDraft({ ...draft, ships: [{ design: draft.ships[0]?.design ?? 1, load: { ...world.firstShip } }] })}>Load this</button>
         </section>
       )}
+      {near && alive && world.road && <Road s={s} world={world} rules={rules} />}
       {alive && filled && (
         <section className="check">
           <h3>If everything lands safely</h3>
           <ul>
-            {rules.goods.map(g => {
+            {rules.goods.filter(g => world.supplyLine?.priceMillions[g.id] === undefined).map(g => {
               const out = look.runsOut[g.id];
               const before = now.runsOut[g.id];
               const early = out !== null && out < help;
@@ -90,14 +101,48 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
           {loss && <p className="note">If {designOf(s, packed.ships[loss.ship].design)!.name} (ship {loss.ship + 1}) were lost, {rules.goods.find(g => g.id === loss.good)!.name.toLowerCase()} would run short in {monthName(data, loss.month)}.</p>}
         </section>
       )}
+      <WhatIsWhat items={cargoFor(rules, s, world)} />
       </div>
       </div>
 
       <footer>
-        <button type="button" className="btn" disabled={!!problem} onClick={() => { play.act(action); close(); }}>Launch for {money(price)}</button>
+        <button type="button" className="btn" disabled={!!problem} onClick={() => { play.act(action); setDraft(freshDraft(0, world.id)); close(); }}>Launch for {money(price)}</button>
         {problem && <small>{problem}</small>}
       </footer>
     </Panel>
+  );
+}
+
+/** What still has to be built before ships can leave from here, and whether there are enough hands. */
+function Road({ s, world, rules }: { s: GameState; world: World; rules: GameData }) {
+  const c = s.colonies[world.id];
+  const jobs = c.machines.reduce((n, m) => n + (cargoOf(rules, m.cargo).workers ?? 0), 0);
+  const steps = world.road!.steps.map(x => ({ ...x, done: howMany(s, world, x.cargo) > 0 }));
+  return (
+    <section className="check">
+      <h3>{world.road!.title}</h3>
+      <ul className="ticks">
+        {steps.map(x => <li key={x.cargo} className={x.done ? 'done' : ''}>{x.words}</li>)}
+        <li className={jobs <= c.people ? 'done' : ''}>Enough hands: the buildings here want {jobs} workers, and {c.people} people live here</li>
+      </ul>
+    </section>
+  );
+}
+
+/** A short word about every building, because the list of cargo has no room for it. */
+function WhatIsWhat({ items }: { items: Cargo[] }) {
+  return (
+    <details className="what">
+      <summary>What does each building do?</summary>
+      <ul>
+        {items.filter(c => c.type === 'machine').map(c => (
+          <li key={c.id}>
+            <BuildingIcon kind={c.id} size={44} />
+            <span><b>{c.name}</b> {c.note} {whatItNeeds(c)}{whatItNeeds(c) && '.'} {(c.spots ?? []).filter(r => !r.bad).map(r => `${r.words}.`).join(' ')}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -106,7 +151,11 @@ const peopleOnBoard = (rules: GameData, ships: ShipPlan[]) => ships.reduce((n, x
 function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { play: Play; rules: GameData; world: World; ship: ShipPlan; full: ShipPlan; taken: number[]; change: (s: ShipPlan) => void; remove?: () => void }) {
   const s = play.game;
   const design = designOf(s, ship.design) ?? s.designs[0];
-  const stats = rocketStats(rules, s, design.build);
+  const stats = shipStats(rules, s, world, { design: design.id, from: ship.from });
+  const port = ship.from ? portOf(data, s, ship.from) : undefined;
+  const builders = withYards(data, s).filter(w => w.id !== world.id);
+  const kits = port ? billFor(rules, s, [full]).fromKits[0] : {};
+  const nameOf = (id: string) => data.materials.find(m => m.id === id)!.name.toLowerCase();
   const own = loadTonnes(rules, ship.load);
   const total = loadTonnes(rules, full.load);
   const items = cargoFor(rules, s, world).filter(c => c.type !== 'supplies');
@@ -122,6 +171,7 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
     else if (aboard.length < seats(ship.load)) change({ ...ship, crew: [...aboard, id] });
     else change({ ...ship, crew: [...aboard, id], load: { ...ship.load, [items.find(c => c.type === 'people')!.id]: seats(ship.load) + 1 } });
   };
+  const refit = (id: number, from?: string) => change({ design: id, crew: [], load: onlyWhatFits(shipStats(rules, s, world, { design: id, from }), rules, ship.load), ...(from ? { from } : {}) });
   const why = Object.values(ship.load).some(n => n > 0) ? whyNotShip(rules, s, world, full) : null;
   const usable = s.designs.filter(d => world.ship.mustHave.every(x => rocketStats(rules, s, d.build).can.includes(x)));
   const supplies = Object.entries(full.load).filter(([id]) => cargoOf(rules, id).type === 'supplies');
@@ -132,16 +182,27 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
         <div>
           <label>
             <span className="sr">Rocket</span>
-            <select value={design.id} onChange={e => change({ design: Number(e.target.value), crew: [], load: onlyWhatFits(rules, s.designs.find(d => d.id === Number(e.target.value))!.build, ship.load, play) })}>
+            <select value={design.id} onChange={e => refit(Number(e.target.value), ship.from)}>
               {usable.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </label>
-          <p>{money(stats.price)}, carries {stats.carries} t</p>
+          <p>{port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{port ? '' : ` as far as ${world.name}`}</p>
           <p>{stats.seats > 0 ? `${stats.seats} seats` : 'No seats'}{stats.can.includes('big') ? ', takes big buildings' : ''}</p>
           <p>{stats.landRisk} in 100 are lost</p>
           {remove && <button type="button" className="link" onClick={remove}>Leave this ship out</button>}
         </div>
       </div>
+      {builders.length > 0 && (
+        <div className="origin" role="group" aria-label="Where it leaves from">
+          <button type="button" className={ship.from ? '' : 'on'} aria-pressed={!ship.from} onClick={() => ship.from && refit(design.id)}>From Earth</button>
+          {builders.map(w => <button key={w.id} type="button" className={ship.from === w.id ? 'on' : ''} aria-pressed={ship.from === w.id} onClick={() => ship.from !== w.id && refit(design.id, w.id)}>From {w.name}</button>)}
+        </div>
+      )}
+      {port && (
+        <p className="note">
+          Built from {Object.entries(port.uses).map(([id, n]) => `${n} t of ${nameOf(id)}`).join(' and ')}. Buildings come out of the {nameOf(port.madeOf)} while there are any ({Math.floor(s.colonies[ship.from!].materials[port.madeOf])} t). Everything else comes up from Earth for {money(port.freightMillions)} a tonne.
+        </p>
+      )}
       <div className="hold" role="img" aria-label={`${total} of ${stats.carries} tonnes used`}>
         <i className="own" style={{ width: `${Math.min(100, (100 * own) / stats.carries)}%` }} />
         <i className="sup" style={{ width: `${Math.min(100, (100 * (total - own)) / stats.carries)}%` }} />
@@ -157,7 +218,7 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
           return (
             <li key={c.id}>
               <span className="pic">{c.type === 'people' ? <Person /> : <BuildingIcon kind={c.id} size={34} />}</span>
-              <span title={c.note}><b>{c.plural}</b><small>{c.tonnes} t, {money(c.priceMillions)} each</small></span>
+              <span title={c.note}><b>{c.plural}</b><small>{c.tonnes} t, {kits[c.id] ? (kits[c.id] === n ? 'made from kits' : `${kits[c.id]} from kits`) : `${money(c.priceMillions)} each`}</small></span>
               <Stepper label={c.name} value={n} most={most} why="No room left" onChange={x => set(c.id, x)} />
             </li>
           );
@@ -183,8 +244,7 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
   );
 }
 
-function onlyWhatFits(rules: GameData, parts: Record<string, string>, load: Load, play: Play): Load {
-  const stats = rocketStats(rules, play.game, parts);
+function onlyWhatFits(stats: RocketStats, rules: GameData, load: Load): Load {
   const out: Load = {};
   let left = stats.carries;
   for (const [id, n] of Object.entries(load)) {

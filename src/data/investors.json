@@ -24,7 +24,8 @@
     "launchFailure": 5,
     "emptyWindow": 20,
     "brokenMission": 3,
-    "launchFailureWithPeople": 15
+    "launchFailureWithPeople": 15,
+    "smallCrewDied": 20
   },
   "milestones": [
     {
@@ -35,6 +36,17 @@
         {
           "people": 1,
           "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "moonCrew",
+      "name": "A crew lives on the Moon",
+      "points": 6,
+      "needs": [
+        {
+          "people": 4,
+          "on": "moon"
         }
       ]
     },

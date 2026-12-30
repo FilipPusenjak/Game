@@ -1,0 +1,20 @@
+[
+  {
+    "id": "metal",
+    "name": "Metal",
+    "note": "Dug up by mines. Yards build ships from it, and factories make kits.",
+    "most": 400
+  },
+  {
+    "id": "fuel",
+    "name": "Fuel",
+    "note": "Made from ice. Every ship that leaves from here fills up with it.",
+    "most": 400
+  },
+  {
+    "id": "kits",
+    "name": "Building kits",
+    "note": "Walls, tanks and panels for Mars, made in a factory out of metal.",
+    "most": 240
+  }
+]

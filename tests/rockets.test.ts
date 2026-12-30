@@ -7,7 +7,7 @@ const mars = worldOf(data, 'mars');
 const PELICAN = data.settings.rocket.firstDesigns[1].build;
 const at = (month: number, luck = 'a'): GameState => ({ ...newGame(data, luck), month, cash: 5000 });
 const pads = (s: GameState, n = 4): GameState => ({ ...s, pads: Array.from({ length: n }, (_, i) => ({ id: i + 1, readyMonth: 1, job: null })) });
-const FIRST: ShipPlan = { design: 1, load: { settler: 8, habitat: 1, airMaker: 1, reactor: 1, packedFood: 9, spareParts: 4 } };
+const FIRST: ShipPlan = { design: 1, load: { settler: 5, habitat: 1, airMaker: 1, reactor: 1, packedFood: 9, spareParts: 4 } };
 const send = (s: GameState, ships: ShipPlan[], d = data) => apply(d, s, { do: 'launch', world: 'mars', ships });
 
 describe('rockets', () => {
@@ -61,7 +61,7 @@ describe('loading for Mars', () => {
     expect(s.pads.filter(p => p.job).length).toBe(1);
     expect(before.cash - s.cash).toBeGreaterThan(60);
     s = go(calm, s, 7);
-    expect(s.colonies.mars.people).toBe(8);
+    expect(s.colonies.mars.people).toBe(5);
     expect(s.colonies.mars.machines.map(m => [m.cargo, m.spot])).toEqual([['habitat', null], ['airMaker', null], ['reactor', null]]);
   });
   test('the first ship always lands, and a later one can be lost with everyone on board', () => {
@@ -69,7 +69,7 @@ describe('loading for Mars', () => {
     allLost.settings.breakdowns.percentEachMonth = 0;
     let s = go(allLost, send(pads(at(10)), [FIRST], allLost), 7);
     placeAll(allLost, mars, s.colonies.mars);
-    expect(s.colonies.mars.people).toBe(8);
+    expect(s.colonies.mars.people).toBe(5);
     s = { ...pads(s), cash: 5000, month: 36 };
     s = go(allLost, send(s, [{ design: 1, load: { settler: 3, packedFood: 4 } }], allLost), 7);
     expect(s.colonies.mars.deaths).toBeGreaterThanOrEqual(3);

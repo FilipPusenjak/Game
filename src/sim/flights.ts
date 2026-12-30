@@ -8,6 +8,7 @@ import { rulesFor } from './rules';
 import { happens } from './luck';
 import { howMany } from './outposts';
 import { crates, bedsIn } from './map';
+import { billFor, shipStats, takeMaterials, whyNotBuild } from './ports';
 import { countFlight, designOf, rocketStats } from './rockets';
 import { cargoOf, goodOf, midSentence, worldOf } from './data';
 import { cents, spend } from './money';
@@ -21,8 +22,10 @@ export const loadPrice = (data: GameData, load: Load) => cents(sumOf(load, id =>
 export const peopleIn = (data: GameData, load: Load) => sumOf(load, id => (cargoOf(data, id).type === 'people' ? 1 : 0));
 export const bedsPacked = (data: GameData, load: Load) => sumOf(load, id => cargoOf(data, id).beds ?? 0);
 
-export const planPrice = (data: GameData, s: GameState, ships: ShipPlan[]) =>
-  cents(ships.reduce((t, ship) => t + rocketStats(data, s, designOf(s, ship.design)!.build).price + loadPrice(data, ship.load), 0));
+export const planPrice = (data: GameData, s: GameState, ships: ShipPlan[]): number => {
+  const { rockets, cargo, freight } = billFor(data, s, ships);
+  return cents(rockets + cargo + freight);
+};
 
 /** Everything that may be sent to a world now, in the order of the data file. */
 export function cargoFor(data: GameData, s: GameState, world: World): Cargo[] {
@@ -46,7 +49,7 @@ export function bedsFor(data: GameData, s: GameState, world: World, ships: { loa
 export function whyNotShip(data: GameData, s: GameState, world: World, plan: ShipPlan): string | null {
   const design = designOf(s, plan.design);
   if (!design) return 'That rocket design no longer exists.';
-  const stats = rocketStats(data, s, design.build);
+  const stats = shipStats(data, s, world, plan);
   const { words } = data.settings.rocket;
   const missing = world.ship.mustHave.filter(x => !stats.can.includes(x));
   if (missing.length) return `${design.name} needs ${missing.map(x => words[x] ?? x).join(' and ')} to land on ${world.name}.`;
@@ -87,8 +90,11 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, shi
     const problem = whyNotBoard(data, s, ship.crew ?? [], peopleIn(data, ship.load));
     if (problem) return problem;
   }
+  const cannotBuild = whyNotBuild(files, s, world, ships);
+  if (cannotBuild) return cannotBuild;
   const pads = freePads(s).length;
-  if (ships.length > pads) return pads === 0 ? 'Every launch pad is busy.' : `You have ${pads} free launch ${pads === 1 ? 'pad' : 'pads'}, and this is ${ships.length} ships.`;
+  const fromEarth = ships.filter(x => !x.from).length;
+  if (fromEarth > pads) return pads === 0 ? 'Every launch pad is busy.' : `You have ${pads} free launch ${pads === 1 ? 'pad' : 'pads'}, and this is ${fromEarth} ships.`;
   const { beds, people } = bedsFor(data, s, world, ships);
   if (people > beds) return `${people} people would share ${beds} beds. Send more homes, or fewer people.`;
   const price = planPrice(data, s, ships);
@@ -101,14 +107,15 @@ export function launch(files: GameData, s: GameState, worldId: string, ships: Sh
   const world = worldOf(data, worldId);
   const c = s.colonies[worldId];
   const pads = freePads(s);
-  const loads = cents(ships.reduce((t, x) => t + loadPrice(data, x.load), 0));
-  spend(s, `Rockets to ${world.name}`, cents(planPrice(data, s, ships) - loads), world.spendingIs);
-  spend(s, `Cargo for ${world.name}`, loads, world.spendingIs);
+  const bill = billFor(data, s, ships);
+  spend(s, `Rockets to ${world.name}`, cents(bill.rockets + bill.freight), world.spendingIs);
+  spend(s, `Cargo for ${world.name}`, cents(bill.cargo), world.spendingIs);
+  for (const [from, uses] of Object.entries(bill.uses)) takeMaterials(s.colonies[from], uses);
   c.flightsSent += 1;
-  const leaving = ships.map(({ design, load, crew = [] }, i) => {
+  const leaving = ships.map(({ design, load, crew = [], from }) => {
     const { name, paint, build } = designOf(s, design)!;
-    pads[i].job = { kind: 'launch', what: `${name} to ${world.name}`, rocket: { name, paint, build }, signed: s.month, endsMonth: s.month + 1 };
-    return { name, paint, build, crew: crew.slice(), load: { ...load }, risk: rocketStats(data, s, build).landRisk };
+    if (!from) pads.shift()!.job = { kind: 'launch', what: `${name} to ${world.name}`, rocket: { name, paint, build }, signed: s.month, endsMonth: s.month + 1 };
+    return { name, paint, build, ...(from ? { from } : {}), crew: crew.slice(), load: { ...load }, risk: rocketStats(data, s, build).landRisk };
   });
   for (const ship of leaving) {
     countFlight(s, ship.build);

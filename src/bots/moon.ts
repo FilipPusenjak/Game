@@ -1,26 +1,47 @@
 // How the computer players build on the Moon.
-import { cargoOf, crates, bestSpot, freePads, howMany, rocketStats, tryTo, whyNot, worldOf, type GameData, type GameState } from '../sim';
+import {
+  bestSpot, crates, flawOf, freePads, crewAt, howMany, planPrice, portOf, rocketStats, tryTo, whyNot, worldOf, yardsOn,
+  type GameData, type GameState, type Load,
+} from '../sim';
 
-const MOON = 'moon';
+export const MOON = 'moon';
 export const HOPPER = { name: 'Hopper', build: { nose: 'slimNose', tank: 'shortTank', engines: 'kerosene', shield: 'noShield', legs: 'simpleLegs' } };
 
-/** Sends the next building of the plan, if there is money and a pad for a month. */
-export function buildOnTheMoon(data: GameData, s: GameState, plan: string[], canSpend: (price: number) => boolean): void {
+/** How many of something are there already or on their way. */
+const there = (data: GameData, s: GameState, id: string) =>
+  howMany(s, worldOf(data, MOON), id) + (id === 'settler' ? s.colonies[MOON].people : 0);
+
+/** Sends the next ship of the plan, if there is money and a pad for a month. */
+export function buildOnTheMoon(data: GameData, s: GameState, plan: Load[], canSpend: (price: number) => boolean): void {
   const c = s.colonies[MOON];
   const world = worldOf(data, MOON);
   for (const m of crates(c)) {
     const spot = bestSpot(data, world, c, m.cargo);
     if (spot !== null) tryTo(data, s, { do: 'place', world: MOON, machine: m.id, spot });
   }
-  const seen: Record<string, number> = {};
-  const next = plan.find(id => (seen[id] = (seen[id] ?? 0) + 1) > howMany(s, world, id));
+  const wanted: Load = {};
+  const next = plan.find(load => {
+    for (const [id, n] of Object.entries(load)) wanted[id] = (wanted[id] ?? 0) + n;
+    return Object.keys(load).some(id => there(data, s, id) < wanted[id]);
+  });
   if (!next || freePads(s).length === 0) return;
-  const load = { [next]: 1 };
+  const load = Object.fromEntries(Object.entries(next).flatMap(([id, n]) => { const less = Math.min(n, wanted[id] - there(data, s, id)); return less > 0 ? [[id, less]] : []; }));
+  // Somebody who knows about digging goes with the first people.
+  const boss = load.settler ? crewAt(s, null).filter(p => p.skills.foreman === 2 && !flawOf(data, p.flaw).staysOnEarth).slice(0, 1).map(p => p.id) : [];
+  const ships = (id: number) => [{ design: id, load, crew: boss }];
   const cheapest = s.designs
-    .map(d => ({ d, price: rocketStats(data, s, d.build).price }))
-    .filter(x => canSpend(x.price + cargoOf(data, next).priceMillions) && whyNot(data, s, { do: 'launch', world: MOON, ships: [{ design: x.d.id, load }] }) === null)
-    .sort((a, b) => a.price - b.price)[0];
-  if (cheapest) tryTo(data, s, { do: 'launch', world: MOON, ships: [{ design: cheapest.d.id, load }] });
+    .map(d => ({ d, price: planPrice(data, s, ships(d.id)) }))
+    .filter(x => canSpend(x.price) && whyNot(data, s, { do: 'launch', world: MOON, ships: ships(x.d.id) }) === null)
+    .sort((a, b) => a.price - b.price || rocketStats(data, s, a.d.build).landRisk - rocketStats(data, s, b.d.build).landRisk)[0];
+  if (cheapest) tryTo(data, s, { do: 'launch', world: MOON, ships: ships(cheapest.d.id) });
+}
+
+/** How many ships the yards on the Moon could build today. */
+export function shipsFromTheMoon(data: GameData, s: GameState): number {
+  const port = portOf(data, s, MOON);
+  if (!port) return 0;
+  const enough = Object.entries(port.uses).map(([id, n]) => Math.floor(s.colonies[MOON].materials[id] / n));
+  return Math.min(yardsOn(data, s, MOON).length, ...enough);
 }
 
 /** The goals that these players like best, the surest first. */

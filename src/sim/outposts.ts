@@ -1,4 +1,5 @@
 // Buildings that help the whole company just by standing somewhere, such as fuel works on the Moon.
+import { isCrewed } from './colony';
 import { cargoOf } from './data';
 import { changeConfidence } from './investors';
 import type { Cargo, Effect, GameData, GameState, Machine, World } from './types';
@@ -20,7 +21,7 @@ function helpers(base: GameData) {
 export const helpsNow = (kind: Cargo, m: Machine, month: number) => m.spot !== null && !m.repair && m.outUntil <= month && month - m.arrived >= (kind.helpsAfterMonths ?? 0);
 
 const helping = (base: GameData, s: GameState) =>
-  helpers(base).flatMap(({ world, kinds }) => s.colonies[world].machines.filter(m => kinds.has(m.cargo) && helpsNow(kinds.get(m.cargo)!, m, s.month)).map(m => ({ kind: kinds.get(m.cargo)!, perks: m.perks })));
+  helpers(base).flatMap(({ world, kinds }) => s.colonies[world].machines.filter(m => kinds.has(m.cargo) && isCrewed(kinds.get(m.cargo)!, s.colonies[world], m) && helpsNow(kinds.get(m.cargo)!, m, s.month)).map(m => ({ kind: kinds.get(m.cargo)!, perks: m.perks })));
 
 /** What a building gives where it stands. If the spot says something else, the spot is right. */
 export function givesHere(kind: Cargo, perks: string): Effect[] {

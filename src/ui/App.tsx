@@ -11,7 +11,7 @@ import { EarthCard } from './panels/Earth';
 import { HoldPanel, OnTheirOwn, TheEnd } from './panels/Hold';
 import { freshDraft, Launch, type Draft } from './panels/Launch';
 import { Menu } from './panels/Menu';
-import { OutpostCard, SendPanel } from './panels/Moon';
+import { OutpostCard } from './panels/Moon';
 import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
 import { Research } from './panels/Research';
@@ -49,7 +49,7 @@ function Game() {
   const rules = rulesFor(data, s, HOME);
   const world = worldOf(rules, HOME);
   const [screen, setScreen] = useState<Screen | null>(null);
-  const [draft, setDraft] = useState<Draft>(() => freshDraft(0));
+  const [draft, setDraft] = useState<Draft>(() => freshDraft(0, HOME));
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [spot, setSpot] = useState<number | null>(null);
   const [bench, setBench] = useState<Tab>('rockets');
@@ -129,7 +129,7 @@ function Game() {
         ) : null}
         {s.hold && <OnTheirOwn game={s} world={world} />}
         {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
-        {earth ? null : view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : <OutpostCard game={s} world={view} send={() => open('send')} />}
+        {earth ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => open('send')} plans={canLoad ? 1 : 0} /> : view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : null}
         <News play={play} />
       </aside>
       {!play.running && !s.outcome && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
@@ -141,9 +141,9 @@ function Game() {
       {screen === 'crew' && <Crew play={play} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}
       {screen === 'hold' && <HoldPanel play={play} world={world} close={shut} />}
-      {screen === 'send' && !view.peopleLiveHere && <SendPanel play={play} world={view} close={shut} />}
+      {screen === 'send' && !earth && view.id !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
-      {screen === 'load' && canLoad && <Launch play={play} world={world} draft={draft.month === s.month ? draft : freshDraft(s.month)} setDraft={setDraft} close={shut} />}
+      {screen === 'load' && canLoad && <Launch play={play} world={world} draft={draft.month === s.month && draft.world === HOME ? draft : freshDraft(s.month, HOME)} setDraft={setDraft} close={shut} />}
     </div>
   );
 }

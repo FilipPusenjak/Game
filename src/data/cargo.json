@@ -3,12 +3,13 @@
     "id": "settler",
     "name": "Person",
     "plural": "People",
-    "note": "Eats, breathes and works. Needs a seat on the ship and a bed on Mars.",
+    "note": "Eats, breathes and works. Needs a seat on the ship and a bed when they arrive.",
     "type": "people",
     "tonnes": 1,
     "priceMillions": 1,
     "onlyTo": [
-      "mars"
+      "mars",
+      "moon"
     ],
     "needs": []
   },
@@ -53,7 +54,8 @@
     "tonnes": 8,
     "priceMillions": 8,
     "onlyTo": [
-      "mars"
+      "mars",
+      "moon"
     ],
     "needs": [],
     "priority": 1,
@@ -81,7 +83,8 @@
         "bad": true,
         "words": "Beside a workshop: 3 beds fewer, it is noisy"
       }
-    ]
+    ],
+    "kit": true
   },
   {
     "id": "airMaker",
@@ -115,7 +118,8 @@
     "tonnes": 12,
     "priceMillions": 12,
     "onlyTo": [
-      "mars"
+      "mars",
+      "moon"
     ],
     "needs": [],
     "priority": 3,
@@ -132,7 +136,8 @@
         "makesTimes": 2.5,
         "words": "On ice: 2.5 times the air and water"
       }
-    ]
+    ],
+    "kit": true
   },
   {
     "id": "greenhouse",
@@ -143,7 +148,8 @@
     "tonnes": 14,
     "priceMillions": 10,
     "onlyTo": [
-      "mars"
+      "mars",
+      "moon"
     ],
     "needs": [],
     "priority": 4,
@@ -171,7 +177,8 @@
         "worth": -0.12,
         "words": "Beside a greenhouse: crop disease can spread"
       }
-    ]
+    ],
+    "kit": true
   },
   {
     "id": "solarField",
@@ -182,7 +189,8 @@
     "tonnes": 8,
     "priceMillions": 8,
     "onlyTo": [
-      "mars"
+      "mars",
+      "moon"
     ],
     "needs": [],
     "priority": 0,
@@ -207,7 +215,8 @@
         "words": "Below high ground: safe from dust storms"
       }
     ],
-    "exposedTimes": 1
+    "exposedTimes": 1,
+    "kit": true
   },
   {
     "id": "reactor",
@@ -218,7 +227,8 @@
     "tonnes": 12,
     "priceMillions": 25,
     "onlyTo": [
-      "mars"
+      "mars",
+      "moon"
     ],
     "needs": [],
     "priority": 0,
@@ -264,43 +274,148 @@
         "makesTimes": 1.75,
         "words": "On metal ground: 75% more spare parts"
       }
+    ],
+    "kit": true
+  },
+  {
+    "id": "moonMine",
+    "name": "Mine",
+    "plural": "Mines",
+    "note": "Digs metal out of the ground. Very poor away from metal ground.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 14,
+    "priceMillions": 30,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [],
+    "priority": 6,
+    "workers": 4,
+    "powerKw": 25,
+    "makes": {},
+    "digs": {
+      "metal": 3.2
+    },
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "on": "metalGround",
+        "makesTimes": 2.5,
+        "words": "On metal ground: 2.5 times the metal"
+      },
+      {
+        "beside": "habitat",
+        "workers": 1,
+        "bad": true,
+        "words": "Beside homes: 1 more worker, because digging stops at night"
+      }
     ]
   },
   {
     "id": "fuelWorks",
     "name": "Fuel works",
     "plural": "Fuel works",
-    "note": "Makes rocket fuel out of ice. With fuel waiting in space, every rocket you fly carries 2 t more.",
+    "note": "Makes rocket fuel out of ice. Very poor away from ice.",
     "type": "machine",
-    "tonnes": 16,
-    "priceMillions": 45,
+    "tonnes": 12,
+    "priceMillions": 30,
     "onlyTo": [
       "moon"
     ],
     "needs": [],
-    "priority": 5,
-    "workers": 0,
-    "powerKw": 0,
+    "priority": 7,
+    "workers": 2,
+    "powerKw": 25,
     "makes": {},
     "wearsOutAfterMonths": null,
-    "partsEachMonth": 0,
-    "whileRunning": [
-      {
-        "change": "settings.rocket.extraTonnes",
-        "plus": 2
-      }
-    ],
+    "partsEachMonth": 0.02,
     "spots": [
       {
         "on": "iceField",
-        "gives": [
-          {
-            "change": "settings.rocket.extraTonnes",
-            "plus": 7
-          }
-        ],
-        "worth": 1,
-        "words": "On ice: every rocket carries 7 t more, instead of 2"
+        "makesTimes": 2.5,
+        "words": "On ice: 2.5 times the fuel"
+      }
+    ],
+    "digs": {
+      "fuel": 3.2
+    }
+  },
+  {
+    "id": "moonFactory",
+    "name": "Factory",
+    "plural": "Factories",
+    "note": "Turns metal into building kits for Mars. A ship from the Moon can carry them on top of its usual load, and they cost no money.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 16,
+    "priceMillions": 50,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [],
+    "priority": 9,
+    "workers": 5,
+    "powerKw": 25,
+    "makes": {},
+    "digs": {
+      "kits": 6
+    },
+    "usesUp": {
+      "metal": 6
+    },
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "beside": "moonMine",
+        "makesTimes": 1.34,
+        "words": "Beside a mine: a third more kits"
+      }
+    ]
+  },
+  {
+    "id": "rocketYard",
+    "name": "Rocket yard",
+    "plural": "Rocket yards",
+    "note": "Builds and launches one ship for every Mars window, out of Moon metal and Moon fuel. It needs no launch pad on Earth, and carries far more.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 18,
+    "priceMillions": 60,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [],
+    "priority": 8,
+    "workers": 5,
+    "powerKw": 20,
+    "makes": {},
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02,
+    "port": {
+      "uses": {
+        "metal": 90,
+        "fuel": 120
+      },
+      "madeOf": "kits",
+      "carriesTimes": 2.5,
+      "seatsTimes": 2,
+      "freightMillions": 0.4
+    },
+    "spots": [
+      {
+        "beside": "landingSite",
+        "workers": -2,
+        "worth": 0.3,
+        "words": "Beside the landing site: 2 workers fewer"
+      },
+      {
+        "beside": "habitat",
+        "workers": 1,
+        "bad": true,
+        "words": "Beside homes: 1 more worker, because of the noise"
       }
     ]
   },
@@ -317,8 +432,8 @@
     ],
     "needs": [],
     "priority": 5,
-    "workers": 0,
-    "powerKw": 0,
+    "workers": 2,
+    "powerKw": 10,
     "makes": {},
     "wearsOutAfterMonths": null,
     "partsEachMonth": 0,
@@ -353,8 +468,8 @@
     ],
     "needs": [],
     "priority": 5,
-    "workers": 0,
-    "powerKw": 0,
+    "workers": 1,
+    "powerKw": 5,
     "makes": {},
     "wearsOutAfterMonths": null,
     "partsEachMonth": 0,
@@ -400,8 +515,8 @@
     ],
     "needs": [],
     "priority": 5,
-    "workers": 0,
-    "powerKw": 0,
+    "workers": 2,
+    "powerKw": 10,
     "makes": {},
     "wearsOutAfterMonths": null,
     "partsEachMonth": 0,

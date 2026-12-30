@@ -1,9 +1,9 @@
 // Seven ways of playing, used to check that the game is fair.
-import { calmRules, finishMonth, freePads, newGame, planPrice, rehearseHold, tryTo, worldOf, type GameData, type GameState } from '../sim';
+import { calmRules, finishMonth, freePads, newGame, planPrice, rehearseHold, tryTo, worldOf, type GameData, type GameState, type Load } from '../sim';
 import { decide } from './choices';
 import { boardCrew, hireSomebody } from './crew';
 import { MARS, planFleet, unpack, type FleetPlan } from './fleet';
-import { promise } from './moon';
+import { promise, shipsFromTheMoon } from './moon';
 import { runTheCompany, windowIsOpen, windowNumber, type CompanyPlan } from './toolkit';
 
 export interface Strategy {
@@ -23,14 +23,26 @@ export interface Strategy {
 const PHONES = { job: 'phoneDish', power: 'bigPanels', orbit: 'lowOrbit' };
 const CAMERA = { job: 'earthCamera', power: 'bigPanels', orbit: 'lowOrbit' };
 const WEATHER = { job: 'marsWeather', power: 'smallPanels', orbit: 'middleOrbit' };
-const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, moon: ['fuelWorks', 'testYard', 'moonHotel', 'moonTelescope', 'moonHotel'], satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: ['betterCrops', 'boosters', 'smallReactors', 'goldenHandshake', 'robots', 'marsElectronics', 'flatPacks'] };
+/** The road to Mars: a crew, fuel, metal, a yard, then a factory and a second yard. */
+const ROAD: Load[] = [
+  { settler: 8, habitat: 1, solarField: 1, fuelWorks: 1 },
+  { moonMine: 1, solarField: 1 },
+  { rocketYard: 1, solarField: 1 },
+  { settler: 10, habitat: 1 },
+  { moonFactory: 1, solarField: 1 },
+  { fuelWorks: 1, rocketYard: 1 },
+  { settler: 8, habitat: 1, solarField: 1 },
+  { testYard: 1, moonTelescope: 1 },
+  { moonHotel: 1, solarField: 1 },
+];
+const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, moon: ROAD, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: ['betterCrops', 'boosters', 'smallReactors', 'goldenHandshake', 'robots', 'marsElectronics', 'flatPacks'] };
 const CAREFUL: FleetPlan = { margin: 1.3, people: 118, factories: true, stormPower: 0.55, cover: 'next', coverWhenSmall: 60, goodSpots: true };
 
 export const strategies: Strategy[] = [
   { id: 'careful', name: 'Careful', about: 'Grows people and factories together, holds when the odds are good.', company: COMPANY, firstWindow: 1, load: CAREFUL, mostShips: 5, holdAt: 85 },
   { id: 'peopleFirst', name: 'People first', about: 'Sends people quickly and factories only just in time.', company: { ...COMPANY, cushion: 15 }, firstWindow: 1, load: { ...CAREFUL, margin: 1, people: 112, stormPower: 0.3 }, mostShips: 5, holdAt: 70 },
   { id: 'gambler', name: 'Gambler', about: 'Holds as soon as there are 100 people, whatever the odds.', company: { ...COMPANY, cushion: 5 }, firstWindow: 1, load: { ...CAREFUL, margin: 1, people: 105, stormPower: 0.2 }, mostShips: 6, holdAt: 0 },
-  { id: 'beginner', name: 'Beginner', about: 'Picks work carelessly, builds anywhere, holds at a coin toss.', company: { ...COMPANY, pads: 4, drawsRockets: false, moon: ['moonHotel'], satellites: [PHONES], cushion: 40, askBelow: 80, careless: true }, firstWindow: 1, load: { ...CAREFUL, margin: 0.9, people: 110, stormPower: 0.3, cover: 'afterNext', coverWhenSmall: 60, goodSpots: false }, mostShips: 4, holdAt: 50 },
+  { id: 'beginner', name: 'Beginner', about: 'Picks work carelessly, builds anywhere, holds at a coin toss.', company: { ...COMPANY, pads: 4, drawsRockets: false, moon: ROAD.slice(0, 4), satellites: [PHONES], cushion: 40, askBelow: 80, careless: true }, firstWindow: 1, load: { ...CAREFUL, margin: 0.9, people: 110, stormPower: 0.3, cover: 'afterNext', coverWhenSmall: 60, goodSpots: false }, mostShips: 4, holdAt: 50 },
   { id: 'stockpiler', name: 'Stockpiler', about: 'Never builds a factory. Relies on full stores.', company: { ...COMPANY, research: [] }, firstWindow: 1, load: { ...CAREFUL, margin: 1, people: 110, factories: false, stormPower: 1 }, mostShips: 5, holdAt: 0 },
   { id: 'businessFirst', name: 'Business first', about: 'Ignores Mars until the fifth window.', company: { ...COMPANY, pads: 6, satellites: [PHONES, PHONES, PHONES, CAMERA, CAMERA] }, firstWindow: 5, load: CAREFUL, mostShips: 6, holdAt: 85 },
   { id: 'neverHolds', name: 'Never holds', about: 'Plays carefully but never dares to miss a window.', company: COMPANY, firstWindow: 1, load: CAREFUL, mostShips: 5, holdAt: null },
@@ -86,12 +98,13 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
       }
       if (!held) {
         const budget = s.cash - bot.company.cushion;
-        for (let ships = Math.min(bot.mostShips, freePads(s).length, here === 0 ? 2 : 9); ships > 0; ships--) {
-          const plan = planFleet(rules, s, ships, budget, bot.load);
+        const fromMoon = shipsFromTheMoon(data, s);
+        for (let ships = Math.min(bot.mostShips, freePads(s).length, here === 0 ? 2 : 9); ships + fromMoon > 0 && ships >= 0; ships--) {
+          const plan = planFleet(rules, s, ships, fromMoon, budget, bot.load);
           if (!plan) continue;
           const price = planPrice(rules, s, plan);
           if (tryTo(data, s, { do: 'launch', world: MARS, ships: boardCrew(data, s, plan) })) {
-            diary?.push(`window ${window}, month ${s.month}: ${here} people, $${Math.round(price)}M spent, $${Math.round(s.cash)}M left, ${plan.map(p => `[${p.design}: ${Object.entries(p.load).map(([id, n]) => `${n} ${id}`).join(', ')}]`).join(' ')}`);
+            diary?.push(`window ${window}, month ${s.month}: ${here} people, $${Math.round(price)}M spent, $${Math.round(s.cash)}M left, ${plan.map(p => `[${p.from ?? ''}${p.design}: ${Object.entries(p.load).map(([id, n]) => `${n} ${id}`).join(', ')}]`).join(' ')}`);
             break;
           }
         }

@@ -1,5 +1,5 @@
 // Running the company: pads, customers, satellites and research.
-import { bestRocket, freeForWindow, freePads, nextWindow, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState } from '../sim';
+import { bestRocket, freeForWindow, freePads, nextWindow, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
 import { MARS } from './fleet';
 import { buildOnTheMoon, HOPPER } from './moon';
 
@@ -8,8 +8,8 @@ export interface CompanyPlan {
   pads: number;
   /** satellites to keep in the sky, in the order it wants them */
   satellites: Record<string, string>[];
-  /** buildings for the Moon, in order */
-  moon: string[];
+  /** what each ship brings to the Moon, in order */
+  moon: Load[];
   /** true to draw cheap rockets for customers in the first month */
   drawsRockets: boolean;
   /** cash never to dip below when buying things */
@@ -56,7 +56,8 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
       if (tech && !s.tech.done.includes(id) && canSpend(tech.priceMillions) && tryTo(data, s, { do: 'research', tech: id })) break;
     }
   }
-  if (toWindow > 1) buildOnTheMoon(data, s, plan.moon, canSpend);
+  // The Moon waits until the first ship has left for Mars.
+  if (toWindow > 1 && windowNumber(data, s) > 0) buildOnTheMoon(data, s, plan.moon, canSpend);
   const coming = s.pads.flatMap(p => (p.job?.kind === 'satellite' ? [p.job.satellite] : []));
   const up = [...s.satellites.map(b => b.build), ...coming].map(b => JSON.stringify(b));
   const lacking = plan.satellites.find(b => {

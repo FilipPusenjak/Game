@@ -250,9 +250,15 @@ export interface World {
     /** what a rocket needs to land here */
     mustHave: string[];
     firstShipAlwaysLands: boolean;
+    /** how much of its load a rocket from Earth can bring this far */
+    carriesTimes: number;
   };
   /** a load that works for the first people, offered as help */
   firstShip?: Load;
+  /** buildings that lead somewhere, shown as a list to tick off */
+  road?: { title: string; steps: { cargo: string; words: string }[] };
+  /** a world close to Earth gets what it lacks every month, for this much money, and always keeps a little in store */
+  supplyLine?: { priceMillions: Record<string, number>; monthsKept: number; keeps: Record<string, number> };
   /** "ground" says how many patches of each kind of ground there are, if they are not the usual ones in terrain.json */
   map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }> };
   peopleLiveHere: boolean;
@@ -317,6 +323,14 @@ export interface Cargo {
   workers?: number;
   powerKw?: number;
   makes?: Record<string, number>;
+  /** materials it brings up or makes each month */
+  digs?: Record<string, number>;
+  /** materials it turns into something else each month. What ships need is left alone */
+  usesUp?: Record<string, number>;
+  /** it can be made out of kits on another world, for no money */
+  kit?: boolean;
+  /** builds ships that leave from the world where it stands */
+  port?: Port;
   /** machines that wear out count as coming from Earth, since only a ship can replace them */
   wearsOutAfterMonths?: number | null;
   partsEachMonth?: number;
@@ -331,6 +345,28 @@ export interface Cargo {
   atMost?: number;
   /** 0.5 means it breaks half as often */
   breaksTimes?: number;
+}
+
+/** What a yard needs to build one ship, and what that ship can do. */
+export interface Port {
+  /** materials for one ship */
+  uses: Record<string, number>;
+  /** the material that buildings are made of here */
+  madeOf: string;
+  /** how much more it carries than the same rocket does near Earth, and how many more seats it has */
+  carriesTimes: number;
+  seatsTimes: number;
+  /** what it costs to bring one tonne up from Earth to the ship */
+  freightMillions: number;
+}
+
+/** Something dug up or made on a world that nobody eats: metal, fuel, building kits. */
+export interface Material {
+  id: string;
+  name: string;
+  note: string;
+  /** the most that fits in the store */
+  most: number;
 }
 
 export interface Tech {
@@ -386,7 +422,7 @@ export interface InvestorRules {
   /** the share of unused cash that investors take each January. Each person living on another world lets the company keep more */
   payout: { cashAboveMillions: number; sharePercent: number; moreForEachPersonMillions: number; firstYearsFree: number };
   yearlyLetter: { millionsForEachPoint: number; mostUp: number; mostDown: number };
-  bad: { shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; launchFailureWithPeople: number; emptyWindow: number; brokenMission: number };
+  bad: { smallCrewDied: number; shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; launchFailureWithPeople: number; emptyWindow: number; brokenMission: number };
   milestones: Milestone[];
   goals: { firstMonth: number; everyMonths: number; suggest: number; openMonths: number; list: Goal[] };
 }
@@ -428,6 +464,7 @@ export interface GameData {
   choices: Card[];
   worlds: World[];
   goods: Good[];
+  materials: Material[];
   cargo: Cargo[];
   technology: Tech[];
   investors: InvestorRules;
@@ -511,10 +548,13 @@ export interface ShipPlan {
   load: Load;
   /** those of the people on board who have a name */
   crew?: number[];
+  /** the world whose yard builds it. Without this it leaves from Earth */
+  from?: string;
 }
 
 export interface Ship {
   crew?: number[];
+  from?: string;
   name: string;
   paint: number;
   build: Record<string, string>;
@@ -560,6 +600,8 @@ export interface Colony {
   people: number;
   deaths: number;
   stores: Record<string, Stock>;
+  /** metal, fuel and kits */
+  materials: Record<string, number>;
   /** what kind of ground every square is, row by row */
   map: string[];
   machines: Machine[];
@@ -569,6 +611,8 @@ export interface Colony {
   shortMonths: Record<string, number>;
   /** the goods that fell short last month, whatever kind they are */
   shortNow: string[];
+  /** the machines that stood idle last month */
+  idleNow: string[];
   flightsSent: number;
 }
 

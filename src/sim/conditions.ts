@@ -3,6 +3,9 @@ import { monthName } from './calendar';
 import { cargoOf, midSentence, techOf, worldOf } from './data';
 import type { Condition, GameData, GameState } from './types';
 
+/** People living on the worlds that must learn to live alone. They are the ones who make the company famous. */
+export const settlers = (data: GameData, s: GameState) => data.worlds.reduce((n, w) => (w.independence ? n + s.colonies[w.id].people : n), 0);
+
 function isMet(s: GameState, n: Condition): boolean {
   if ('tech' in n) return s.tech.done.includes(n.tech);
   if ('people' in n) return (s.colonies[n.on]?.people ?? 0) >= n.people;

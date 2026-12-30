@@ -300,5 +300,51 @@
         "times": 0.67
       }
     ]
+  },
+  {
+    "id": "bigDiggers",
+    "fork": "What should the Moon be good at?",
+    "name": "Big diggers",
+    "note": "Mines and fuel works on the Moon bring up 40% more.",
+    "priceMillions": 60,
+    "months": 12,
+    "needs": [
+      {
+        "running": "moonMine"
+      }
+    ],
+    "effects": [
+      {
+        "change": "moonMine.digs.metal",
+        "times": 1.4
+      },
+      {
+        "change": "fuelWorks.digs.fuel",
+        "times": 1.4
+      }
+    ]
+  },
+  {
+    "id": "lightHulls",
+    "fork": "What should the Moon be good at?",
+    "name": "Light hulls",
+    "note": "A ship built on the Moon takes 35% less metal and fuel.",
+    "priceMillions": 60,
+    "months": 12,
+    "needs": [
+      {
+        "running": "moonMine"
+      }
+    ],
+    "effects": [
+      {
+        "change": "rocketYard.port.uses.metal",
+        "times": 0.65
+      },
+      {
+        "change": "rocketYard.port.uses.fuel",
+        "times": 0.65
+      }
+    ]
   }
 ]

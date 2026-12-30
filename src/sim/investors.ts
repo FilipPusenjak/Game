@@ -1,7 +1,7 @@
 // Investors: how much they trust you decides how much money they give.
 import { isJanuary, januariesSoFar, monthName, windowOpen } from './calendar';
 import { percentFromEarth, planMonth } from './colony';
-import { met } from './conditions';
+import { met, settlers } from './conditions';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
 import { outpostsInJanuary } from './outposts';
@@ -37,7 +37,7 @@ const isPayoutYear = (data: GameData, month: number) => januariesSoFar(data, mon
 
 /** The cash that investors leave alone in January. They let a company keep more when it has people to look after. */
 export const mayKeep = (data: GameData, s: GameState) =>
-  data.investors.payout.cashAboveMillions + data.investors.payout.moreForEachPersonMillions * Object.values(s.colonies).reduce((n, c) => n + c.people, 0);
+  data.investors.payout.cashAboveMillions + data.investors.payout.moreForEachPersonMillions * settlers(data, s);
 
 /** What investors take next January if you still have this much cash. Unused money belongs to them. */
 export function payoutOn(data: GameData, s: GameState, cash = s.cash, month = s.month): number {

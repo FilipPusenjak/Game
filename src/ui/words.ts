@@ -6,6 +6,10 @@ const round = (x: number) => (Math.abs(x) >= 10 ? Math.round(x) : Math.round(x *
 /** What a building does where it stands, such as "Feeds 25 people". */
 export function whatItMakes(kind: Cargo): string[] {
   const out = data.goods.filter(g => kind.makes?.[g.id]).map(g => g.says.replace('#', String(round(kind.makes![g.id]))));
+  const material = (id: string) => data.materials.find(m => m.id === id)!.name.toLowerCase();
+  const used = Object.entries(kind.usesUp ?? {}).map(([id, n]) => `${round(n)} t of ${material(id)}`);
+  for (const [id, n] of Object.entries(kind.digs ?? {})) out.push(used.length ? `Turns ${used.join(' and ')} into ${round(n)} t of ${material(id)} a month` : `Brings in ${round(n)} t of ${material(id)} a month`);
+  if (kind.port) out.push(`Builds one ship for every window, out of ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
   if (kind.beds) out.push(`Beds for ${kind.beds} people`);
   if (kind.earnsMillions) out.push(`Earns $${kind.earnsMillions}M a month`);
   return out;

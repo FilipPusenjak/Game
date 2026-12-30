@@ -48,7 +48,8 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 - **A living map.** People walk, rovers drive, chimneys smoke, rockets are seen landing and leaving. The launch site on Earth is a place to look at, beside the Moon and Mars. Whoever asks their computer for less movement gets a still map.
 - **The clock stops only when the player is needed**, about 40 times a game instead of 100. Small news floats past and stays in the list. A line over the map shows what is coming before the next window.
 - **Sales office.** It picks customer jobs by itself and keeps 4% of the pay. The player says how many pads it must leave free now and at the next window, or sends it to sleep and picks every job.
-- **The Moon gets a small crew** (10 to 30 people) who need air, food and power and can die. That hurts badly but does not end the game. They dig, make fuel and build rockets, and ships that leave from the Moon carry much more to Mars. Flying straight from Earth stays possible, but is harder.
+- **The Moon gets a small crew** (10 to 30 people) who need air, food and power and can die. That hurts badly but does not end the game. Flying straight from Earth stays possible, but a rocket from Earth carries a fifth less as far as Mars.
+- **How the Moon works.** A supply ship brings the air, food and parts that the crew does not make, every month, for a price. It stops when cash is below zero. A mine digs metal, a fuel works makes fuel, and a factory turns metal into building kits. A rocket yard builds one ship for each window out of 90 t of metal and 120 t of fuel. That ship needs no launch pad, carries 2.5 times as much and has twice the seats. Buildings made from kits cost nothing. What the next ship needs is never used for kits. Hotels, the telescope and the test yard need a crew too. Fuel works no longer help every rocket.
 - **Taking care of the towns:** emergencies, happy people, rovers that explore, and the town's own rules.
 - **The final test keeps its rules.** Ships from the Moon are held back too, so that Mars is truly alone.
 
@@ -60,7 +61,7 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 - **Repairs** go first to machines whose good Mars cannot make enough of, then to the most important ones.
 - **Spare parts leave Earth last.** Mars workshops can cover at most 75% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
 - **The first 60 people on Mars earn a little** (TV and research). Mars still loses money for years.
-- **Moon flights use the same code as Mars**, with different numbers and their own buildings.
+- **Moon flights and the Moon town use the same code as Mars**, with different numbers and their own buildings. Only a world with a final test (`independence` in `worlds.json`) can end the game when everybody there dies. Fame, and the cash investors let you keep, count people on Mars only.
 - **Luck:** customer launches fail, Mars ships are lost, machines break, crops get diseased, great dust storms hit. The first Mars ship always lands. Storms and disease are in `events.json`.
 - **Win:** hold every ship back with 100 or more people on Mars, and have 75 or more alive when the next window opens. Fewer than 75 but more than none: the game continues.
 - **Lose:** cash below zero at the end of three months in a row, or everyone on Mars dead.

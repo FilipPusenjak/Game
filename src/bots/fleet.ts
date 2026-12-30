@@ -1,9 +1,11 @@
 // How the computer players plan a Mars launch: how many people, which buildings, on which rockets.
 // They use the same helpers and the same actions a person has.
 import {
-  asBuilt, bedsIn, bestSpot, cargoOf, crates, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, rocketStats, standing, tryTo, worldOf,
-  type Cover, type Design, type GameData, type GameState, type Load, type ShipPlan,
+  asBuilt, bedsIn, bestSpot, cargoOf, crates, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, shipStats, standing, tryTo, worldOf,
+  type Cover, type Design, type GameData, type GameState, type Load, type RocketStats, type ShipPlan,
 } from '../sim';
+
+import { MOON } from './moon';
 
 export const MARS = 'mars';
 
@@ -87,9 +89,19 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
   return list;
 }
 
-/** Fits the people and buildings onto a number of rockets. Null if they do not fit. */
-export function deal(rules: GameData, s: GameState, people: number, kits: string[], ships: number): ShipPlan[] | null {
-  const stats = new Map<Design, ReturnType<typeof rocketStats>>(s.designs.map(d => [d, rocketStats(rules, s, d.build)]));
+/** Where each ship leaves from: undefined is Earth. */
+type Slot = string | undefined;
+
+/** Fits the people and buildings onto these ships. Null if they do not fit. */
+function deal(rules: GameData, s: GameState, people: number, kits: string[], slots: Slot[]): ShipPlan[] | null {
+  return dealInOrder(rules, s, people, kits, slots) ?? (slots.some(x => x) && slots.some(x => !x) ? dealInOrder(rules, s, people, kits, [...slots].reverse()) : null);
+}
+
+/** The first ships in the list carry the people. */
+function dealInOrder(rules: GameData, s: GameState, people: number, kits: string[], slots: Slot[]): ShipPlan[] | null {
+  const ships = slots.length;
+  const all = new Map<Slot, Map<Design, RocketStats>>([...new Set(slots)].map(from => [from, new Map(s.designs.map(d => [d, shipStats(rules, s, worldOf(rules, MARS), { design: d.id, from })]))]));
+  const stats = all.get(slots[0])!;
   const world = worldOf(rules, MARS);
   const able = s.designs.filter(d => world.ship.mustHave.every(x => stats.get(d)!.can.includes(x)));
   const best = (ok: (d: Design) => boolean) => able.filter(ok).sort((a, b) => stats.get(b)!.carries - stats.get(a)!.carries)[0];
@@ -97,11 +109,13 @@ export function deal(rules: GameData, s: GameState, people: number, kits: string
   const wide = best(d => stats.get(d)!.can.includes('big'));
   if (!cabin) return null;
   const big = kits.some(k => cargoOf(rules, k).big);
-  const withSeats = Math.max(people > 0 ? 1 : 0, Math.ceil(people / stats.get(cabin)!.seats));
+  let withSeats = 0;
+  for (let seats = 0; seats < people && withSeats < ships; withSeats++) seats += all.get(slots[withSeats])!.get(cabin)!.seats;
   if (withSeats + (big ? 1 : 0) > ships || (big && !wide)) return null;
   const plans = Array.from({ length: ships }, (_, i) => {
     const d = i < withSeats ? cabin : wide ?? cabin;
-    return { d, load: {} as Load, room: stats.get(d)!.carries };
+    const own = all.get(slots[i])!.get(d)!;
+    return { d, from: slots[i], load: {} as Load, own, room: own.carries };
   });
   const put = (id: string, ok: (p: (typeof plans)[0]) => boolean) => {
     const { tonnes } = cargoOf(rules, id);
@@ -111,14 +125,16 @@ export function deal(rules: GameData, s: GameState, people: number, kits: string
     p.room -= tonnes;
     return true;
   };
-  for (let i = 0; i < people; i++) if (!put('settler', p => stats.get(p.d)!.seats > (p.load.settler ?? 0))) return null;
+  for (let i = 0; i < people; i++) if (!put('settler', p => p.own.seats > (p.load.settler ?? 0))) return null;
   const sorted = [...kits].sort((a, b) => Number(!!cargoOf(rules, b).big) - Number(!!cargoOf(rules, a).big) || cargoOf(rules, b).tonnes - cargoOf(rules, a).tonnes);
-  for (const id of sorted) if (!put(id, p => !cargoOf(rules, id).big || stats.get(p.d)!.can.includes('big'))) return null;
-  return plans.filter(p => Object.keys(p.load).length > 0).map(p => ({ design: p.d.id, load: p.load }));
+  for (const id of sorted) if (!put(id, p => !cargoOf(rules, id).big || p.own.can.includes('big'))) return null;
+  return plans.filter(p => Object.keys(p.load).length > 0).map(p => ({ design: p.d.id, load: p.load, ...(p.from ? { from: p.from } : {}) }));
 }
 
 /** As many people as possible with everything they need. Null if nothing sensible can be sent. */
-export function planFleet(rules: GameData, s: GameState, ships: number, budget: number, plan: FleetPlan): ShipPlan[] | null {
+export function planFleet(rules: GameData, s: GameState, fromEarth: number, fromMoon: number, budget: number, plan: FleetPlan): ShipPlan[] | null {
+  const slots: Slot[] = [...Array<Slot>(fromMoon).fill(MOON), ...Array<Slot>(fromEarth).fill(undefined)];
+  const ships = slots.length;
   const world = worldOf(rules, MARS);
   const here = s.colonies[MARS].people;
   const first = here === 0;
@@ -130,19 +146,19 @@ export function planFleet(rules: GameData, s: GameState, ships: number, budget: 
   };
   const build = (add: number, margin: number, exact: boolean): ShipPlan[] | null => {
     const kits = kitsFor(rules, s, here + add, { ...plan, margin }, first);
-    const dealt = deal(rules, s, add, kits, ships);
+    const dealt = deal(rules, s, add, kits, slots);
     if (!dealt) return null;
-    const room = dealt.reduce((n, p) => n + rocketStats(rules, s, s.designs.find(d => d.id === p.design)!.build).carries - loadTonnes(rules, p.load), 0);
+    const room = dealt.reduce((n, p) => n + shipStats(rules, s, world, p).carries - loadTonnes(rules, p.load), 0);
     if (room < foodGuess(here + add, kits) * 0.6 || planPrice(rules, s, dealt) > budget) return null;
     if (!exact) return dealt;
     // A small colony never hangs on a single ship.
-    if (!first && here < plan.coverWhenSmall && dealt.length === 1 && ships > 1) dealt.push({ design: dealt[0].design, load: {} });
+    if (!first && here < plan.coverWhenSmall && dealt.length === 1 && fromEarth > 0 && ships > 1) dealt.push({ design: dealt[0].design, load: {} });
     const { ships: full, wanted, packed } = packSupplies(rules, s, world, dealt, !first && here < plan.coverWhenSmall ? 'afterNext' : plan.cover);
     if (Object.keys(wanted).some(id => (packed[id] ?? 0) < wanted[id]) || planPrice(rules, s, full) > budget) return null;
     const { runsOut } = outlookAfter(rules, s, world, full);
     return rules.goods.every(g => g.whenShort.rule === 'machinesBreak' || runsOut[g.id] === null || runsOut[g.id]! >= help || runsOut[g.id]! < s.month + world.travelMonths) ? full : null;
   };
-  const most = Math.max(0, Math.min(plan.people - here, first ? 10 : 200, ships * 16));
+  const most = Math.max(0, Math.min(plan.people - here, first ? 10 : 200, fromEarth * 16 + fromMoon * 32));
   for (const margin of [plan.margin, 1, 0.6]) {
     let low = -1;
     let high = most + 1;

@@ -2,7 +2,8 @@
 // the next ship could land, and shares it between the ships that still have room.
 import { nextWindow } from './calendar';
 import { copyColony } from './game';
-import { designOf, rocketStats } from './rockets';
+import { shipStats } from './ports';
+import { designOf } from './rockets';
 import { alwaysLands, cargoFor, loadTonnes, unload } from './flights';
 import { placeAll } from './map';
 import { forecast } from './outlook';
@@ -24,7 +25,7 @@ export interface Packed {
 export function packSupplies(data: GameData, s: GameState, world: World, plans: ShipPlan[], cover: Cover = 'next'): Packed {
   const { extraMonths, worksShareOfTime } = data.settings.packing;
   const kinds = data.goods.filter(g => g.packWith).map(g => ({ good: g, item: cargoOf(data, g.packWith!) }));
-  const own: ShipPlan[] = plans.map(p => ({ design: p.design, ...(p.crew?.length ? { crew: p.crew } : {}), load: Object.fromEntries(Object.entries(p.load).filter(([id, n]) => n > 0 && cargoOf(data, id).type !== 'supplies')) as Load }));
+  const own: ShipPlan[] = plans.map(p => ({ design: p.design, ...(p.from ? { from: p.from } : {}), ...(p.crew?.length ? { crew: p.crew } : {}), load: Object.fromEntries(Object.entries(p.load).filter(([id, n]) => n > 0 && cargoOf(data, id).type !== 'supplies')) as Load }));
   const landing = s.month + world.travelMonths;
   const onArrival = forecast(data, s, world, { months: world.travelMonths, flights: s.flights, upTime: worksShareOfTime }).end;
   for (const p of own) unload(data, world, onArrival, p.load, landing);
@@ -57,10 +58,7 @@ export function packSupplies(data: GameData, s: GameState, world: World, plans: 
   }
 
   // Tonne by tonne onto the ship with the most room, so that losing one ship never loses it all.
-  const room = own.map(p => {
-    const design = designOf(s, p.design);
-    return design ? rocketStats(data, s, design.build).carries - loadTonnes(data, p.load) : 0;
-  });
+  const room = own.map(p => (designOf(s, p.design) ? shipStats(data, s, world, p).carries - loadTonnes(data, p.load) : 0));
   const packed: Load = {};
   const left = { ...wanted };
   while (true) {

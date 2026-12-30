@@ -1,77 +1,150 @@
 import { describe, expect, test } from 'vitest';
-import { advance, apply, colonyMoney, crates, gameData as data, goalNow, goalOf, newGame, researchMonths, rocketStats, rulesFor, whyNot, worldOf, type GameState, type Machine } from '../src/sim';
+import { advance, apply, bestSpot, billFor, colonyMoney, crates, gameData as data, goalNow, goalOf, newGame, researchMonths, rulesFor, settle, shipStats, whyNot, worldOf, type GameState, type Machine } from '../src/sim';
 import { calm, colony, crate, FULL, go, town } from './helpers';
 
 const moon = worldOf(data, 'moon');
 const rich = (more: Partial<GameState> = {}): GameState => ({ ...newGame(calm, 'a'), cash: 5000, ...more });
 const at = (s: GameState, ground: string) => s.colonies.moon.map.indexOf(ground);
-/** Puts buildings straight onto the Moon. */
-function build(s: GameState, list: [string, number][], arrived = 1): GameState {
-  const machines: Machine[] = list.map(([cargo, spot], i) => ({ ...crate(cargo, i + 1), id: `moon/${cargo}/${i + 1}`, arrived }));
-  let next: GameState = { ...s, colonies: { ...s.colonies, moon: { ...s.colonies.moon, machines } } };
-  list.forEach(([, spot], i) => (next = apply(calm, next, { do: 'place', world: 'moon', machine: machines[i].id, spot })));
-  return next;
+/** A Moon with these people and buildings, each on its own square. */
+function build(s: GameState, people: number, list: [string, number][], materials: Record<string, number> = {}): GameState {
+  const machines: Machine[] = list.map(([cargo, spot], i) => ({ ...crate(cargo, i + 1), id: `moon/${cargo}/${i + 1}`, spot }));
+  const c = { ...s.colonies.moon, people, machines, materials: { ...s.colonies.moon.materials, ...materials } };
+  settle(data, moon, c);
+  return { ...s, colonies: { ...s.colonies, moon: c } };
 }
-const carries = (s: GameState) => rocketStats(data, s, s.designs[0].build).carries;
+/** The first squares of open ground, for buildings that do not care. */
+const open = (s: GameState) => s.colonies.moon.map.flatMap((k, i) => (k === 'openGround' ? [i] : []));
+/** A base with enough beds, power and hands for everything else. */
+function base(s: GameState, list: [string, number][], people = 20, materials: Record<string, number> = {}): GameState {
+  const taken = new Set(list.map(x => x[1]));
+  const free = open(s).filter(i => !taken.has(i));
+  return build(s, people, [...list, ['habitat', free[0]], ['habitat', free[1]], ['reactor', free[2]], ['reactor', free[3]]], materials);
+}
 
 describe('the Moon', () => {
-  test('every map has high ground, ice, a landing site and room to build', () => {
+  test('every map has high ground, ice, metal, a landing site and room to build', () => {
     for (let i = 0; i < 40; i++) {
       const { map } = newGame(data, String(i)).colonies.moon;
-      expect(map).toHaveLength(20);
-      for (const kind of ['highGround', 'iceField', 'landingSite']) expect(map.filter(k => k === kind).length).toBeGreaterThan(0);
-      expect(map).not.toContain('metalGround');
+      expect(map).toHaveLength(30);
+      for (const kind of ['highGround', 'iceField', 'metalGround', 'landingSite']) expect(map.filter(k => k === kind).length, kind).toBeGreaterThan(0);
+      expect(map.filter(k => k === 'openGround').length).toBeGreaterThan(9);
     }
   });
-  test('a rocket with legs brings a building in one month, any month, as often as you like', () => {
-    let s = rich();
-    expect(whyNot(calm, s, { do: 'launch', world: 'moon', ships: [{ design: 3, load: { moonHotel: 1 } }] })).toMatch(/legs/);
-    s = apply(calm, s, { do: 'buildPad' });
+  test('the suggested first ship fits, lands after a month, and the crew lives there', () => {
+    let s = apply(calm, rich(), { do: 'launch', world: 'moon', ships: [{ design: 1, load: { ...moon.firstShip! } }] });
     s = advance(calm, s);
-    for (let i = 0; i < 2; i++) s = apply(calm, s, { do: 'launch', world: 'moon', ships: [{ design: 1, load: { moonHotel: 1 } }] });
-    s = advance(calm, s);
-    expect(crates(s.colonies.moon)).toHaveLength(2);
-    expect(s.outcome).toBeNull();
-    expect(s.news.at(-1)!.text + s.news.at(-2)!.text).not.toMatch(/0 people/);
+    expect(s.colonies.moon.people).toBe(7);
+    for (const m of crates(s.colonies.moon)) s = apply(calm, s, { do: 'place', world: 'moon', machine: m.id, spot: bestSpot(calm, moon, s.colonies.moon, m.cargo)! });
+    s = go(calm, s, 12);
+    expect(s.colonies.moon.people).toBe(7);
+    expect(s.colonies.moon.materials.fuel).toBeGreaterThan(80);
   });
-  test('people, Mars buildings and a second telescope cannot go', () => {
-    const s = build(rich(), [['moonTelescope', at(rich(), 'openGround')]]);
+  test('Mars buildings that make no sense there cannot go, and a second telescope is one too many', () => {
+    const s = build(rich(), 0, [['moonTelescope', at(rich(), 'openGround')]]);
     const why = (load: Record<string, number>) => whyNot(calm, s, { do: 'launch', world: 'moon', ships: [{ design: 1, load }] });
-    expect(why({ settler: 2 })).toMatch(/cannot go/);
-    expect(why({ greenhouse: 1 })).toMatch(/cannot go/);
+    expect(why({ airMaker: 1 })).toMatch(/cannot go/);
     expect(why({ moonTelescope: 1 })).toMatch(/one is enough/);
   });
-  test('fuel works help every rocket, and most of all on ice', () => {
+  test('mines and fuel works do more on the right ground, and need a crew', () => {
     const s = rich();
-    const before = carries(s);
-    expect(carries(build(s, [['fuelWorks', at(s, 'openGround')]]))).toBe(before + 2);
-    expect(carries(build(s, [['fuelWorks', at(s, 'iceField')]]))).toBe(before + 7);
-    const both = build(s, [['fuelWorks', at(s, 'iceField')], ['fuelWorks', at(s, 'openGround')]]);
-    expect(carries(both)).toBe(before + 9);
+    const after = (g: GameState) => advance(calm, g).colonies.moon.materials;
+    const good = after(base(s, [['moonMine', at(s, 'metalGround')], ['fuelWorks', at(s, 'iceField')]]));
+    const poor = after(base(s, [['moonMine', open(s).at(-1)!], ['fuelWorks', open(s).at(-2)!]]));
+    expect(good.metal).toBeCloseTo(poor.metal * 2.5, 1);
+    expect(good.fuel).toBeCloseTo(poor.fuel * 2.5, 1);
+    expect(after(build(s, 0, [['moonMine', at(s, 'metalGround')]])).metal).toBe(0);
+  });
+  test('a factory turns metal into kits, but leaves what the next ship needs', () => {
+    const s = rich();
+    const list: [string, number][] = [['moonFactory', open(s).at(-1)!], ['rocketYard', open(s).at(-2)!]];
+    const { metal } = data.cargo.find(c => c.id === 'rocketYard')!.port!.uses;
+    const rest = advance(calm, base(s, list, 20, { metal: metal + 3 })).colonies.moon.materials;
+    expect(rest).toMatchObject({ metal, kits: 3 });
+    expect(advance(calm, base(s, list, 20, { metal })).colonies.moon.materials).toMatchObject({ metal, kits: 0 });
+  });
+  test('the supply line brings what the Moon does not make, and costs less when it makes more', () => {
+    const s = rich();
+    const cost = (g: GameState) => -(go(calm, g, 4).lastMoney.find(l => l.label === 'Supplies for the Moon')?.amount ?? 0);
+    const without = cost(base(s, []));
+    const water = cost(base(s, [['waterPlant', at(s, 'iceField')]]));
+    expect(without).toBeGreaterThan(3);
+    expect(water).toBeLessThan(without - 2);
+    expect(go(calm, base(s, []), 12).colonies.moon.deaths).toBe(0);
+  });
+  test('without money nothing comes, everyone there dies, and the game goes on', () => {
+    let s: GameState = { ...base(rich(), []), cash: -5000 };
+    const generous = structuredClone(calm);
+    generous.settings.company.bankruptAfterMonthsBelowZero = 99;
+    s = go(generous, s, 14);
+    expect(s.colonies.moon.people).toBe(0);
+    expect(s.colonies.moon.deaths).toBe(20);
+    expect(s.outcome).toBeNull();
+    expect(s.news.some(n => /Nobody is left on the Moon/.test(n.title))).toBe(true);
   });
   test('hotels earn more with a view, less beside a fuel works, and each one less than the last', () => {
     const s = rich();
-    const earns = (list: [string, number][]) => { const g = build(s, list); return colonyMoney(data, moon, g.colonies.moon, 5).income; };
-    const open = s.colonies.moon.map.flatMap((k, i) => (k === 'openGround' ? [i] : []));
-    const pair = open.flatMap(i => (open.includes(i + 1) && i % 5 < 4 ? [[i, i + 1]] : []))[0];
-    expect(earns([['moonHotel', open[0]]])).toBe(2);
+    const earns = (list: [string, number][]) => colonyMoney(data, moon, base(s, list).colonies.moon, 5).income;
+    const pair = open(s).flatMap(i => (open(s).includes(i + 1) && i % 6 < 5 ? [[i, i + 1]] : [])).at(-1)!;
+    expect(earns([['moonHotel', open(s).at(-1)!]])).toBe(2);
     expect(earns([['moonHotel', at(s, 'highGround')]])).toBe(3.5);
     expect(earns([['moonHotel', pair[0]], ['fuelWorks', pair[1]]])).toBe(1.2);
-    expect(earns([['moonHotel', at(s, 'highGround')], ['moonHotel', open[0]]])).toBe(5);
+    expect(earns([['moonHotel', at(s, 'highGround')], ['moonHotel', open(s).at(-1)!]])).toBe(5);
   });
-  test('the telescope speeds up research, and the test yard helps Mars after a year', () => {
+  test('the telescope speeds up research, the test yard helps Mars after a year, and neither works without a crew', () => {
     const s = rich();
     const tech = data.technology[0];
-    expect(researchMonths(data, build(s, [['moonTelescope', at(s, 'highGround')]]), tech)).toBe(Math.round(tech.months * 0.7));
-    const yard = build(s, [['testYard', at(s, 'openGround')]]);
+    expect(researchMonths(data, base(s, [['moonTelescope', at(s, 'highGround')]]), tech)).toBe(Math.round(tech.months * 0.7));
+    expect(researchMonths(data, build(s, 0, [['moonTelescope', at(s, 'highGround')]]), tech)).toBe(tech.months);
+    const yard = base(s, [['testYard', open(s).at(-1)!]]);
     const breaks = (g: GameState) => rulesFor(data, g, 'mars').settings.breakdowns.percentEachMonth / data.settings.breakdowns.percentEachMonth;
     expect(breaks({ ...yard, month: 12 })).toBe(1);
     expect(breaks({ ...yard, month: 13 })).toBeLessThan(0.7);
   });
-  test('nobody can die there, and it never loses the game', () => {
-    const s = go(calm, build(rich(), [['moonHotel', at(rich(), 'openGround')]]), 30);
-    expect(s.outcome).toBeNull();
-    expect(s.colonies.moon.deaths).toBe(0);
+});
+
+describe('ships from the Moon', () => {
+  const port = data.cargo.find(c => c.id === 'rocketYard')!.port!;
+  const full = { metal: 300, fuel: 300, kits: 100 };
+  const yard = (materials: Record<string, number> = full, people = 20, more: Partial<GameState> = {}) => {
+    const s = rich({ month: 10, ...more });
+    return base(s, [['rocketYard', open(s).at(-1)!]], people, materials);
+  };
+  const ship = (load: Record<string, number>, from = 'moon') => ({ design: 1, load, ...(from ? { from } : {}) });
+  const why = (s: GameState, ...ships: ReturnType<typeof ship>[]) => whyNot(calm, s, { do: 'launch', world: 'mars', ships });
+
+  test('they carry far more, need no launch pad, and use up metal and fuel', () => {
+    const s = yard();
+    const mars = worldOf(data, 'mars');
+    const from = (x?: string) => shipStats(data, s, mars, { design: 1, from: x });
+    expect(from('moon').carries).toBeGreaterThan(from().carries * 2.5);
+    expect(from('moon').seats).toBe(from().seats * 2);
+    const busy = { ...s, pads: [] };
+    expect(why(busy, ship({ settler: 3, habitat: 1 }, ''))).toMatch(/pad/);
+    const after = apply(calm, busy, { do: 'launch', world: 'mars', ships: [ship({ settler: 3, habitat: 1 })] });
+    expect(after.colonies.moon.materials).toEqual({ metal: 300 - port.uses.metal, fuel: 300 - port.uses.fuel, kits: 92 });
+    expect(after.pads.every(p => !p.job)).toBe(true);
+    expect(go(calm, after, 7).colonies.mars.people).toBe(3);
+  });
+  test('buildings made from kits cost nothing, and the rest is bought and brought up from Earth', () => {
+    const s = yard({ ...full, kits: 20 });
+    const one = billFor(calm, s, [ship({ greenhouse: 1 })]);
+    expect([one.rockets, one.cargo, one.freight, one.uses.moon.kits]).toEqual([0, 0, 0, 14]);
+    const two = billFor(calm, s, [ship({ greenhouse: 2 })]);
+    expect(two.cargo).toBe(10);
+    expect(two.freight).toBeCloseTo(14 * port.freightMillions);
+    expect(billFor(calm, s, [ship({ reactor: 1 })]).uses.moon.kits ?? 0).toBe(0);
+  });
+  test('each yard builds one ship, with enough metal and fuel, a crew and power', () => {
+    expect(why(yard(), ship({ settler: 1, habitat: 1 }), ship({ greenhouse: 1 }))).toMatch(/1 working yard/);
+    expect(why(yard({ metal: 5, fuel: 300, kits: 0 }), ship({ settler: 1, habitat: 1 }))).toMatch(/metal/);
+    expect(why(yard(full, 0), ship({ settler: 1, habitat: 1 }))).toMatch(/no crew/);
+    expect(why(rich({ month: 10 }), ship({ settler: 1, habitat: 1 }))).toMatch(/no yard/);
+    expect(whyNot(calm, yard(), { do: 'launch', world: 'moon', ships: [ship({ solarField: 1 })] })).toMatch(/where they are going/);
+  });
+  test('they are held back too during the final test', () => {
+    const s = { ...town(), colonies: { ...town().colonies, moon: yard().colonies.moon } };
+    const held = apply(data, s, { do: 'hold', world: 'mars' });
+    expect(whyNot(data, held, { do: 'launch', world: 'mars', ships: [ship({ greenhouse: 1 })] })).toMatch(/holding every ship back/);
   });
 });
 

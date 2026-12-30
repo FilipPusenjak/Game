@@ -1,8 +1,9 @@
 // How the computer players hire people and send them to Mars.
 import { crewAt, flawOf, levelAt, peopleIn, tryTo, type GameData, type GameState, type ShipPlan } from '../sim';
+import { MARS } from './fleet';
 
-/** The jobs in the order they matter most. */
-const WANTED = ['engineer', 'farmer', 'mechanic', 'seller', 'commander', 'scientist', 'doctor'];
+/** The jobs in the order they matter most to these players. */
+const WANTED = ['engineer', 'farmer', 'mechanic', 'foreman', 'seller', 'commander', 'scientist', 'doctor'];
 
 /** Hires whoever is great at the most important job that nobody is great at yet. */
 export function hireSomebody(data: GameData, s: GameState, careless: boolean): void {
@@ -17,7 +18,7 @@ export function hireSomebody(data: GameData, s: GameState, careless: boolean): v
 
 /** Everybody who is best at a job on Mars gets a seat on the first ship that has one. */
 export function boardCrew(data: GameData, s: GameState, ships: ShipPlan[]): ShipPlan[] {
-  const going = crewAt(s, null).filter(p => !flawOf(data, p.flaw).staysOnEarth && data.crew.jobs.some(j => j.on !== null && levelAt(p, j.id) === 2)).map(p => p.id);
+  const going = crewAt(s, null).filter(p => !flawOf(data, p.flaw).staysOnEarth && data.crew.jobs.some(j => j.on === MARS && levelAt(p, j.id) === 2)).map(p => p.id);
   return ships.map(ship => {
     const crew = going.splice(0, peopleIn(data, ship.load));
     return crew.length ? { ...ship, crew } : ship;

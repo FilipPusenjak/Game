@@ -2,6 +2,7 @@
 import { monthName } from './calendar';
 import { whyColonyDied, whyShort } from './explain';
 import { crewDeaths } from './crew';
+import { changeConfidence } from './investors';
 import { cargoOf, eventOf, midSentence } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
@@ -18,7 +19,7 @@ export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], flightsSent: 0, parked: null };
+  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), flightsSent: 0, parked: null };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -211,7 +212,10 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   spreadSickness(data, s, world, c);
   if (c.people === 0) return;
 
+  supplyLine(data, s, world, c);
   const plan = planMonth(data, c, s.month);
+  c.idleNow = plan.idle.map(i => i.machine.id);
+  dig(data, c, plan);
   c.shortNow = data.goods.filter(g => plan.flows[g.id].missing > plan.flows[g.id].need * ENOUGH || plan.idle.some(i => i.why === 'noPower' && g.whenShort.rule === 'machinesStop')).map(g => g.id);
   for (const good of data.goods) {
     if (good.whenShort.rule !== 'peopleDie') continue;
@@ -220,6 +224,47 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   }
   wearAndBreak(data, s, world, c, plan);
   peopleGoShort(data, s, world, c, plan);
+}
+
+/** A world close to Earth gets what it lacks every month, for money. If the company has none, nothing comes. */
+function supplyLine(data: GameData, s: GameState, world: World, c: Colony): void {
+  const line = world.supplyLine;
+  if (!line) return;
+  if (s.cash <= 0) {
+    if (s.monthsBelowZero <= 1) tell(s, 'bad', `Nobody is paying for ${world.name}`, `Your cash is below zero, so no supplies went to ${world.name} this month. The crew lives from its stores.`, true);
+    return;
+  }
+  let bill = 0;
+  for (const good of data.goods) {
+    const price = line.priceMillions[good.id];
+    if (price === undefined) continue;
+    const store = c.stores[good.id];
+    const wanted = Math.max(line.keeps[good.id] ?? 0, c.people * good.eachPersonNeeds * line.monthsKept) - store.earth - store.local;
+    if (wanted <= 0) continue;
+    bill += (wanted - addToStore(store, world.stores[good.id] ?? 0, 'earth', wanted)) * price;
+  }
+  moveMoney(s, `Supplies for ${world.name}`, -cents(bill), 'cost');
+}
+
+/** What the supply line costs in an ordinary month: everything that is not made here. */
+export function supplyBill(data: GameData, world: World, c: Colony, month: number): number {
+  if (!world.supplyLine || c.people === 0) return 0;
+  const { flows } = planMonth(data, c, month);
+  return cents(data.goods.reduce((sum, g) => sum + (flows[g.id].need - flows[g.id].made) * (world.supplyLine!.priceMillions[g.id] ?? 0), 0));
+}
+
+/** Mines dig, fuel works brew and factories build. What the yards need for a ship is never used for anything else. */
+function dig(data: GameData, c: Colony, plan: Plan): void {
+  const kept: Record<string, number> = {};
+  for (const m of c.machines) if (m.spot !== null) for (const [id, n] of Object.entries(cargoOf(data, m.cargo).port?.uses ?? {})) kept[id] = (kept[id] ?? 0) + n;
+  for (const m of plan.running) {
+    const kind = asBuilt(data, m);
+    let share = 1;
+    for (const [id, n] of Object.entries(kind.usesUp ?? {})) share = Math.max(0, Math.min(share, (c.materials[id] - (kept[id] ?? 0)) / n));
+    if (!kind.digs || share === 0) continue;
+    for (const [id, n] of Object.entries(kind.usesUp ?? {})) c.materials[id] = tidy(c.materials[id] - n * share);
+    for (const [id, n] of Object.entries(kind.digs)) c.materials[id] = tidy(Math.min(data.materials.find(x => x.id === id)!.most, c.materials[id] + n * share));
+  }
 }
 
 /** Sickness jumps from one building to others of its kind standing beside it. */
@@ -366,7 +411,10 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
     c.deaths += dead;
     crewDeaths(data, s, world.id, dead, c.people, `${world.name} ran out of ${good.name.toLowerCase()}.`);
     tell(s, 'bad', `${dead} ${dead === 1 ? 'person has' : 'people have'} died on ${world.name}`, `They ran out of ${good.name.toLowerCase()}. ${c.people === 0 ? 'Nobody is left alive.' : `${c.people} ${c.people === 1 ? 'is' : 'are'} alive.`}`, true);
-    if (c.people === 0) {
+    if (c.people === 0 && !world.independence) {
+      changeConfidence(s, -data.investors.bad.smallCrewDied, `Everyone on ${world.name} died`);
+      tell(s, 'bad', `Nobody is left on ${world.name}`, `The machines have stopped. ${s.quiet ? '' : whyColonyDied(data, s, world, c, plan, good.id, dead).slice(0, 2).join(' ')} You can send a new crew.`, true);
+    } else if (c.people === 0) {
       s.outcome = {
         kind: 'colonyDied',
         month: s.month,
@@ -377,12 +425,15 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
   }
 }
 
+/** Somebody is there to run it, or it runs by itself. */
+export const isCrewed = (kind: Cargo, c: Colony, m: Machine) => !kind.workers || (c.people > 0 && !c.idleNow.includes(m.id));
+
 /** What a world costs and earns each month. */
 export function colonyMoney(data: GameData, world: World, c: Colony, month: number): { cost: number; income: number } {
   let income = 0;
   // The best of a kind earns in full, and the next ones less and less.
   const share: Record<string, number> = {};
-  const earners = c.machines.filter(m => m.spot !== null && m.outUntil <= month).map(m => asBuilt(data, m)).filter(k => k.earnsMillions).sort((a, b) => b.earnsMillions! - a.earnsMillions!);
+  const earners = c.machines.filter(m => m.spot !== null && m.outUntil <= month && isCrewed(cargoOf(data, m.cargo), c, m)).map(m => asBuilt(data, m)).filter(k => k.earnsMillions).sort((a, b) => b.earnsMillions! - a.earnsMillions!);
   for (const kind of earners) {
     income += kind.earnsMillions! * (share[kind.id] ?? 1);
     share[kind.id] = (share[kind.id] ?? 1) * (kind.nextOneTimes ?? 1);
