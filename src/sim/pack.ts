@@ -3,7 +3,7 @@
 import { nextWindow } from './calendar';
 import { copyColony } from './game';
 import { lookAhead } from './outlook';
-import { cargoFor, unload } from './flights';
+import { alwaysLands, cargoFor, dealToShips, shipsNeeded, unload } from './flights';
 import type { GameData, GameState, Load, World } from './types';
 
 /** Careful about luck: assumes machines work only this share of the time. */
@@ -46,8 +46,40 @@ export function packEssentials(data: GameData, s: GameState, world: World, wante
   return load;
 }
 
+const planned = (s: GameState, world: World, ships: Load[]) => ({
+  id: `${world.id}/flight${s.colonies[world.id].flightsSent + 1}`,
+  world: world.id,
+  launched: s.month,
+  lands: s.month + world.travelMonths,
+  ships,
+});
+
 /** How long things would last if this load were launched now and every ship landed. */
 export function outlookAfter(data: GameData, s: GameState, world: World, load: Load) {
-  const flight = { id: 'planned', world: world.id, launched: s.month, lands: s.month + world.travelMonths, ships: [load] };
-  return lookAhead(data, world, s.colonies[world.id], s.month, { flights: [...s.flights, flight] });
+  return lookAhead(data, world, s.colonies[world.id], s.month, { flights: [...s.flights, planned(s, world, [load])] });
+}
+
+export interface LossCheck {
+  /** true if there is no ship that could be lost */
+  safe: boolean;
+  /** the good that runs out before help, if the worst ship is lost */
+  good: string | null;
+  month: number | null;
+}
+
+/** What would happen if the single worst ship of this flight were lost at landing. */
+export function checkLosses(data: GameData, s: GameState, world: World, load: Load, helpLands: number): LossCheck {
+  const ships = dealToShips(data, load, shipsNeeded(data, world, load));
+  const flight = planned(s, world, ships);
+  const risky = ships.map((_, i) => i).filter(i => world.ship.lostPercent > 0 && !alwaysLands(world, flight, i));
+  let worst: LossCheck = { safe: risky.length === 0, good: null, month: null };
+  for (const i of risky) {
+    const rest = { ...flight, ships: ships.filter((_, k) => k !== i) };
+    const { runsOut } = lookAhead(data, world, s.colonies[world.id], s.month, { flights: [...s.flights, rest], months: helpLands - s.month + 1 });
+    for (const good of data.goods) {
+      const month = runsOut[good.id];
+      if (month !== null && month < helpLands && (worst.month === null || month < worst.month)) worst = { safe: false, good: good.id, month };
+    }
+  }
+  return worst;
 }

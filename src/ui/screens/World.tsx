@@ -54,7 +54,7 @@ export function WorldScreen({ play, world, onLoad }: { play: Play; world: World;
         <div className="goods-head">
           <span>Vital good</span>
           <span>Where it comes from this month</span>
-          <span>How long it lasts with no more ships</span>
+          <span>How long it lasts with no more ships and ordinary luck</span>
         </div>
         {data.goods.map(good => (
           <GoodRow
@@ -75,7 +75,48 @@ export function WorldScreen({ play, world, onLoad }: { play: Play; world: World;
           <i className="made" /> made on {world.name} <i className="own" /> from {world.name}’s own store <i className="earth" /> from Earth <i className="missing" /> missing
         </p>
       </section>
+
+      <Machines game={s} world={world} plan={plan} />
     </>
+  );
+}
+
+const WHY_IDLE = { broken: 'broken', noWorkers: 'waiting for workers', noPower: 'waiting for power' };
+
+function Machines({ game: s, world, plan }: { game: GameState; world: World; plan: Plan }) {
+  const colony = s.colonies[world.id];
+  const kinds = data.cargo.filter(k => colony.machines.some(m => m.cargo === k.id));
+  return (
+    <section>
+      <h2>Machines on {world.name}</h2>
+      <table className="sums machines">
+        <tbody>
+          {kinds.map(kind => {
+            const all = colony.machines.filter(m => m.cargo === kind.id);
+            const running = plan.running.filter(m => m.cargo === kind.id).length;
+            const idle = plan.idle.filter(i => i.machine.cargo === kind.id);
+            const waiting = all.filter(m => m.repair && m.repair.tonnes > 0).length;
+            const reasons = Object.entries(WHY_IDLE)
+              .map(([why, words]) => ({ words, n: idle.filter(i => i.why === why).length }))
+              .filter(r => r.n > 0)
+              .map(r => `${r.n} ${r.words}`);
+            const ends = kind.wearsOutAfterMonths ? Math.min(...all.map(m => m.arrived)) + kind.wearsOutAfterMonths : null;
+            return (
+              <tr key={kind.id}>
+                <td>
+                  {all.length} {all.length === 1 ? kind.name.toLowerCase() : kind.plural.toLowerCase()}
+                </td>
+                <td className={idle.length ? 'no' : ''}>
+                  {idle.length === 0 ? 'All running' : `${running} running, ${reasons.join(', ')}`}
+                  {waiting > 0 && ` (${waiting} with no parts to mend ${waiting === 1 ? 'it' : 'them'})`}
+                </td>
+                <td>{ends === null ? 'Never wears out' : `First wears out in ${monthName(data, ends)}`}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

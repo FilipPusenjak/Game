@@ -87,6 +87,7 @@ main { max-width: 1240px; margin: 28px auto; padding: 0 20px; display: grid; gri
 .sums { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .sums td { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .sums td:last-child { text-align: right; }
+.sums.machines td { text-align: left; padding-right: 14px; font-size: 15px; vertical-align: top; }
 .sums .total td { font-weight: 750; border: 0; }
 
 .news ol { list-style: none; margin: 0; padding: 0; }

@@ -27,6 +27,11 @@ export interface Settings {
     breakCostMonthsOfPay: number;
   };
   satellites: { priceMillions: number; lastMonths: number; earnMillions: number[] };
+  breakdowns: {
+    percentEachMonth: number;
+    small: { sharePercent: number; tonnes: number; monthsOutLow: number; monthsOutHigh: number };
+    serious: { tonnes: number; monthsOutLow: number; monthsOutHigh: number };
+  };
   packing: {
     coverMonths: number;
     smallColonyPeople: number;
@@ -55,6 +60,9 @@ export interface World {
   ship: {
     priceMillions: number;
     carriesTonnes: number;
+    /** how many in a hundred are lost at landing */
+    lostPercent: number;
+    firstShipAlwaysLands: boolean;
     /** leave both out for no limit */
     mostShipsFirstFlight?: number;
     moreShipsEachFlight?: number;
@@ -155,6 +163,8 @@ export interface Machine {
   id: string;
   cargo: string;
   arrived: number;
+  /** null while it works. "tonnes" is the spare parts the repair still needs before work can start. */
+  repair: { tonnes: number; months: number } | null;
 }
 
 /** Goods in store, kept apart by where they came from. */

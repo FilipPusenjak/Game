@@ -8,9 +8,14 @@ import type { Cargo, GameData, Good, World } from './types';
 
 export const gameData = { settings, contracts, worlds, goods, cargo } as unknown as GameData;
 
+const byId = new WeakMap<object, Map<string, unknown>>();
+
 function find<T extends { id: string }>(list: T[], id: string, what: string): T {
-  for (const item of list) if (item.id === id) return item;
-  throw new Error(`There is no ${what} called "${id}".`);
+  let known = byId.get(list) as Map<string, T> | undefined;
+  if (!known) byId.set(list, (known = new Map(list.map(x => [x.id, x]))));
+  const item = known.get(id);
+  if (!item) throw new Error(`There is no ${what} called "${id}".`);
+  return item;
 }
 export const worldOf = (data: GameData, id: string): World => find(data.worlds, id, 'world');
 export const cargoOf = (data: GameData, id: string): Cargo => find(data.cargo, id, 'cargo');

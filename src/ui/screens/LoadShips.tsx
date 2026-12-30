@@ -1,6 +1,6 @@
 // Choosing cargo within the weight limit. Only used while a window is open.
 import {
-  cargoFor, flightPrice, freePads, gameData as data, loadPrice, loadTonnes, monthName, mostShips, nextWindow, outlookAfter, packEssentials, shipsNeeded, usualMonthlyNet, whyNot,
+  cargoFor, checkLosses, flightPrice, goodOf, freePads, gameData as data, loadPrice, loadTonnes, monthName, mostShips, nextWindow, outlookAfter, packEssentials, shipsNeeded, usualMonthlyNet, whyNot,
   type Load, type World,
 } from '../../sim';
 import { money } from '../parts';
@@ -104,23 +104,43 @@ function After({ play, world, load }: { play: Play; world: World; load: Load }) 
   const s = play.game;
   const people = s.colonies[world.id].people + Object.entries(load).reduce((n, [id, k]) => n + (data.cargo.find(c => c.id === id)?.type === 'people' ? k : 0), 0);
   if (people === 0) return null;
+  const items = data.cargo;
   const after = outlookAfter(data, s, world, load);
   const help = nextWindow(world, s.month + 1) + world.travelMonths;
+  const loss = checkLosses(data, s, world, load, help);
+  const loadedOnPurpose = (good: string) => items.some(i => i.type === 'supplies' && (load[i.id] ?? 0) > 0 && i.brings?.[good]);
+  const wasted = Object.entries(after.wasted).filter(([good, n]) => n >= 1 && loadedOnPurpose(good));
   return (
-    <table className="sums">
-      <caption>If you launch this, {people} people have to last until the next ship can land in {monthName(data, help)}</caption>
-      <tbody>
-        {data.goods.map(g => {
-          const out = after.runsOut[g.id];
-          const bad = out !== null && out <= help;
-          return (
-            <tr key={g.id}>
-              <td>{g.name}</td>
-              <td className={bad ? 'no' : 'yes'}>{out === null ? 'more than 10 years' : `${bad ? 'runs out in' : 'until'} ${monthName(data, out)}`}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <>
+      <table className="sums">
+        <caption>
+          If you launch this, {people} people have to last until the next ship can land in {monthName(data, help)}
+        </caption>
+        <tbody>
+          {data.goods.map(g => {
+            const out = after.runsOut[g.id];
+            const bad = out !== null && out < help;
+            return (
+              <tr key={g.id}>
+                <td>{g.name}</td>
+                <td className={bad ? 'no' : 'yes'}>{out === null ? 'more than 10 years' : `${bad ? 'runs out in' : 'until'} ${monthName(data, out)}`}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p>
+        {loss.safe
+          ? 'The first ship always lands. Later ships can be lost.'
+          : loss.good
+            ? `About 1 ship in ${Math.round(100 / world.ship.lostPercent)} is lost at landing. Lose the worst one here and ${goodOf(data, loss.good).name.toLowerCase()} would run out in ${monthName(data, loss.month!)}, before help could land.`
+            : `About 1 ship in ${Math.round(100 / world.ship.lostPercent)} is lost at landing. Losing any one of these would not leave anyone short before help could land.`}
+      </p>
+      {wasted.map(([id, n]) => (
+        <p key={id} className="no">
+          Too much {goodOf(data, id).name.toLowerCase()}: {Math.round(n)} {goodOf(data, id).unit} would not fit in the store and would be wasted.
+        </p>
+      ))}
+    </>
   );
 }

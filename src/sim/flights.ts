@@ -3,10 +3,11 @@ import { monthName, nextWindow, windowOpen } from './calendar';
 import { addToStore } from './colony';
 import { freePads } from './company';
 import { met } from './conditions';
-import { cargoOf, worldOf } from './data';
+import { happens } from './luck';
+import { cargoOf, goodOf, worldOf } from './data';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
-import type { Cargo, Colony, GameData, GameState, Load, World } from './types';
+import type { Cargo, Colony, Flight, GameData, GameState, Load, World } from './types';
 
 export const loadTonnes = (data: GameData, load: Load) => Object.entries(load).reduce((t, [id, n]) => t + cargoOf(data, id).tonnes * n, 0);
 export const loadPrice = (data: GameData, load: Load) => cents(Object.entries(load).reduce((t, [id, n]) => t + cargoOf(data, id).priceMillions * n, 0));
@@ -100,28 +101,55 @@ export function unload(data: GameData, world: World, c: Colony, load: Load, mont
     } else {
       for (let i = 0; i < n; i++) {
         c.arrivals[id] = (c.arrivals[id] ?? 0) + 1;
-        c.machines.push({ id: `${world.id}/${id}/${c.arrivals[id]}`, cargo: id, arrived: month });
+        c.machines.push({ id: `${world.id}/${id}/${c.arrivals[id]}`, cargo: id, arrived: month, repair: null });
       }
     }
   }
   return wasted;
 }
 
+export const shipName = (flight: Flight, i: number) => `${flight.id}/ship${i + 1}`;
+
+/** The first ship ever sent to a world with settlers always lands, if the data says so. */
+export const alwaysLands = (world: World, flight: Flight, i: number) => world.ship.firstShipAlwaysLands && i === 0 && flight.id === firstFlight(world.id);
+const firstFlight = (worldId: string) => `${worldId}/flight1`;
+
 export function landFlights(data: GameData, s: GameState): void {
   for (const flight of s.flights.filter(f => f.lands === s.month)) {
     const world = worldOf(data, flight.world);
     const c = s.colonies[world.id];
     const before = c.people;
-    for (const ship of flight.ships) unload(data, world, c, ship, s.month);
-    const arrived = c.people - before;
-    const first = before === 0 && c.deaths === 0 && arrived > 0;
-    tell(
-      s,
-      'good',
-      first ? `Touchdown. ${arrived} people are living on ${world.name}` : `Ships have landed on ${world.name}`,
-      first ? 'For now everything they need came from Earth. Watch how long each supply lasts.' : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${c.people} people live there now.`,
-      true,
-    );
+    const wasted: Record<string, number> = {};
+    let lost = 0;
+    let killed = 0;
+    flight.ships.forEach((ship, i) => {
+      if (!alwaysLands(world, flight, i) && happens(world.ship.lostPercent, s.luck, 'shipLost', s.month, shipName(flight, i))) {
+        lost += 1;
+        killed += peopleIn(data, ship);
+        return;
+      }
+      for (const [good, n] of Object.entries(unload(data, world, c, ship, s.month))) wasted[good] = (wasted[good] ?? 0) + n;
+    });
+    c.deaths += killed;
+    const landed = flight.ships.length - lost;
+    if (lost > 0) {
+      const who = killed === 0 ? 'Nobody was on board.' : `${killed} ${killed === 1 ? 'person' : 'people'} died.`;
+      tell(s, 'bad', `${lost === 1 ? 'A ship was' : `${lost} ships were`} lost landing on ${world.name}`, `${who} ${landed === 0 ? 'Nothing arrived.' : `The other ${landed === 1 ? 'ship' : `${landed} ships`} landed safely.`}`, true);
+    }
+    if (landed > 0) {
+      const arrived = c.people - before;
+      const first = before === 0 && arrived > 0 && c.deaths === killed;
+      tell(
+        s,
+        'good',
+        first ? `Touchdown. ${arrived} people are living on ${world.name}` : `${landed === 1 ? 'A ship has' : `${landed} ships have`} landed on ${world.name}`,
+        first ? 'For now everything they need came from Earth. Watch how long each supply lasts.' : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${c.people} people live there now.`,
+        true,
+      );
+    }
+    for (const [good, n] of Object.entries(wasted)) {
+      if (n >= 1) tell(s, 'bad', `Not enough room for ${goodOf(data, good).name.toLowerCase()}`, `The store on ${world.name} is full. ${Math.round(n)} ${goodOf(data, good).unit} went to waste.`, false);
+    }
   }
   s.flights = s.flights.filter(f => f.lands > s.month);
 }

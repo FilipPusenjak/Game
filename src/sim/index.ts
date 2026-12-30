@@ -10,4 +10,4 @@ export * from './calendar';
 export { planMonth, percentFromEarth, colonyMoney, type Flow, type Plan } from './colony';
 export { cargoFor, dealToShips, flightPrice, loadPrice, loadTonnes, mostShips, nextPossibleLanding, peopleIn, shipsNeeded } from './flights';
 export { lookAhead, FAR, type Outlook } from './outlook';
-export { packEssentials, outlookAfter } from './pack';
+export { packEssentials, outlookAfter, checkLosses, type LossCheck } from './pack';

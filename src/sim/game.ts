@@ -43,5 +43,5 @@ export function copyGame(s: GameState): GameState {
 export function copyColony(c: Colony): Colony {
   const stores: Record<string, Stock> = {};
   for (const id in c.stores) stores[id] = { earth: c.stores[id].earth, local: c.stores[id].local };
-  return { ...c, stores, machines: c.machines.map(m => ({ ...m })), arrivals: { ...c.arrivals }, shortMonths: { ...c.shortMonths } };
+  return { ...c, stores, machines: c.machines.map(m => ({ ...m, repair: m.repair && { ...m.repair } })), arrivals: { ...c.arrivals }, shortMonths: { ...c.shortMonths } };
 }

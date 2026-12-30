@@ -2,22 +2,31 @@
 import { useCallback, useEffect, useState } from 'react';
 import { advance, apply, gameData as data, newGame, skip, type Action, type GameState, type Move } from '../sim';
 
-const SAVE = 'missed-window-save-1';
+const SAVE = 'missed-window-save';
+
+/** Changes whenever the data files or the shape of a game change, so an old save never breaks a new version. */
+const VERSION = (() => {
+  const text = JSON.stringify(data) + Object.keys(newGame(data, '')).join();
+  let n = 7;
+  for (let i = 0; i < text.length; i++) n = (Math.imul(n, 31) + text.charCodeAt(i)) >>> 0;
+  return String(n);
+})();
 
 interface Run {
+  version: string;
   game: GameState;
   moves: Move[];
 }
 
 const randomLuck = () => String(Math.floor(1000 + Math.random() * 9000));
-const fresh = (luck: string): Run => ({ game: newGame(data, luck), moves: [] });
+const fresh = (luck: string): Run => ({ version: VERSION, game: newGame(data, luck), moves: [] });
 
 function load(): Run {
   try {
     const saved = localStorage.getItem(SAVE);
     if (saved) {
       const run = JSON.parse(saved) as Run;
-      if (run.game?.month) return run;
+      if (run.version === VERSION) return run;
     }
   } catch {
     // No saved game, or the browser does not allow saving. Start afresh.
@@ -37,7 +46,7 @@ export function useGame() {
   }, [run]);
 
   const act = useCallback((action: Action) => {
-    setRun(r => ({ game: apply(data, r.game, action), moves: [...r.moves, { month: r.game.month, action }] }));
+    setRun(r => ({ ...r, game: apply(data, r.game, action), moves: [...r.moves, { month: r.game.month, action }] }));
   }, []);
   const next = useCallback(() => setRun(r => ({ ...r, game: advance(data, r.game) })), []);
   const skipAhead = useCallback(() => setRun(r => ({ ...r, game: skip(data, r.game) })), []);

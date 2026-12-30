@@ -2,6 +2,7 @@
 import { monthName } from './calendar';
 import { cargoOf } from './data';
 import { cents, moveMoney } from './money';
+import { happens, roll, wholeNumber } from './luck';
 import { tell } from './news';
 import type { Cargo, Colony, GameData, GameState, Good, Machine, Stock, World } from './types';
 
@@ -29,7 +30,7 @@ export interface Flow {
   spareEarth: number;
 }
 
-export type Idle = 'noWorkers' | 'noPower';
+export type Idle = 'broken' | 'noWorkers' | 'noPower';
 export interface Plan {
   flows: Record<string, Flow>;
   running: Machine[];
@@ -51,8 +52,13 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     const kind = cargoOf(data, m.cargo);
     if (!wornOut(kind, m, month)) kinds.set(m, kind);
   }
-  const inOrder = [...kinds.keys()].sort((a, b) => (kinds.get(a)!.priority ?? 9) - (kinds.get(b)!.priority ?? 9));
   const idle: Plan['idle'] = [];
+  const working: Machine[] = [];
+  for (const m of kinds.keys()) {
+    if (m.repair) idle.push({ machine: m, why: 'broken' });
+    else working.push(m);
+  }
+  const inOrder = working.sort((a, b) => (kinds.get(a)!.priority ?? 9) - (kinds.get(b)!.priority ?? 9));
 
   let workers = c.people;
   const staffed: Machine[] = [];
@@ -93,17 +99,25 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
       if (kind.wearsOutAfterMonths) fromEarthMachines += made;
       else local += made;
     }
-    const need = good === powerGood ? powerNeed : good.whenShort.rule === 'machinesBreak' ? usualPartsNeed(running, kinds) : c.people * good.eachPersonNeeds;
+    const need = good === powerGood ? powerNeed : good.whenShort.rule === 'machinesBreak' ? usualPartsNeed(data, running, kinds) : c.people * good.eachPersonNeeds;
     flows[good.id] = share(good, need, local, fromEarthMachines, good === powerGood ? { earth: 0, local: 0 } : c.stores[good.id]);
   }
   return { flows, running, idle, jobs: c.people - workers };
 }
 
-/** What the machines use up in an ordinary month. */
-function usualPartsNeed(running: Machine[], kinds: Map<Machine, Cargo>): number {
+/** Spare parts used in an ordinary month: steady wear, plus the average cost of breakdowns. */
+function usualPartsNeed(data: GameData, running: Machine[], kinds: Map<Machine, Cargo>): number {
   let need = 0;
-  for (const m of running) need += kinds.get(m)!.partsEachMonth ?? 0;
+  for (const m of running) {
+    const wear = kinds.get(m)!.partsEachMonth ?? 0;
+    if (wear > 0) need += wear + averageRepair(data);
+  }
   return need;
+}
+
+function averageRepair(data: GameData): number {
+  const { percentEachMonth, small, serious } = data.settings.breakdowns;
+  return (percentEachMonth / 100) * ((small.sharePercent / 100) * small.tonnes + (1 - small.sharePercent / 100) * serious.tonnes);
 }
 
 /** Covers a need: first what is made here now, then Earth's machines, then the stores. */
@@ -169,10 +183,11 @@ export function runColony(data: GameData, s: GameState, world: World): void {
 
   const plan = planMonth(data, c, s.month);
   for (const good of data.goods) {
-    if (good.whenShort.rule === 'machinesStop') continue;
+    if (good.whenShort.rule !== 'peopleDie') continue;
     const flow = plan.flows[good.id];
     useStores(world, c, good, flow, fromEarthMachines(data, plan, good, flow));
   }
+  wearAndBreak(data, s, world, c, plan);
   peopleGoShort(data, s, world, c, plan);
 }
 
@@ -185,6 +200,69 @@ function removeWornOut(data: GameData, s: GameState, world: World, c: Colony): v
     const kind = cargoOf(data, id);
     tell(s, 'bad', `Worn out on ${world.name}`, `${n} ${n === 1 ? kind.name.toLowerCase() : kind.plural.toLowerCase()} reached the end of ${n === 1 ? 'its' : 'their'} life. Only a new ship can replace ${n === 1 ? 'it' : 'them'}.`, true);
   }
+}
+
+/** Machines use up spare parts, break, and get mended. */
+function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, plan: Plan): void {
+  const good = data.goods.find(g => g.whenShort.rule === 'machinesBreak');
+  if (!good || good.whenShort.rule !== 'machinesBreak') return;
+  const { percentEachMonth, small, serious } = data.settings.breakdowns;
+
+  // Work on repairs already under way comes first, so a machine mended this month runs next month.
+  for (const m of c.machines) {
+    if (m.repair && m.repair.tonnes <= 0) {
+      m.repair.months -= 1;
+      if (m.repair.months <= 0) m.repair = null;
+    }
+  }
+
+  let wear = 0;
+  let made = 0;
+  for (const m of plan.running) {
+    const kind = cargoOf(data, m.cargo);
+    wear += kind.partsEachMonth ?? 0;
+    made += kind.makes?.[good.id] ?? 0;
+  }
+  const flow = share(good, wear, made, 0, c.stores[good.id]);
+  useStores(world, c, good, flow, 0);
+
+  const justBroke = new Set<Machine>();
+  const risk = percentEachMonth * (flow.missing > 0 ? good.whenShort.breakTimes : 1);
+  for (const m of plan.running) {
+    const kind = cargoOf(data, m.cargo);
+    if (!kind.partsEachMonth || !happens(risk, s.luck, 'breaks', s.month, m.id)) continue;
+    const isSmall = roll(s.luck, 'breakSize', s.month, m.id) * 100 < small.sharePercent;
+    const size = isSmall ? small : serious;
+    const months = wholeNumber(size.monthsOutLow, size.monthsOutHigh, s.luck, 'breakMonths', s.month, m.id);
+    m.repair = { tonnes: size.tonnes, months };
+    justBroke.add(m);
+  }
+
+  // Parts go to the most important broken machines first.
+  const waiting = c.machines.filter(m => m.repair && m.repair.tonnes > 0);
+  waiting.sort((a, b) => (cargoOf(data, a.cargo).priority ?? 9) - (cargoOf(data, b.cargo).priority ?? 9));
+  for (const m of waiting) {
+    const { tonnes, months } = m.repair!;
+    const mended = startRepair(good, c, m);
+    if (!justBroke.has(m)) continue;
+    const name = cargoOf(data, m.cargo).name.toLowerCase();
+    if (!mended) tell(s, 'bad', `No spare parts to mend a ${name}`, `It broke down on ${world.name} and needs ${tonnes} t of parts. It stays broken until parts arrive.`, true);
+    else if (tonnes > small.tonnes) tell(s, 'bad', `Serious breakdown on ${world.name}`, `A ${name} is out for ${months} months. The repair used ${tonnes} t of spare parts.`, true);
+    else tell(s, 'plain', `Breakdown on ${world.name}`, `A ${name} is out for ${months} ${months === 1 ? 'month' : 'months'}.`, false);
+  }
+}
+
+/** Takes the parts a repair needs out of the store. False if there are not enough. */
+export function startRepair(good: Good, c: Colony, m: Machine): boolean {
+  if (!m.repair || m.repair.tonnes <= 0) return true;
+  const store = c.stores[good.id];
+  const local = Math.min(store.local, (m.repair.tonnes * good.localAtMostPercent) / 100);
+  const earth = m.repair.tonnes - local;
+  if (earth > store.earth + TINY) return false;
+  store.local = tidy(store.local - local);
+  store.earth = tidy(Math.max(0, store.earth - earth));
+  m.repair.tonnes = 0;
+  return true;
 }
 
 function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, plan: Plan): void {

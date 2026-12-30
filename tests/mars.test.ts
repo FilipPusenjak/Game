@@ -75,7 +75,7 @@ describe('the key screen', () => {
       s = advance(data, { ...s, cash: 5000 });
     }
   });
-  test('the date it gives for food is the month food really runs out', () => {
+  test('with no accidents, the date it gives for food is the month food really runs out', () => {
     const { runsOut } = lookAhead(data, mars, landed.colonies.mars, landed.month);
     let s = landed;
     while (planMonth(data, s.colonies.mars, s.month).flows.food.missing === 0) s = advance(data, { ...s, cash: 5000 });

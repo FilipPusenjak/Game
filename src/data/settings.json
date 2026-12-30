@@ -48,5 +48,20 @@
     "smallColonyPeople": 15,
     "smallColonyCoverMonths": 55,
     "firstFlightPeople": 4
+  },
+  "breakdowns": {
+    "note": "Chance each month that a running machine breaks. Most breaks are small.",
+    "percentEachMonth": 3,
+    "small": {
+      "sharePercent": 80,
+      "tonnes": 1,
+      "monthsOutLow": 1,
+      "monthsOutHigh": 3
+    },
+    "serious": {
+      "tonnes": 5,
+      "monthsOutLow": 3,
+      "monthsOutHigh": 6
+    }
   }
 }
