@@ -83,6 +83,11 @@ export function checkData(data: GameData): string[] {
     needs('technology.json', t.id, t.needs);
     effects('technology.json', t.id, t.effects);
   }
+  for (const m of data.investors.milestones) {
+    number('investors.json', m.id, m, 'points');
+    needs('investors.json', m.id, m.needs);
+    if (m.world !== undefined) mustExist('investors.json', m.id, m.world, data.worlds, 'world');
+  }
   if (!ids(data.contracts).includes(data.settings.start.firstContract.contract)) say('settings.json', 'start', `there is no contract called "${data.settings.start.firstContract.contract}".`);
   return problems;
 }

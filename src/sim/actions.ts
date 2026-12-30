@@ -3,6 +3,7 @@
 import { contractKind, freePads, offersThisMonth } from './company';
 import { launch, whyNotLaunch } from './flights';
 import { copyGame } from './game';
+import { askInvestors, changeConfidence, whyNotAsk } from './investors';
 import { startHold, whyNotHold } from './hold';
 import { cents, moveMoney } from './money';
 import { startResearch, whyNotResearch } from './research';
@@ -37,6 +38,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       return whyNotResearch(data, s, a.tech);
     case 'hold':
       return whyNotHold(data, s, a.world);
+    case 'askInvestors':
+      return whyNotAsk(data, s);
   }
 }
 
@@ -73,6 +76,7 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       const pad = s.pads.find(p => p.id === a.pad)!;
       const name = pad.job?.kind === 'contract' ? contractKind(data, pad.job.contract).name : '';
       moveMoney(s, `Broke the ${name} contract`, -breakCost(data, s, a.pad), 'cost');
+      changeConfidence(s, -data.investors.bad.brokenContract, 'You broke a contract');
       pad.job = null;
       break;
     }
@@ -96,6 +100,9 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       break;
     case 'hold':
       startHold(data, s, a.world);
+      break;
+    case 'askInvestors':
+      askInvestors(data, s);
       break;
   }
 }

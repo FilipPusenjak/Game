@@ -5,6 +5,7 @@ import { payForColony, runColony } from './colony';
 import { worldOf } from './data';
 import { landFlights } from './flights';
 import { copyGame } from './game';
+import { investorsJudge, investorsWatch } from './investors';
 import { finishHold } from './hold';
 import { finishResearch } from './research';
 import { rulesFor } from './rules';
@@ -28,6 +29,7 @@ export function finishMonth(data: GameData, s: GameState): void {
     payForColony(s, worldOf(rules, id));
     runColony(rules, s, worldOf(rules, id));
   }
+  investorsWatch(data, s);
   if (!s.outcome) checkBankruptcy(data, s);
 
   const net = cents(s.money.reduce((sum, l) => sum + l.amount, 0));
@@ -42,6 +44,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   landFlights(data, s);
   finishHold(data, s);
   if (s.outcome) return;
+  investorsJudge(data, s);
   remindAboutWindows(data, s);
 }
 

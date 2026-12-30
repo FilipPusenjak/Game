@@ -132,6 +132,27 @@ export interface Tech {
   effects: Effect[];
 }
 
+export interface Milestone {
+  id: string;
+  name: string;
+  points: number;
+  needs: Condition[];
+  /** if set, it is reached once for every good whose share from Earth is this low */
+  eachGoodFromEarthAtMost?: number;
+  world?: string;
+}
+
+export interface InvestorRules {
+  startAt: number;
+  giveMoneyAt: number;
+  millionsForEachPoint: number;
+  monthsBetweenAsks: number;
+  askingCosts: number;
+  yearlyLetter: { millionsForEachPoint: number; mostUp: number; mostDown: number };
+  bad: { shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; emptyWindow: number; brokenContract: number };
+  milestones: Milestone[];
+}
+
 export interface GameData {
   settings: Settings;
   contracts: ContractKind[];
@@ -139,6 +160,7 @@ export interface GameData {
   goods: Good[];
   cargo: Cargo[];
   technology: Tech[];
+  investors: InvestorRules;
 }
 
 // ---------- the state of one game ----------
@@ -199,8 +221,8 @@ export interface Colony {
   biggestFlight: number;
 }
 
-/** "investment" is money spent on things that last; it does not count as a loss. */
-export type MoneyKind = 'income' | 'cost' | 'investment';
+/** "investment" is money spent on things that last, and "raised" comes from investors. Neither counts as profit or loss. */
+export type MoneyKind = 'income' | 'cost' | 'investment' | 'raised';
 export interface MoneyLine {
   label: string;
   amount: number;
@@ -242,6 +264,16 @@ export interface GameState {
   satellitesEver: number;
   flights: Flight[];
   colonies: Record<string, Colony>;
+  investors: {
+    confidence: number;
+    lastAsked: number | null;
+    reached: string[];
+    /** profit or loss since last January */
+    profit: number;
+    deathsCounted: number;
+    /** why confidence last changed */
+    log: { month: number; points: number; why: string }[];
+  };
   /** set while the player is holding every ship back from a world */
   hold: { world: string; started: number; ends: number; peopleAtStart: number } | null;
   tech: { done: string[]; current: { id: string; endsMonth: number } | null };
@@ -263,6 +295,7 @@ export type Action =
   | { do: 'launchSatellites' }
   | { do: 'launch'; world: string; load: Load }
   | { do: 'research'; tech: string }
-  | { do: 'hold'; world: string };
+  | { do: 'hold'; world: string }
+  | { do: 'askInvestors' };
 
 export type Move = { month: number; action: Action };

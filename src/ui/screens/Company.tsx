@@ -1,4 +1,4 @@
-import { breakCost, contractKind, freePads, gameData as data, monthName, nextWindow, offersThisMonth, padIsBuilt, satelliteIncome, shortMonth, type Pad } from '../../sim';
+import { breakCost, contractKind, freePads, gameData as data, investorOffer, monthName, nextWindow, offersThisMonth, padIsBuilt, satelliteIncome, shortMonth, type Pad } from '../../sim';
 import { Do, money, signed, Tag } from '../parts';
 import type { Play } from '../useGame';
 
@@ -68,6 +68,8 @@ export function Company({ play }: { play: Play }) {
         </div>
       </section>
 
+      <Investors play={play} />
+
       <section className="split">
         <div>
           <h2>Your own satellites</h2>
@@ -103,6 +105,56 @@ export function Company({ play }: { play: Play }) {
         </div>
       </section>
     </>
+  );
+}
+
+function Investors({ play }: { play: Play }) {
+  const { confidence, log, profit } = play.game.investors;
+  const { giveMoneyAt, askingCosts, yearlyLetter } = data.investors;
+  return (
+    <section className="investors">
+      <h2>Investors</h2>
+      <div className="split">
+        <div>
+          <p className="percent">
+            {confidence} <small>confidence out of 100</small>
+          </p>
+          <div className="lasts" aria-hidden="true">
+            <i className={`bar ${confidence >= giveMoneyAt ? 'good' : 'bad'}`} style={{ width: `${confidence}%` }} />
+            <i className="landing" style={{ left: `${giveMoneyAt}%` }} />
+          </div>
+          <p className="note">
+            Below the line at {giveMoneyAt} they give no more money. They can never close your company. Asking costs {askingCosts} points.
+          </p>
+          <Do play={play} action={{ do: 'askInvestors' }} quiet>
+            Ask for {money(investorOffer(data, play.game))}
+          </Do>
+        </div>
+        <div>
+          <h3>What changed their minds</h3>
+          {log.length === 0 && <p>Nothing yet.</p>}
+          <table className="sums">
+            <tbody>
+              {log
+                .slice(-5)
+                .reverse()
+                .map((l, i) => (
+                  <tr key={i}>
+                    <td>
+                      {l.why}, {shortMonth(data, l.month)}
+                    </td>
+                    <td className={l.points > 0 ? 'yes' : 'no'}>{l.points > 0 ? `+${l.points}` : `\u2212${-l.points}`}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          <p className="note">
+            So far this year you have {profit >= 0 ? 'made' : 'lost'} {money(Math.abs(profit))}. Every January, each {money(yearlyLetter.millionsForEachPoint)} moves them one point. Launch pads and satellites do not count as losses. Mars ships
+            and research do.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 

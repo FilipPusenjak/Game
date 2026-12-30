@@ -15,6 +15,8 @@ export interface CompanyPlan {
   /** cash never to dip below when buying things */
   cushion: number;
   research: string[];
+  /** cash below which it asks investors for more; Infinity means as often as they allow */
+  askBelow: number;
   /** true to pick offers at random instead of comparing them */
   careless?: boolean;
 }
@@ -32,6 +34,8 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   const coming = Math.max(0, usualMonthlyNet(rulesFor(data, s, MARS), s)) * toWindow;
   const saving = Math.max(0, nextFlightCost(data, s, ships) - coming);
   const canSpend = (price: number) => s.cash - price >= plan.cushion + saving;
+
+  if (s.cash < plan.askBelow) tryTo(data, s, { do: 'askInvestors' });
 
   // Pads pay for themselves in about a year, so they come first.
   if (s.pads.length < plan.pads && toWindow > 1 && canSpend(data.settings.pads.priceMillions)) tryTo(data, s, { do: 'buildPad' });

@@ -2,6 +2,7 @@
 import { januariesSoFar, nextWindow } from './calendar';
 import { colonyMoney } from './colony';
 import { met } from './conditions';
+import { changeConfidence } from './investors';
 import { happens, roll } from './luck';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
@@ -93,6 +94,7 @@ export function runCompany(data: GameData, s: GameState): void {
     if (failed) {
       pad.job = null;
       moveMoney(s, 'Launch failure', -failureCostMillions, 'cost');
+      changeConfidence(s, -data.investors.bad.launchFailure, 'A launch failure');
       tell(s, 'bad', `Launch failure on pad ${pad.id}`, `A ${kind.name} rocket was lost. It cost you $${failureCostMillions}M and the contract is over. This kind of contract fails about ${kind.failPercent}% of months.`, true);
     } else {
       moveMoney(s, 'Contracts', pad.job.pay, 'income');

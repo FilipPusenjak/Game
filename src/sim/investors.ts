@@ -1,0 +1,86 @@
+// Investors: how much they trust you decides how much money they give.
+import { isJanuary, monthName, windowOpen } from './calendar';
+import { percentFromEarth, planMonth } from './colony';
+import { met } from './conditions';
+import { cents, moveMoney } from './money';
+import { tell } from './news';
+import { rulesFor } from './rules';
+import type { GameData, GameState } from './types';
+
+export function changeConfidence(s: GameState, points: number, why: string): void {
+  const v = s.investors;
+  const before = v.confidence;
+  v.confidence = Math.max(0, Math.min(100, before + points));
+  if (v.confidence !== before) v.log = [...v.log.slice(-11), { month: s.month, points: v.confidence - before, why }];
+}
+
+export const investorOffer = (data: GameData, s: GameState) => cents(s.investors.confidence * data.investors.millionsForEachPoint);
+
+export function whyNotAsk(data: GameData, s: GameState): string | null {
+  const { giveMoneyAt, monthsBetweenAsks } = data.investors;
+  const { confidence, lastAsked } = s.investors;
+  if (confidence < giveMoneyAt) return `Investors give nothing while confidence is below ${giveMoneyAt}. It is ${confidence}.`;
+  if (lastAsked !== null && s.month - lastAsked < monthsBetweenAsks) return `You can ask once a year. Ask again in ${monthName(data, lastAsked + monthsBetweenAsks)}.`;
+  return null;
+}
+
+export function askInvestors(data: GameData, s: GameState): void {
+  moveMoney(s, 'Money from investors', investorOffer(data, s), 'raised');
+  s.investors.lastAsked = s.month;
+  changeConfidence(s, -data.investors.askingCosts, 'You asked for money');
+}
+
+/** At the end of a month: profit is added up, deaths and wasted windows are noticed. */
+export function investorsWatch(data: GameData, s: GameState): void {
+  const v = s.investors;
+  const { bad } = data.investors;
+  for (const l of s.money) if (l.kind === 'income' || l.kind === 'cost') v.profit = cents(v.profit + l.amount);
+
+  const deaths = Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
+  if (deaths > v.deathsCounted) {
+    const n = deaths - v.deathsCounted;
+    changeConfidence(s, -Math.min(bad.mostForDeathsInAMonth, n * bad.eachDeath), `${n} ${n === 1 ? 'death' : 'deaths'}`);
+    v.deathsCounted = deaths;
+  }
+  for (const world of data.worlds) {
+    if (world.windows.everyMonths === 1 || !windowOpen(world, s.month) || s.hold?.world === world.id) continue;
+    if (!s.flights.some(f => f.world === world.id && f.launched === s.month)) changeConfidence(s, -bad.emptyWindow, `No ship used the ${world.name} window`);
+  }
+}
+
+/** At the start of a month: milestones, and the yearly letter in January. */
+export function investorsJudge(data: GameData, s: GameState): void {
+  const v = s.investors;
+  const reach = (id: string, name: string, points: number) => {
+    if (v.reached.includes(id)) return;
+    v.reached = [...v.reached, id];
+    changeConfidence(s, points, name);
+    tell(s, 'good', name, `Investors like this. Confidence is now ${v.confidence}.`, false);
+  };
+  for (const m of data.investors.milestones) {
+    if (!met(s, m.needs)) continue;
+    if (m.eachGoodFromEarthAtMost === undefined || !m.world) reach(m.id, m.name, m.points);
+    else {
+      if (data.goods.every(g => v.reached.includes(`${m.id}/${g.id}`))) continue;
+      const rules = rulesFor(data, s, m.world);
+      const plan = planMonth(rules, s.colonies[m.world], s.month);
+      for (const g of rules.goods) {
+        const flow = plan.flows[g.id];
+        if (flow.missing === 0 && flow.need > 0 && percentFromEarth(flow) <= m.eachGoodFromEarthAtMost) reach(`${m.id}/${g.id}`, `${m.name} ${g.name.toLowerCase()}`, m.points);
+      }
+    }
+  }
+
+  if (isJanuary(data, s.month)) {
+    const { millionsForEachPoint, mostUp, mostDown } = data.investors.yearlyLetter;
+    const profit = v.profit;
+    const points = Math.max(-mostDown, Math.min(mostUp, Math.trunc(profit / millionsForEachPoint)));
+    const before = v.confidence;
+    changeConfidence(s, points, profit >= 0 ? 'A profit last year' : 'A loss last year');
+    v.profit = 0;
+    const low = data.investors.giveMoneyAt;
+    const words = profit >= 0 ? `You made $${Math.round(profit)}M last year.` : `You lost $${Math.round(-profit)}M last year.`;
+    const stopped = before >= low && v.confidence < low;
+    tell(s, points >= 0 ? 'plain' : 'bad', 'Letter from your investors', `${words} Confidence went from ${before} to ${v.confidence}.${stopped ? ` Below ${low} they give no more money.` : ''}`, stopped);
+  }
+}

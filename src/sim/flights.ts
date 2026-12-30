@@ -3,6 +3,7 @@ import { monthName, nextWindow, windowOpen } from './calendar';
 import { addToStore } from './colony';
 import { freePads } from './company';
 import { met, stillNeeds } from './conditions';
+import { changeConfidence } from './investors';
 import { rulesFor } from './rules';
 import { happens } from './luck';
 import { cargoOf, goodOf, worldOf } from './data';
@@ -142,6 +143,7 @@ export function landFlights(files: GameData, s: GameState): void {
     c.deaths += killed;
     const landed = flight.ships.length - lost;
     if (lost > 0) {
+      changeConfidence(s, -lost * data.investors.bad.shipLost, `${lost === 1 ? 'A ship' : `${lost} ships`} lost at ${world.name}`);
       const who = killed === 0 ? 'Nobody was on board.' : `${killed} ${killed === 1 ? 'person' : 'people'} died.`;
       tell(s, 'bad', `${lost === 1 ? 'A ship was' : `${lost} ships were`} lost landing on ${world.name}`, `${who} ${landed === 0 ? 'Nothing arrived.' : `The other ${landed === 1 ? 'ship' : `${landed} ships`} landed safely.`}`, true);
     }

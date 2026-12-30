@@ -15,3 +15,4 @@ export { cargoFor, dealToShips, flightPrice, loadPrice, loadTonnes, mostShips, n
 export { lookAhead, FAR, type Outlook } from './outlook';
 export { packEssentials, outlookAfter, checkLosses, type LossCheck } from './pack';
 export { rehearseHold, type Rehearsal } from './hold';
+export { investorOffer } from './investors';

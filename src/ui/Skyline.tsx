@@ -20,8 +20,14 @@ export function Skyline({ game, world }: { game: GameState; world: World }) {
     const shape = SHAPES[kind.group ?? ''] && kind.group !== 'factories' ? SHAPES[kind.group!] : makes === 'food' ? SHAPES.greenhouse : makes === 'power' ? SHAPES.solar : SHAPES.factories;
     things.push({ shape, kind: kind.wearsOutAfterMonths ? 'fromEarth' : 'local' });
   }
-  const step = things.length > 1 ? Math.min(34, 700 / things.length) : 34;
-  const start = 400 - (step * things.length) / 2;
+  // Rows of up to ten, the back row highest, so that a big colony still fits on a phone.
+  const inRow = 10;
+  const rows = Math.ceil(things.length / inRow);
+  const spot = (i: number) => {
+    const row = Math.floor(i / inRow);
+    const count = Math.min(inRow, things.length - row * inRow);
+    return `translate(${400 - (count * 32) / 2 + (i % inRow) * 32 + (row % 2) * 9} ${100 - (rows - 1 - row) * 9})`;
+  };
   return (
     <svg className="skyline" viewBox="0 0 800 150" preserveAspectRatio="xMidYMax slice" role="img" aria-label={`${world.name}: ${colony.people} people and ${colony.machines.length} machines`}>
       <rect width="800" height="150" className="sky" />
@@ -29,7 +35,7 @@ export function Skyline({ game, world }: { game: GameState; world: World }) {
       <path d="M0 108 120 72l90 22 130-40 110 36 140-26 100 24 110-20v82H0z" className="far" />
       <path d="M0 122c160-10 300 6 460-2s240-8 340 0v30H0z" className="near" />
       {things.map((t, i) => (
-        <path key={i} d={t.shape} className={t.kind} transform={`translate(${start + i * step} ${88 + ((i * 7) % 9)})`} />
+        <path key={i} d={t.shape} className={t.kind} transform={spot(i)} />
       ))}
     </svg>
   );
