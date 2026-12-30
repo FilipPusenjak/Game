@@ -1,0 +1,1515 @@
+[
+  {
+    "id": "cave",
+    "title": "A cave under the base",
+    "text": "The drill fell into a hole. Under the base is a cave as big as a cathedral. It is warm, and it is very dark.",
+    "art": "cave",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Move some homes into it",
+        "note": "Every home gets 2 more beds. Caves can flood.",
+        "now": {
+          "says": "People love it. They have painted stars on the ceiling.",
+          "name": "Homes in the cave",
+          "effects": [
+            {
+              "change": "habitat.beds",
+              "plus": 2
+            }
+          ],
+          "later": {
+            "card": "caveFloods",
+            "percent": 45,
+            "low": 10,
+            "high": 30
+          }
+        }
+      },
+      {
+        "label": "Explore it first",
+        "note": "Scientists need a year.",
+        "now": {
+          "says": "The scientists have packed lamps and sandwiches.",
+          "cash": -8,
+          "later": {
+            "card": "caveIce",
+            "percent": 100,
+            "low": 10,
+            "high": 14
+          }
+        }
+      },
+      {
+        "label": "Close it up",
+        "note": "Nothing happens. Probably.",
+        "now": {
+          "says": "The hole is closed. People still talk about the noises."
+        }
+      }
+    ]
+  },
+  {
+    "id": "caveFloods",
+    "title": "The cave is flooding",
+    "text": "Warm water is running down the painted stars. The homes in the cave are getting wet.",
+    "art": "water",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Pump it out",
+        "note": "It takes a lot of spare parts.",
+        "now": {
+          "says": "The pumps are winning. The cave is dry again.",
+          "goods": {
+            "parts": -8
+          }
+        }
+      },
+      {
+        "label": "Move everybody out",
+        "note": "The extra beds are gone.",
+        "now": {
+          "says": "The cave is a lake now. It is good for swimming.",
+          "ends": "Homes in the cave"
+        }
+      }
+    ]
+  },
+  {
+    "id": "caveIce",
+    "title": "The cave is full of ice",
+    "text": "The scientists came back with cold noses and big smiles. There is clean ice for a hundred years.",
+    "art": "ice",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Dig wells",
+        "note": "Water plants make 15% more, for ever.",
+        "now": {
+          "says": "The wells are running.",
+          "name": "Wells in the cave",
+          "effects": [
+            {
+              "change": "waterPlant.makes.air",
+              "times": 1.15
+            }
+          ]
+        }
+      },
+      {
+        "label": "Sell the story",
+        "note": "A film company pays well.",
+        "now": {
+          "says": "The film is called \"Cold Heart\". It is terrible, and everybody watches it.",
+          "cash": 35,
+          "confidence": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "sundays",
+    "title": "People on Mars want Sundays off",
+    "text": "They work seven days a week. Somebody has painted \"SUNDAY\" on the airlock.",
+    "art": "sign",
+    "often": 2,
+    "needs": [
+      {
+        "people": 12,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Give them Sundays",
+        "note": "A bit less work gets done, for ever. Investors like happy people.",
+        "now": {
+          "says": "The first Sunday was very quiet. Then somebody found a guitar.",
+          "name": "Sundays off",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.94
+            }
+          ],
+          "confidence": 4
+        }
+      },
+      {
+        "label": "Throw a party instead",
+        "note": "Cake for everybody.",
+        "now": {
+          "says": "It was a good party. Nobody mentioned Sundays for a while.",
+          "cash": -10,
+          "goods": {
+            "food": -30
+          }
+        }
+      },
+      {
+        "label": "Say no",
+        "note": "They might stop working altogether.",
+        "now": {
+          "says": "They went back to work, and nobody said a word.",
+          "later": {
+            "card": "strike",
+            "percent": 60,
+            "low": 3,
+            "high": 9
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "strike",
+    "title": "Nobody came to work today",
+    "text": "Everyone on Mars is sitting in the greenhouse with their arms folded.",
+    "art": "sign",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Give them Sundays after all",
+        "note": "A bit less work gets done, for ever.",
+        "now": {
+          "says": "They are back at work. They sing now.",
+          "name": "Sundays off",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.94
+            }
+          ]
+        }
+      },
+      {
+        "label": "Pay everybody more",
+        "note": "It is expensive, but it works.",
+        "now": {
+          "says": "Money is not much use on Mars, but they liked the idea.",
+          "cash": -30
+        }
+      },
+      {
+        "label": "Wait until they give up",
+        "note": "A third less work gets done for four months.",
+        "now": {
+          "says": "They gave up. They have not forgotten.",
+          "name": "The strike",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.67
+            }
+          ],
+          "months": 4,
+          "confidence": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "pumpkin",
+    "title": "A pumpkin as big as a car",
+    "text": "It grew behind the greenhouse, where nobody had planted anything.",
+    "art": "pumpkin",
+    "often": 2,
+    "needs": [
+      {
+        "running": "greenhouse"
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the seeds",
+        "note": "Perhaps everything can grow like this.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "The seeds work. Greenhouses grow 10% more, for ever.",
+            "name": "Giant seeds",
+            "effects": [
+              {
+                "change": "greenhouse.makes.food",
+                "times": 1.1
+              }
+            ]
+          },
+          "bad": {
+            "says": "The seeds grew into perfectly normal pumpkins."
+          }
+        }
+      },
+      {
+        "label": "Eat it",
+        "note": "Soup for months.",
+        "now": {
+          "says": "Nobody wants to see soup ever again.",
+          "goods": {
+            "food": 60
+          }
+        }
+      },
+      {
+        "label": "Send a picture to Earth",
+        "note": "Everybody likes a big pumpkin.",
+        "now": {
+          "says": "It was on every front page.",
+          "confidence": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "dustyPanels",
+    "title": "Everything is covered in dust",
+    "text": "The solar fields look like a beach. They make a quarter less power until somebody cleans them.",
+    "art": "sun",
+    "often": 2,
+    "needs": [
+      {
+        "running": "solarField"
+      }
+    ],
+    "options": [
+      {
+        "label": "Everybody grabs a broom",
+        "note": "A tenth less other work gets done for three months.",
+        "now": {
+          "says": "The panels shine. So do the brooms.",
+          "name": "Cleaning the panels",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.9
+            }
+          ],
+          "months": 3
+        }
+      },
+      {
+        "label": "Rent cleaning software",
+        "note": "The robots learn it from Earth.",
+        "now": {
+          "says": "The robots clean the panels, and everything else, and sometimes people.",
+          "cash": -14
+        }
+      },
+      {
+        "label": "Wait for the wind",
+        "note": "A quarter less solar power for six months.",
+        "now": {
+          "says": "The wind took its time.",
+          "name": "Dusty panels",
+          "effects": [
+            {
+              "change": "solarField.makes.power",
+              "times": 0.75
+            }
+          ],
+          "months": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "leak",
+    "title": "Something is hissing",
+    "text": "There is a small leak somewhere in the air pipes. You can hear it only at night.",
+    "art": "air",
+    "often": 2,
+    "needs": [
+      {
+        "people": 10,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Stop everything and find it",
+        "note": "A quarter less work gets done for two months.",
+        "now": {
+          "says": "It was behind the coffee machine.",
+          "name": "Looking for the leak",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.75
+            }
+          ],
+          "months": 2
+        }
+      },
+      {
+        "label": "Put tape on all the pipes",
+        "note": "It costs spare parts.",
+        "now": {
+          "says": "The base now looks like a birthday present. The hissing has stopped.",
+          "goods": {
+            "parts": -5
+          }
+        }
+      },
+      {
+        "label": "It is probably the wind",
+        "note": "It might not be the wind.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "It was the wind."
+          },
+          "bad": {
+            "says": "It was not the wind. Half of the stored air is gone.",
+            "goodsTimes": {
+              "air": 0.5
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "television",
+    "title": "A television company calls",
+    "text": "They want a camera in every home on Mars. They have a lot of money and no shame.",
+    "art": "camera",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Let them film everything",
+        "note": "People might behave badly.",
+        "now": {
+          "says": "Forty million people watched somebody brush their teeth.",
+          "cash": 45,
+          "later": {
+            "card": "badTelevision",
+            "percent": 60,
+            "low": 5,
+            "high": 14
+          }
+        }
+      },
+      {
+        "label": "Only in the kitchen",
+        "note": "Less money, less trouble.",
+        "now": {
+          "says": "It is a cooking show now. People like it.",
+          "cash": 18
+        }
+      },
+      {
+        "label": "No cameras",
+        "note": "People on Mars thank you.",
+        "now": {
+          "says": "Everybody on Mars works a little better for a year.",
+          "name": "Grateful people",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 1.05
+            }
+          ],
+          "months": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "badTelevision",
+    "title": "The whole Earth saw the fight",
+    "text": "Two people on Mars fought about a spoon. It was live.",
+    "art": "camera",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Say sorry and stop the show",
+        "note": "Investors have seen it too.",
+        "now": {
+          "says": "The spoon is now in a museum.",
+          "confidence": -6
+        }
+      },
+      {
+        "label": "Film a second season",
+        "note": "More money, and more fights.",
+        "now": {
+          "says": "The second season is called \"Two Spoons\".",
+          "cash": 40,
+          "confidence": -10,
+          "name": "Second season",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.93
+            }
+          ],
+          "months": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "stone",
+    "title": "{who} found a strange stone",
+    "text": "It has a shape in it, like a small shell. It might be proof of life. It might be a stone.",
+    "art": "stone",
+    "often": 2,
+    "who": "mars",
+    "needs": [
+      {
+        "people": 16,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the world now",
+        "note": "You will be a hero or a joke.",
+        "chance": {
+          "percent": 40,
+          "good": {
+            "says": "It is a shell! For a month nobody on Earth talks about anything else.",
+            "cash": 60,
+            "confidence": 15
+          },
+          "bad": {
+            "says": "It is a stone. The jokes last for a year.",
+            "confidence": -8
+          }
+        }
+      },
+      {
+        "label": "Study it for a year",
+        "note": "It costs money, and then you know.",
+        "now": {
+          "says": "The stone is in a glass box, and {first} sleeps beside it.",
+          "cash": -10,
+          "later": {
+            "card": "stoneAnswer",
+            "percent": 55,
+            "low": 10,
+            "high": 14,
+            "otherwise": "It took a year. It is a stone."
+          }
+        }
+      },
+      {
+        "label": "Put it on a shelf",
+        "note": "{first} is a little sad.",
+        "now": {
+          "says": "It is a nice shelf."
+        }
+      }
+    ]
+  },
+  {
+    "id": "stoneAnswer",
+    "title": "It is a shell",
+    "text": "A year of work, and now it is sure. Something lived on Mars, three billion years ago.",
+    "art": "stone",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Show it to everybody on Earth",
+        "note": "Fame and money.",
+        "now": {
+          "says": "Queues around the museum. Children cry when they have to leave.",
+          "cash": 50,
+          "confidence": 12
+        }
+      },
+      {
+        "label": "Keep it on Mars",
+        "note": "It belongs to them.",
+        "now": {
+          "says": "People on Mars are proud of their planet. They get 5% more done, for ever.",
+          "name": "Proud of Mars",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 1.05
+            }
+          ],
+          "confidence": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "oldRobot",
+    "title": "An old robot at the door",
+    "text": "It landed forty years ago, and everybody thought it was dead. This morning it knocked.",
+    "art": "robot",
+    "often": 2,
+    "needs": [
+      {
+        "people": 6,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Put it in a museum",
+        "note": "Everybody likes old robots.",
+        "now": {
+          "says": "It has its own room, and more visitors than you.",
+          "confidence": 6
+        }
+      },
+      {
+        "label": "Take it apart",
+        "note": "Good parts are good parts.",
+        "now": {
+          "says": "It did not say goodbye.",
+          "goods": {
+            "parts": 6
+          },
+          "confidence": -3
+        }
+      },
+      {
+        "label": "Give it a job",
+        "note": "It has a lot of experience.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "It sweeps the floor day and night. 3% more work gets done, for ever.",
+            "name": "The old robot",
+            "effects": [
+              {
+                "change": "settings.work.handsTimes",
+                "times": 1.03
+              }
+            ]
+          },
+          "bad": {
+            "says": "It drove in circles for a week, and then it stopped."
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "wedding",
+    "title": "{who} is getting married",
+    "text": "The whole base is invited. The whole base is only one corridor away.",
+    "art": "heart",
+    "often": 2,
+    "who": "mars",
+    "needs": [
+      {
+        "people": 20,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "The biggest party on Mars",
+        "note": "Happy people work better for a year.",
+        "now": {
+          "says": "They danced until the air ran low.",
+          "name": "After the wedding",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 1.06
+            }
+          ],
+          "months": 12,
+          "goods": {
+            "food": -40
+          }
+        }
+      },
+      {
+        "label": "Sell it to television",
+        "note": "{first} is not sure about this.",
+        "now": {
+          "says": "Two hundred million people cried. Investors thought it was cheap.",
+          "cash": 28,
+          "confidence": -3
+        }
+      },
+      {
+        "label": "A small party",
+        "note": "Tea and one cake.",
+        "now": {
+          "says": "It was a very good cake."
+        }
+      }
+    ]
+  },
+  {
+    "id": "cough",
+    "title": "A cough is going around",
+    "text": "It started in one home. Now half of the base sounds like a bag of gravel.",
+    "art": "heart",
+    "often": 2,
+    "needs": [
+      {
+        "people": 15,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask your doctor",
+        "note": "Your own doctor knows what to do.",
+        "needs": [
+          {
+            "crew": "doctor"
+          }
+        ],
+        "now": {
+          "says": "Hot soup, open curtains, nobody kisses anybody. In a week it is over."
+        }
+      },
+      {
+        "label": "Everybody stays in bed",
+        "note": "Almost half of the work stops for two months.",
+        "now": {
+          "says": "It was boring, and it worked.",
+          "name": "Everybody in bed",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.6
+            }
+          ],
+          "months": 2
+        }
+      },
+      {
+        "label": "Keep working",
+        "note": "It may pass. It may not.",
+        "chance": {
+          "percent": 45,
+          "good": {
+            "says": "It passed."
+          },
+          "bad": {
+            "says": "It did not pass. A quarter less work gets done for seven months.",
+            "name": "The cough",
+            "effects": [
+              {
+                "change": "settings.work.handsTimes",
+                "times": 0.75
+              }
+            ],
+            "months": 7
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "strawberries",
+    "title": "{who} wants to grow strawberries",
+    "text": "They need room, and they do not fill anybody up. But everybody on Mars has dreamed of one.",
+    "art": "pumpkin",
+    "often": 2,
+    "who": "mars",
+    "needs": [
+      {
+        "running": "greenhouse"
+      },
+      {
+        "people": 12,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Yes",
+        "note": "Greenhouses feed 5% fewer people. 6% more work gets done. Both for ever.",
+        "now": {
+          "says": "The first strawberry was cut into thirty pieces.",
+          "name": "Strawberries",
+          "effects": [
+            {
+              "change": "greenhouse.makes.food",
+              "times": 0.95
+            },
+            {
+              "change": "settings.work.handsTimes",
+              "times": 1.06
+            }
+          ]
+        }
+      },
+      {
+        "label": "No. Potatoes",
+        "note": "Nothing changes.",
+        "now": {
+          "says": "Potatoes it is."
+        }
+      }
+    ]
+  },
+  {
+    "id": "meteor",
+    "title": "A meteor hit the base",
+    "text": "It was the size of an orange, and very fast. Nobody was hurt. A lot of things were.",
+    "art": "meteor",
+    "often": 2,
+    "needs": [
+      {
+        "people": 6,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Mend everything at once",
+        "note": "It costs spare parts.",
+        "now": {
+          "says": "You can hardly see the hole.",
+          "goods": {
+            "parts": -6
+          }
+        }
+      },
+      {
+        "label": "One thing after another",
+        "note": "Three buildings stand still for a while.",
+        "now": {
+          "says": "People walk around the hole now. It has a name: Harold.",
+          "stops": {
+            "count": 3,
+            "months": 4
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "hotReactor",
+    "title": "One reactor is too hot",
+    "text": "The needle is in the red, and the red is where it should not be.",
+    "art": "reactor",
+    "often": 2,
+    "needs": [
+      {
+        "running": "reactor"
+      },
+      {
+        "people": 6,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask your chief mechanic",
+        "note": "They have been waiting for this.",
+        "needs": [
+          {
+            "crew": "mechanic"
+          }
+        ],
+        "now": {
+          "says": "One kick in the right place. The needle is back."
+        }
+      },
+      {
+        "label": "Switch it off for three months",
+        "note": "That reactor makes nothing until then.",
+        "now": {
+          "says": "It has cooled down. It ticks a little.",
+          "stops": {
+            "cargo": "reactor",
+            "count": 1,
+            "months": 3
+          }
+        }
+      },
+      {
+        "label": "Cool it with drinking water",
+        "note": "It uses a lot.",
+        "now": {
+          "says": "The base smells of steam and hot metal.",
+          "goods": {
+            "air": -80
+          }
+        }
+      },
+      {
+        "label": "Let it run",
+        "note": "It might calm down.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "The needle went back on its own."
+          },
+          "bad": {
+            "says": "It melted. Nobody was hurt, but the reactor is gone.",
+            "destroys": {
+              "cargo": "reactor"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "badWater",
+    "title": "The water tastes of coins",
+    "text": "The ice under one water plant is full of metal. It is not poison. It is not nice.",
+    "art": "water",
+    "often": 2,
+    "needs": [
+      {
+        "running": "waterPlant"
+      }
+    ],
+    "options": [
+      {
+        "label": "Send new filters as a digital plan",
+        "note": "The workshop on Mars prints them.",
+        "now": {
+          "says": "Clean water again.",
+          "cash": -12,
+          "goods": {
+            "parts": -2
+          }
+        }
+      },
+      {
+        "label": "Dig somewhere else",
+        "note": "Water plants make a fifth less for eight months.",
+        "now": {
+          "says": "The new hole gives better water.",
+          "name": "Digging new holes",
+          "effects": [
+            {
+              "change": "waterPlant.makes.air",
+              "times": 0.8
+            }
+          ],
+          "months": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "school",
+    "title": "Children on Earth ask to help Mars",
+    "text": "Ten thousand schools have collected money. They want to choose what you spend it on.",
+    "art": "heart",
+    "often": 2,
+    "needs": [
+      {
+        "people": 10,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Let them choose",
+        "note": "They choose swings.",
+        "now": {
+          "says": "There are swings on Mars now. In low gravity you go very high.",
+          "name": "Swings",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 1.03
+            }
+          ],
+          "confidence": 3
+        }
+      },
+      {
+        "label": "Take the money for food",
+        "note": "Sensible.",
+        "now": {
+          "says": "Many thank-you letters were written.",
+          "cash": 22
+        }
+      }
+    ]
+  },
+  {
+    "id": "jobOffer",
+    "title": "Another company wants {who}",
+    "text": "They offer twice the pay, and a parking space.",
+    "art": "person",
+    "often": 3,
+    "who": "earth",
+    "needs": [],
+    "options": [
+      {
+        "label": "Pay {first} more",
+        "note": "It costs $0.5M a month, for ever.",
+        "now": {
+          "says": "{first} stays, and buys a boat.",
+          "name": "A higher wage",
+          "effects": [
+            {
+              "change": "settings.company.costMillions",
+              "plus": 0.5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Name a rocket after {first}",
+        "note": "That might be enough.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "{first} cried a little, and stays.",
+            "confidence": 1
+          },
+          "bad": {
+            "says": "{first} was touched, and left anyway.",
+            "who": "leaves"
+          }
+        }
+      },
+      {
+        "label": "Say goodbye",
+        "note": "{first} goes.",
+        "now": {
+          "says": "{first} has left. The parking space was very good.",
+          "who": "leaves"
+        }
+      }
+    ]
+  },
+  {
+    "id": "crack",
+    "title": "A crack in an engine",
+    "text": "It was found in a test, and it is as thin as a hair. The same engine is in all of your rockets.",
+    "art": "engine",
+    "often": 2,
+    "needs": [
+      {
+        "after": 14
+      }
+    ],
+    "options": [
+      {
+        "label": "Rebuild all the engines",
+        "note": "Safe and expensive.",
+        "now": {
+          "says": "All the engines are new. Everybody sleeps better.",
+          "cash": -28
+        }
+      },
+      {
+        "label": "Tell the customers",
+        "note": "New jobs pay 8% less for a year.",
+        "now": {
+          "says": "They liked that you were honest. They also liked paying less.",
+          "name": "Honest about the crack",
+          "effects": [
+            {
+              "change": "settings.missions.payTimes",
+              "times": 0.92
+            }
+          ],
+          "months": 12,
+          "confidence": 2
+        }
+      },
+      {
+        "label": "Say nothing",
+        "note": "Rockets are lost almost twice as often for a year.",
+        "now": {
+          "says": "You look at the sky a lot this year.",
+          "name": "Cracked engines",
+          "effects": [
+            {
+              "change": "settings.rocket.riskTimes",
+              "times": 1.8
+            }
+          ],
+          "months": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "cheapFactory",
+    "title": "Rockets at a fifth off",
+    "text": "A factory in a place you had to look up offers you very cheap parts.",
+    "art": "money",
+    "often": 2,
+    "needs": [
+      {
+        "after": 8
+      }
+    ],
+    "options": [
+      {
+        "label": "Buy there",
+        "note": "For three years rockets cost a fifth less, and are lost 40% more often.",
+        "now": {
+          "says": "The parts smell of fish. They seem to work.",
+          "name": "Cheap parts",
+          "effects": [
+            {
+              "change": "settings.rocket.priceTimes",
+              "times": 0.8
+            },
+            {
+              "change": "settings.rocket.riskTimes",
+              "times": 1.4
+            }
+          ],
+          "months": 36
+        }
+      },
+      {
+        "label": "No, thank you",
+        "note": "Nothing changes.",
+        "now": {
+          "says": "A month later their factory burned down."
+        }
+      }
+    ]
+  },
+  {
+    "id": "government",
+    "title": "The government wants to help",
+    "text": "They are proud of you. They would like to be photographed with you, and they have money.",
+    "art": "flag",
+    "often": 2,
+    "needs": [
+      {
+        "after": 6
+      }
+    ],
+    "options": [
+      {
+        "label": "Take the money",
+        "note": "Every form costs time: $0.8M a month, for ever.",
+        "now": {
+          "says": "You have shaken forty hands and signed two hundred pages.",
+          "cash": 90,
+          "name": "Paperwork",
+          "effects": [
+            {
+              "change": "settings.company.costMillions",
+              "plus": 0.8
+            }
+          ]
+        }
+      },
+      {
+        "label": "Just the photograph",
+        "note": "Investors like that you stay free.",
+        "now": {
+          "says": "It is a nice photograph.",
+          "confidence": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "village",
+    "title": "You woke up a village",
+    "text": "Last night’s launch broke four hundred windows and one marriage.",
+    "art": "sign",
+    "often": 2,
+    "needs": [],
+    "options": [
+      {
+        "label": "Pay for the windows",
+        "note": "Not for the marriage.",
+        "now": {
+          "says": "The village has very good windows now.",
+          "cash": -14
+        }
+      },
+      {
+        "label": "Invite them to the next launch",
+        "note": "They might like it, or bring a lawyer.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "They brought sandwiches and cheered.",
+            "cash": -3,
+            "confidence": 4
+          },
+          "bad": {
+            "says": "They brought a lawyer.",
+            "cash": -28
+          }
+        }
+      },
+      {
+        "label": "Do not answer",
+        "note": "Perhaps they forget.",
+        "now": {
+          "says": "You did not answer.",
+          "later": {
+            "card": "court",
+            "percent": 55,
+            "low": 6,
+            "high": 12
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "court",
+    "title": "You are in court",
+    "text": "The village has not forgotten. The judge has a broken window too.",
+    "art": "sign",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Pay them now",
+        "note": "It is over quickly.",
+        "now": {
+          "says": "It is over.",
+          "cash": -30
+        }
+      },
+      {
+        "label": "Fight it",
+        "note": "You may win.",
+        "chance": {
+          "percent": 40,
+          "good": {
+            "says": "You won. Nobody in the village greets you any more.",
+            "confidence": -2
+          },
+          "bad": {
+            "says": "You lost, and the lawyers were not cheap either.",
+            "cash": -55,
+            "confidence": -3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "turtles",
+    "title": "Turtles on the beach",
+    "text": "They have laid their eggs right beside a launch pad, and they are looking at you.",
+    "art": "turtle",
+    "often": 2,
+    "needs": [],
+    "options": [
+      {
+        "label": "Wait until they hatch",
+        "note": "No launches for some weeks.",
+        "now": {
+          "says": "Four hundred small turtles ran to the sea. You watched all of them.",
+          "cash": -12,
+          "confidence": 6
+        }
+      },
+      {
+        "label": "Let students carry the eggs away",
+        "note": "Gently.",
+        "chance": {
+          "percent": 70,
+          "good": {
+            "says": "Not one egg broke.",
+            "confidence": 4
+          },
+          "bad": {
+            "says": "One student slipped. It was filmed.",
+            "confidence": -8
+          }
+        }
+      },
+      {
+        "label": "Launch anyway",
+        "note": "Business is business.",
+        "now": {
+          "says": "The turtles were fine. Your name was not.",
+          "confidence": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "hackers",
+    "title": "Somebody has your plans",
+    "text": "Your rocket drawings were stolen. The thieves want money, and they write very politely.",
+    "art": "lock",
+    "often": 2,
+    "needs": [
+      {
+        "after": 12
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay them",
+        "note": "And hope they are honest thieves.",
+        "now": {
+          "says": "They sent a receipt.",
+          "cash": -22
+        }
+      },
+      {
+        "label": "Give the plans to everybody",
+        "note": "Then nobody can sell them. New jobs pay 6% less for two years.",
+        "now": {
+          "says": "Students all over the world are building your rockets out of cardboard.",
+          "name": "Plans for everybody",
+          "effects": [
+            {
+              "change": "settings.missions.payTimes",
+              "times": 0.94
+            }
+          ],
+          "months": 24,
+          "confidence": 8
+        }
+      },
+      {
+        "label": "Do nothing",
+        "note": "Perhaps they are only talking.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "They were only talking."
+          },
+          "bad": {
+            "says": "They sold everything. Investors are furious.",
+            "confidence": -10
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cat",
+    "title": "An old lady leaves you her money",
+    "text": "And her cat. The cat is called Admiral, and has to go to space. It is in the will.",
+    "art": "cat",
+    "often": 1,
+    "needs": [
+      {
+        "people": 4,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Send Admiral to Mars",
+        "note": "A cat on Mars makes everybody happier: 3% more work, for ever.",
+        "now": {
+          "says": "Admiral sleeps on the warmest machine, and it hums back.",
+          "cash": 50,
+          "name": "Admiral the cat",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 1.03
+            }
+          ]
+        }
+      },
+      {
+        "label": "Keep the cat in the office",
+        "note": "The family gets half of the money.",
+        "now": {
+          "says": "Admiral sits on the important papers.",
+          "cash": 25
+        }
+      }
+    ]
+  },
+  {
+    "id": "idea",
+    "title": "{who} has an idea",
+    "text": "It came to {first} in the bath. It would make rockets safer. It sounds a bit mad.",
+    "art": "person",
+    "often": 3,
+    "who": "earth",
+    "needs": [],
+    "options": [
+      {
+        "label": "Try it",
+        "note": "It costs money, and might not work.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "It works! Rockets are lost 12% less often, for ever.",
+            "cash": -18,
+            "name": "The idea from the bath",
+            "effects": [
+              {
+                "change": "settings.rocket.riskTimes",
+                "times": 0.88
+              }
+            ]
+          },
+          "bad": {
+            "says": "It exploded, but nicely.",
+            "cash": -18
+          }
+        }
+      },
+      {
+        "label": "Sell the idea",
+        "note": "Somebody else can find out.",
+        "now": {
+          "says": "They paid quickly. That is always worrying.",
+          "cash": 15
+        }
+      },
+      {
+        "label": "Tell {first} to dry off",
+        "note": "Nothing changes.",
+        "now": {
+          "says": "{first} is a little hurt."
+        }
+      }
+    ]
+  },
+  {
+    "id": "tax",
+    "title": "A new tax on noise",
+    "text": "It turns out that rockets are loud.",
+    "art": "flag",
+    "often": 2,
+    "needs": [
+      {
+        "after": 20
+      }
+    ],
+    "options": [
+      {
+        "label": "Fight it",
+        "note": "Lawyers are loud too.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "You won. The tax is gone.",
+            "cash": -10
+          },
+          "bad": {
+            "says": "You lost, and now you pay it as well.",
+            "cash": -10,
+            "name": "Tax on noise",
+            "effects": [
+              {
+                "change": "settings.company.costMillions",
+                "plus": 0.6
+              }
+            ],
+            "months": 60
+          }
+        }
+      },
+      {
+        "label": "Pay it",
+        "note": "It costs $0.6M a month for five years.",
+        "now": {
+          "says": "You pay for every bang.",
+          "name": "Tax on noise",
+          "effects": [
+            {
+              "change": "settings.company.costMillions",
+              "plus": 0.6
+            }
+          ],
+          "months": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "boom",
+    "title": "Everybody wants to go to space",
+    "text": "A pop star flew once, and now the phone does not stop ringing.",
+    "art": "phone",
+    "often": 2,
+    "needs": [
+      {
+        "after": 10
+      }
+    ],
+    "options": [
+      {
+        "label": "Raise your prices",
+        "note": "New jobs pay 12% more for a year. Some people call you greedy.",
+        "now": {
+          "says": "They pay, and complain, and pay.",
+          "name": "Higher prices",
+          "effects": [
+            {
+              "change": "settings.missions.payTimes",
+              "times": 1.12
+            }
+          ],
+          "months": 12,
+          "confidence": -4
+        }
+      },
+      {
+        "label": "Keep them as they are",
+        "note": "People remember it.",
+        "now": {
+          "says": "A newspaper calls you \"the friendly rocket company\".",
+          "confidence": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "spy",
+    "title": "A stranger in the workshop",
+    "text": "He says he is a plumber. He has a very good camera.",
+    "art": "lock",
+    "often": 2,
+    "needs": [
+      {
+        "after": 18
+      }
+    ],
+    "options": [
+      {
+        "label": "Throw him out",
+        "note": "Quick and clean.",
+        "now": {
+          "says": "He left his camera behind. You are in many of the pictures.",
+          "confidence": 1
+        }
+      },
+      {
+        "label": "Show him the wrong plans",
+        "note": "Your rivals will build something interesting.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "Their next rocket flew sideways. Customers come back to you.",
+            "cash": 25
+          },
+          "bad": {
+            "says": "He noticed. Now it is in the newspaper, and you look silly.",
+            "confidence": -6
+          }
+        }
+      }
+    ]
+  }
+]

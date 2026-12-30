@@ -1,5 +1,6 @@
 // Seven ways of playing, used to check that the game is fair.
 import { calmRules, finishMonth, freePads, newGame, planPrice, rehearseHold, tryTo, worldOf, type GameData, type GameState } from '../sim';
+import { decide } from './choices';
 import { boardCrew, hireSomebody } from './crew';
 import { MARS, planFleet, unpack, type FleetPlan } from './fleet';
 import { runTheCompany, windowIsOpen, windowNumber, type CompanyPlan } from './toolkit';
@@ -21,7 +22,7 @@ export interface Strategy {
 const PHONES = { job: 'phoneDish', power: 'bigPanels', orbit: 'lowOrbit' };
 const CAMERA = { job: 'earthCamera', power: 'bigPanels', orbit: 'lowOrbit' };
 const WEATHER = { job: 'marsWeather', power: 'smallPanels', orbit: 'middleOrbit' };
-const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: ['betterCrops', 'marsElectronics'] };
+const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: ['betterCrops', 'boosters', 'smallReactors', 'goldenHandshake', 'robots', 'marsElectronics', 'flatPacks'] };
 const CAREFUL: FleetPlan = { margin: 1.3, people: 118, factories: true, stormPower: 0.55, cover: 'next', coverWhenSmall: 60, goodSpots: true };
 
 export const strategies: Strategy[] = [
@@ -96,6 +97,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
       }
     }
     const ships = window + 1 < bot.firstWindow ? 0 : Math.min(bot.mostShips, window + 1);
+    decide(data, s, !!bot.company.careless, pick);
     hireSomebody(data, s, !!bot.company.careless);
     runTheCompany(data, s, bot.company, ships, pick);
     const told = s.news.length;

@@ -95,7 +95,7 @@ function Job({ play, offer, draw }: { play: Play; offer: Offer; draw: () => void
   const { first, rest } = halves(data, offer.pay);
   const ends = endsIfSigned(data, s, offer);
   const intime = freeForWindow(data, s, offer);
-  const each = likelyEachMonth(data, offer, stats);
+  const each = likelyEachMonth(data, s, offer, stats);
   const last = offer.until === s.month;
   return (
     <article className="job">
@@ -119,7 +119,7 @@ function Job({ play, offer, draw }: { play: Play; offer: Offer; draw: () => void
         })}
       </div>
       <p className="keep"><b>{money(offer.pay - stats.price)}</b> left for you <small>{money(offer.pay)} from them, {money(stats.price)} for the rocket</small></p>
-      <p><b>{kind.months} months</b>, until {monthName(data, ends)}. <span className={intime ? 'fine' : 'late'}>{intime ? 'Back before the Mars window.' : 'This pad misses the Mars window.'}</span></p>
+      <p><b>{ends - s.month} months</b>, until {monthName(data, ends)}. <span className={intime ? 'fine' : 'late'}>{intime ? 'Back before the Mars window.' : 'This pad misses the Mars window.'}</span></p>
       <small>About {money(each)} a month. {money(first)} now, {money(rest)} if it flies. {stats.risk} in 100 fail.</small>
       {best || ok ? (
         <Do play={play} action={{ do: 'fly', offer: offer.id, design: design.id }} then={() => setChosen(null)}>Fly it with {design.name}</Do>

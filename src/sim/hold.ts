@@ -67,6 +67,7 @@ export function rehearseHold(data: GameData, s: GameState, worldId: string, tria
     t.quiet = true;
     t.history = [];
     t.luck = `rehearsal ${i} of ${s.month}`;
+    t.card = null;
     startHold(data, t, worldId);
     let cause = '';
     const recent: Record<string, number> = {};

@@ -36,7 +36,8 @@
     "paidWhenSignedPercent": 50,
     "fullPayYears": 10,
     "payFallsEachJanuaryPercent": 9,
-    "lowestPayPercent": 40
+    "lowestPayPercent": 40,
+    "monthsTimes": 1
   },
   "satellites": {
     "note": "Your own satellites, drawn from the parts in satelliteParts.json.",
@@ -140,7 +141,8 @@
       "simpleLegs": 3,
       "noShield": 3,
       "noLegs": 3
-    }
+    },
+    "priceTimes": 1
   },
   "moving": {
     "note": "A building that is moved stands still for this long.",
@@ -149,5 +151,11 @@
   "work": {
     "note": "How much work the people on a world get done, times this number.",
     "handsTimes": 1
+  },
+  "choices": {
+    "note": "Something happens that asks for a decision. The first comes early, and then one every few months.",
+    "first": 4,
+    "gapLow": 6,
+    "gapHigh": 10
   }
 }

@@ -1,6 +1,7 @@
 [
   {
     "id": "betterCrops",
+    "fork": "What should greenhouses be good at?",
     "name": "Better crops",
     "note": "Every greenhouse grows half as much food again.",
     "priceMillions": 60,
@@ -14,7 +15,251 @@
     ]
   },
   {
+    "id": "hardyCrops",
+    "fork": "What should greenhouses be good at?",
+    "name": "Hardy crops",
+    "note": "Greenhouses grow a fifth more, need 2 workers fewer, and crop disease never spreads.",
+    "priceMillions": 60,
+    "months": 12,
+    "needs": [],
+    "effects": [
+      {
+        "change": "greenhouse.makes.food",
+        "times": 1.2
+      },
+      {
+        "change": "greenhouse.workers",
+        "plus": -2
+      },
+      {
+        "change": "cropDisease.hits.spreadPercent",
+        "to": 0
+      }
+    ]
+  },
+  {
+    "id": "boosters",
+    "fork": "What should your rockets learn?",
+    "name": "Rockets that fly home",
+    "note": "A new part for the workshop: legs that bring the lower half back. Every flight costs about a third less.",
+    "priceMillions": 50,
+    "months": 10,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "giantTanks",
+    "fork": "What should your rockets learn?",
+    "name": "Giant tanks",
+    "note": "A new part for the workshop: a tank that lifts 96 tonnes.",
+    "priceMillions": 50,
+    "months": 10,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "goldenHandshake",
+    "fork": "What should customers love about you?",
+    "name": "White gloves",
+    "note": "New jobs pay 8% more.",
+    "priceMillions": 50,
+    "months": 10,
+    "needs": [],
+    "effects": [
+      {
+        "change": "settings.missions.payTimes",
+        "times": 1.08
+      }
+    ]
+  },
+  {
+    "id": "quickPads",
+    "fork": "What should customers love about you?",
+    "name": "Quick pads",
+    "note": "Every job for a customer takes a sixth less time.",
+    "priceMillions": 50,
+    "months": 10,
+    "needs": [],
+    "effects": [
+      {
+        "change": "settings.missions.monthsTimes",
+        "times": 0.84
+      }
+    ]
+  },
+  {
+    "id": "brightPanels",
+    "fork": "Where should Mars get its power?",
+    "name": "Bright panels",
+    "note": "Solar fields make 40% more power, and need nobody to look after them.",
+    "priceMillions": 55,
+    "months": 12,
+    "needs": [
+      {
+        "people": 4,
+        "on": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "solarField.makes.power",
+        "times": 1.4
+      },
+      {
+        "change": "solarField.workers",
+        "plus": -1
+      }
+    ]
+  },
+  {
+    "id": "smallReactors",
+    "fork": "Where should Mars get its power?",
+    "name": "Light reactors",
+    "note": "Reactors weigh 7 tonnes instead of 12, and last 3 years longer.",
+    "priceMillions": 55,
+    "months": 12,
+    "needs": [
+      {
+        "people": 4,
+        "on": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "reactor.tonnes",
+        "to": 7
+      },
+      {
+        "change": "reactor.wearsOutAfterMonths",
+        "plus": 36
+      }
+    ]
+  },
+  {
+    "id": "rockHomes",
+    "fork": "How should people live on Mars?",
+    "name": "Homes of red rock",
+    "note": "Most of a home is built from Mars itself. It weighs half as much, and has 2 more beds.",
+    "priceMillions": 60,
+    "months": 12,
+    "needs": [
+      {
+        "people": 10,
+        "on": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "habitat.tonnes",
+        "times": 0.5
+      },
+      {
+        "change": "habitat.beds",
+        "plus": 2
+      }
+    ]
+  },
+  {
+    "id": "flatPacks",
+    "fork": "How should people live on Mars?",
+    "name": "Flat packs",
+    "note": "Greenhouses, water plants and workshops weigh a quarter less.",
+    "priceMillions": 60,
+    "months": 12,
+    "needs": [
+      {
+        "people": 10,
+        "on": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "greenhouse.tonnes",
+        "times": 0.75
+      },
+      {
+        "change": "waterPlant.tonnes",
+        "times": 0.75
+      },
+      {
+        "change": "workshop.tonnes",
+        "times": 0.75
+      }
+    ]
+  },
+  {
+    "id": "robots",
+    "fork": "Who should help the people on Mars?",
+    "name": "Robots",
+    "note": "They carry and sweep. 15% more work gets done.",
+    "priceMillions": 70,
+    "months": 14,
+    "needs": [
+      {
+        "people": 20,
+        "on": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.15
+      }
+    ]
+  },
+  {
+    "id": "toughMachines",
+    "fork": "Who should help the people on Mars?",
+    "name": "Tough machines",
+    "note": "Buildings break down 40% less often.",
+    "priceMillions": 70,
+    "months": 14,
+    "needs": [
+      {
+        "people": 20,
+        "on": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 0.6
+      }
+    ]
+  },
+  {
+    "id": "atomicEngines",
+    "fork": "How should your rockets grow up?",
+    "name": "Atomic engines",
+    "note": "A new part for the workshop: engines that lift half as much again.",
+    "priceMillions": 80,
+    "months": 16,
+    "needs": [
+      {
+        "people": 40,
+        "on": "mars"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "greatCabins",
+    "fork": "How should your rockets grow up?",
+    "name": "Great cabins",
+    "note": "A new part for the workshop: a cabin with 40 seats.",
+    "priceMillions": 80,
+    "months": 16,
+    "needs": [
+      {
+        "people": 40,
+        "on": "mars"
+      }
+    ],
+    "effects": []
+  },
+  {
     "id": "marsElectronics",
+    "fork": "How does Mars mend its last machines?",
     "name": "Mars electronics",
     "note": "Workshops can make every kind of part, so repairs no longer need anything from Earth.",
     "priceMillions": 90,
@@ -29,6 +274,30 @@
       {
         "change": "parts.localAtMostPercent",
         "to": 100
+      }
+    ]
+  },
+  {
+    "id": "deepStores",
+    "fork": "How does Mars mend its last machines?",
+    "name": "Deep stores",
+    "note": "The spare parts store is three times as big, and buildings break down a third less often.",
+    "priceMillions": 90,
+    "months": 14,
+    "needs": [
+      {
+        "people": 100,
+        "on": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "mars.stores.parts",
+        "times": 3
+      },
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 0.67
       }
     ]
   }

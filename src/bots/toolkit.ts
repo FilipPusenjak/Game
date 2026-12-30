@@ -38,6 +38,8 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   const canSpend = (price: number) => s.cash - price >= plan.cushion + saving;
 
   if (plan.drawsRockets && s.month === 1) CHEAP.forEach((d, i) => tryTo(data, s, { do: 'design', id: s.designs.length + 1, paint: 3 + i, ...d }));
+  // New parts are no use until somebody draws them.
+  if (s.tech.done.includes('boosters')) for (const d of s.designs) if (d.build.legs === 'legs') tryTo(data, s, { do: 'design', ...d, build: { ...d.build, legs: 'homingLegs' } });
   if (s.cash < plan.askBelow) tryTo(data, s, { do: 'askInvestors' });
 
   // Pads pay for themselves in about a year, so they come first.

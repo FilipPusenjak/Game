@@ -30,6 +30,8 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **Own satellites** are drawn from a job, a power source and an orbit. Phones earn most but each extra one earns less. Earth pictures please investors. A telescope speeds up research. A Mars weather watch softens dust storms.
 - **Crew.** Three people ask to join in month 1, month 5 and then every 13 months, and the player keeps one. Each is great at one job, fair at another, and has a flaw. There are three jobs on Earth and four on Mars. Great brings the whole effect, fair brings half. Doing a job for three years teaches it.
 - Named crew are some of the people on a ship, not extra. Going to Mars is for ever. They can die with a ship or with the colony, and are remembered.
+- **Hard choices.** Every 6 to 10 months something happens and time stops until the player decides. Two or three answers each. Sure costs and the chance of luck are shown; what may come back later is only hinted at. Some answers change the rules for a while or for ever, and some come back months later. The last answer on a card is always possible. None come during the final test, so the odds shown stay true.
+- **Either-or research.** Most projects answer a question that has two answers. Choosing one closes the other for ever.
 - **Food and spare parts pack themselves.** The player chooses people and buildings, and whether to pack enough to outlast a lost ship.
 - **People need beds.** Whoever has no bed cannot work.
 - **Crop disease** starts in one greenhouse and spreads only to greenhouses beside it.
@@ -58,7 +60,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Worlds, ground, cargo and buildings, rocket parts, satellite parts, missions, technology, goods, events and settings, as plain JSON files |
+| `src/data` | Worlds, ground, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |

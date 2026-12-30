@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  bedsIn, checkData, crates, freePads, gameData, monthName, monthsOfCash, needsYou, nextWindow, planMonth, rulesFor, usualMonthlyNet, windowOpen, worldOf,
+  bedsIn, checkData, crates, freePads, gameData, monthName, monthsOfCash, needsYou, nextWindow, openProjects, planMonth, rulesFor, usualMonthlyNet, windowOpen, worldOf,
   type Idle,
 } from '../sim';
 import { BuildingCard, CrateTray, PlaceCard, type Placing } from './panels/Base';
 import { Company } from './panels/Company';
+import { Decision, StillGoing, type Answered } from './panels/Decision';
 import { HoldPanel, OnTheirOwn } from './panels/Hold';
 import { freshDraft, Launch, type Draft } from './panels/Launch';
 import { EarlierWindows, Menu } from './panels/Menu';
@@ -46,6 +47,9 @@ function Game() {
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [spot, setSpot] = useState<number | null>(null);
   const [bench, setBench] = useState<Tab>('rockets');
+  const [answered, setAnswered] = useState<Answered | null>(null);
+  /** the month of the decision that the player wants to think about */
+  const [waitWith, setWaitWith] = useState(0);
   const plan = useMemo(() => planMonth(rules, c, s.month), [rules, c, s.month]);
   const idle = useMemo(() => new Map<string, Idle>(plan.idle.map(i => [i.machine.id, i.why])), [plan]);
   const canLoad = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && !s.flights.some(f => f.world === HOME && f.launched === s.month);
@@ -72,8 +76,8 @@ function Game() {
 
   return (
     <div className={`app ${screen ? 'covered' : ''}`}>
-      <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} />
-      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} home={() => { shut(); clear(); }} idleLab={!s.tech.current && data.technology.length > s.tech.done.length} />
+      <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} decide={s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
+      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} home={() => { shut(); clear(); }} idleLab={openProjects(data, s).length > 0} />
       <main>
         <WorldMap game={s} world={world} idle={idle} placing={active} chosen={active || looking ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />
         <CrateTray game={s} world={world} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />
@@ -88,6 +92,7 @@ function Game() {
         <Needs game={s} world={world} rules={rules} plan={plan} />
         <News play={play} />
       </aside>
+      {!play.running && !s.outcome && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
       {screen === 'company' && <Company play={play} close={shut} />}
       {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} />}
@@ -101,7 +106,7 @@ function Game() {
   );
 }
 
-function TopBar({ play, rules, canLoad, openLoad, waiting }: { play: Play; rules: typeof data; canLoad: boolean; openLoad: () => void; waiting: number }) {
+function TopBar({ play, rules, canLoad, openLoad, waiting, decide }: { play: Play; rules: typeof data; canLoad: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
   const s = play.game;
   const world = data.worlds[0];
   const c = s.colonies[HOME];
@@ -143,6 +148,8 @@ function TopBar({ play, rules, canLoad, openLoad, waiting }: { play: Play; rules
             <button type="button" className="btn" onClick={() => { setAsking(0); openLoad(); }}>Load ships</button>
             <button type="button" className="btn quiet" onClick={go}>Send nothing</button>
           </div>
+        ) : decide && !play.running ? (
+          <button type="button" className="btn big" onClick={decide}>Decide</button>
         ) : play.running ? (
           <button type="button" className="btn big" onClick={play.pause}>Pause</button>
         ) : (
@@ -208,6 +215,7 @@ function News({ play }: { play: Play }) {
       {list.length === 0 ? <p>{s.month === 1 ? `Welcome. ${data.worlds[0].name} is empty, and its first window opens in ${monthName(data, data.worlds[0].windows.firstMonth)}. Hire somebody, put your launch pads to work, then press Go on.` : 'A quiet time.'}</p> : (
         <ul>{list.map((n, i) => <li key={`${n.month}${n.title}${i}`} className={n.tone}><b>{n.title}</b> {n.text}</li>)}</ul>
       )}
+      <StillGoing game={s} />
     </section>
   );
 }

@@ -8,12 +8,13 @@ export const change = (edit: (d: GameData) => void): GameData => {
   edit(d);
   return d;
 };
-/** The same rules with nothing breaking down and no storms, disease or lost ships. */
+/** The same rules with nothing breaking down and no decisions, storms, disease or lost ships. */
 export const calm = change(d => {
   d.settings.breakdowns.percentEachMonth = 0;
   d.events.forEach(e => (e.percentEachGap = 0));
   d.rocketParts.forEach(p => { p.risk = 0; p.landRisk = 0; });
   d.settings.rocket.newPartRisk = [];
+  d.choices.forEach(c => (c.often = 0));
 });
 
 export const crate = (cargo: string, n: number, spot: number | null = null): Machine => ({ id: `mars/${cargo}/${n}`, cargo, arrived: 1, spot, perks: '', outUntil: 0, hitBy: null, repair: null });

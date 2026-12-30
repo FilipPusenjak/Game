@@ -6,7 +6,9 @@
 export type Condition =
   | { tech: string }
   | { people: number; on: string }
-  | { running: string };
+  | { running: string }
+  | { crew: string }
+  | { after: number };
 
 export type Effect = { change: string; to?: number; times?: number; plus?: number };
 
@@ -23,6 +25,7 @@ export interface Settings {
   missions: {
     /** the crew and the technology change this */
     payTimes: number;
+    monthsTimes: number;
     /** how many offers are open at a time, and for how long */
     open: number;
     openMonthsLow: number;
@@ -38,6 +41,8 @@ export interface Settings {
   satellites: { slots: string[]; buildMonths: number; most: number };
   research: { monthsTimes: number };
   work: { handsTimes: number };
+  /** months until the first choice, and between one and the next */
+  choices: { first: number; gapLow: number; gapHigh: number };
   breakdowns: {
     percentEachMonth: number;
     small: { sharePercent: number; tonnes: number; monthsOutLow: number; monthsOutHigh: number };
@@ -48,6 +53,7 @@ export interface Settings {
   rocket: {
     /** the crew and the technology change this */
     riskTimes: number;
+    priceTimes: number;
     /** from the top of the rocket to the bottom */
     slots: string[];
     /** extra risk from a part that has flown 0, 1, 2... times */
@@ -128,6 +134,48 @@ export interface Mission {
   /** a chance that something about it comes out */
   scandal?: { percent: number; confidence: number; words: string };
   needs: Condition[];
+}
+
+/** What one choice brings. */
+export interface Result {
+  says: string;
+  cash?: number;
+  confidence?: number;
+  /** goods put into the stores of the world where people live, or taken out of them */
+  goods?: Record<string, number>;
+  goodsTimes?: Record<string, number>;
+  /** changes to the rules, for so many months or for ever. The name is how it can be ended later */
+  effects?: Effect[];
+  months?: number;
+  name?: string;
+  ends?: string;
+  /** buildings that stand still for a while. Any kind, if no cargo is given */
+  stops?: { cargo?: string; count: number; months: number };
+  destroys?: { cargo: string };
+  who?: 'leaves';
+  /** another card that may come later, and what the news says then if it does not */
+  later?: { card: string; percent: number; low: number; high: number; otherwise?: string };
+}
+export interface CardOption {
+  label: string;
+  note: string;
+  needs?: Condition[];
+  now?: Result;
+  chance?: { percent: number; good: Result; bad: Result };
+}
+/** Something that happens and asks for a decision. */
+export interface Card {
+  id: string;
+  title: string;
+  text: string;
+  /** which picture the screen shows */
+  art: string;
+  /** how likely it is to turn up, compared with the others. 0 if only another card can bring it */
+  often: number;
+  /** it is about somebody with a name: "earth", or a world */
+  who?: string;
+  needs: Condition[];
+  options: CardOption[];
 }
 
 /** A job for somebody with a name. */
@@ -264,6 +312,8 @@ export interface Cargo {
 
 export interface Tech {
   id: string;
+  /** a question that only one technology can answer. Choosing one closes the others with the same question */
+  fork?: string;
   name: string;
   note: string;
   priceMillions: number;
@@ -319,6 +369,7 @@ export interface GameData {
   missions: Mission[];
   satelliteParts: SatellitePart[];
   crew: CrewRules;
+  choices: Card[];
   worlds: World[];
   goods: Good[];
   cargo: Cargo[];
@@ -507,6 +558,14 @@ export interface GameState {
   crew: Person[];
   /** people who want to be hired now */
   applicants: Person[];
+  /** what must be decided now */
+  card: { id: string; who: number | null } | null;
+  cardsSeen: string[];
+  nextCard: number;
+  /** old decisions that will come back */
+  coming: { month: number; card: string | null; who: number | null; says: string }[];
+  /** changes to the rules that came from decisions */
+  changes: { key: string; name: string; effects: Effect[]; ends: number | null }[];
   fallen: { name: string; look: number; month: number; how: string }[];
   offers: Offer[];
   satellites: Satellite[];
@@ -549,6 +608,7 @@ export interface GameState {
 export type Action =
   | { do: 'fly'; offer: string; design: number }
   | { do: 'callOff'; pad: number }
+  | { do: 'choose'; option: number }
   | { do: 'hire'; person: number }
   | { do: 'assign'; person: number; job: string | null }
   | { do: 'buildPad' }

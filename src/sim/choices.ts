@@ -1,0 +1,117 @@
+// Things that happen and ask for a decision. What they say and do is in choices.json.
+// A decision can change the rules for a while or for ever, and can come back later.
+import { stillNeeds, met } from './conditions';
+import { crewAt } from './crew';
+import { changeConfidence } from './investors';
+import { happens, roll, wholeNumber } from './luck';
+import { settle, standing } from './map';
+import { moveMoney } from './money';
+import { tell } from './news';
+import type { Card, CardOption, GameData, GameState, Result } from './types';
+
+export const cardOf = (data: GameData, id: string): Card => {
+  const card = data.choices.find(c => c.id === id);
+  if (!card) throw new Error(`There is no choice called "${id}".`);
+  return card;
+};
+
+const peopleFor = (s: GameState, card: Card) => (card.who ? crewAt(s, card.who === 'earth' ? null : card.who) : []);
+
+/** Puts the name of the person it is about into the words. */
+export function withName(s: GameState, words: string, who = s.card?.who ?? null): string {
+  const name = s.crew.find(p => p.id === who)?.name ?? 'Somebody';
+  return words.replaceAll('{who}', name).replaceAll('{first}', name.split(' ')[0]);
+}
+
+/** The money that a choice brings or costs whatever the luck. */
+export const sureCash = (o: CardOption): number => (o.now?.cash ?? 0) + (o.chance && o.chance.good.cash === o.chance.bad.cash ? o.chance.good.cash ?? 0 : 0);
+
+export function whyNotChoose(data: GameData, s: GameState, i: number): string | null {
+  if (!s.card) return 'There is nothing to decide.';
+  const option = cardOf(data, s.card.id).options[i];
+  if (!option) return 'There is no such choice.';
+  const missing = stillNeeds(data, s, option.needs ?? []);
+  if (missing) return `You need ${missing}.`;
+  const price = -sureCash(option);
+  return price > 0 && s.cash < price ? `It costs $${price}M and you have $${Math.floor(Math.max(0, s.cash))}M.` : null;
+}
+
+export function choose(data: GameData, s: GameState, i: number): void {
+  const { id, who } = s.card!;
+  const card = cardOf(data, id);
+  const option: CardOption = card.options[i];
+  const { chance, now } = option;
+  const lucky = !chance || happens(chance.percent, s.luck, 'choice', s.month, `${id}${i}`);
+  const results = [now, chance && (lucky ? chance.good : chance.bad)].filter((r): r is Result => !!r);
+  const words = results.map(r => r.says).filter(Boolean).join(' ');
+  tell(s, lucky ? 'plain' : 'bad', withName(s, card.title), withName(s, words), false);
+  results.forEach((r, n) => carry(data, s, r, `${id}${i}${lucky}${n}`, who));
+  s.card = null;
+}
+
+function carry(data: GameData, s: GameState, r: Result, name: string, who: number | null): void {
+  const world = data.worlds.find(w => w.peopleLiveHere)!;
+  const c = s.colonies[world.id];
+  if (r.cash) moveMoney(s, 'Decisions', r.cash, r.cash > 0 ? 'income' : 'cost');
+  if (r.confidence) changeConfidence(s, r.confidence, 'What you decided');
+  for (const [good, n] of Object.entries(r.goods ?? {})) {
+    const store = c.stores[good];
+    const room = world.stores[good] ?? 0;
+    if (n > 0) store.local = Math.min(room, store.earth + store.local + n) - store.earth;
+    else {
+      const local = Math.min(store.local, -n);
+      store.local -= local;
+      store.earth = Math.max(0, store.earth + n + local);
+    }
+  }
+  for (const [good, times] of Object.entries(r.goodsTimes ?? {})) c.stores[good] = { earth: c.stores[good].earth * times, local: c.stores[good].local * times };
+  if (r.effects) s.changes = [...s.changes.filter(x => x.name !== r.name), { key: name, name: r.name ?? '', effects: r.effects, ends: r.months ? s.month + r.months : null }];
+  if (r.ends) s.changes = s.changes.filter(x => x.name !== r.ends);
+  if (r.stops) {
+    const { cargo, count, months } = r.stops;
+    const list = standing(c).filter(m => (!cargo || m.cargo === cargo) && m.outUntil <= s.month && !m.repair);
+    for (let i = 0; i < count && list.length > 0; i++) list.splice(Math.floor(roll(s.luck, 'choiceStops', s.month, `${name}${i}`) * list.length), 1)[0].outUntil = s.month + months;
+  }
+  if (r.destroys) {
+    const lost = standing(c).find(m => m.cargo === r.destroys!.cargo);
+    c.machines = c.machines.filter(m => m !== lost);
+    settle(data, world, c);
+  }
+  if (r.who === 'leaves') s.crew = s.crew.filter(p => p.id !== who);
+  if (r.later) {
+    const { card, percent, low, high, otherwise } = r.later;
+    const comes = happens(percent, s.luck, 'later', s.month, name);
+    if (comes || otherwise) s.coming = [...s.coming, { month: s.month + wholeNumber(low, high, s.luck, 'laterMonth', s.month, name), card: comes ? card : null, who, says: otherwise ?? '' }];
+  }
+}
+
+/** If time goes on without an answer, the last choice on the card is taken. It never costs anything. */
+export function answerForThem(data: GameData, s: GameState): void {
+  if (s.card) choose(data, s, cardOf(data, s.card.id).options.length - 1);
+}
+
+/** At the start of a month: old changes end, old decisions come back, and now and then something new happens. */
+export function drawCard(data: GameData, s: GameState): void {
+  for (const x of s.changes) if (x.ends !== null && x.ends <= s.month) tell(s, 'plain', `${x.name}: over`, 'Things are back to normal.', false);
+  s.changes = s.changes.filter(x => x.ends === null || x.ends > s.month);
+
+  // Nobody on Earth can help during the months alone, so nothing asks for a decision.
+  if (s.hold) return;
+  const due = s.coming.find(x => x.month <= s.month);
+  if (due) {
+    s.coming = s.coming.filter(x => x !== due);
+    if (due.card) s.card = { id: due.card, who: due.who };
+    else tell(s, 'plain', 'An answer at last', withName(s, due.says, due.who), true);
+    return;
+  }
+  if (s.month < s.nextCard) return;
+  const { gapLow, gapHigh } = data.settings.choices;
+  s.nextCard = s.month + wholeNumber(gapLow, gapHigh, s.luck, 'cardGap', s.month, 'gap');
+  const list = data.choices.filter(c => c.often > 0 && !s.cardsSeen.includes(c.id) && met(s, c.needs) && (!c.who || peopleFor(s, c).length > 0));
+  if (list.length === 0) return;
+  let left = roll(s.luck, 'card', s.month, 'pick') * list.reduce((n, c) => n + c.often, 0);
+  const card = list.find(c => (left -= c.often) < 0) ?? list[list.length - 1];
+  const people = peopleFor(s, card);
+  s.card = { id: card.id, who: people.length ? people[Math.floor(roll(s.luck, 'cardWho', s.month, 'pick') * people.length)].id : null };
+  s.cardsSeen = [...s.cardsSeen, card.id];
+}

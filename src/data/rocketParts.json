@@ -36,6 +36,22 @@
     "needs": []
   },
   {
+    "id": "greatCabin",
+    "slot": "nose",
+    "name": "Great cabin",
+    "note": "Seats 40 people. It is nearly a hotel.",
+    "tonnes": -14,
+    "priceMillions": 24,
+    "risk": 0.5,
+    "seats": 40,
+    "can": [],
+    "needs": [
+      {
+        "tech": "greatCabins"
+      }
+    ]
+  },
+  {
     "id": "shortTank",
     "slot": "tank",
     "name": "Short tank",
@@ -67,6 +83,21 @@
     "risk": 1,
     "can": [],
     "needs": []
+  },
+  {
+    "id": "giantTank",
+    "slot": "tank",
+    "name": "Giant tank",
+    "note": "It hardly fits through the door.",
+    "tonnes": 96,
+    "priceMillions": 32,
+    "risk": 1.5,
+    "can": [],
+    "needs": [
+      {
+        "tech": "giantTanks"
+      }
+    ]
   },
   {
     "id": "kerosene",
@@ -103,6 +134,22 @@
     "risk": 3,
     "can": [],
     "needs": []
+  },
+  {
+    "id": "atomic",
+    "slot": "engines",
+    "name": "Atomic engines",
+    "note": "Hot, strong, and a little frightening.",
+    "lift": 1.5,
+    "tonnes": 0,
+    "priceMillions": 34,
+    "risk": 2,
+    "can": [],
+    "needs": [
+      {
+        "tech": "atomicEngines"
+      }
+    ]
   },
   {
     "id": "noShield",
@@ -195,6 +242,10 @@
     "can": [
       "legs"
     ],
-    "needs": []
+    "needs": [
+      {
+        "tech": "boosters"
+      }
+    ]
   }
 ]

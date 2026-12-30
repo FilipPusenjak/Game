@@ -12,6 +12,9 @@ import { countFlight, designOf, rocketStats, type RocketStats } from './rockets'
 import { rulesFor } from './rules';
 import type { Design, GameData, GameState, Mission, Offer, Pad } from './types';
 
+/** Months a job would take this company. */
+export const monthsFor = (data: GameData, s: GameState, kind: Mission) => Math.max(1, Math.round(kind.months * rulesFor(data, s).settings.missions.monthsTimes));
+
 /** What customers pay now, as a percent of what they paid in the first year. */
 export function payPercent(data: GameData, month: number): number {
   const { fullPayYears, payFallsEachJanuaryPercent, lowestPayPercent } = data.settings.missions;
@@ -42,9 +45,9 @@ export function checkFit(data: GameData, s: GameState, kind: Mission, build: Rec
 export const fits = (data: GameData, s: GameState, kind: Mission, build: Record<string, string>, stats?: RocketStats) => checkFit(data, s, kind, build, stats).every(x => x.ok);
 
 /** What is likely to be left each month once the rocket is paid for and failures are counted. */
-export function likelyEachMonth(data: GameData, offer: Offer, stats: RocketStats): number {
+export function likelyEachMonth(data: GameData, s: GameState, offer: Offer, stats: RocketStats): number {
   const kind = missionOf(data, offer.mission);
-  return cents((offer.pay - (halves(data, offer.pay).rest * stats.risk) / 100 - stats.price) / kind.months);
+  return cents((offer.pay - (halves(data, offer.pay).rest * stats.risk) / 100 - stats.price) / monthsFor(data, s, kind));
 }
 
 /** The rocket that would leave the most money, or null if none can do it. */
@@ -54,13 +57,13 @@ export function bestRocket(data: GameData, s: GameState, offer: Offer): { design
   for (const design of s.designs) {
     const stats = rocketStats(data, s, design.build);
     if (!fits(data, s, kind, design.build, stats)) continue;
-    const each = likelyEachMonth(data, offer, stats);
+    const each = likelyEachMonth(data, s, offer, stats);
     if (!best || each > best.each) best = { design, each };
   }
   return best;
 }
 
-export const endsIfSigned = (data: GameData, s: GameState, offer: Offer) => s.month + missionOf(data, offer.mission).months;
+export const endsIfSigned = (data: GameData, s: GameState, offer: Offer) => s.month + monthsFor(data, s, missionOf(data, offer.mission));
 /** True if the pad is free again in time for the next window. */
 export const freeForWindow = (data: GameData, s: GameState, offer: Offer) => endsIfSigned(data, s, offer) <= nextWindow(data.worlds[0], s.month + 1);
 

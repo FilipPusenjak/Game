@@ -1,5 +1,6 @@
 // Gathers the data files into one object that the rules can read.
 import cargo from '../data/cargo.json';
+import choices from '../data/choices.json';
 import crew from '../data/crew.json';
 import events from '../data/events.json';
 import goods from '../data/goods.json';
@@ -13,7 +14,7 @@ import technology from '../data/technology.json';
 import worlds from '../data/worlds.json';
 import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './types';
 
-export const gameData = { settings, crew, missions, satelliteParts, worlds, goods, cargo, technology, investors, events, terrain, rocketParts } as unknown as GameData;
+export const gameData = { settings, choices, crew, missions, satelliteParts, worlds, goods, cargo, technology, investors, events, terrain, rocketParts } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 

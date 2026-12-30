@@ -1,4 +1,5 @@
 // Finds mistakes in the data files and says in plain English how to fix them.
+import { sureCash } from './choices';
 import { findPlace } from './rules';
 import type { Condition, Effect, GameData } from './types';
 
@@ -11,6 +12,7 @@ export function checkData(data: GameData): string[] {
     ['technology.json', data.technology],
     ['missions.json', data.missions],
     ['satelliteParts.json', data.satelliteParts],
+    ['choices.json', data.choices.map(c => ({ id: c.id, name: c.title }))],
     ['crew.json', data.crew.jobs],
     ['crew.json', data.crew.flaws],
     ['events.json', data.events],
@@ -45,7 +47,8 @@ export function checkData(data: GameData): string[] {
       if ('tech' in n) mustExist(file, thing, n.tech, data.technology, 'technology');
       else if ('people' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('running' in n) mustExist(file, thing, n.running, data.cargo, 'cargo');
-      else say(file, thing, 'a "needs" entry must use "tech", "people" with "on", or "running".');
+      else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
+      else if (!('after' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" with "on", "running", "crew" or "after".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -62,6 +65,26 @@ export function checkData(data: GameData): string[] {
     number('missions.json', m.id, m.fit ?? {}, 'tonnes');
     for (const x of m.fit?.can ?? []) if (!data.rocketParts.some(p => p.can.includes(x))) say('missions.json', m.id, `no rocket part has "${x}" in its "can" list.`);
     needs('missions.json', m.id, m.needs);
+  }
+  for (const c of data.choices) {
+    if (!c.title || !c.text) say('choices.json', c.id, 'it needs a "title" and a "text".');
+    needs('choices.json', c.id, c.needs);
+    if (c.who !== undefined && c.who !== 'earth') mustExist('choices.json', c.id, c.who, data.worlds, 'world');
+    const last = c.options[c.options.length - 1];
+    if (!last || last.needs?.length || sureCash(last) < 0) say('choices.json', c.id, 'the last choice must always be possible, so it may not cost money or need anything.');
+    for (const o of c.options) {
+      needs('choices.json', c.id, o.needs ?? []);
+      if (!o.now && !o.chance) say('choices.json', c.id, `"${o.label}" needs "now" or "chance".`);
+      for (const r of [o.now, o.chance?.good, o.chance?.bad]) {
+        if (!r) continue;
+        effects('choices.json', c.id, r.effects ?? []);
+        if (r.effects && !r.name) say('choices.json', c.id, `"${o.label}" changes the rules, so it needs a "name".`);
+        for (const g of Object.keys({ ...r.goods, ...r.goodsTimes })) mustExist('choices.json', c.id, g, data.goods, 'good');
+        for (const x of [r.stops?.cargo, r.destroys?.cargo]) if (x !== undefined) mustExist('choices.json', c.id, x, data.cargo, 'cargo');
+        if (r.later) mustExist('choices.json', c.id, r.later.card, data.choices, 'choice');
+        if (r.ends && !JSON.stringify(data.choices).includes(`"name":${JSON.stringify(r.ends)}`)) say('choices.json', c.id, `nothing is called "${r.ends}", so it cannot end.`);
+      }
+    }
   }
   for (const j of data.crew.jobs) {
     if (j.on !== null) mustExist('crew.json', j.id, j.on, data.worlds, 'world');
@@ -146,7 +169,7 @@ function allPlaces(data: GameData): string[] {
     if (typeof x === 'number') out.push(path);
     else if (x && typeof x === 'object' && !Array.isArray(x)) for (const [k, v] of Object.entries(x)) walk(v, `${path}.${k}`);
   };
-  for (const list of [data.cargo, data.goods, data.worlds, data.missions, data.rocketParts, data.satelliteParts] as { id: string }[][]) for (const x of list) walk(x, x.id);
+  for (const list of [data.cargo, data.goods, data.worlds, data.missions, data.rocketParts, data.satelliteParts, data.events] as { id: string }[][]) for (const x of list) walk(x, x.id);
   walk(data.settings, 'settings');
   return out;
 }

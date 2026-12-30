@@ -2,6 +2,7 @@
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { runCompany, startOfMonth, usualMonthlyNet } from './company';
 import { payForColony, runColony } from './colony';
+import { answerForThem, drawCard } from './choices';
 import { crewMonth } from './crew';
 import { worldOf } from './data';
 import { landFlights } from './flights';
@@ -27,6 +28,7 @@ export function advance(data: GameData, before: GameState): GameState {
 
 /** The same, but changes the game it is given. Used for trial runs, where speed matters. */
 export function finishMonth(data: GameData, s: GameState): void {
+  answerForThem(data, s);
   runCompany(rulesFor(data, s), s);
   for (const { id } of data.worlds) {
     const rules = rulesFor(data, s, id);
@@ -50,6 +52,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   runEvents(data, s);
   finishHold(data, s);
   if (s.outcome) return;
+  drawCard(data, s);
   watchPrices(data, s);
   investorsJudge(data, s);
   remindAboutWindows(data, s);
@@ -97,6 +100,7 @@ export function monthsOfCash(data: GameData, s: GameState): number | null {
 /** True if something happened between these two months that the player should see before going on. */
 export function mustStop(data: GameData, before: GameState, s: GameState): boolean {
   if (s.outcome) return true;
+  if (s.card && !before.card) return true;
   const seen = new Set(before.news);
   return s.news.some(n => n.stop && !seen.has(n)) || (!shortOfCash(data, before) && shortOfCash(data, s));
 }
