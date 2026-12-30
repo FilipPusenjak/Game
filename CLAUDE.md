@@ -36,7 +36,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **People need beds.** Whoever has no bed cannot work.
 - **Crop disease** starts in one greenhouse and spreads only to greenhouses beside it.
 - **Time runs by itself** after "Go on" and stops only when there is something to decide.
-- Steps: 1. the Mars base. 2. the rocket workshop. 3. missions and satellites. 4. crew. 5. hard choices and either-or research. 6. the Moon, investors and the final test in the new look. 7. balance, phone check, guides.
+- Steps: 1. the Mars base. 2. the rocket workshop. 3. missions and satellites. 4. crew. 5. hard choices and either-or research. 6. the Moon, investors and the final test in the new look. 7. balance, phone check, guides. All seven are done.
 - **The Moon** is a second, smaller map, one tap away. Nobody lives there. Rockets need legs, and can go in any month. Four buildings: fuel works (every rocket carries more, and much more if it stands on ice), hotels (money, best on high ground, each further one earns less), a telescope (faster research, investors like the pictures) and a test yard (after a year, fewer breakdowns on Mars). Good squares are few, so they compete.
 - **Investor goals.** From month 20, every 26 months, investors suggest three goals. The player promises one or none. Doing it brings money and confidence, missing it costs confidence only. The final test ends a promise without punishment.
 - **The final test** has its own screen: the odds, and how many of the 26 months each vital good would last.
@@ -57,7 +57,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - Helpers do sums and give warnings. The player chooses factories, people, projects and when to hold.
 - **Waiting costs money, and Mars makes you famous** (added while balancing, because without it a company that ignored Mars always won). Customer prices hold for four years, then fall by a fifth of the first price every January, down to a tenth. Every person living on Mars wins back 2.5%, so 36 people keep the full price for ever.
 - **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $8M. They give nothing to a company with $300M or more.
-- **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%.
+- **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%. The owner decided to keep it that way, as the reward for good planning.
 - **Help for a new player:** an opening card tells the goal and the first four things to do. The loading screen suggests a first load (`firstShip` in `worlds.json`), and packs enough to outlast a lost ship unless the player changes that.
 - **Left out for now:** births, return trips, difficulty levels, sound, animation.
 
