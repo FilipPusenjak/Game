@@ -16,6 +16,7 @@
       ],
       "firstShipAlwaysLands": true
     },
+    "firstShip": { "settler": 7, "habitat": 1, "airMaker": 1, "reactor": 1 },
     "map": {
       "wide": 9,
       "deep": 7
@@ -41,7 +42,7 @@
     },
     "earnsMillions": {
       "perPerson": 0.4,
-      "firstPeople": 20
+      "firstPeople": 60
     },
     "spendingIs": "cost"
   },

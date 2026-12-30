@@ -48,15 +48,17 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **Workers and power go where they are needed.** First nobody goes short this month, then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
 - **Repairs** go first to machines whose good Mars cannot make enough of, then to the most important ones.
 - **Spare parts leave Earth last.** Mars workshops can cover at most 75% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
-- **The first 20 people on Mars earn a little** (TV and research). Mars still loses money for years.
+- **The first 60 people on Mars earn a little** (TV and research). Mars still loses money for years.
 - **Moon flights use the same code as Mars**, with different numbers and their own buildings.
 - **Luck:** customer launches fail, Mars ships are lost, machines break, crops get diseased, great dust storms hit. The first Mars ship always lands. Storms and disease are in `events.json`.
 - **Win:** hold every ship back with 100 or more people on Mars, and have 75 or more alive when the next window opens. Fewer than 75 but more than none: the game continues.
 - **Lose:** cash below zero at the end of three months in a row, or everyone on Mars dead.
 - The odds of surviving a hold are worked out by playing the next 26 months many times with different luck, company money included. The real luck is never revealed.
 - Helpers do sums and give warnings. The player chooses factories, people, projects and when to hold.
-- **Waiting costs money** (added while balancing, because without it a company that ignored Mars always won). Customer prices hold for ten years, then fall every January. Each January investors take half of any cash above $300M.
-- **Mars electronics** needs 100 people first, so the first hold is still a gamble.
+- **Waiting costs money, and Mars makes you famous** (added while balancing, because without it a company that ignored Mars always won). Customer prices hold for four years, then fall by a fifth of the first price every January, down to a tenth. Every person living on Mars wins back 2.5%, so 36 people keep the full price for ever.
+- **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $8M. They give nothing to a company with $300M or more.
+- **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%.
+- **Help for a new player:** an opening card tells the goal and the first four things to do. The loading screen suggests a first load (`firstShip` in `worlds.json`), and packs enough to outlast a lost ship unless the player changes that.
 - **Left out for now:** births, return trips, difficulty levels, sound, animation.
 
 ## How the code is organised

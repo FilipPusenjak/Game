@@ -16,7 +16,7 @@ export interface Draft {
   cover: Cover;
   ships: ShipPlan[];
 }
-export const freshDraft = (month: number): Draft => ({ month, cover: 'next', ships: [{ design: 1, load: {} }] });
+export const freshDraft = (month: number): Draft => ({ month, cover: 'afterNext', ships: [{ design: 1, load: {} }] });
 
 export function Launch({ play, world, draft, setDraft, close }: { play: Play; world: World; draft: Draft; setDraft: (d: Draft) => void; close: () => void }) {
   const s = play.game;
@@ -59,6 +59,14 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
         ))}
       </fieldset>
 
+      {!alive && world.firstShip && (
+        <section className="check">
+          <h3>A good first ship</h3>
+          <ul>{Object.entries(world.firstShip).map(([id, n]) => <li key={id}>{n} {(n === 1 ? cargoOf(data, id).name : cargoOf(data, id).plural).toLowerCase()}</li>)}</ul>
+          <p className="note">The rest of the space fills with food and spare parts.</p>
+          <button type="button" className="btn quiet" onClick={() => setDraft({ ...draft, ships: [{ design: draft.ships[0]?.design ?? 1, load: { ...world.firstShip } }] })}>Load this</button>
+        </section>
+      )}
       {alive && filled && (
         <section className="check">
           <h3>If everything lands safely</h3>

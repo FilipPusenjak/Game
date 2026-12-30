@@ -80,7 +80,7 @@ button:disabled { cursor: not-allowed; }
 .spot.fine { fill: #fff; fill-opacity: 0.2; }
 .spot.poor { fill: #7b1d3c; fill-opacity: 0.3; }
 .chosen { fill: #fff; fill-opacity: 0.35; stroke: #fff; stroke-width: 5; pointer-events: none; }
-.dust { fill: #c9703f; opacity: 0.38; pointer-events: none; }
+.dust { opacity: 0.6; pointer-events: none; }
 .map text { font-family: 'Nunito Sans', sans-serif; }
 .tray { align-self: center; padding: 10px 16px 12px; max-width: 100%; }
 .tray h2 { font-size: 1.05rem; margin-bottom: 6px; }
@@ -222,6 +222,9 @@ button:disabled { cursor: not-allowed; }
 .tags i { font-style: normal; font-weight: 700; font-size: 0.86rem; border-radius: 9px; padding: 2px 9px; background: #ffe0d3; color: #8c2c10; }
 .tags i.ok { background: #d9efd2; color: #24561f; }
 .decision > .btn, .decision > .link { justify-self: start; }
+.steps { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 9px; }
+.steps li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
+.steps b { font: 600 1.05rem Fredoka, sans-serif; color: var(--red); }
 .going { margin-top: 10px; font-size: 0.9rem; color: var(--soft); }
 
 /* ---------- research ---------- */
@@ -376,10 +379,12 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .workshop > .icon { height: 200px; justify-self: center; }
   .site { display: flex; overflow-x: auto; }
   .site > li { flex: 0 0 204px; }
+  .pad .link { min-height: 36px; }
+  .paints button { width: 34px; height: 34px; }
   .slots fieldset > div { grid-template-columns: 1fr 1fr; }
   .beside { position: static; margin-top: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .dust { animation: dust 5s ease-in-out infinite alternate; }
-  @keyframes dust { from { opacity: 0.26; } to { opacity: 0.5; } }
+  @keyframes dust { from { opacity: 0.5; transform: translateX(-14px); } to { opacity: 0.75; transform: translateX(14px); } }
 }

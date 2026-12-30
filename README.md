@@ -3,7 +3,19 @@
 You run a private space company. Grow a colony on Mars until it can live through 26 months without a single ship from Earth.
 
 ## Playing it
-The game is on Vercel. Every change pushed to GitHub is put online there by itself, about a minute later. Your saved game stays in your own browser.
+The game is at https://missed-window.vercel.app. Every change pushed to GitHub is put online there by itself, about a minute later. Your saved game stays in your own browser.
+
+## How to play, in one minute
+1. **Crew.** Hire one of the three people who want to join.
+2. **Workshop.** Draw a cheap rocket that just fits the small jobs.
+3. **Missions.** Put a job on every free pad. Look at the green or red line: it says whether the pad is free again before the next Mars window.
+4. **Go on.** Time runs until there is something to decide.
+5. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
+6. **Map.** Unpack the crates and choose the squares. Ice, metal ground, high ground and neighbours all matter.
+7. **The Moon.** Fuel works, hotels, a telescope or a test yard help from there, in any month.
+8. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
+
+Do not leave Mars empty for long. Customers pay less every year after the fourth, unless people live on Mars. From the fourth January, investors take the cash you do not use.
 
 ## Playing it on your own computer
 You need [Node.js](https://nodejs.org) (the "LTS" version). Then, in this folder:

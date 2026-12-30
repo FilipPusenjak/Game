@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { advance, apply, gameData as data, investorOffer, newGame, whyNot, type GameState } from '../src/sim';
+import { calm, change } from './helpers';
+import { advance, apply, gameData as data, investorOffer, newGame, payoutOn, payPercent, whyNot, type GameState } from '../src/sim';
 
 const ask = { do: 'askInvestors' } as const;
 const go = (s: GameState, n: number) => {
@@ -13,6 +14,7 @@ describe('investors', () => {
     expect(investorOffer(data, s)).toBe(120);
     s = apply(data, s, ask);
     expect(s.cash).toBe(370);
+    s = { ...s, cash: 200 };
     expect(s.investors.confidence).toBe(45);
     s = { ...s, investors: { ...s.investors, confidence: 80 } };
     expect(whyNot(data, s, ask)).toBe('You can ask once a year. Ask again in May 2031.');
@@ -21,11 +23,25 @@ describe('investors', () => {
   test('stop giving money below 50, but never end the game', () => {
     let s: GameState = { ...newGame(data, 'a'), investors: { ...newGame(data, 'a').investors, confidence: 0 }, cash: 1e6 };
     expect(whyNot(data, s, ask)).toMatch(/below 50/);
-    s = go(s, 60);
+    for (let i = 0; i < 60; i++) s = advance(calm, s);
     expect(s.outcome).toBeNull();
   });
+  test('give nothing to a company that is already rich', () => {
+    expect(whyNot(data, { ...newGame(data, 'a'), cash: 300 }, ask)).toMatch(/You have enough/);
+  });
+  test('leave a young company alone, then take unused cash, but less from one with people on Mars', () => {
+    const rules = change(d => { d.choices.forEach(c => (c.often = 0)); });
+    const at = (month: number, people: number): GameState => {
+      const s: GameState = { ...newGame(rules, 'a'), month, cash: 1000 };
+      s.colonies.mars = { ...s.colonies.mars, people };
+      return s;
+    };
+    expect(payoutOn(rules, at(33, 0))).toBe(0); // the third January
+    expect(payoutOn(rules, at(45, 0))).toBe(850);
+    expect(payoutOn(rules, at(45, 50))).toBe(450);
+  });
   test('write every January about last year. Pads and satellites are not losses, and their own money is not profit', () => {
-    let s = apply(data, apply(data, { ...newGame(data, 'a'), cash: 1000 }, { do: 'buildPad' }), { do: 'satellite', build: { job: 'phoneDish', power: 'bigPanels', orbit: 'lowOrbit' }, design: 3 });
+    let s = apply(data, apply(data, { ...newGame(data, 'a'), cash: 250 }, { do: 'buildPad' }), { do: 'satellite', build: { job: 'phoneDish', power: 'bigPanels', orbit: 'lowOrbit' }, design: 3 });
     s = apply(data, s, ask);
     s = go(s, 7);
     const spent = s.investors.profit;
@@ -47,5 +63,21 @@ describe('investors', () => {
     let empty: GameState = { ...newGame(data, 'a'), month: 10 };
     empty = advance(data, empty);
     expect(empty.investors.log.at(-1)).toMatchObject({ points: -20, why: 'No ship used the Mars window' });
+  });
+});
+
+describe('what customers pay', () => {
+  const at = (month: number, people: number) => {
+    const s: GameState = { ...newGame(data, 'a'), month };
+    s.colonies.mars = { ...s.colonies.mars, people };
+    return payPercent(data, s);
+  };
+  test('holds for four years, then falls every January', () => {
+    expect([1, 45, 57, 69, 300].map(m => at(m, 0))).toEqual([100, 100, 80, 60, 10]);
+  });
+  test('comes back with people on Mars, and never goes above the full price', () => {
+    expect(at(300, 10)).toBe(35);
+    expect(at(300, 36)).toBe(100);
+    expect(at(300, 110)).toBe(100);
   });
 });

@@ -58,6 +58,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const order = c.map.map((_, i) => i).sort((a, b) => (a % wide) + Math.floor(a / wide) - (b % wide) - Math.floor(b / wide) || a - b);
   const width = ((wide + deep) * TILE.w) / 2;
   const height = ((wide + deep) * TILE.h) / 2;
+  const middle = ((wide - deep) * TILE.w) / 4;
   const storm = game.events.some(e => eventOf(data, e.id).world === world.id && !eventOf(data, e.id).hits);
   const ghostAt = placing ? (over !== null && worth?.[over] !== null ? over : chosen) : null;
 
@@ -128,7 +129,15 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
           </g>
         );
       })}
-      {storm && <rect className="dust" x={-deep * TILE.w} y={-HEAD} width={width * 2} height={height + HEAD + FOOT} />}
+      {storm && (
+        <g className="dust">
+          <defs><radialGradient id="haze"><stop offset="0.45" stopColor="#c9703f" /><stop offset="1" stopColor="#c9703f" stopOpacity={0} /></radialGradient></defs>
+          <ellipse cx={middle} cy={height / 2} rx={width * 0.62} ry={height * 0.72} fill="url(#haze)" />
+          {[0.18, 0.4, 0.58, 0.8].map((y, i) => (
+            <path key={y} d={`M${middle - width * (0.4 - 0.06 * i)} ${height * y}q${width * 0.18} ${i % 2 ? 26 : -26} ${width * 0.36} 0t${width * 0.34} 0`} fill="none" stroke="#f3c49a" strokeWidth={i % 2 ? 7 : 11} strokeLinecap="round" />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }

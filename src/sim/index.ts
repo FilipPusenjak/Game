@@ -26,4 +26,4 @@ export { packSupplies, outlookAfter, worstLoss, type Cover, type Packed } from '
 export { asBuilt, bedsIn, beside, bestSpot, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
 export { rehearseHold, type Rehearsal } from './hold';
-export { investorOffer, payoutOn, whyNotAsk } from './investors';
+export { investorOffer, mayKeep, payoutOn, whyNotAsk } from './investors';

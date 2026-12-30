@@ -22,11 +22,11 @@
   "company": {
     "note": "Offices, engineers and insurance. The bill goes up every January.",
     "costMillions": 8,
-    "riseEachJanuaryMillions": 0.4,
+    "riseEachJanuaryMillions": 0.7,
     "bankruptAfterMonthsBelowZero": 3
   },
   "missions": {
-    "note": "Customers pay half when they sign and half when the rocket has flown. Each offer is the base pay times a number between luckLow and luckHigh. Prices hold for fullPayYears, then fall every January.",
+    "note": "Customers pay half when they sign and half when the rocket has flown. Each offer is the base pay times a number between luckLow and luckHigh. Prices hold for fullPayYears, then fall every January, but each person living on Mars wins some of that back.",
     "payTimes": 1,
     "open": 3,
     "openMonthsLow": 3,
@@ -34,9 +34,10 @@
     "luckLow": 0.9,
     "luckHigh": 1.12,
     "paidWhenSignedPercent": 50,
-    "fullPayYears": 10,
-    "payFallsEachJanuaryPercent": 9,
-    "lowestPayPercent": 40,
+    "fullPayYears": 4,
+    "payFallsEachJanuaryPercent": 20,
+    "lowestPayPercent": 10,
+    "fameForEachPersonPercent": 2.5,
     "monthsTimes": 1
   },
   "satellites": {

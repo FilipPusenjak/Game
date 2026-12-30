@@ -1,7 +1,7 @@
 // The launch site: what stands on every pad, and the customers who want something flown.
 import { useState } from 'react';
 import {
-  bestRocket, checkFit, endsIfSigned, freeForWindow, freePads, gameData as data, halves, likelyEachMonth, missionOf, monthName, padIsBuilt, rocketStats, satelliteStats, shortMonth,
+  bestRocket, checkFit, endsIfSigned, freeForWindow, freePads, gameData as data, halves, likelyEachMonth, missionOf, monthName, padIsBuilt, payPercent, rocketStats, satelliteStats, shortMonth,
   type Offer, type Pad,
 } from '../../sim';
 import { Do, money, Panel } from '../parts';
@@ -22,6 +22,7 @@ const ICONS: Record<string, string> = {
   rushJob: 'M17 2L6 17h8l-2 11 12 -16h-9z',
   sunProbe: 'M15 9a6 6 0 1 0 .01 0M15 2v3M15 25v3M2 15h3M25 15h3M6 6l2 2M22 22l2 2M24 6l-2 2M8 22l-2 2',
   spaceMedicine: 'M12 4h6v6h6v8h-6v6h-6v-6H6v-8h6z',
+  hotelGuests: 'M4 7v17M4 19h22v5M26 19a7 5 0 0 0 -7 -5h-7v5M8 12a2 2 0 1 0 .01 0',
   filmCrew: 'M3 9h16v13H3zM19 14l8 -5v13l-8 -5M8 5a2 2 0 1 0 .01 0M14 5a2 2 0 1 0 .01 0',
 };
 const plain = 'M15 4a11 11 0 1 0 .01 0';
@@ -29,7 +30,8 @@ const plain = 'M15 4a11 11 0 1 0 .01 0';
 export function Missions({ play, close, draw }: { play: Play; close: () => void; draw: () => void }) {
   const s = play.game;
   const free = freePads(s).length;
-  const { pads } = data.settings;
+  const { pads, missions } = data.settings;
+  const pay = payPercent(data, s);
   return (
     <Panel wide title="Missions" note={free ? `${free} ${free === 1 ? 'pad is' : 'pads are'} free. Choose a job, and the rocket that flies it.` : 'Every pad is busy. You can look, but not sign.'} onClose={close}>
       <ul className="site">
@@ -41,6 +43,7 @@ export function Missions({ play, close, draw }: { play: Play; close: () => void;
         )}
       </ul>
       <h3>Customers</h3>
+      {pay < 100 && <p className="note">Everyone can fly now, so new jobs pay {pay}% of what they paid at the start. Every person living on {data.worlds[0].name} makes you more famous and wins back {missions.fameForEachPersonPercent}%.</p>}
       <div className="jobs">
         {[...s.offers].sort((a, b) => a.place - b.place).map(o => <Job key={o.id} play={play} offer={o} draw={draw} />)}
       </div>

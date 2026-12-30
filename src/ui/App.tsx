@@ -10,6 +10,7 @@ import { HoldPanel, OnTheirOwn, TheEnd } from './panels/Hold';
 import { freshDraft, Launch, type Draft } from './panels/Launch';
 import { Menu } from './panels/Menu';
 import { OutpostCard, SendPanel } from './panels/Moon';
+import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
 import { Research } from './panels/Research';
 import { Crew } from './panels/Crew';
@@ -49,6 +50,7 @@ function Game() {
   const [bench, setBench] = useState<Tab>('rockets');
   /** the world on the map */
   const [place, setPlace] = useState(HOME);
+  const [welcomed, setWelcomed] = useState(false);
   const [answered, setAnswered] = useState<Answered | null>(null);
   /** the month of the decision that the player wants to think about */
   const [waitWith, setWaitWith] = useState(0);
@@ -111,6 +113,7 @@ function Game() {
         <News play={play} />
       </aside>
       {!play.running && !s.outcome && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
+      {!welcomed && s.month === 1 && play.moves.length === 0 && <Welcome close={() => setWelcomed(true)} />}
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
       {screen === 'company' && <Company play={play} close={shut} />}
       {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} />}

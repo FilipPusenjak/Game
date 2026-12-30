@@ -37,6 +37,8 @@ export interface Settings {
     fullPayYears: number;
     payFallsEachJanuaryPercent: number;
     lowestPayPercent: number;
+    /** each person living on another world adds this many percent back, up to the full price */
+    fameForEachPersonPercent: number;
   };
   satellites: { slots: string[]; buildMonths: number; most: number };
   research: { monthsTimes: number };
@@ -245,6 +247,8 @@ export interface World {
     mustHave: string[];
     firstShipAlwaysLands: boolean;
   };
+  /** a load that works for the first people, offered as help */
+  firstShip?: Load;
   /** "ground" says how many patches of each kind of ground there are, if they are not the usual ones in terrain.json */
   map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }> };
   peopleLiveHere: boolean;
@@ -371,9 +375,12 @@ export interface InvestorRules {
   giveMoneyAt: number;
   millionsForEachPoint: number;
   monthsBetweenAsks: number;
+  /** they give nothing to a company that already has this much */
+  richAtMillions: number;
   askingCosts: number;
   /** every January they take this share of any cash above the limit */
-  payout: { cashAboveMillions: number; sharePercent: number };
+  /** the share of unused cash that investors take each January. Each person living on another world lets the company keep more */
+  payout: { cashAboveMillions: number; sharePercent: number; moreForEachPersonMillions: number; firstYearsFree: number };
   yearlyLetter: { millionsForEachPoint: number; mostUp: number; mostDown: number };
   bad: { shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; launchFailureWithPeople: number; emptyWindow: number; brokenMission: number };
   milestones: Milestone[];

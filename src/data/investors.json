@@ -4,10 +4,13 @@
   "giveMoneyAt": 50,
   "millionsForEachPoint": 2,
   "monthsBetweenAsks": 12,
+  "richAtMillions": 300,
   "askingCosts": 15,
   "payout": {
-    "cashAboveMillions": 300,
-    "sharePercent": 50
+    "cashAboveMillions": 150,
+    "sharePercent": 100,
+    "moreForEachPersonMillions": 8,
+    "firstYearsFree": 3
   },
   "yearlyLetter": {
     "millionsForEachPoint": 10,

@@ -50,7 +50,7 @@ export function HoldPanel({ play, world, close }: { play: Play; world: World; cl
               })}
             </ul>
           )}
-          <p className="note">With ordinary luck. Storms, disease and many breakdowns at once can still spoil it.</p>
+          {people > 0 && <p className="note">With ordinary luck. Storms, disease and many breakdowns at once can still spoil it.</p>}
         </section>
       </div>
       <button type="button" className="btn big" disabled={!!problem} onClick={() => { play.act(action); close(); }}>Hold every ship back</button>

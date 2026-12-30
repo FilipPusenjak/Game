@@ -46,7 +46,7 @@ export function expectedCash(data: GameData, s: GameState, month: number): numbe
       if (readyMonth <= m && (!job || job.endsMonth <= m)) cash += data.settings.pads.smallJobsMillions;
       if (job?.kind === 'mission' && job.endsMonth === m + 1) cash += (job.toCome * (100 - job.risk)) / 100;
     }
-    if (isJanuary(data, m + 1)) cash -= payoutOn(data, cash);
+    if (isJanuary(data, m + 1)) cash -= payoutOn(data, s, cash, m + 1);
   }
   return cents(cash);
 }

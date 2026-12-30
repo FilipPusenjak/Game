@@ -3,7 +3,7 @@
     "id": "phoneSatellites",
     "name": "Phone satellites",
     "note": "A phone company wants sixteen satellites in one go.",
-    "payMillions": 77,
+    "payMillions": 81,
     "months": 12,
     "often": 3,
     "fit": {
@@ -15,7 +15,7 @@
     "id": "studentSatellites",
     "name": "Student satellites",
     "note": "Forty universities share one small rocket.",
-    "payMillions": 51,
+    "payMillions": 54,
     "months": 7,
     "often": 3,
     "fit": {
@@ -27,7 +27,7 @@
     "id": "stationSupplies",
     "name": "Space station supplies",
     "note": "Food, water and clean socks for the space station.",
-    "payMillions": 74,
+    "payMillions": 78,
     "months": 10,
     "often": 3,
     "fit": {
@@ -39,7 +39,7 @@
     "id": "stationRoom",
     "name": "A new room for the space station",
     "note": "Long, wide and heavy. It has to go up in one piece.",
-    "payMillions": 129,
+    "payMillions": 135,
     "months": 17,
     "often": 2,
     "fit": {
@@ -54,7 +54,7 @@
     "id": "moonTourists",
     "name": "Tourists around the Moon",
     "note": "Eight rich people and a very good insurance company.",
-    "payMillions": 94,
+    "payMillions": 99,
     "months": 12,
     "often": 2,
     "fit": {
@@ -68,7 +68,7 @@
     "id": "spaceTelescope",
     "name": "A space telescope",
     "note": "It took twenty years to build. Nobody wants to hear a bang.",
-    "payMillions": 141,
+    "payMillions": 148,
     "months": 20,
     "often": 1,
     "fit": {
@@ -84,7 +84,7 @@
     "id": "moonLander",
     "name": "A Moon lander",
     "note": "A robot that digs. It has to touch down softly.",
-    "payMillions": 119,
+    "payMillions": 125,
     "months": 15,
     "often": 2,
     "fit": {
@@ -99,7 +99,7 @@
     "id": "governmentAstronauts",
     "name": "Government astronauts",
     "note": "They only fly on a rocket made of parts that are well tried.",
-    "payMillions": 110,
+    "payMillions": 116,
     "months": 14,
     "often": 2,
     "fit": {
@@ -114,7 +114,7 @@
     "id": "spaceJunk",
     "name": "Cleaning up space junk",
     "note": "It pays little, but the newspapers love it.",
-    "payMillions": 51,
+    "payMillions": 54,
     "months": 9,
     "often": 2,
     "fit": {
@@ -130,7 +130,7 @@
     "id": "secretBox",
     "name": "A secret box",
     "note": "Good money, and no questions. The box is ticking.",
-    "payMillions": 78,
+    "payMillions": 82,
     "months": 9,
     "often": 1,
     "fit": {
@@ -147,7 +147,7 @@
     "id": "rushJob",
     "name": "A rush job",
     "note": "A weather satellite broke. They want a new one now, on a rocket they can trust.",
-    "payMillions": 45,
+    "payMillions": 47,
     "months": 4,
     "often": 1,
     "fit": {
@@ -161,7 +161,7 @@
     "id": "sunProbe",
     "name": "A probe to the Sun",
     "note": "It weighs a lot, because most of it is fuel.",
-    "payMillions": 139,
+    "payMillions": 146,
     "months": 18,
     "often": 2,
     "fit": {
@@ -173,7 +173,7 @@
     "id": "spaceMedicine",
     "name": "Medicine made in space",
     "note": "The rocket must come back, with the medicine cold and in one piece.",
-    "payMillions": 83,
+    "payMillions": 87,
     "months": 11,
     "often": 2,
     "fit": {
@@ -189,7 +189,7 @@
     "id": "filmCrew",
     "name": "A film crew",
     "note": "They want to shoot a kiss in zero gravity. Free advertising for you.",
-    "payMillions": 76,
+    "payMillions": 80,
     "months": 10,
     "often": 1,
     "fit": {
@@ -206,7 +206,7 @@
     "id": "hotelGuests",
     "name": "Guests for your Moon hotel",
     "note": "They have brought far too much luggage. The rocket has to land on the Moon.",
-    "payMillions": 118,
+    "payMillions": 124,
     "months": 10,
     "often": 4,
     "fit": {

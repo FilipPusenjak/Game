@@ -1,5 +1,5 @@
 // Investors: how much they trust you decides how much money they give.
-import { isJanuary, monthName, windowOpen } from './calendar';
+import { isJanuary, januariesSoFar, monthName, windowOpen } from './calendar';
 import { percentFromEarth, planMonth } from './colony';
 import { met } from './conditions';
 import { cents, moveMoney } from './money';
@@ -18,9 +18,10 @@ export function changeConfidence(s: GameState, points: number, why: string): voi
 export const investorOffer = (data: GameData, s: GameState) => cents(s.investors.confidence * data.investors.millionsForEachPoint);
 
 export function whyNotAsk(data: GameData, s: GameState): string | null {
-  const { giveMoneyAt, monthsBetweenAsks } = data.investors;
+  const { giveMoneyAt, monthsBetweenAsks, richAtMillions } = data.investors;
   const { confidence, lastAsked } = s.investors;
   if (confidence < giveMoneyAt) return `Investors give nothing while confidence is below ${giveMoneyAt}. It is ${confidence}.`;
+  if (s.cash >= richAtMillions) return `Investors give nothing to a company with $${richAtMillions}M or more. You have enough.`;
   if (lastAsked !== null && s.month - lastAsked < monthsBetweenAsks) return `You can ask once a year. Ask again in ${monthName(data, lastAsked + monthsBetweenAsks)}.`;
   return null;
 }
@@ -31,10 +32,17 @@ export function askInvestors(data: GameData, s: GameState): void {
   changeConfidence(s, -data.investors.askingCosts, 'You asked for money');
 }
 
+/** Investors leave a young company alone. */
+const isPayoutYear = (data: GameData, month: number) => januariesSoFar(data, month + (isJanuary(data, month) ? 0 : 12)) > data.investors.payout.firstYearsFree;
+
+/** The cash that investors leave alone in January. They let a company keep more when it has people to look after. */
+export const mayKeep = (data: GameData, s: GameState) =>
+  data.investors.payout.cashAboveMillions + data.investors.payout.moreForEachPersonMillions * Object.values(s.colonies).reduce((n, c) => n + c.people, 0);
+
 /** What investors take next January if you still have this much cash. Unused money belongs to them. */
-export function payoutOn(data: GameData, cash: number): number {
-  const { cashAboveMillions, sharePercent } = data.investors.payout;
-  return cents((Math.max(0, cash - cashAboveMillions) * sharePercent) / 100);
+export function payoutOn(data: GameData, s: GameState, cash = s.cash, month = s.month): number {
+  if (!isPayoutYear(data, month)) return 0;
+  return cents((Math.max(0, cash - mayKeep(data, s)) * data.investors.payout.sharePercent) / 100);
 }
 
 /** At the end of a month: profit is added up, deaths and wasted windows are noticed. */
@@ -91,7 +99,7 @@ export function investorsJudge(data: GameData, s: GameState): void {
     const low = data.investors.giveMoneyAt;
     const words = profit >= 0 ? `You made $${Math.round(profit)}M last year.` : `You lost $${Math.round(-profit)}M last year.`;
     const stopped = before >= low && v.confidence < low;
-    const payout = payoutOn(data, s.cash);
+    const payout = payoutOn(data, s);
     moveMoney(s, 'Paid out to investors', -payout, 'raised');
     const taken = payout > 0 ? ` They took $${Math.round(payout)}M of the cash you had not used.` : '';
     tell(s, points >= 0 ? 'plain' : 'bad', 'Letter from your investors', `${words}${taken} Confidence went from ${before} to ${v.confidence}.${stopped ? ` Below ${low} they give no more money.` : ''}`, stopped);

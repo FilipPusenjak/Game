@@ -1,5 +1,5 @@
 // The money: what investors want, how they feel, and what came in and went out last month.
-import { expectedCash, gameData as data, goalNow, goalOf, goalWords, investorOffer, monthName, nextWindow, payoutOn, type GoalTaken } from '../../sim';
+import { expectedCash, gameData as data, goalNow, goalOf, goalWords, investorOffer, mayKeep, monthName, nextWindow, payoutOn, type GoalTaken } from '../../sim';
 import { Do, money, Panel, signed } from '../parts';
 import type { Play } from '../useGame';
 
@@ -8,7 +8,7 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
   const { confidence, log } = s.investors;
   const { giveMoneyAt, payout } = data.investors;
   const window = nextWindow(data.worlds[0], s.month + 1);
-  const taken = payoutOn(data, s.cash);
+  const taken = payoutOn(data, s);
   const [good, bad] = [s.lastMoney.filter(l => l.amount > 0), s.lastMoney.filter(l => l.amount < 0)];
   const most = Math.max(1, ...s.lastMoney.map(l => Math.abs(l.amount)));
   return (
@@ -45,7 +45,7 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
           </div>
           {log.length > 0 && <ul className="log">{log.slice(-4).reverse().map((l, i) => <li key={i} className={l.points > 0 ? 'up' : 'down'}><b>{l.points > 0 ? '+' : '\u2212'}{Math.abs(l.points)}</b> {l.why}</li>)}</ul>}
           <Do play={play} action={{ do: 'askInvestors' }}>Ask them for {money(investorOffer(data, s))}</Do>
-          <p className="note">Asking costs {data.investors.askingCosts} points. Each January they take half of any cash above {money(payout.cashAboveMillions)}{taken > 0 ? `, which would be ${money(taken)} now` : ''}.</p>
+          <p className="note">Asking costs {data.investors.askingCosts} points. After your first {payout.firstYearsFree} years, they take {payout.sharePercent === 100 ? 'all' : `${payout.sharePercent}% of the`} cash above {money(mayKeep(data, s))} every January{taken > 0 ? `. That would be ${money(taken)} now` : ''}. So use it. Each person on {data.worlds[0].name} lets you keep {money(payout.moreForEachPersonMillions)} more.</p>
         </section>
         <section>
           <h3>Last month</h3>

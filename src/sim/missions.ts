@@ -15,10 +15,13 @@ import type { Design, GameData, GameState, Mission, Offer, Pad } from './types';
 /** Months a job would take this company. */
 export const monthsFor = (data: GameData, s: GameState, kind: Mission) => Math.max(1, Math.round(kind.months * rulesFor(data, s).settings.missions.monthsTimes));
 
-/** What customers pay now, as a percent of what they paid in the first year. */
-export function payPercent(data: GameData, month: number): number {
-  const { fullPayYears, payFallsEachJanuaryPercent, lowestPayPercent } = data.settings.missions;
-  return Math.max(lowestPayPercent, 100 - payFallsEachJanuaryPercent * Math.max(0, januariesSoFar(data, month) - fullPayYears));
+/** What customers pay now, as a percent of what they paid in the first year. Prices fall as more companies
+ * learn to fly, but a company with people on another world is famous, and wins some of that back. */
+export function payPercent(data: GameData, s: GameState, month = s.month): number {
+  const { fullPayYears, payFallsEachJanuaryPercent, lowestPayPercent, fameForEachPersonPercent } = data.settings.missions;
+  const people = Object.values(s.colonies).reduce((n, c) => n + c.people, 0);
+  const fallen = Math.max(lowestPayPercent, 100 - payFallsEachJanuaryPercent * Math.max(0, januariesSoFar(data, month) - fullPayYears));
+  return Math.min(100, Math.round(fallen + people * fameForEachPersonPercent));
 }
 
 /** The part of the pay that comes at once, and the part that comes when the rocket has flown. */
@@ -136,7 +139,7 @@ export function refreshOffers(data: GameData, s: GameState): void {
     const kind = list.find(m => (left -= m.often) < 0) ?? list[list.length - 1];
     const luck = luckLow + (luckHigh - luckLow) * roll(s.luck, 'offerPay', s.month, name);
     const months = kind.openMonths ?? wholeNumber(openMonthsLow, openMonthsHigh, s.luck, 'offerOpen', s.month, name);
-    const offer: Offer = { id: `m${s.month}p${place}`, place, mission: kind.id, pay: Math.round((kind.payMillions * luck * payTimes * payPercent(data, s.month)) / 100), until: s.month + months - 1 };
+    const offer: Offer = { id: `m${s.month}p${place}`, place, mission: kind.id, pay: Math.round((kind.payMillions * luck * payTimes * payPercent(data, s)) / 100), until: s.month + months - 1 };
     s.offers = [...s.offers, offer];
     // Only worth stopping for if there is a pad to give it and the pad would be back in time.
     const stop = s.month > 1 && freePads(s).length > 0 && freeForWindow(data, s, offer) && bestRocket(data, s, offer) !== null;
@@ -147,7 +150,7 @@ export function refreshOffers(data: GameData, s: GameState): void {
 /** Each January: tells the player when customers pay less than last year. */
 export function watchPrices(data: GameData, s: GameState): void {
   if (!isJanuary(data, s.month)) return;
-  const now = payPercent(data, s.month);
-  if (now === payPercent(data, s.month - 1)) return;
-  tell(s, 'bad', 'Customers pay less from now on', `Everyone can buy rockets now. New jobs pay ${now}% of what they paid at the start.`, true);
+  const now = payPercent(data, s);
+  if (now >= payPercent(data, s, s.month - 1)) return;
+  tell(s, 'bad', 'Customers pay less from now on', `Everyone can buy rockets now. New jobs pay ${now}% of what they paid at the start. Only a company with people living on another world is famous enough to ask for more.`, true);
 }

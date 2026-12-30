@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { advance, apply, bestSpot, expectedCash, fromCode, gameData as data, needsYou, newGame, packSupplies, replay, toCode, whyNot, worldOf, type Action, type GameState, type Move } from '../src/sim';
+import { advance, apply, bestSpot, expectedCash, fromCode, gameData as data, needsYou, newGame, outlookAfter, packSupplies, replay, toCode, whyNot, worldOf, type Action, type GameState, type Move } from '../src/sim';
 import { colony } from './helpers';
 
 const go = (s: GameState, n: number) => {
@@ -120,9 +120,19 @@ describe('game codes and going back', () => {
   });
   test('going back to a window gives the game as it was at the start of that month', () => {
     const { s, moves } = played();
-    const back = replay(data, s.luck, moves, 36);
-    expect(back.month).toBe(36);
+    const back = replay(data, s.luck, moves, 18);
+    expect(back.month).toBe(18);
     expect(back.outcome).toBeNull();
-    expect(replay(data, s.luck, moves.filter(m => m.month < 36), 36)).toEqual(back);
+    expect(replay(data, s.luck, moves.filter(m => m.month < 18), 18)).toEqual(back);
   });
+});
+
+test('the first load that the game suggests fits, and lasts until help can come even if the next ship is lost', () => {
+  const s: GameState = { ...newGame(data, 'a'), month: 10 };
+  const world = worldOf(data, 'mars');
+  const { ships, wanted, packed } = packSupplies(data, s, world, [{ design: 1, load: { ...world.firstShip! } }], 'afterNext');
+  expect(packed).toEqual(wanted);
+  expect(whyNot(data, s, { do: 'launch', world: 'mars', ships })).toBeNull();
+  const { runsOut } = outlookAfter(data, s, world, ships);
+  for (const good of ['air', 'food', 'power']) expect(runsOut[good] ?? 999, good).toBeGreaterThanOrEqual(10 + 26 + 7);
 });

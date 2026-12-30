@@ -62,8 +62,8 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   if (s.cash < 0) add('money', true, 'company', `You are overdrawn. After ${limit} months below zero in a row the company is bankrupt.${ask}`);
   else if (left !== null && left <= 12) add('money', true, 'company', `You lose about $${Math.round(-usualMonthlyNet(data, s))}M a month. Your cash runs out in ${monthName(data, s.month + left)}.${ask}`);
 
-  const payout = payoutOn(data, s.cash);
-  if (payout >= 1 && calendarMonth(data, s.month) >= 10) add('payout', false, 'company', `In January investors take a share of unused cash. With what you have now, that is $${Math.round(payout)}M.`);
+  const payout = payoutOn(data, s);
+  if (payout >= 1 && calendarMonth(data, s.month) >= 10) add('payout', false, 'company', `In January investors take the cash you do not use. With what you have now, that is $${Math.round(payout)}M.`);
 
   const free = freePads(s);
   if (free.length > 0) add('pads', false, 'missions', `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty. Small jobs earn very little.`);
