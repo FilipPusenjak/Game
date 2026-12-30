@@ -318,9 +318,9 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .fleet .kind { align-content: end; min-width: 92px; }
 .plus { font: 600 2rem Fredoka, sans-serif; line-height: 74px; }
 .workshop { display: grid; grid-template-columns: 210px minmax(0, 1fr) 270px; gap: 26px; align-items: start; }
-.stand { display: grid; justify-items: center; gap: 12px; background: linear-gradient(#f9d9bd 62%, #e08b60 62%); border-radius: 20px; padding: 14px; position: sticky; top: 0; }
+.stand { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; background: linear-gradient(#f9d9bd 62%, #e08b60 62%); border-radius: 20px; padding: 14px; position: sticky; top: 0; }
 .stand input { width: 100%; text-align: center; font: 600 1.15rem Fredoka, sans-serif; }
-.paints { display: flex; gap: 6px; background: var(--card); border-radius: 14px; padding: 6px; }
+.paints { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; background: var(--card); border-radius: 14px; padding: 6px; }
 .paints button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; padding: 0; box-shadow: 0 0 0 1px #c9a892; }
 .paints button.on { box-shadow: 0 0 0 3px var(--ink); }
 .slots { display: grid; gap: 14px; }
@@ -343,7 +343,7 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
 @media (max-width: 1180px) and (min-width: 821px) {
   .app { grid-template-columns: 88px minmax(0, 1fr) 290px; padding: 14px 16px; gap: 12px 14px; }
-  .panel { left: 118px; }
+  .panel { left: 118px; top: 88px; max-height: calc(100% - 104px); }
   .panel.wide { width: calc(100% - 134px); }
   .workshop { grid-template-columns: 180px minmax(0, 1fr); }
   .verdict { grid-column: 1 / -1; position: static; }

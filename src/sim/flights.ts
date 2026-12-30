@@ -88,7 +88,7 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, shi
     if (problem) return problem;
   }
   const pads = freePads(s).length;
-  if (ships.length > pads) return `${ships.length} ships need ${ships.length} free launch pads. You have ${pads}.`;
+  if (ships.length > pads) return pads === 0 ? 'Every launch pad is busy.' : `You have ${pads} free launch ${pads === 1 ? 'pad' : 'pads'}, and this is ${ships.length} ships.`;
   const { beds, people } = bedsFor(data, s, world, ships);
   if (people > beds) return `${people} people would share ${beds} beds. Send more homes, or fewer people.`;
   const price = planPrice(data, s, ships);
