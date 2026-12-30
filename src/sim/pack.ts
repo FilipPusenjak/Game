@@ -8,6 +8,7 @@ import type { GameData, GameState, Load, World } from './types';
 
 /** Careful about luck: assumes machines work only this share of the time. */
 const CAREFUL = 0.8;
+const MOST = 128;
 
 export function packEssentials(data: GameData, s: GameState, world: World, wanted: Load): Load {
   const { coverMonths, smallColonyPeople, smallColonyCoverMonths } = data.settings.packing;
@@ -33,15 +34,26 @@ export function packEssentials(data: GameData, s: GameState, world: World, wante
     const item = allowed.find(c => c.id === good.packWith);
     if (!item) continue;
     delete load[item.id];
-    for (let i = 0; i < 120; i++) {
+    const enough = (n: number) => {
+      if (n > 0) load[item.id] = n;
+      else delete load[item.id];
       const { month, people, full } = lastsUntil(good.id, good.whenShort.rule === 'peopleDie');
       const small = people <= smallColonyPeople && item.type === 'supplies';
       const target = Math.max(nextLanding + 2, landing + (small ? smallColonyCoverMonths : coverMonths) - 1);
-      if (month === null || month >= target || (full && item.type === 'supplies')) break;
+      if (month === null || month >= target || (full && item.type === 'supplies')) return true;
       // A machine that wears out before the target cannot be fixed by sending more of them today.
-      if (item.type === 'machine' && month >= landing + (item.wearsOutAfterMonths ?? Infinity)) break;
-      load[item.id] = (load[item.id] ?? 0) + 1;
+      return item.type === 'machine' && month >= landing + (item.wearsOutAfterMonths ?? Infinity);
+    };
+    if (enough(0)) continue;
+    let few = 0;
+    let many = 1;
+    while (many < MOST && !enough(many)) [few, many] = [many, many * 2];
+    while (many - few > 1) {
+      const middle = Math.floor((few + many) / 2);
+      if (enough(middle)) many = middle;
+      else few = middle;
     }
+    load[item.id] = many;
   }
   return load;
 }

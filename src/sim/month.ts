@@ -2,8 +2,11 @@
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { runCompany, startOfMonth, usualMonthlyNet } from './company';
 import { payForColony, runColony } from './colony';
+import { worldOf } from './data';
 import { landFlights } from './flights';
 import { copyGame } from './game';
+import { finishResearch } from './research';
+import { rulesFor } from './rules';
 import { cents } from './money';
 import { tell } from './news';
 import type { GameData, GameState } from './types';
@@ -18,10 +21,11 @@ export function advance(data: GameData, before: GameState): GameState {
 
 /** The same, but changes the game it is given. Used for trial runs, where speed matters. */
 export function finishMonth(data: GameData, s: GameState): void {
-  runCompany(data, s);
-  for (const world of data.worlds) {
-    payForColony(s, world);
-    runColony(data, s, world);
+  runCompany(rulesFor(data, s), s);
+  for (const { id } of data.worlds) {
+    const rules = rulesFor(data, s, id);
+    payForColony(s, worldOf(rules, id));
+    runColony(rules, s, worldOf(rules, id));
   }
   if (!s.outcome) checkBankruptcy(data, s);
 
@@ -33,6 +37,7 @@ export function finishMonth(data: GameData, s: GameState): void {
 
   s.month += 1;
   startOfMonth(data, s);
+  finishResearch(data, s);
   landFlights(data, s);
   remindAboutWindows(data, s);
 }

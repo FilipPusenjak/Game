@@ -7,7 +7,9 @@
     "type": "people",
     "tonnes": 3,
     "priceMillions": 1,
-    "onlyTo": ["mars"],
+    "onlyTo": [
+      "mars"
+    ],
     "needs": []
   },
   {
@@ -18,9 +20,13 @@
     "type": "supplies",
     "tonnes": 1,
     "priceMillions": 0.1,
-    "onlyTo": ["mars"],
+    "onlyTo": [
+      "mars"
+    ],
     "needs": [],
-    "brings": { "food": 30 }
+    "brings": {
+      "food": 30
+    }
   },
   {
     "id": "spareParts",
@@ -30,9 +36,13 @@
     "type": "supplies",
     "tonnes": 1,
     "priceMillions": 0.5,
-    "onlyTo": ["mars"],
+    "onlyTo": [
+      "mars"
+    ],
     "needs": [],
-    "brings": { "parts": 1 }
+    "brings": {
+      "parts": 1
+    }
   },
   {
     "id": "lifeSupportUnit",
@@ -48,7 +58,9 @@
     "priority": 1,
     "workers": 0,
     "powerKw": 10,
-    "makes": { "air": 20 },
+    "makes": {
+      "air": 20
+    },
     "wearsOutAfterMonths": 30,
     "partsEachMonth": 0.1
   },
@@ -66,8 +78,102 @@
     "priority": 0,
     "workers": 0,
     "powerKw": 0,
-    "makes": { "power": 100 },
+    "makes": {
+      "power": 100
+    },
     "wearsOutAfterMonths": 84,
+    "partsEachMonth": 0.1
+  },
+  {
+    "id": "greenhouse",
+    "name": "Greenhouse",
+    "plural": "Greenhouses",
+    "note": "Grows food for as long as someone looks after it.",
+    "type": "machine",
+    "group": "factories",
+    "tonnes": 25,
+    "priceMillions": 10,
+    "onlyTo": [],
+    "needs": [],
+    "priority": 3,
+    "workers": 5,
+    "powerKw": 40,
+    "makes": {
+      "food": 10
+    },
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.1
+  },
+  {
+    "id": "waterPlant",
+    "name": "Water plant",
+    "plural": "Water plants",
+    "note": "Makes air and water from ice under the ground. Never needs replacing.",
+    "type": "machine",
+    "group": "factories",
+    "tonnes": 15,
+    "priceMillions": 10,
+    "onlyTo": [],
+    "needs": [
+      {
+        "tech": "waterFromIce"
+      }
+    ],
+    "priority": 2,
+    "workers": 3,
+    "powerKw": 25,
+    "makes": {
+      "air": 25
+    },
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.1
+  },
+  {
+    "id": "solarField",
+    "name": "Solar field",
+    "plural": "Solar fields",
+    "note": "Makes power without any fuel. Dust storms cut it badly.",
+    "type": "machine",
+    "group": "factories",
+    "tonnes": 20,
+    "priceMillions": 10,
+    "onlyTo": [],
+    "needs": [
+      {
+        "tech": "solarFields"
+      }
+    ],
+    "priority": 0,
+    "workers": 2,
+    "powerKw": 0,
+    "makes": {
+      "power": 100
+    },
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.1
+  },
+  {
+    "id": "workshop",
+    "name": "Workshop",
+    "plural": "Workshops",
+    "note": "Makes 1 tonne of spare parts a month from Mars rock.",
+    "type": "machine",
+    "group": "factories",
+    "tonnes": 30,
+    "priceMillions": 20,
+    "onlyTo": [],
+    "needs": [
+      {
+        "tech": "metalFromRock"
+      }
+    ],
+    "priority": 4,
+    "workers": 8,
+    "powerKw": 50,
+    "makes": {
+      "parts": 1
+    },
+    "wearsOutAfterMonths": null,
     "partsEachMonth": 0.1
   }
 ]

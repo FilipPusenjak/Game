@@ -4,7 +4,7 @@ import { cargoOf, gameData as data, type GameState, type World } from '../sim';
 const SHAPES: Record<string, string> = {
   'life support': 'M2 40V26h16v14zM5 26V18h4v8zM11 26V14h4v12z',
   reactors: 'M3 40l3-18h8l3 18zM7 20h6V8H7z',
-  factory: 'M1 40V24l8-6v6l8-6v22z',
+  factories: 'M1 40V24l8-6v6l8-6v22z',
   greenhouse: 'M0 40V28a10 10 0 0120 0v12z',
   solar: 'M2 40h2l4-12h10l-4 12h2L20 26H8z',
 };
@@ -17,7 +17,7 @@ export function Skyline({ game, world }: { game: GameState; world: World }) {
   for (const m of colony.machines) {
     const kind = cargoOf(data, m.cargo);
     const makes = Object.keys(kind.makes ?? {})[0];
-    const shape = SHAPES[kind.group ?? ''] && kind.group !== 'factory' ? SHAPES[kind.group!] : makes === 'food' ? SHAPES.greenhouse : makes === 'power' ? SHAPES.solar : SHAPES.factory;
+    const shape = SHAPES[kind.group ?? ''] && kind.group !== 'factories' ? SHAPES[kind.group!] : makes === 'food' ? SHAPES.greenhouse : makes === 'power' ? SHAPES.solar : SHAPES.factories;
     things.push({ shape, kind: kind.wearsOutAfterMonths ? 'fromEarth' : 'local' });
   }
   const step = things.length > 1 ? Math.min(34, 700 / things.length) : 34;

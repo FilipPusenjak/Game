@@ -2,7 +2,8 @@
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { addToStore } from './colony';
 import { freePads } from './company';
-import { met } from './conditions';
+import { met, stillNeeds } from './conditions';
+import { rulesFor } from './rules';
 import { happens } from './luck';
 import { cargoOf, goodOf, worldOf } from './data';
 import { cents, moveMoney } from './money';
@@ -24,10 +25,11 @@ export function mostShips(world: World, c: Colony): number {
 
 /** Everything that may be sent to a world now, in the order of the data file. */
 export function cargoFor(data: GameData, s: GameState, world: World): Cargo[] {
-  return data.cargo.filter(c => (c.onlyTo.length === 0 || c.onlyTo.includes(world.id)) && met(data, s, c.needs));
+  return data.cargo.filter(c => (c.onlyTo.length === 0 || c.onlyTo.includes(world.id)) && met(s, c.needs));
 }
 
-export function whyNotLaunch(data: GameData, s: GameState, worldId: string, load: Load): string | null {
+export function whyNotLaunch(files: GameData, s: GameState, worldId: string, load: Load): string | null {
+  const data = rulesFor(files, s, worldId);
   const world = worldOf(data, worldId);
   const c = s.colonies[worldId];
   if (!windowOpen(world, s.month)) return `The ${world.name} window is closed. It opens in ${monthName(data, nextWindow(world, s.month))}.`;
@@ -38,7 +40,10 @@ export function whyNotLaunch(data: GameData, s: GameState, worldId: string, load
   for (const [id, n] of items) {
     const item = cargoOf(data, id);
     if (n < 0 || !Number.isInteger(n)) return `You cannot send ${n} of ${item.plural.toLowerCase()}.`;
-    if (!allowed.includes(item)) return `${item.plural} cannot go to ${world.name} yet.`;
+    if (!allowed.includes(item)) {
+      const missing = stillNeeds(data, s, item.needs);
+      return missing ? `${item.plural} need ${missing} first.` : `${item.plural} cannot go to ${world.name}.`;
+    }
   }
   const ships = shipsNeeded(data, world, load);
   const most = mostShips(world, c);
@@ -69,7 +74,8 @@ export function dealToShips(data: GameData, load: Load, ships: number): Load[] {
   return holds.map(h => h.load);
 }
 
-export function launch(data: GameData, s: GameState, worldId: string, load: Load): void {
+export function launch(files: GameData, s: GameState, worldId: string, load: Load): void {
+  const data = rulesFor(files, s, worldId);
   const world = worldOf(data, worldId);
   const ships = shipsNeeded(data, world, load);
   moveMoney(s, `Ships to ${world.name}`, -cents(ships * world.ship.priceMillions), 'cost');
@@ -95,7 +101,8 @@ export function unload(data: GameData, world: World, c: Colony, load: Load, mont
     const item = cargoOf(data, id);
     if (item.type === 'people') {
       c.people += n;
-      for (const [good, amount] of Object.entries(world.eachPersonBrings)) store(good, amount * n);
+      // What people bring with them is a bonus, so nobody minds if it does not all fit.
+      for (const [good, amount] of Object.entries(world.eachPersonBrings)) addToStore(c.stores[good], world.stores[good] ?? 0, 'earth', amount * n);
     } else if (item.type === 'supplies') {
       for (const [good, amount] of Object.entries(item.brings ?? {})) store(good, amount * n);
     } else {
@@ -114,8 +121,9 @@ export const shipName = (flight: Flight, i: number) => `${flight.id}/ship${i + 1
 export const alwaysLands = (world: World, flight: Flight, i: number) => world.ship.firstShipAlwaysLands && i === 0 && flight.id === firstFlight(world.id);
 const firstFlight = (worldId: string) => `${worldId}/flight1`;
 
-export function landFlights(data: GameData, s: GameState): void {
+export function landFlights(files: GameData, s: GameState): void {
   for (const flight of s.flights.filter(f => f.lands === s.month)) {
+    const data = rulesFor(files, s, flight.world);
     const world = worldOf(data, flight.world);
     const c = s.colonies[world.id];
     const before = c.people;

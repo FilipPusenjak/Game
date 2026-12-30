@@ -1,6 +1,7 @@
 // The Earth side of the game: launch pads, customer contracts, satellites and bills.
 import { januariesSoFar, nextWindow } from './calendar';
 import { colonyMoney } from './colony';
+import { met } from './conditions';
 import { happens, roll } from './luck';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
@@ -40,7 +41,7 @@ function likelyMonthlyPay(data: GameData, pay: number, months: number, failPerce
 export function offersThisMonth(data: GameData, s: GameState): Offer[] {
   const { luckLow, luckHigh } = data.settings.contracts;
   const window = nextWindow(data.worlds[0], s.month + 1);
-  return data.contracts.map(kind => {
+  return data.contracts.filter(kind => met(s, kind.needs)).map(kind => {
     const luck = luckLow + (luckHigh - luckLow) * roll(s.luck, 'offer', s.month, kind.id);
     const pay = Math.round(kind.payMillions * luck * 10) / 10;
     const endsMonth = s.month + kind.months;

@@ -1,0 +1,120 @@
+// Finds mistakes in the data files and says in plain English how to fix them.
+import { findPlace } from './rules';
+import type { Condition, Effect, GameData } from './types';
+
+export function checkData(data: GameData): string[] {
+  const problems: string[] = [];
+  const lists: [string, { id: string; name: string }[]][] = [
+    ['worlds.json', data.worlds],
+    ['goods.json', data.goods],
+    ['cargo.json', data.cargo],
+    ['technology.json', data.technology],
+    ['contracts.json', data.contracts],
+  ];
+  const ids = (list: { id: string }[]) => list.map(x => x.id);
+  const say = (file: string, thing: string, words: string) => problems.push(`${file}, "${thing}": ${words}`);
+
+  const seen = new Map<string, string>();
+  for (const [file, list] of lists) {
+    for (const x of list) {
+      if (!x.id) say(file, x.name ?? '?', 'it has no "id".');
+      else if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(x.id)) say(file, x.id, 'the "id" may only contain letters and numbers, with no spaces.');
+      if (!x.name) say(file, x.id, 'it has no "name".');
+      if (seen.has(x.id)) say(file, x.id, `the "id" is already used in ${seen.get(x.id)}. Every id must be different.`);
+      seen.set(x.id, file);
+    }
+  }
+
+  const mustExist = (file: string, thing: string, id: string, list: { id: string }[], what: string) => {
+    if (!ids(list).includes(id)) say(file, thing, `there is no ${what} called "${id}".${closest(id, ids(list))}`);
+  };
+  const number = (file: string, thing: string, holder: object, key: string, least = 0) => {
+    const x = (holder as Record<string, unknown>)[key];
+    if (typeof x !== 'number' || Number.isNaN(x)) say(file, thing, `"${key}" must be a number.`);
+    else if (x < least) say(file, thing, `"${key}" must be ${least} or more. It is ${x}.`);
+  };
+  const needs = (file: string, thing: string, list: Condition[]) => {
+    if (!Array.isArray(list)) return say(file, thing, '"needs" is missing. Write [] if it needs nothing.');
+    for (const n of list) {
+      if ('tech' in n) mustExist(file, thing, n.tech, data.technology, 'technology');
+      else if ('people' in n) mustExist(file, thing, n.on, data.worlds, 'world');
+      else if ('running' in n) mustExist(file, thing, n.running, data.cargo, 'cargo');
+      else say(file, thing, 'a "needs" entry must use "tech", "people" with "on", or "running".');
+    }
+  };
+  const effects = (file: string, thing: string, list: Effect[]) => {
+    if (!Array.isArray(list)) return say(file, thing, 'its list of effects is missing. Write [] if it has none.');
+    for (const e of list) {
+      if ([e.to, e.times, e.plus].filter(x => typeof x === 'number').length !== 1) say(file, thing, `the change to "${e.change}" needs exactly one of "to", "times" or "plus", with a number.`);
+      if (!findPlace(data, String(e.change), data.worlds[0]?.id)) say(file, thing, `"${e.change}" does not point at a number in the data files.${closest(String(e.change), allPlaces(data))}`);
+    }
+  };
+
+  for (const c of data.contracts) {
+    for (const k of ['payMillions', 'months', 'failPercent']) number('contracts.json', c.id, c, k);
+    needs('contracts.json', c.id, c.needs);
+  }
+  for (const g of data.goods) {
+    if (!['peopleDie', 'machinesStop', 'machinesBreak'].includes(g.whenShort?.rule)) say('goods.json', g.id, '"whenShort" needs a "rule" of "peopleDie", "machinesStop" or "machinesBreak".');
+    number('goods.json', g.id, g, 'eachPersonNeeds');
+    number('goods.json', g.id, g, 'localAtMostPercent');
+    mustExist('goods.json', g.id, g.packWith, data.cargo, 'cargo');
+  }
+  for (const c of data.cargo) {
+    number('cargo.json', c.id, c, 'tonnes', 0.001);
+    number('cargo.json', c.id, c, 'priceMillions');
+    needs('cargo.json', c.id, c.needs);
+    for (const w of c.onlyTo ?? []) mustExist('cargo.json', c.id, w, data.worlds, 'world');
+    if (!['people', 'supplies', 'machine'].includes(c.type)) say('cargo.json', c.id, '"type" must be "people", "supplies" or "machine".');
+    for (const good of Object.keys({ ...c.brings, ...c.makes })) mustExist('cargo.json', c.id, good, data.goods, 'good');
+    if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
+  }
+  for (const w of data.worlds) {
+    number('worlds.json', w.id, w, 'travelMonths', 1);
+    number('worlds.json', w.id, w.windows ?? {}, 'everyMonths', 1);
+    number('worlds.json', w.id, w.ship ?? {}, 'carriesTonnes', 1);
+    number('worlds.json', w.id, w.ship ?? {}, 'priceMillions');
+    for (const good of Object.keys({ ...w.stores, ...w.eachPersonBrings })) mustExist('worlds.json', w.id, good, data.goods, 'good');
+    effects('worlds.json', w.id, w.localEffects);
+  }
+  for (const t of data.technology) {
+    number('technology.json', t.id, t, 'priceMillions');
+    number('technology.json', t.id, t, 'months', 1);
+    needs('technology.json', t.id, t.needs);
+    effects('technology.json', t.id, t.effects);
+  }
+  if (!ids(data.contracts).includes(data.settings.start.firstContract.contract)) say('settings.json', 'start', `there is no contract called "${data.settings.start.firstContract.contract}".`);
+  return problems;
+}
+
+/** Every "thing.number" that an effect could change, for spelling suggestions. */
+function allPlaces(data: GameData): string[] {
+  const out: string[] = [];
+  const walk = (x: unknown, path: string) => {
+    if (typeof x === 'number') out.push(path);
+    else if (x && typeof x === 'object' && !Array.isArray(x)) for (const [k, v] of Object.entries(x)) walk(v, `${path}.${k}`);
+  };
+  for (const list of [data.cargo, data.goods, data.worlds, data.contracts] as { id: string }[][]) for (const x of list) walk(x, x.id);
+  walk(data.settings, 'settings');
+  return out;
+}
+
+function closest(word: string, list: string[]): string {
+  let best = '';
+  let least = Infinity;
+  for (const x of list) {
+    const d = distance(word.toLowerCase(), x.toLowerCase());
+    if (d < least) [best, least] = [x, d];
+  }
+  return best && least <= Math.max(3, word.length / 3) ? ` Did you mean "${best}"?` : '';
+}
+
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}

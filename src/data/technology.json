@@ -1,0 +1,47 @@
+[
+  {
+    "id": "betterCrops",
+    "name": "Better crops",
+    "note": "Each greenhouse feeds 15 people instead of 10.",
+    "priceMillions": 60,
+    "months": 12,
+    "needs": [],
+    "effects": [{ "change": "greenhouse.makes.food", "to": 15 }]
+  },
+  {
+    "id": "waterFromIce",
+    "name": "Water from ice",
+    "note": "Lets you send water plants, which make air and water from ice under the ground.",
+    "priceMillions": 40,
+    "months": 12,
+    "needs": [{ "people": 1, "on": "mars" }],
+    "effects": []
+  },
+  {
+    "id": "solarFields",
+    "name": "Solar fields",
+    "note": "Lets you send solar fields, which make power without fuel from Earth.",
+    "priceMillions": 50,
+    "months": 12,
+    "needs": [{ "people": 1, "on": "mars" }],
+    "effects": []
+  },
+  {
+    "id": "metalFromRock",
+    "name": "Metal from Mars rock",
+    "note": "Lets you send workshops, which make spare parts. They cover at most 60% of any repair.",
+    "priceMillions": 60,
+    "months": 14,
+    "needs": [{ "people": 25, "on": "mars" }],
+    "effects": []
+  },
+  {
+    "id": "marsElectronics",
+    "name": "Mars electronics",
+    "note": "Workshops can make every kind of part, so repairs no longer need anything from Earth.",
+    "priceMillions": 90,
+    "months": 18,
+    "needs": [{ "people": 50, "on": "mars" }, { "tech": "metalFromRock" }],
+    "effects": [{ "change": "parts.localAtMostPercent", "to": 100 }]
+  }
+]

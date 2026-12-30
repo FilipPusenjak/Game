@@ -1,7 +1,7 @@
 // The key screen: every vital good, how much still comes from Earth, and how long it lasts.
 import { useState } from 'react';
 import {
-  cargoOf, flightPrice, gameData as data, lookAhead, monthName, nextPossibleLanding, nextWindow, packEssentials, peopleIn, percentFromEarth, planMonth, shortMonth,
+  cargoOf, flightPrice, gameData, lookAhead, monthName, nextPossibleLanding, nextWindow, packEssentials, peopleIn, percentFromEarth, planMonth, rulesFor, shortMonth,
   usualMonthlyNet, windowOpen, type Flow, type GameState, type Good, type Plan, type World,
 } from '../../sim';
 import { money, Tag } from '../parts';
@@ -10,6 +10,7 @@ import type { Play } from '../useGame';
 
 export function WorldScreen({ play, world, onLoad }: { play: Play; world: World; onLoad: () => void }) {
   const s = play.game;
+  const data = rulesFor(gameData, s, world.id);
   const colony = s.colonies[world.id];
   const flying = s.flights.filter(f => f.world === world.id);
   const [open, setOpen] = useState<string | null>(null);
@@ -84,6 +85,7 @@ export function WorldScreen({ play, world, onLoad }: { play: Play; world: World;
 const WHY_IDLE = { broken: 'broken', noWorkers: 'waiting for workers', noPower: 'waiting for power' };
 
 function Machines({ game: s, world, plan }: { game: GameState; world: World; plan: Plan }) {
+  const data = rulesFor(gameData, s, world.id);
   const colony = s.colonies[world.id];
   const kinds = data.cargo.filter(k => colony.machines.some(m => m.cargo === k.id));
   return (
@@ -134,6 +136,7 @@ interface RowProps {
 }
 
 function GoodRow({ game: s, world, good, plan, runsOut, withShips, landing, scale, open, onToggle }: RowProps) {
+  const data = gameData;
   const flow = plan.flows[good.id];
   const percent = percentFromEarth(flow);
   const status = statusOf(world, flow, runsOut, withShips, landing);
@@ -208,6 +211,7 @@ function sources(flow: Flow, world: World): string {
 const amount = (x: number) => (Math.abs(x) >= 100 ? Math.round(x).toLocaleString('en-US') : String(Math.round(x * 100) / 100));
 
 function Sums({ game: s, world, good, plan }: { game: GameState; world: World; good: Good; plan: Plan }) {
+  const data = rulesFor(gameData, s, world.id);
   const colony = s.colonies[world.id];
   const flow = plan.flows[good.id];
   const makers = new Map<string, number>();
@@ -244,6 +248,7 @@ function Sums({ game: s, world, good, plan }: { game: GameState; world: World; g
 /** Before anyone lives there: what the first flight will cost, and whether you can pay for it. */
 function RoadTo({ play, world, onLoad }: { play: Play; world: World; onLoad: () => void }) {
   const s = play.game;
+  const data = rulesFor(gameData, s, world.id);
   const flying = s.flights.find(f => f.world === world.id);
   const window = nextWindow(world, s.month);
   const people = data.cargo.find(c => c.type === 'people' && c.onlyTo.includes(world.id));

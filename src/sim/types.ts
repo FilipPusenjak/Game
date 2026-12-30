@@ -120,12 +120,23 @@ export interface Cargo {
   partsEachMonth?: number;
 }
 
+export interface Tech {
+  id: string;
+  name: string;
+  note: string;
+  priceMillions: number;
+  months: number;
+  needs: Condition[];
+  effects: Effect[];
+}
+
 export interface GameData {
   settings: Settings;
   contracts: ContractKind[];
   worlds: World[];
   goods: Good[];
   cargo: Cargo[];
+  technology: Tech[];
 }
 
 // ---------- the state of one game ----------
@@ -229,6 +240,7 @@ export interface GameState {
   satellitesEver: number;
   flights: Flight[];
   colonies: Record<string, Colony>;
+  tech: { done: string[]; current: { id: string; endsMonth: number } | null };
   /** money moved so far this month, line by line */
   money: MoneyLine[];
   /** the whole of last month, kept for the screens */
@@ -245,6 +257,7 @@ export type Action =
   | { do: 'breakContract'; pad: number }
   | { do: 'buildPad' }
   | { do: 'launchSatellites' }
-  | { do: 'launch'; world: string; load: Load };
+  | { do: 'launch'; world: string; load: Load }
+  | { do: 'research'; tech: string };
 
 export type Move = { month: number; action: Action };

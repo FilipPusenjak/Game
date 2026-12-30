@@ -146,7 +146,7 @@ function share(good: Good, need: number, local: number, earthMade: number, store
 
 /** The headline number: rounded up, so 0% always means none at all. */
 export function percentFromEarth(flow: Flow): number {
-  return flow.need <= 0 ? 0 : Math.min(100, Math.ceil((100 * flow.earth) / flow.need - TINY));
+  return flow.need <= 0 ? 0 : Math.max(0, Math.min(100, Math.ceil((100 * flow.earth) / flow.need - TINY)));
 }
 
 /** Moves a planned month's goods in and out of the stores. "scale" turns a usual parts need into the real one. */

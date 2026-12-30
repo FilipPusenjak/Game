@@ -3,10 +3,11 @@ import cargo from '../data/cargo.json';
 import contracts from '../data/contracts.json';
 import goods from '../data/goods.json';
 import settings from '../data/settings.json';
+import technology from '../data/technology.json';
 import worlds from '../data/worlds.json';
-import type { Cargo, GameData, Good, World } from './types';
+import type { Cargo, GameData, Good, Tech, World } from './types';
 
-export const gameData = { settings, contracts, worlds, goods, cargo } as unknown as GameData;
+export const gameData = { settings, contracts, worlds, goods, cargo, technology } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 
@@ -20,3 +21,4 @@ function find<T extends { id: string }>(list: T[], id: string, what: string): T 
 export const worldOf = (data: GameData, id: string): World => find(data.worlds, id, 'world');
 export const cargoOf = (data: GameData, id: string): Cargo => find(data.cargo, id, 'cargo');
 export const goodOf = (data: GameData, id: string): Good => find(data.goods, id, 'good');
+export const techOf = (data: GameData, id: string): Tech => find(data.technology, id, 'technology');

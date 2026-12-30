@@ -1,23 +1,40 @@
 import { useState } from 'react';
-import { gameData as data, monthName, monthsOfCash, nextWindow, usualMonthlyNet, windowOpen, type Load } from '../sim';
+import { checkData, gameData, rulesFor, worldOf, monthName, monthsOfCash, nextWindow, usualMonthlyNet, windowOpen, type Load } from '../sim';
 import { money, signed } from './parts';
 import { Company } from './screens/Company';
 import { LoadShips } from './screens/LoadShips';
+import { Research } from './screens/Research';
 import { WorldScreen } from './screens/World';
 import { useGame, type Play } from './useGame';
 
-type Tab = 'world' | 'company' | 'load';
+type Tab = 'world' | 'company' | 'research' | 'load';
+const data = gameData;
+const HOME = data.worlds[0].id;
+const mistakes = checkData(data);
 
 export function App() {
   const play = useGame();
   const s = play.game;
-  const world = data.worlds[0];
+  const world = worldOf(rulesFor(data, s, HOME), HOME);
   const [tab, setTab] = useState<Tab>('company');
   const [load, setLoad] = useState<{ month: number; load: Load }>({ month: 0, load: {} });
   const canLoad = windowOpen(world, s.month) && !s.flights.some(f => f.world === world.id && f.launched === s.month);
   const showing: Tab = tab === 'load' && !canLoad ? 'world' : tab;
-  const tabs: [Tab, string][] = [['world', world.name], ['company', 'Company']];
+  const tabs: [Tab, string][] = [['world', world.name], ['company', 'Company'], ['research', 'Research']];
   if (canLoad) tabs.push(['load', 'Load the ships']);
+
+  if (mistakes.length > 0) {
+    return (
+      <main className="mistakes">
+        <h1>The data files have {mistakes.length === 1 ? 'a mistake' : `${mistakes.length} mistakes`}</h1>
+        <ul>
+          {mistakes.map(m => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -37,6 +54,8 @@ export function App() {
             <TheEnd play={play} />
           ) : showing === 'company' ? (
             <Company play={play} />
+          ) : showing === 'research' ? (
+            <Research play={play} />
           ) : showing === 'load' ? (
             <LoadShips play={play} world={world} load={load.month === s.month ? load.load : {}} setLoad={l => setLoad({ month: s.month, load: l })} onLaunched={() => setTab('world')} />
           ) : (

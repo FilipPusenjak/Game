@@ -87,6 +87,7 @@ main { max-width: 1240px; margin: 28px auto; padding: 0 20px; display: grid; gri
 .sums { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .sums td { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .sums td:last-child { text-align: right; }
+.sums caption { width: 100%; }
 .sums.machines td { text-align: left; padding-right: 14px; font-size: 15px; vertical-align: top; }
 .sums .total td { font-weight: 750; border: 0; }
 
@@ -166,3 +167,8 @@ caption { text-align: left; color: var(--soft); font-size: 15px; padding-bottom:
   .goods-head { display: none; }
   .vital { grid-template-columns: minmax(0, 1fr); }
 }
+
+.cargo h2 { margin-top: 26px; }
+.busy { background: var(--panel); border-radius: 8px; padding: 14px 16px; }
+.mistakes { display: block; }
+.mistakes li { margin-bottom: 10px; }

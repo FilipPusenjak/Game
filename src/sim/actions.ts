@@ -4,6 +4,7 @@ import { contractKind, freePads, offersThisMonth } from './company';
 import { launch, whyNotLaunch } from './flights';
 import { copyGame } from './game';
 import { cents, moveMoney } from './money';
+import { startResearch, whyNotResearch } from './research';
 import type { Action, GameData, GameState } from './types';
 
 /** Says in plain English why a decision is not allowed, or null if it is fine. */
@@ -31,6 +32,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       return cannotPay(data.settings.satellites.priceMillions);
     case 'launch':
       return whyNotLaunch(data, s, a.world, a.load);
+    case 'research':
+      return whyNotResearch(data, s, a.tech);
   }
 }
 
@@ -72,6 +75,9 @@ export function apply(data: GameData, before: GameState, a: Action): GameState {
     }
     case 'launch':
       launch(data, s, a.world, a.load);
+      break;
+    case 'research':
+      startResearch(data, s, a.tech);
       break;
   }
   return s;
