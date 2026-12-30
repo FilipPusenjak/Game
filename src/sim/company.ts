@@ -1,7 +1,7 @@
 // The Earth side of the game month by month: launch pads, bills and what the company can expect to earn.
 import { isJanuary, januariesSoFar } from './calendar';
 import { colonyMoney } from './colony';
-import { finishMission, refreshOffers } from './missions';
+import { finishMission, officeSigns, refreshOffers } from './missions';
 import { payoutOn } from './investors';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
@@ -66,8 +66,9 @@ export function startOfMonth(data: GameData, s: GameState): void {
       finishSatellite(data, s, pad);
       pad.job = null;
     }
-    if (pad.readyMonth === s.month && s.month > 1) tell(s, 'good', `Pad ${pad.id} is ready`, 'You can put it to work.', true);
+    if (pad.readyMonth === s.month && s.month > 1) tell(s, 'good', `Pad ${pad.id} is ready`, 'You can put it to work.', !s.office);
   }
   wearSatellites(data, s, isJanuary(data, s.month));
   refreshOffers(data, s);
+  officeSigns(data, s);
 }

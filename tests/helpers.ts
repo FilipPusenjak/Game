@@ -8,8 +8,11 @@ export const change = (edit: (d: GameData) => void): GameData => {
   edit(d);
   return d;
 };
-/** The same rules with nothing breaking down, no decisions, storms, disease or lost ships, and investors who take nothing. */
+/** The same rules with a sales office that is asleep, so the player picks every job. */
+export const byHand = change(d => (d.settings.missions.officeAtStart = null));
+/** The same rules with nothing breaking down, no sales office, no decisions, storms, disease or lost ships, and investors who take nothing. */
 export const calm = change(d => {
+  d.settings.missions.officeAtStart = null;
   d.settings.breakdowns.percentEachMonth = 0;
   d.events.forEach(e => (e.percentEachGap = 0));
   d.rocketParts.forEach(p => { p.risk = 0; p.landRisk = 0; });

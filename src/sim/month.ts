@@ -87,7 +87,7 @@ function remindAboutWindows(data: GameData, s: GameState): void {
       const next = nextWindow(world, s.month + 1);
       tell(s, 'plain', `The ${world.name} window is open`, `It closes at the end of this month. The next one opens in ${monthName(data, next)}.`, true);
     } else if (windowOpen(world, s.month + 3)) {
-      tell(s, 'plain', `${world.name} window in 3 months`, `It opens in ${monthName(data, s.month + 3)}. Each ship needs a free launch pad that month.`, true);
+      tell(s, 'plain', `${world.name} window in 3 months`, `It opens in ${monthName(data, s.month + 3)}. Each ship needs a free launch pad that month.`, !s.office);
     }
   }
 }

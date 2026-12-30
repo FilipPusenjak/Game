@@ -171,7 +171,7 @@ export function landFlights(files: GameData, s: GameState): void {
         lose(data, s, ship.crew ?? [], `${ship.name} was lost on the way to ${world.name}.`);
         return;
       }
-      c.parked = { build: ship.build, paint: ship.paint };
+      c.parked = { build: ship.build, paint: ship.paint, landed: s.month };
       land(data, s, ship.crew ?? [], world.id);
       for (const [good, n] of Object.entries(unload(data, world, c, ship.load, s.month))) wasted[good] = (wasted[good] ?? 0) + n;
     });

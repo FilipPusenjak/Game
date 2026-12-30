@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   bedsIn, checkData, crates, freePads, gameData, monthName, monthsOfCash, needsYou, nextWindow, openProjects, planMonth, rulesFor, usualMonthlyNet, windowOpen, worldOf,
   type Idle,
 } from '../sim';
+import { Ahead, Floating } from './panels/Ahead';
 import { BuildingCard, CrateTray, PlaceCard, type Placing } from './panels/Base';
 import { Company } from './panels/Company';
 import { Decision, StillGoing, type Answered } from './panels/Decision';
+import { EarthCard } from './panels/Earth';
 import { HoldPanel, OnTheirOwn, TheEnd } from './panels/Hold';
 import { freshDraft, Launch, type Draft } from './panels/Launch';
 import { Menu } from './panels/Menu';
@@ -17,11 +19,14 @@ import { Crew } from './panels/Crew';
 import { Missions } from './panels/Missions';
 import { Workshop, type Tab } from './panels/Workshop';
 import { money, signed } from './parts';
+import { Spaceport, useLeaving } from './scene/Spaceport';
 import { WorldMap } from './scene/WorldMap';
 import { useGame, type Play } from './useGame';
 
 const data = gameData;
 const HOME = data.worlds[0].id;
+/** The launch site. It is a place to look at, not a world with rules of its own. */
+const EARTH = 'earth';
 const mistakes = checkData(data);
 
 export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send';
@@ -49,14 +54,16 @@ function Game() {
   const [spot, setSpot] = useState<number | null>(null);
   const [bench, setBench] = useState<Tab>('rockets');
   /** the world on the map */
-  const [place, setPlace] = useState(HOME);
+  const [place, setPlace] = useState(s.month < worldOf(data, HOME).windows.firstMonth ? EARTH : HOME);
+  const earth = place === EARTH;
   const [welcomed, setWelcomed] = useState(false);
   const [answered, setAnswered] = useState<Answered | null>(null);
   /** the month of the decision that the player wants to think about */
   const [waitWith, setWaitWith] = useState(0);
-  const view = worldOf(data, place);
-  const c = s.colonies[place];
-  const viewRules = rulesFor(data, s, place);
+  const view = worldOf(data, earth ? HOME : place);
+  const c = s.colonies[view.id];
+  const viewRules = rulesFor(data, s, view.id);
+  const leaving = useLeaving(s);
   const plan = useMemo(() => planMonth(viewRules, c, s.month), [viewRules, c, s.month]);
   const idle = useMemo(() => new Map<string, Idle>(plan.idle.map(i => [i.machine.id, i.why])), [plan]);
   const canLoad = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && !s.flights.some(f => f.world === HOME && f.launched === s.month);
@@ -75,6 +82,15 @@ function Game() {
     clear();
     setPlace(id);
   };
+  // When a ship lands, look at the place where it lands.
+  const last = useRef(s);
+  useEffect(() => {
+    const old = last.current;
+    last.current = s;
+    if (s.month !== old.month + 1) return;
+    const there = data.worlds.find(w => s.colonies[w.id].parked?.landed === s.month && old.colonies[w.id].parked?.landed !== s.month);
+    if (there) visit(there.id);
+  });
   // A building that was just placed or moved away is no longer waiting for a square.
   const active = placing && c.machines.some(m => m.id === placing.machine) ? placing : null;
   const looking = !active && spot !== null ? c.machines.find(m => m.spot === spot) : undefined;
@@ -89,18 +105,21 @@ function Game() {
   return (
     <div className={`app at-${place} ${screen ? 'covered' : ''}`}>
       <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} decide={s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
-      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => visit(HOME)} idleLab={openProjects(data, s).length > 0} />
+      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (earth || place === HOME ? shut() : visit(HOME))} idleLab={openProjects(data, s).length > 0} />
       <main>
         <nav className="planets" aria-label="Worlds">
-          {data.worlds.map(w => (
+          <button type="button" className={earth ? 'on' : ''} aria-pressed={earth} onClick={() => visit(EARTH)}><i className="blue" />Earth</button>
+          {[...data.worlds].reverse().map(w => (
             <button key={w.id} type="button" className={w.id === place ? 'on' : ''} aria-pressed={w.id === place} onClick={() => visit(w.id)}>
               <i style={{ background: w.colour }} />{w.name[0].toUpperCase() + w.name.slice(1)}
               {crates(s.colonies[w.id]).length > 0 && w.id !== place && <b className="count" aria-label="crates to unpack">{crates(s.colonies[w.id]).length}</b>}
             </button>
           ))}
         </nav>
-        <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />
-        <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />
+        <Ahead game={s} />
+        <Floating game={s} />
+        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
+        {!earth && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
       </main>
       <aside>
         {active ? (
@@ -109,7 +128,8 @@ function Game() {
           <BuildingCard play={play} world={view} rules={viewRules} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} />
         ) : null}
         {s.hold && <OnTheirOwn game={s} world={world} />}
-        {view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : <OutpostCard game={s} world={view} send={() => open('send')} />}
+        {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
+        {earth ? null : view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : <OutpostCard game={s} world={view} send={() => open('send')} />}
         <News play={play} />
       </aside>
       {!play.running && !s.outcome && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
@@ -173,7 +193,10 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, decide }: { play: Pla
         ) : decide && !play.running ? (
           <button type="button" className="btn big" onClick={decide}>Decide</button>
         ) : play.running ? (
-          <button type="button" className="btn big" onClick={play.pause}>Pause</button>
+          <>
+            <button type="button" className="btn big" onClick={play.pause}>Pause</button>
+            <button type="button" className="link" aria-pressed={play.fast} onClick={() => play.setFast(!play.fast)}>{play.fast ? 'Slower' : 'Faster'}</button>
+          </>
         ) : (
           <>
             <button type="button" className="btn big" disabled={!!s.outcome} onClick={go}>Go on</button>

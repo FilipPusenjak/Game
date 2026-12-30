@@ -78,11 +78,11 @@ export function goalsMonth(data: GameData, s: GameState): void {
     if (ok && (late || !waits)) {
       moveMoney(s, 'Goals for investors', g.rewardMillions, 'raised');
       changeConfidence(s, g.up, `Goal reached: ${g.name.toLowerCase()}`);
-      tell(s, 'good', `Goal reached: ${g.name.toLowerCase()}`, `Your investors send $${g.rewardMillions}M and their best wishes.`, true);
+      tell(s, 'good', `Goal reached: ${g.name.toLowerCase()}`, `Your investors send $${g.rewardMillions}M and their best wishes.`, false);
       s.goal = null;
     } else if (late || (waits && !ok)) {
       changeConfidence(s, -g.down, `Goal missed: ${g.name.toLowerCase()}`);
-      tell(s, 'bad', `Goal missed: ${g.name.toLowerCase()}`, `Your investors are disappointed. Confidence is now ${s.investors.confidence}.`, true);
+      tell(s, 'bad', `Goal missed: ${g.name.toLowerCase()}`, `Your investors are disappointed. Confidence is now ${s.investors.confidence}.`, false);
       s.goal = null;
     }
   }

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
-  advance, apply, bestRocket, freeForWindow, gameData as data, monthName, newGame, replay, researchMonths, rocketStats, rulesFor, satelliteIncome, satelliteStats, skip, whyNot, windowOpen,
+  advance, apply, bestRocket, freeForWindow, freePads, gameData as data, monthName, newGame, replay, researchMonths, rocketStats, rulesFor, satelliteIncome, satelliteStats, skip, whyNot, windowOpen,
   type GameState, type Move,
 } from '../src/sim';
-import { calm, change } from './helpers';
+import { byHand, calm, change } from './helpers';
 
 const wait = (s: GameState, months: number) => {
   for (let i = 0; i < months; i++) s = advance(data, s);
@@ -20,7 +20,7 @@ describe('the calendar', () => {
 });
 
 /** A game with these offers open and nothing else, so that a check knows what it signs. */
-const offering = (missions: string[], pay = 100): GameState => ({ ...newGame(data, 'a'), offers: missions.map((mission, i) => ({ id: `o${i}`, place: i + 1, mission, pay, until: 99 })) });
+const offering = (missions: string[], pay = 100): GameState => ({ ...newGame(byHand, 'a'), offers: missions.map((mission, i) => ({ id: `o${i}`, place: i + 1, mission, pay, until: 99 })) });
 const LIGHT = { nose: 'slimNose', tank: 'shortTank', engines: 'kerosene', shield: 'noShield', legs: 'noLegs' };
 
 describe('missions', () => {
@@ -69,7 +69,7 @@ describe('missions', () => {
     expect(s.investors.confidence).toBe(57);
   });
   test('three offers are always open, all different, and each says honestly if the pad is back for the window', () => {
-    let s: GameState = { ...newGame(data, 'q'), cash: 1e6 };
+    let s: GameState = { ...newGame(byHand, 'q'), cash: 1e6 };
     for (let i = 0; i < 60; i++) {
       expect(new Set(s.offers.map(o => o.mission)).size).toBe(3);
       for (const o of s.offers) expect(o.until).toBeGreaterThanOrEqual(s.month);
@@ -151,8 +151,8 @@ describe('luck and replays', () => {
     expect(replay(data, '78', moves, 40)).not.toEqual(replay(data, '77', moves, 40));
   });
   test('one decision does not change unrelated luck', () => {
-    const a = replay(data, '77', moves, 20);
-    const b = replay(data, '77', moves.slice(0, 1), 20);
+    const a = replay(byHand, '77', moves, 20);
+    const b = replay(byHand, '77', moves.slice(0, 1), 20);
     expect(a.offers).toEqual(b.offers);
   });
   test('trying something never changes the game it was tried on', () => {
@@ -161,6 +161,41 @@ describe('luck and replays', () => {
     apply(data, s, { do: 'satellite', build: phones, design: 3 });
     advance(data, s);
     expect(JSON.stringify(s)).toBe(copy);
+  });
+});
+
+describe('the sales office', () => {
+  const months = (s: GameState, n: number) => {
+    const free: number[] = [];
+    for (let i = 0; i < n; i++) {
+      s = advance(calm, s);
+      free.push(freePads(s).length);
+    }
+    return { s, free };
+  };
+  const start = (): GameState => ({ ...newGame(calm, 'o'), cash: 900, pads: [1, 2, 3, 4].map(id => ({ id, readyMonth: 1, job: null })) });
+  test('fills the pads by itself, leaves the ones you keep, and takes a little of the pay', () => {
+    const s = apply(calm, start(), { do: 'office', keep: { now: 1, window: 2 } });
+    expect(freePads(s).length).toBeGreaterThanOrEqual(1);
+    const job = s.pads[0].job;
+    if (job?.kind !== 'mission') throw new Error('It took no job.');
+    const pay = start().offers.find(o => o.mission === job.mission)!.pay;
+    expect(job.paid + job.toCome).toBeCloseTo(pay * (1 - calm.settings.missions.officeFeePercent / 100), 0);
+    const { free } = months(s, 60);
+    expect(Math.min(...free)).toBeGreaterThanOrEqual(1);
+  });
+  test('has the pads you asked for free in the month of the window', () => {
+    for (const luck of ['a', 'b', 'c', 'd']) {
+      const s = months(apply(calm, { ...start(), luck }, { do: 'office', keep: { now: 0, window: 3 } }), 35).s;
+      expect(windowOpen(data.worlds[0], s.month)).toBe(true);
+      expect(freePads(s).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+  test('lets the clock run on, because no job needs you', () => {
+    const s = apply(calm, start(), { do: 'office', keep: { now: 0, window: 2 } });
+    const { news } = months(s, 30).s;
+    expect(news.filter(n => n.stop && /New customer|done$/.test(n.title))).toEqual([]);
+    expect(news.some(n => /done$/.test(n.title))).toBe(true);
   });
 });
 

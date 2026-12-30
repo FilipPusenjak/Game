@@ -1,0 +1,154 @@
+// Everything on the map that moves: people, rovers, smoke, and rockets coming and going.
+import { useEffect, useState } from 'react';
+import type { Colony, World } from '../../sim';
+import { at } from './iso';
+
+/** True if the player has asked their computer for less movement. */
+export function useStill(): boolean {
+  const ask = '(prefers-reduced-motion: reduce)';
+  const [still, setStill] = useState(() => matchMedia(ask).matches);
+  useEffect(() => {
+    const m = matchMedia(ask);
+    const change = () => setStill(m.matches);
+    m.addEventListener('change', change);
+    return () => m.removeEventListener('change', change);
+  }, []);
+  return still;
+}
+
+/** One step of a walk, along the front edge of one square, and when in the walk it happens. */
+export interface Step {
+  key: string;
+  kind: 'person' | 'rover';
+  look: number;
+  path: string;
+  from: number;
+  to: number;
+  seconds: number;
+}
+
+const SUITS = ['#e4572e', '#1f8a9c', '#ffb52e', '#a3265f', '#3f8a3a', '#46506e'];
+
+/** Works out who walks where. A walk goes from one building to another and back, along the lines between the squares.
+ * Every step belongs to the square behind it, so that buildings in front hide the walker. */
+export function walks(world: World, c: Colony, heights: number[]): Map<number, Step[]> {
+  const out = new Map<number, Step[]>();
+  const { wide, deep } = world.map;
+  const built = c.machines.filter(m => m.spot !== null).map(m => m.spot!);
+  if (c.people === 0 || built.length === 0) return out;
+  const stops = [...new Set([...built, ...c.map.flatMap((g, i) => (g === 'landingSite' ? [i] : []))])].sort((a, b) => a - b);
+  const people = Math.min(9, 1 + Math.floor(c.people / 9));
+  const rovers = c.people >= 40 ? 2 : c.people >= 4 ? 1 : 0;
+  for (let n = 0; n < people + rovers; n++) {
+    const kind = n < people ? 'person' : 'rover';
+    const a = stops[(n * 5 + 1) % stops.length];
+    const b = stops[(n * 7 + 3 + (n % 3)) % stops.length];
+    // The front corner of a square is where people stand.
+    const [x0, y0, x1, y1] = [(a % wide) + 1, Math.floor(a / wide) + 1, (b % wide) + 1, Math.floor(b / wide) + 1];
+    const line: [number, number][] = [[x0, y0]];
+    const push = (x: number, y: number) => line.push([x, y]);
+    const acrossFirst = n % 2 === 0;
+    const goX = () => { for (let x = line[line.length - 1][0]; x !== x1;) { x += Math.sign(x1 - x); push(x, line[line.length - 1][1]); } };
+    const goY = () => { for (let y = line[line.length - 1][1]; y !== y1;) { y += Math.sign(y1 - y); push(line[line.length - 1][0], y); } };
+    if (acrossFirst) { goX(); goY(); } else { goY(); goX(); }
+    if (line.length < 3) push(line[line.length - 1][0] > 1 ? line[line.length - 1][0] - 1 : line[line.length - 1][0] + 1, line[line.length - 1][1]);
+    walk(out, line.slice(0, kind === 'person' ? 6 : 10).filter(([x, y]) => x <= wide && y <= deep), kind, n, wide, heights);
+  }
+  return out;
+}
+
+/** Cuts a walk there and back into steps, and gives each step to the square behind it. */
+export function walk(out: Map<number, Step[]>, there: [number, number][], kind: Step['kind'], n: number, wide: number, heights: number[] = []): void {
+  const round = [...there, ...there.slice(0, -1).reverse()];
+  const legs = round.length - 1;
+  if (legs < 2) return;
+  const seconds = legs * (kind === 'person' ? 4.2 : 2.1);
+  for (let i = 0; i < legs; i++) {
+    const [p, q] = [round[i], round[i + 1]];
+    const across = p[1] === q[1];
+    const square = across ? Math.min(p[0], q[0]) + (p[1] - 1) * wide : p[0] - 1 + Math.min(p[1], q[1]) * wide;
+    const z = heights[square] ?? 0;
+    const [u, v] = [at(p[0], p[1], z), at(q[0], q[1], z)];
+    const step: Step = { key: `${n}.${i}`, kind, look: n, path: `M${u[0].toFixed(1)} ${(u[1] - 3).toFixed(1)}L${v[0].toFixed(1)} ${(v[1] - 3).toFixed(1)}`, from: i / legs, to: (i + 1) / legs, seconds };
+    out.set(square, [...(out.get(square) ?? []), step]);
+  }
+}
+
+export function Walker({ step: { kind, look, path, from, to, seconds } }: { step: Step }) {
+  const [a, b] = [from.toFixed(4), to.toFixed(4)];
+  return (
+    <g opacity={0} className="walker">
+      <animateMotion dur={`${seconds}s`} repeatCount="indefinite" calcMode="linear" path={path} keyTimes={from === 0 ? `0;${b};1` : to === 1 ? `0;${a};1` : `0;${a};${b};1`} keyPoints={from === 0 ? '0;1;1' : to === 1 ? '0;0;1' : '0;0;1;1'} />
+      <animate attributeName="opacity" calcMode="discrete" dur={`${seconds}s`} repeatCount="indefinite" keyTimes={from === 0 ? `0;${b}` : to === 1 ? `0;${a}` : `0;${a};${b}`} values={from === 0 ? '1;0' : to === 1 ? '0;1' : '0;1;0'} />
+      {kind === 'person' ? <Person look={look} /> : <Rover />}
+    </g>
+  );
+}
+
+export function Person({ look }: { look: number }) {
+  return (
+    <g>
+      <ellipse cx={1} cy={0.5} rx={5.5} ry={2.4} fill="#3a1410" opacity={0.25} />
+      <g className="bob" style={{ animationDelay: `${-look * 0.17}s` }}>
+        <path d="M-4.4 0v-9a4.4 4.4 0 0 1 8.8 0v9h-3.2v-4h-2.4v4z" fill={SUITS[look % SUITS.length]} />
+        <circle cx={0} cy={-15} r={5} fill="#fffaf4" />
+        <path d="M-1 -17.4h5v4.4h-5a2.2 2.2 0 0 1 0 -4.4z" fill="#3a5a78" />
+      </g>
+    </g>
+  );
+}
+
+export function Rover({ paint = '#fffaf4' }: { paint?: string }) {
+  return (
+    <g>
+      <ellipse cx={2} cy={2} rx={18} ry={6} fill="#3a1410" opacity={0.22} />
+      <path d="M-15 -5l3 -11h20l8 6v6z" fill={paint} />
+      <path d="M2 -14.500h5l5 5H2z" fill="#69c3dd" />
+      <path d="M-15 -7h31v4h-31z" fill="#e4572e" />
+      {[-10, 0, 10].map(x => <circle key={x} cx={x} cy={-1} r={4} fill="#3a2230" />)}
+      <path d="M-9 -16v-7" stroke="#6b5360" strokeWidth={1.6} />
+      <circle cx={-9} cy={-24} r={2} fill="#ffb52e" className="blink" />
+    </g>
+  );
+}
+
+const Puffs = ({ a, b, fill = '#fff6ee' }: { a: number; b: number; fill?: string }) => (
+  <>{[0, 1, 2].map(i => <circle key={i} className="puff" cx={a} cy={b} r={6} fill={fill} style={{ animationDelay: `${-i * 1.2}s` }} />)}</>
+);
+
+/** What a building does while it works: smoke, lights, bubbles. */
+export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  const seed = (x * 5 + y * 3) % 7;
+  switch (kind) {
+    case 'workshop': {
+      const [p, q] = at(x + 0.7, y + 0.3, z + 54);
+      return <Puffs a={p} b={q} />;
+    }
+    case 'reactor':
+      return <Puffs a={a} b={b - 62} fill="#f3e9f2" />;
+    case 'waterPlant':
+      return <Puffs a={at(x + 0.72, y + 0.45, z)[0]} b={b - 46} fill="#d8f2f8" />;
+    case 'habitat':
+      return <circle cx={a} cy={b - 41} r={2.6} fill="#ff6a4d" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
+    case 'greenhouse':
+      return <ellipse cx={a} cy={b - 18} rx={30} ry={13} fill="#f7ffd9" className="glow" style={{ animationDelay: `${-seed * 0.7}s` }} />;
+    case 'solarField':
+      return <path d={`M${a - 14} ${b - 6}l22 -11`} stroke="#fff" strokeWidth={4} strokeLinecap="round" className="glint" style={{ animationDelay: `${-seed * 0.8}s` }} />;
+    default:
+      return null;
+  }
+}
+
+/** The fire under a rocket that is flying. */
+export const Flame = () => (
+  <g className="flame">
+    <path d="M-20 4Q0 120 20 4z" fill="#ffb52e" />
+    <path d="M-11 4Q0 76 11 4z" fill="#fff2c9" />
+  </g>
+);
+
+/** Dust or steam that rolls away from the ground. */
+export const GroundCloud = ({ fill }: { fill: string }) => (
+  <g className="roll">{[[-46, 0, 16], [-24, 6, 20], [4, 8, 22], [30, 5, 18], [50, 0, 14]].map(([x, y, r]) => <ellipse key={x} cx={x} cy={y} rx={r} ry={r * 0.6} fill={fill} />)}</g>
+);

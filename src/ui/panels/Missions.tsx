@@ -6,6 +6,7 @@ import {
 } from '../../sim';
 import { Do, money, Panel } from '../parts';
 import { RocketPicture } from '../scene/Rocket';
+import { Office } from './Earth';
 import type { Play } from '../useGame';
 
 const ICONS: Record<string, string> = {
@@ -42,6 +43,7 @@ export function Missions({ play, close, draw }: { play: Play; close: () => void;
           </li>
         )}
       </ul>
+      <Office play={play} />
       <h3>Customers</h3>
       {pay < 100 && <p className="note">Everyone can fly now, so new jobs pay {pay}% of what they paid at the start. Every person living on {data.worlds[0].name} makes you more famous and wins back {missions.fameForEachPersonPercent}%.</p>}
       <div className="jobs">

@@ -28,9 +28,9 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **Missions.** Three customers are always waiting. Each job asks for something: tonnes, seats, a wide nose, legs, a heat shield, low risk or well-tried parts. The player picks the job and the rocket. Half is paid at once and half when it flies. A lost rocket loses the second half, and 15 points of confidence if people were on board. A cheap rocket that just fits leaves the most money, so drawing rockets pays.
 - **Empty pads** earn $1M a month from small jobs.
 - **Own satellites** are drawn from a job, a power source and an orbit. Phones earn most but each extra one earns less. Earth pictures please investors. A telescope speeds up research. A Mars weather watch softens dust storms.
-- **Crew.** Three people ask to join in month 1, month 5 and then every 13 months, and the player keeps one. Each is great at one job, fair at another, and has a flaw. There are three jobs on Earth and four on Mars. Great brings the whole effect, fair brings half. Doing a job for three years teaches it.
+- **Crew.** Three people ask to join in month 1, month 5 and then every 26 months, and the player keeps one. Each is great at one job, fair at another, and has a flaw. There are three jobs on Earth and four on Mars. Great brings the whole effect, fair brings half. Doing a job for three years teaches it.
 - Named crew are some of the people on a ship, not extra. Going to Mars is for ever. They can die with a ship or with the colony, and are remembered.
-- **Hard choices.** Every 6 to 10 months something happens and time stops until the player decides. Two or three answers each. Sure costs and the chance of luck are shown; what may come back later is only hinted at. Some answers change the rules for a while or for ever, and some come back months later. The last answer on a card is always possible. None come during the final test, so the odds shown stay true.
+- **Hard choices.** Every 8 to 13 months something happens and time stops until the player decides. Two or three answers each. Sure costs and the chance of luck are shown; what may come back later is only hinted at. Some answers change the rules for a while or for ever, and some come back months later. The last answer on a card is always possible. None come during the final test, so the odds shown stay true.
 - **Either-or research.** Most projects answer a question that has two answers. Choosing one closes the other for ever.
 - **Food and spare parts pack themselves.** The player chooses people and buildings, and whether to pack enough to outlast a lost ship.
 - **People need beds.** Whoever has no bed cannot work.
@@ -40,6 +40,17 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **The Moon** is a second, smaller map, one tap away. Nobody lives there. Rockets need legs, and can go in any month. Four buildings: fuel works (every rocket carries more, and much more if it stands on ice), hotels (money, best on high ground, each further one earns less), a telescope (faster research, investors like the pictures) and a test yard (after a year, fewer breakdowns on Mars). Good squares are few, so they compete.
 - **Investor goals.** From month 20, every 26 months, investors suggest three goals. The player promises one or none. Doing it brings money and confidence, missing it costs confidence only. The final test ends a promise without punishment.
 - **The final test** has its own screen: the odds, and how many of the 26 months each vital good would last.
+
+## More fun (agreed after the second version)
+The owner played it: a good start, but too easy, too much waiting, choices too small, not alive enough. These replace anything above or below that disagrees.
+- **In the end** the game will cover the whole solar system and a big tech tree. Order: Moon and Mars fun first, then the tech tree, then new worlds one at a time.
+- Steps: 1. a living map and fewer stops. 2. the Moon as the road to Mars. 3. happy people and town rules. 4. emergencies on the map. 5. exploring with rovers. 6. Easy, Normal and Hard, and balance.
+- **A living map.** People walk, rovers drive, chimneys smoke, rockets are seen landing and leaving. The launch site on Earth is a place to look at, beside the Moon and Mars. Whoever asks their computer for less movement gets a still map.
+- **The clock stops only when the player is needed**, about 40 times a game instead of 100. Small news floats past and stays in the list. A line over the map shows what is coming before the next window.
+- **Sales office.** It picks customer jobs by itself and keeps 4% of the pay. The player says how many pads it must leave free now and at the next window, or sends it to sleep and picks every job.
+- **The Moon gets a small crew** (10 to 30 people) who need air, food and power and can die. That hurts badly but does not end the game. They dig, make fuel and build rockets, and ships that leave from the Moon carry much more to Mars. Flying straight from Earth stays possible, but is harder.
+- **Taking care of the towns:** emergencies, happy people, rovers that explore, and the town's own rules.
+- **The final test keeps its rules.** Ships from the Moon are held back too, so that Mars is truly alone.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -59,7 +70,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $8M. They give nothing to a company with $300M or more.
 - **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%. The owner decided to keep it that way, as the reward for good planning.
 - **Help for a new player:** an opening card tells the goal and the first four things to do. The loading screen suggests a first load (`firstShip` in `worlds.json`), and packs enough to outlast a lost ship unless the player changes that.
-- **Left out for now:** births, return trips, difficulty levels, sound, animation.
+- **Left out for now:** births, return trips, sound.
 
 ## How the code is organised
 | Folder | What is in it |

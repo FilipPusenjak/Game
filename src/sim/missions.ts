@@ -1,13 +1,13 @@
 // Work for customers. Each job says what it asks of a rocket, and the player
 // chooses which job to take and which rocket flies it.
-import { isJanuary, januariesSoFar, nextWindow } from './calendar';
+import { isJanuary, januariesSoFar, nextWindow, windowOpen } from './calendar';
 import { met } from './conditions';
 import { missionOf } from './data';
 import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
-import { freePads } from './pads';
+import { freePads, padsFreeBy } from './pads';
 import { countFlight, designOf, rocketStats, type RocketStats } from './rockets';
 import { rulesFor } from './rules';
 import type { Design, GameData, GameState, Mission, Offer, Pad } from './types';
@@ -84,15 +84,35 @@ export function whyNotFly(data: GameData, s: GameState, offerId: string, designI
   return null;
 }
 
-export function fly(data: GameData, s: GameState, offerId: string, designId: number): void {
+export function fly(data: GameData, s: GameState, offerId: string, designId: number, feePercent = 0): void {
   const offer = s.offers.find(o => o.id === offerId)!;
   const { name, paint, build } = designOf(s, designId)!;
   const { price, risk } = rocketStats(data, s, build);
-  const { first, rest } = halves(data, offer.pay);
+  const { first, rest } = halves(data, cents((offer.pay * (100 - feePercent)) / 100));
   moveMoney(s, 'Customers', first, 'income');
   moveMoney(s, 'Rockets for customers', -price, 'cost');
   freePads(s)[0].job = { kind: 'mission', mission: offer.mission, rocket: { name, paint, build }, risk, paid: first, toCome: rest, cost: price, signed: s.month, endsMonth: endsIfSigned(data, s, offer) };
   s.offers = s.offers.filter(o => o !== offer);
+}
+
+/** The sales office fills the pads with the best jobs, except those the player keeps, and takes a little of the pay. */
+export function officeSigns(data: GameData, s: GameState): void {
+  const { officeFeePercent } = data.settings.missions;
+  // In the month of a window the free pads are for the player's own ships.
+  if (data.worlds.some(w => w.windows.everyMonths > 1 && windowOpen(w, s.month)) && !s.hold) return;
+  if (!s.office) return;
+  const opens = nextWindow(data.worlds[0], s.month + 1);
+  while (freePads(s).length > s.office.now) {
+    const mayMiss = padsFreeBy(s, opens) > s.office.window;
+    let best: { offer: Offer; design: Design; each: number } | null = null;
+    for (const offer of s.offers) {
+      if (!mayMiss && !freeForWindow(data, s, offer)) continue;
+      const found = bestRocket(data, s, offer);
+      if (found && found.each > data.settings.pads.smallJobsMillions && (!best || found.each > best.each)) best = { offer, ...found };
+    }
+    if (!best || whyNotFly(data, s, best.offer.id, best.design.id)) return;
+    fly(data, s, best.offer.id, best.design.id, officeFeePercent);
+  }
 }
 
 /** The rocket has left the pad: it works, or it does not. */
@@ -122,7 +142,7 @@ export function finishMission(data: GameData, s: GameState, pad: Pad): void {
     changeConfidence(s, -scandal.confidence, kind.name);
     extra = ` ${scandal.words}`;
   }
-  tell(s, caught ? 'bad' : 'good', `${kind.name}: done`, `${job.rocket.name} flew well, and $${Math.round(job.toCome)}M came in.${extra} Pad ${pad.id} is free.`, true);
+  tell(s, caught ? 'bad' : 'good', `${kind.name}: done`, `${job.rocket.name} flew well, and $${Math.round(job.toCome)}M came in.${extra} Pad ${pad.id} is free.`, !s.office);
 }
 
 /** Old offers leave and new ones come, so that a few are always open. */
@@ -142,7 +162,7 @@ export function refreshOffers(data: GameData, s: GameState): void {
     const offer: Offer = { id: `m${s.month}p${place}`, place, mission: kind.id, pay: Math.round((kind.payMillions * luck * payTimes * payPercent(data, s)) / 100), until: s.month + months - 1 };
     s.offers = [...s.offers, offer];
     // Only worth stopping for if there is a pad to give it and the pad would be back in time.
-    const stop = s.month > 1 && freePads(s).length > 0 && freeForWindow(data, s, offer) && bestRocket(data, s, offer) !== null;
+    const stop = s.month > 1 && !s.office && freePads(s).length > 0 && freeForWindow(data, s, offer) && bestRocket(data, s, offer) !== null;
     if (stop) tell(s, 'plain', `New customer: ${kind.name}`, `They pay $${offer.pay}M, and you have a free pad.`, true);
   }
 }
@@ -152,5 +172,5 @@ export function watchPrices(data: GameData, s: GameState): void {
   if (!isJanuary(data, s.month)) return;
   const now = payPercent(data, s);
   if (now >= payPercent(data, s, s.month - 1)) return;
-  tell(s, 'bad', 'Customers pay less from now on', `Everyone can buy rockets now. New jobs pay ${now}% of what they paid at the start. Only a company with people living on another world is famous enough to ask for more.`, true);
+  tell(s, 'bad', 'Customers pay less from now on', `Everyone can buy rockets now. New jobs pay ${now}% of what they paid at the start. Only a company with people living on another world is famous enough to ask for more.`, false);
 }

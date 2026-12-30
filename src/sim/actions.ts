@@ -8,7 +8,7 @@ import { takeGoal, whyNotGoal } from './goals';
 import { assign, hire, whyNotAssign, whyNotHire } from './crew';
 import { copyGame } from './game';
 import { settle, whyNotPlace } from './map';
-import { fly, whyNotFly } from './missions';
+import { fly, officeSigns, whyNotFly } from './missions';
 import { designOf, whyNotDesign } from './rockets';
 import { buildSatellite, whyNotSatellite } from './satellites';
 import { outlookAfter } from './supplies';
@@ -31,6 +31,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       if (pad?.job?.kind !== 'mission') return 'There is no customer on that pad.';
       return cannotPay(pad.job.paid);
     }
+    case 'office':
+      return a.keep && [a.keep.now, a.keep.window].some(n => !Number.isInteger(n) || n < 0 || n > data.settings.pads.most) ? 'That is not a number of launch pads.' : null;
     case 'choose':
       return whyNotChoose(data, s, a.option);
     case 'goal':
@@ -98,6 +100,10 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       pad.job = null;
       break;
     }
+    case 'office':
+      s.office = a.keep;
+      officeSigns(data, s);
+      break;
     case 'choose':
       choose(data, s, a.option);
       break;

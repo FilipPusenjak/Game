@@ -38,6 +38,8 @@
     "payFallsEachJanuaryPercent": 20,
     "lowestPayPercent": 10,
     "fameForEachPersonPercent": 2.5,
+    "officeFeePercent": 4,
+    "officeAtStart": { "now": 1, "window": 2 },
     "monthsTimes": 1
   },
   "satellites": {
@@ -157,7 +159,7 @@
   "choices": {
     "note": "Something happens that asks for a decision. The first comes early, and then one every few months.",
     "first": 4,
-    "gapLow": 6,
-    "gapHigh": 10
+    "gapLow": 8,
+    "gapHigh": 13
   }
 }

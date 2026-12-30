@@ -4,7 +4,7 @@ import { advance, apply, fingerprint, fromCode, gameData as data, mustStop, newG
 
 export const SAVE = 'missed-window-save-2';
 /** How long each month shows on the screen while time runs on. */
-const TICK = 130;
+const TICK = { usual: 480, fast: 110 };
 const LONGEST = 60;
 
 /** Changes whenever the data files or the shape of a game change, so an old save never breaks a new version. */
@@ -38,6 +38,7 @@ export function useGame() {
   /** the month when time was last set going, so the screen can show what happened since */
   const [since, setSince] = useState(run.game.month);
   const ticks = useRef(0);
+  const [fast, setFast] = useState(false);
 
   useEffect(() => {
     if (running) return;
@@ -55,9 +56,9 @@ export function useGame() {
       ticks.current += 1;
       setRun({ ...run, game: next });
       if (mustStop(data, run.game, next) || ticks.current >= LONGEST) setRunning(false);
-    }, TICK);
+    }, fast ? TICK.fast : TICK.usual);
     return () => clearTimeout(timer);
-  }, [run, running]);
+  }, [run, running, fast]);
 
   /** Does what the player decided. A decision that is no longer possible, like a second press on the same button, changes nothing. */
   const act = useCallback((action: Action) => {
@@ -90,7 +91,7 @@ export function useGame() {
     return null;
   };
 
-  return { game: run.game, moves: run.moves, running, since, act, go, oneMonth, pause, restart, goBack, code, open };
+  return { game: run.game, moves: run.moves, running, since, fast, setFast, act, go, oneMonth, pause, restart, goBack, code, open };
 }
 
 export type Play = ReturnType<typeof useGame>;

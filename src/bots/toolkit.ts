@@ -17,6 +17,8 @@ export interface CompanyPlan {
   research: string[];
   /** cash below which it asks investors for more; Infinity means as often as they allow */
   askBelow: number;
+  /** true to let the sales office fill the pads */
+  office?: boolean;
   /** true to pick offers at random instead of comparing them */
   careless?: boolean;
 }
@@ -68,6 +70,11 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
     if (able && canSpend(price + able.stats.price)) tryTo(data, s, { do: 'satellite', build: lacking, design: able.d.id });
   }
 
+  if (!plan.office && s.office) tryTo(data, s, { do: 'office', keep: null });
+  if (plan.office) {
+    tryTo(data, s, { do: 'office', keep: { now: s.pads.length > 2 ? 1 : 0, window: ships } });
+    return;
+  }
   // Fill empty pads, but keep enough free for the ships at the next window.
   for (let i = freePads(s).length; i > 0; i--) {
     const tiedUp = s.pads.filter(p => p.job && p.job.endsMonth > s.month + toWindow).length;

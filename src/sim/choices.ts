@@ -101,7 +101,7 @@ export function drawCard(data: GameData, s: GameState): void {
   if (due) {
     s.coming = s.coming.filter(x => x !== due);
     if (due.card) s.card = { id: due.card, who: due.who };
-    else tell(s, 'plain', 'An answer at last', withName(s, due.says, due.who), true);
+    else tell(s, 'plain', 'An answer at last', withName(s, due.says, due.who), false);
     return;
   }
   if (s.month < s.nextCard) return;

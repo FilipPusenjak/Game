@@ -1101,7 +1101,7 @@
     "options": [
       {
         "label": "Take the money",
-        "note": "Every form costs time: $0.8M a month, for ever.",
+        "note": "Paperwork for ever: it costs you $0.8M every month until the game ends.",
         "now": {
           "says": "You have shaken forty hands and signed two hundred pages.",
           "cash": 90,

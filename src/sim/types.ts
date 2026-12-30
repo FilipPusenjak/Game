@@ -37,6 +37,10 @@ export interface Settings {
     fullPayYears: number;
     payFallsEachJanuaryPercent: number;
     lowestPayPercent: number;
+    /** what the sales office keeps of the pay when it picks the jobs */
+    officeFeePercent: number;
+    /** the pads that the sales office leaves for the player in a new game, or null if it starts asleep */
+    officeAtStart: Office | null;
     /** each person living on another world adds this many percent back, up to the full price */
     fameForEachPersonPercent: number;
   };
@@ -552,7 +556,7 @@ export interface Stock {
 
 export interface Colony {
   /** the last ship that landed, still standing on the landing site */
-  parked: { build: Record<string, string>; paint: number } | null;
+  parked: { build: Record<string, string>; paint: number; landed: number } | null;
   people: number;
   deaths: number;
   stores: Record<string, Stock>;
@@ -599,6 +603,12 @@ export interface Outcome {
   why: string[];
 }
 
+/** Launch pads that the sales office leaves for the player. */
+export interface Office {
+  now: number;
+  window: number;
+}
+
 export interface GameState {
   luck: string;
   /** true in trial runs, which nobody reads the news of */
@@ -620,6 +630,8 @@ export interface GameState {
   changes: { key: string; name: string; effects: Effect[]; ends: number | null }[];
   fallen: { name: string; look: number; month: number; how: string }[];
   offers: Offer[];
+  /** the sales office picks jobs by itself, and keeps this many pads free now and at the next window. null while the player picks every job */
+  office: Office | null;
   satellites: Satellite[];
   satellitesEver: number;
   flights: Flight[];
@@ -665,6 +677,7 @@ export interface GameState {
 export type Action =
   | { do: 'fly'; offer: string; design: number }
   | { do: 'callOff'; pad: number }
+  | { do: 'office'; keep: Office | null }
   | { do: 'choose'; option: number }
   | { do: 'goal'; goal: string }
   | { do: 'hire'; person: number }

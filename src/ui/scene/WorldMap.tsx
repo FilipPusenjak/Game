@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { gameData as data, cargoOf, eventOf, spotWorth, whyNotPlace, type GameState, type Idle, type World } from '../../sim';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
+import { Alive, Flame, GroundCloud, useStill, Walker, walks, type Step } from './moving';
 import { Rocket } from './Rocket';
 
 interface Ground { tops: string[]; sides: [string, string]; high: number }
@@ -54,6 +55,11 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
     return c.map.map((_, i) => (whyNotPlace(data, world, c, placing.machine, i) ? null : spotWorth(data, world, others, placing.cargo, i)));
   }, [placing, c, world]);
 
+  const still = useStill();
+  const heights = useMemo(() => c.map.map(k => groundOf(world, k).high), [c.map, world]);
+  // The walkers only change their walks when a building or ten more people arrive.
+  const crowd = `${world.id}${Math.min(9, Math.floor(c.people / 9))}${c.people >= 4}${c.people >= 40}${c.machines.map(m => m.spot ?? '').join()}`;
+  const steps = useMemo(() => (still ? new Map<number, Step[]>() : walks(world, c, heights)), [crowd, still]);
   // Drawn from the back to the front, so nearer things cover those behind.
   const order = c.map.map((_, i) => i).sort((a, b) => (a % wide) + Math.floor(a / wide) - (b % wide) - Math.floor(b / wide) || a - b);
   const width = ((wide + deep) * TILE.w) / 2;
@@ -113,12 +119,21 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
               <>
                 <ellipse cx={a} cy={b} rx={44} ry={22} fill="#f4e6da" />
                 <ellipse cx={a} cy={b} rx={33} ry={16} fill="none" stroke="#e4572e" strokeWidth={4} />
-                {c.parked && <g transform={`translate(${a} ${b + 2}) scale(0.36)`}><Rocket parts={c.parked.build} paint={c.parked.paint} /></g>}
+                {c.parked && (
+                  <g key={c.parked.landed} transform={`translate(${a} ${b + 2})`}>
+                    {!still && game.month - c.parked.landed <= 1 ? (
+                      <>
+                        <g className="lands"><g transform="scale(0.36)"><Flame /><Rocket parts={c.parked.build} paint={c.parked.paint} /></g></g>
+                        <GroundCloud fill={world.id === 'moon' ? '#dedbe2' : '#f0b48c'} />
+                      </>
+                    ) : <g transform="scale(0.36)"><Rocket parts={c.parked.build} paint={c.parked.paint} /></g>}
+                  </g>
+                )}
               </>
             )}
             {value !== null && value !== undefined && <polygon points={face} className={`spot ${value > 0.05 ? 'good' : value < -0.05 ? 'poor' : 'fine'}`} />}
             {chosen === i && <polygon points={face} className="chosen" />}
-            {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={m.cargo} x={x} y={y} z={z} /></g>}
+            {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}</g>}
             {ghostAt === i && placing && <g opacity={0.8}><Building kind={placing.cargo} x={x} y={y} z={z} /></g>}
             {why && why !== 'spare' && (
               <g transform={`translate(${a + 26} ${b - 40})`}>
@@ -126,6 +141,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
                 <text y={5} textAnchor="middle" fontSize={15} fontWeight={800} fill="#fff">{BADGE[why].mark}</text>
               </g>
             )}
+            {(steps.get(i) ?? []).map(step => <Walker key={step.key} step={step} />)}
           </g>
         );
       })}

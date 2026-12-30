@@ -100,12 +100,12 @@ export function finishSatellite(data: GameData, s: GameState, pad: Pad): void {
   }
   s.satellitesEver += 1;
   s.satellites.push({ id: s.satellitesEver, build: job.satellite, worksFrom: s.month, endsMonth: s.month + lasts });
-  tell(s, 'good', `Your satellite is up`, `${what.name}. It works from this month. Pad ${pad.id} is free.`, true);
+  tell(s, 'good', `Your satellite is up`, `${what.name}. It works from this month. Pad ${pad.id} is free.`, !s.office);
 }
 
 /** Old satellites fall silent, and investors enjoy some of them every January. */
 export function wearSatellites(data: GameData, s: GameState, january: boolean): void {
-  for (const b of s.satellites) if (b.endsMonth <= s.month) tell(s, 'plain', 'A satellite is worn out', `${satelliteStats(data, b.build).job.name}: it has stopped working.`, true);
+  for (const b of s.satellites) if (b.endsMonth <= s.month) tell(s, 'plain', 'A satellite is worn out', `${satelliteStats(data, b.build).job.name}: it has stopped working.`, false);
   s.satellites = s.satellites.filter(b => b.endsMonth > s.month);
   if (!january) return;
   const seen = new Set<string>();

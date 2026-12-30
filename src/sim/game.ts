@@ -23,6 +23,7 @@ export function newGame(data: GameData, luck: string): GameState {
     coming: [],
     changes: [],
     offers: [],
+    office: data.settings.missions.officeAtStart,
     satellites: [],
     satellitesEver: 0,
     flights: [],

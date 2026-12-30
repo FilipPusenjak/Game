@@ -13,7 +13,7 @@ export function runEvents(data: GameData, s: GameState): void {
   for (const e of s.events) {
     if (e.ends <= s.month) {
       const kind = eventOf(data, e.id);
-      tell(s, 'good', `${kind.name} over`, kind.over, true);
+      tell(s, 'good', `${kind.name} over`, kind.over, false);
     }
   }
   s.events = s.events.filter(e => e.ends > s.month);
@@ -35,6 +35,6 @@ export function runEvents(data: GameData, s: GameState): void {
       first.outUntil = ends;
     }
     s.events.push({ id: kind.id, ends });
-    tell(s, 'bad', `${kind.name} on ${worldOf(data, kind.world).name}`, `${kind.ifWatched && watchedBy(data, s, kind.ifWatched.by) ? kind.ifWatched.note : kind.note} It should be over by ${monthName(data, ends)}.`, true);
+    tell(s, 'bad', `${kind.name} on ${worldOf(data, kind.world).name}`, `${kind.ifWatched && watchedBy(data, s, kind.ifWatched.by) ? kind.ifWatched.note : kind.note} It should be over by ${monthName(data, ends)}.`, !!kind.hits);
   }
 }

@@ -1,0 +1,53 @@
+// Beside the launch site: who fills the pads, and what each one is doing.
+import { freePads, gameData as data, padIsBuilt, satelliteIncome, shortMonth } from '../../sim';
+import { Do, money, Stepper } from '../parts';
+import { padWork } from '../scene/Spaceport';
+import type { Play } from '../useGame';
+
+/** The sales office picks jobs by itself, so that the clock need not stop for each one. */
+export function Office({ play }: { play: Play }) {
+  const { office, pads } = play.game;
+  const { officeFeePercent, officeAtStart } = data.settings.missions;
+  const set = (keep: typeof office) => play.act({ do: 'office', keep });
+  return (
+    <section className="office">
+      <label className="switch">
+        <input type="checkbox" role="switch" checked={!!office} onChange={() => set(office ? null : officeAtStart ?? { now: 1, window: 2 })} />
+        <span><b>Sales office</b> <small>{office ? `Picks the best jobs by itself and keeps ${officeFeePercent}% of the pay.` : 'Asleep. You pick every job, and the clock stops for each one.'}</small></span>
+      </label>
+      {office && (
+        <ul className="keepfree">
+          <li><span>Pads it leaves for you</span><Stepper label="pads left for you" value={office.now} most={pads.length} onChange={now => set({ ...office, now })} /></li>
+          <li><span>Free when the {data.worlds[0].name} window opens</span><Stepper label="pads free at the window" value={office.window} most={pads.length} onChange={window => set({ ...office, window })} /></li>
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function EarthCard({ play, jobs, satellite }: { play: Play; jobs: () => void; satellite: () => void }) {
+  const s = play.game;
+  const free = freePads(s).length;
+  const sky = satelliteIncome(data, s);
+  return (
+    <section className="card earth">
+      <h2>Launch site</h2>
+      <ul className="padlist">
+        {s.pads.map(p => (
+          <li key={p.id} className={p.job ? '' : 'free'}>
+            <i>{p.id}</i>
+            <span>{padWork(p) ?? (padIsBuilt(s, p) ? 'Free' : `Being built, ready in ${shortMonth(data, p.readyMonth)}`)}</span>
+            {p.job && <small>{shortMonth(data, p.job.endsMonth)}</small>}
+          </li>
+        ))}
+      </ul>
+      <div className="row">
+        <button type="button" className="btn" onClick={jobs}>{free > 0 ? 'Choose a job' : 'See the jobs'}</button>
+        <button type="button" className="btn quiet" onClick={satellite}>Build a satellite</button>
+      </div>
+      {s.satellites.length > 0 && <p className="note">Your {s.satellites.length} {s.satellites.length === 1 ? 'satellite earns' : 'satellites earn'} {money(sky)} a month.</p>}
+      <Office play={play} />
+      {s.pads.length < data.settings.pads.most && <Do play={play} action={{ do: 'buildPad' }} quiet>Build a new pad, {money(data.settings.pads.priceMillions)}</Do>}
+    </section>
+  );
+}
