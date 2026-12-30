@@ -20,7 +20,8 @@
     "mostForDeathsInAMonth": 20,
     "launchFailure": 5,
     "emptyWindow": 20,
-    "brokenContract": 3
+    "brokenMission": 3,
+    "launchFailureWithPeople": 15
   },
   "milestones": [
     {

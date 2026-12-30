@@ -4,7 +4,11 @@ import { stillNeeds } from './conditions';
 import { techOf } from './data';
 import { spend } from './money';
 import { tell } from './news';
-import type { GameData, GameState } from './types';
+import { rulesFor } from './rules';
+import type { GameData, GameState, Tech } from './types';
+
+/** Months a project takes for this company today. */
+export const researchMonths = (data: GameData, s: GameState, tech: Tech) => Math.max(1, Math.round(tech.months * rulesFor(data, s).settings.research.monthsTimes));
 
 export function whyNotResearch(data: GameData, s: GameState, id: string): string | null {
   const tech = techOf(data, id);
@@ -19,7 +23,7 @@ export function whyNotResearch(data: GameData, s: GameState, id: string): string
 export function startResearch(data: GameData, s: GameState, id: string): void {
   const tech = techOf(data, id);
   spend(s, 'Research', tech.priceMillions, 'cost');
-  s.tech.current = { id, endsMonth: s.month + tech.months };
+  s.tech.current = { id, endsMonth: s.month + researchMonths(data, s, tech) };
 }
 
 export function finishResearch(data: GameData, s: GameState): void {

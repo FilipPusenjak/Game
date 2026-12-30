@@ -1,0 +1,121 @@
+[
+  {
+    "id": "phoneDish",
+    "slot": "job",
+    "name": "Phones and internet",
+    "note": "Earns the most. Every extra one earns a quarter less, because the market fills up.",
+    "tonnes": 8,
+    "priceMillions": 14,
+    "earnsMillions": 1.5,
+    "nextOneTimes": 0.75,
+    "effects": [],
+    "needs": []
+  },
+  {
+    "id": "earthCamera",
+    "slot": "job",
+    "name": "Watching the Earth",
+    "note": "Farmers and firefighters pay for the pictures. Investors like it: 2 points every January.",
+    "tonnes": 6,
+    "priceMillions": 10,
+    "earnsMillions": 1,
+    "nextOneTimes": 0.85,
+    "confidenceEachJanuary": 2,
+    "effects": [],
+    "needs": []
+  },
+  {
+    "id": "bigMirror",
+    "slot": "job",
+    "name": "Telescope",
+    "note": "Earns nothing. Your own scientists use it, so research takes a third less time.",
+    "tonnes": 12,
+    "priceMillions": 24,
+    "effects": [
+      {
+        "change": "settings.research.monthsTimes",
+        "times": 0.67
+      }
+    ],
+    "needs": []
+  },
+  {
+    "id": "marsWeather",
+    "slot": "job",
+    "name": "Mars weather watch",
+    "note": "Earns nothing. Mars sees dust storms coming, so they do much less harm.",
+    "tonnes": 5,
+    "priceMillions": 20,
+    "effects": [],
+    "needs": []
+  },
+  {
+    "id": "smallPanels",
+    "slot": "power",
+    "name": "Small panels",
+    "note": "Enough for a satellite that does not have to earn.",
+    "tonnes": 2,
+    "priceMillions": 3,
+    "earnsTimes": 0.8,
+    "effects": [],
+    "needs": []
+  },
+  {
+    "id": "bigPanels",
+    "slot": "power",
+    "name": "Big panels",
+    "note": "A stronger signal, and better pictures.",
+    "tonnes": 8,
+    "priceMillions": 8,
+    "earnsTimes": 1.25,
+    "effects": [],
+    "needs": []
+  },
+  {
+    "id": "tinyReactor",
+    "slot": "power",
+    "name": "Small reactor",
+    "note": "Shouts louder than all the others. Heavy and dear.",
+    "tonnes": 14,
+    "priceMillions": 24,
+    "earnsTimes": 1.7,
+    "effects": [],
+    "needs": []
+  },
+  {
+    "id": "lowOrbit",
+    "slot": "orbit",
+    "name": "Low",
+    "note": "Close by, so it earns the most. It falls down after 4 years.",
+    "priceMillions": 0,
+    "weightTimes": 1,
+    "earnsTimes": 1.2,
+    "lastMonths": 48,
+    "effects": [],
+    "needs": []
+  },
+  {
+    "id": "middleOrbit",
+    "slot": "orbit",
+    "name": "Middle",
+    "note": "A bit of everything. It lasts 6 and a half years.",
+    "priceMillions": 10,
+    "weightTimes": 1.6,
+    "earnsTimes": 1,
+    "lastMonths": 78,
+    "effects": [],
+    "needs": []
+  },
+  {
+    "id": "highOrbit",
+    "slot": "orbit",
+    "name": "High",
+    "note": "Far away. It takes a strong rocket, and lasts 10 years.",
+    "priceMillions": 28,
+    "weightTimes": 2.4,
+    "earnsTimes": 0.85,
+    "lastMonths": 120,
+    "effects": [],
+    "needs": []
+  }
+]

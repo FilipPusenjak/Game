@@ -1,15 +1,19 @@
 // The only door into the rules. The screens and the bots import from here and nowhere deeper.
 export * from './types';
-export { gameData, worldOf, cargoOf, goodOf, eventOf, midSentence, techOf } from './data';
+export { gameData, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
 export { calmRules, rulesFor, withEffects } from './rules';
 export { met, stillNeeds } from './conditions';
 export { checkData } from './checkData';
 export { copyGame, newGame } from './game';
-export { apply, tryTo, whyNot, breakCost } from './actions';
+export { apply, tryTo, whyNot } from './actions';
 export { advance, finishMonth, mustStop, skip, monthsOfCash } from './month';
 export { fingerprint, fromCode, replay, toCode } from './replay';
 export { needsYou, type Need } from './advice';
-export { offersThisMonth, freePads, padIsBuilt, padsFreeBy, satelliteIncome, companyCost, expectedCash, payPercent, pricesFallFrom, usualMonthlyNet, contractKind, type Offer } from './company';
+export { companyCost, expectedCash, usualMonthlyNet } from './company';
+export { freePads, padIsBuilt, padsFreeBy } from './pads';
+export { bestRocket, checkFit, endsIfSigned, fits, freeForWindow, halves, likelyEachMonth, payPercent } from './missions';
+export { satelliteEarnings, satelliteIncome, satellitePartsFor, satelliteStats, working, type SatelliteStats } from './satellites';
+export { researchMonths } from './research';
 export * from './calendar';
 export { planMonth, percentFromEarth, colonyMoney, type Flow, type Idle, type Plan } from './colony';
 export { bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, nextPossibleLanding, peopleIn, planPrice, whyNotShip } from './flights';

@@ -18,7 +18,7 @@ describe('needs you now', () => {
   test('points out the empty pad at the start, and stops once it is busy', () => {
     const s = newGame(data, 'a');
     expect(ids(s)).toContain('pads');
-    const signed = apply(data, s, { do: 'sign', pad: 2, contract: data.contracts[0].id });
+    const signed = apply(data, s, { do: 'satellite', build: { job: 'phoneDish', power: 'bigPanels', orbit: 'lowOrbit' }, design: 3 });
     expect(ids(signed)).not.toContain('pads');
   });
   test('says when the window is open, and when something runs out before a ship can land', () => {
@@ -31,7 +31,10 @@ describe('needs you now', () => {
     let s = newGame(data, 'a');
     expect(ids(s)).not.toContain('padsBusy');
     s = go(s, 8);
-    for (const pad of [1, 2]) s = apply(data, s, { do: 'sign', pad, contract: 'governmentCargo' });
+    s.offers = ['moonLander', 'moonLander'].map((mission, i) => ({ id: `o${i}`, place: i + 1, mission, pay: 140, until: 99 }));
+    s.month = 3;
+    s.pads = s.pads.map(p => ({ ...p, job: null }));
+    for (const o of s.offers) s = apply(data, s, { do: 'fly', offer: o.id, design: 2 });
     expect(needsYou(data, s).find(n => n.id === 'padsBusy')!.text).toMatch(/Every launch pad will be busy when the Mars window opens in February 2031/);
   });
   test('warns about money before it is gone, and mentions what investors would give', () => {
@@ -40,7 +43,6 @@ describe('needs you now', () => {
   });
   test('expected cash is right when nothing goes wrong', () => {
     const calm = structuredClone(data);
-    for (const c of calm.contracts) c.failPercent = 0;
     const s = newGame(calm, 'a');
     let later = s;
     for (let i = 0; i < 7; i++) later = advance(calm, later);
@@ -81,7 +83,7 @@ describe('game codes and going back', () => {
       s = apply(data, s, action);
       moves.push({ month: s.month, action });
     };
-    act({ do: 'sign', pad: 2, contract: data.contracts[0].id });
+    act({ do: 'satellite', build: { job: 'phoneDish', power: 'bigPanels', orbit: 'lowOrbit' }, design: 3 });
     act({ do: 'askInvestors' });
     while (s.month < until && !s.outcome) {
       if (s.month === 10) act({ do: 'launch', world: 'mars', ships: packSupplies(data, s, worldOf(data, 'mars'), [{ design: 1, load: { settler: 4, habitat: 1, reactor: 1, airMaker: 1 } }]).ships });
@@ -99,8 +101,8 @@ describe('game codes and going back', () => {
     expect(read.moves).toEqual(moves);
   });
   test('decisions made this month and finished games survive the trip too', () => {
-    const { s, moves } = played(10);
-    const signed = { do: 'breakContract', pad: 2 } as const;
+    const { s, moves } = played(5);
+    const signed = { do: 'callOff', pad: 1 } as const;
     const now = { s: apply(data, s, signed), moves: [...moves, { month: s.month, action: signed }] };
     expect(fromCode(data, toCode(data, now.s, now.moves))).toEqual({ game: now.s, moves: now.moves });
     const done = played(200);
@@ -111,7 +113,7 @@ describe('game codes and going back', () => {
     const { s, moves } = played();
     const code = toCode(data, s, moves);
     expect(fromCode(data, 'hello')).toEqual({ problem: 'That is not a game code. A code starts with MW2.' });
-    expect(fromCode(data, code.replace(encodeURIComponent('"sign"'), encodeURIComponent('"sing"')))).toHaveProperty('problem');
+    expect(fromCode(data, code.replace(encodeURIComponent('"satellite"'), encodeURIComponent('"satelite"')))).toHaveProperty('problem');
     const other = structuredClone(data);
     other.settings.start.cashMillions = 1;
     expect(fromCode(other, code)).toHaveProperty('problem');

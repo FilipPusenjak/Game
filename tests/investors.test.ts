@@ -25,7 +25,7 @@ describe('investors', () => {
     expect(s.outcome).toBeNull();
   });
   test('write every January about last year. Pads and satellites are not losses, and their own money is not profit', () => {
-    let s = apply(data, apply(data, { ...newGame(data, 'a'), cash: 1000 }, { do: 'buildPad' }), { do: 'launchSatellites' });
+    let s = apply(data, apply(data, { ...newGame(data, 'a'), cash: 1000 }, { do: 'buildPad' }), { do: 'satellite', build: { job: 'phoneDish', power: 'bigPanels', orbit: 'lowOrbit' }, design: 3 });
     s = apply(data, s, ask);
     s = go(s, 7);
     const spent = s.investors.profit;

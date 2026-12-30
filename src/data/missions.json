@@ -1,0 +1,205 @@
+[
+  {
+    "id": "phoneSatellites",
+    "name": "Phone satellites",
+    "note": "A phone company wants sixteen satellites in one go.",
+    "payMillions": 77,
+    "months": 12,
+    "often": 3,
+    "fit": {
+      "tonnes": 22
+    },
+    "needs": []
+  },
+  {
+    "id": "studentSatellites",
+    "name": "Student satellites",
+    "note": "Forty universities share one small rocket.",
+    "payMillions": 51,
+    "months": 7,
+    "often": 3,
+    "fit": {
+      "tonnes": 6
+    },
+    "needs": []
+  },
+  {
+    "id": "stationSupplies",
+    "name": "Space station supplies",
+    "note": "Food, water and clean socks for the space station.",
+    "payMillions": 74,
+    "months": 10,
+    "often": 3,
+    "fit": {
+      "tonnes": 34
+    },
+    "needs": []
+  },
+  {
+    "id": "stationRoom",
+    "name": "A new room for the space station",
+    "note": "Long, wide and heavy. It has to go up in one piece.",
+    "payMillions": 129,
+    "months": 17,
+    "often": 2,
+    "fit": {
+      "tonnes": 40,
+      "can": [
+        "big"
+      ]
+    },
+    "needs": []
+  },
+  {
+    "id": "moonTourists",
+    "name": "Tourists around the Moon",
+    "note": "Eight rich people and a very good insurance company.",
+    "payMillions": 94,
+    "months": 12,
+    "often": 2,
+    "fit": {
+      "tonnes": 8,
+      "seats": 8,
+      "mostRisk": 3
+    },
+    "needs": []
+  },
+  {
+    "id": "spaceTelescope",
+    "name": "A space telescope",
+    "note": "It took twenty years to build. Nobody wants to hear a bang.",
+    "payMillions": 141,
+    "months": 20,
+    "often": 1,
+    "fit": {
+      "tonnes": 28,
+      "can": [
+        "big"
+      ],
+      "mostRisk": 2
+    },
+    "needs": []
+  },
+  {
+    "id": "moonLander",
+    "name": "A Moon lander",
+    "note": "A robot that digs. It has to touch down softly.",
+    "payMillions": 119,
+    "months": 15,
+    "often": 2,
+    "fit": {
+      "tonnes": 45,
+      "can": [
+        "legs"
+      ]
+    },
+    "needs": []
+  },
+  {
+    "id": "governmentAstronauts",
+    "name": "Government astronauts",
+    "note": "They only fly on a rocket made of parts that are well tried.",
+    "payMillions": 110,
+    "months": 14,
+    "often": 2,
+    "fit": {
+      "tonnes": 10,
+      "seats": 4,
+      "mostRisk": 3,
+      "wellTried": true
+    },
+    "needs": []
+  },
+  {
+    "id": "spaceJunk",
+    "name": "Cleaning up space junk",
+    "note": "It pays little, but the newspapers love it.",
+    "payMillions": 51,
+    "months": 9,
+    "often": 2,
+    "fit": {
+      "tonnes": 15
+    },
+    "done": {
+      "confidence": 4,
+      "words": "The newspapers loved it."
+    },
+    "needs": []
+  },
+  {
+    "id": "secretBox",
+    "name": "A secret box",
+    "note": "Good money, and no questions. The box is ticking.",
+    "payMillions": 78,
+    "months": 9,
+    "often": 1,
+    "fit": {
+      "tonnes": 18
+    },
+    "scandal": {
+      "percent": 30,
+      "confidence": 10,
+      "words": "It was a spy satellite, and now it is in every newspaper."
+    },
+    "needs": []
+  },
+  {
+    "id": "rushJob",
+    "name": "A rush job",
+    "note": "A weather satellite broke. They want a new one now, on a rocket they can trust.",
+    "payMillions": 45,
+    "months": 4,
+    "often": 1,
+    "fit": {
+      "tonnes": 10,
+      "wellTried": true
+    },
+    "openMonths": 1,
+    "needs": []
+  },
+  {
+    "id": "sunProbe",
+    "name": "A probe to the Sun",
+    "note": "It weighs a lot, because most of it is fuel.",
+    "payMillions": 139,
+    "months": 18,
+    "often": 2,
+    "fit": {
+      "tonnes": 62
+    },
+    "needs": []
+  },
+  {
+    "id": "spaceMedicine",
+    "name": "Medicine made in space",
+    "note": "The rocket must come back, with the medicine cold and in one piece.",
+    "payMillions": 83,
+    "months": 11,
+    "often": 2,
+    "fit": {
+      "tonnes": 12,
+      "can": [
+        "heatShield",
+        "legs"
+      ]
+    },
+    "needs": []
+  },
+  {
+    "id": "filmCrew",
+    "name": "A film crew",
+    "note": "They want to shoot a kiss in zero gravity. Free advertising for you.",
+    "payMillions": 76,
+    "months": 10,
+    "often": 1,
+    "fit": {
+      "tonnes": 14,
+      "seats": 6
+    },
+    "done": {
+      "confidence": 3,
+      "words": "The film is a hit, and your name is on the rocket."
+    },
+    "needs": []
+  }
+]

@@ -10,7 +10,8 @@ import { freshDraft, Launch, type Draft } from './panels/Launch';
 import { EarlierWindows, Menu } from './panels/Menu';
 import { Needs } from './panels/Needs';
 import { Research } from './panels/Research';
-import { Rockets } from './panels/Rockets';
+import { Missions } from './panels/Missions';
+import { Workshop, type Tab } from './panels/Workshop';
 import { money, signed } from './parts';
 import { WorldMap } from './scene/WorldMap';
 import { useGame, type Play } from './useGame';
@@ -19,7 +20,7 @@ const data = gameData;
 const HOME = data.worlds[0].id;
 const mistakes = checkData(data);
 
-export type Screen = 'company' | 'rockets' | 'load' | 'research' | 'hold' | 'menu';
+export type Screen = 'missions' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -43,6 +44,7 @@ function Game() {
   const [draft, setDraft] = useState<Draft>(() => freshDraft(0));
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [spot, setSpot] = useState<number | null>(null);
+  const [bench, setBench] = useState<Tab>('rockets');
   const plan = useMemo(() => planMonth(rules, c, s.month), [rules, c, s.month]);
   const idle = useMemo(() => new Map<string, Idle>(plan.idle.map(i => [i.machine.id, i.why])), [plan]);
   const canLoad = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && !s.flights.some(f => f.world === HOME && f.launched === s.month);
@@ -87,7 +89,8 @@ function Game() {
       </aside>
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
       {screen === 'company' && <Company play={play} close={shut} />}
-      {screen === 'rockets' && <Rockets play={play} close={shut} />}
+      {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} />}
+      {screen === 'workshop' && <Workshop play={play} close={shut} tab={bench} setTab={setBench} />}
       {screen === 'research' && <Research play={play} close={shut} />}
       {screen === 'hold' && <HoldPanel play={play} world={world} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
@@ -156,7 +159,8 @@ const ICONS: Record<string, string> = {
   home: 'M3 20a11 11 0 0 1 22 0zM11 20v-6h6v6',
   load: 'M14 2c5 4 6 9 6 14l3 4v5h-6l-3 3 -3 -3H5v-5l3 -4C8 11 9 6 14 2zM14 9a2.5 2.5 0 1 0 .01 0',
   company: 'M4 25V9h9v16M13 25V3h11v22M17 8h3M17 13h3M17 18h3M7 14h3M7 19h3M2 25h24',
-  rockets: 'M17 4l7 7 -4 1 -9 9 -4 1 1 -4 9 -9zM4 24l4 -4M15 9l4 4',
+  missions: 'M14 3v15M9 8l5 -5 5 5M4 25h20M8 25l3 -7h6l3 7',
+  workshop: 'M17 4l7 7 -4 1 -9 9 -4 1 1 -4 9 -9zM4 24l4 -4M15 9l4 4',
   research: 'M10 3h8M12 3v8L5 23a2 2 0 0 0 2 3h14a2 2 0 0 0 2 -3L16 11V3M8 18h12',
   hold: 'M14 3l10 4v7c0 6 -4 10 -10 12C8 24 4 20 4 14V7zM9 14l4 4 7 -8',
   menu: 'M4 7h20M4 14h20M4 21h20',
@@ -174,9 +178,10 @@ function Rail({ screen, open, home, canLoad, free, idleLab }: { screen: Screen |
     <nav className="card rail">
       {item('home', data.worlds[0].name)}
       {item('load', 'Load', canLoad, !canLoad)}
-      {item('rockets', 'Rockets')}
-      {item('company', 'Company', free > 0)}
+      {item('missions', 'Missions', free > 0)}
+      {item('workshop', 'Workshop')}
       {item('research', 'Research', idleLab)}
+      {item('company', 'Company')}
       {item('hold', 'Final test')}
       {item('menu', 'Game')}
     </nav>

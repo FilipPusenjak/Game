@@ -9,7 +9,8 @@ export function checkData(data: GameData): string[] {
     ['goods.json', data.goods],
     ['cargo.json', data.cargo],
     ['technology.json', data.technology],
-    ['contracts.json', data.contracts],
+    ['missions.json', data.missions],
+    ['satelliteParts.json', data.satelliteParts],
     ['events.json', data.events],
     ['terrain.json', data.terrain],
     ['rocketParts.json', data.rocketParts],
@@ -53,9 +54,18 @@ export function checkData(data: GameData): string[] {
     }
   };
 
-  for (const c of data.contracts) {
-    for (const k of ['payMillions', 'months', 'failPercent']) number('contracts.json', c.id, c, k);
-    needs('contracts.json', c.id, c.needs);
+  for (const m of data.missions) {
+    for (const k of ['payMillions', 'often']) number('missions.json', m.id, m, k);
+    number('missions.json', m.id, m, 'months', 1);
+    number('missions.json', m.id, m.fit ?? {}, 'tonnes');
+    for (const x of m.fit?.can ?? []) if (!data.rocketParts.some(p => p.can.includes(x))) say('missions.json', m.id, `no rocket part has "${x}" in its "can" list.`);
+    needs('missions.json', m.id, m.needs);
+  }
+  for (const p of data.satelliteParts) {
+    number('satelliteParts.json', p.id, p, 'priceMillions');
+    needs('satelliteParts.json', p.id, p.needs);
+    effects('satelliteParts.json', p.id, p.effects);
+    if (!data.settings.satellites.slots.includes(p.slot)) say('satelliteParts.json', p.id, `"slot" must be one of ${data.settings.satellites.slots.join(', ')}.`);
   }
   for (const g of data.goods) {
     if (!['peopleDie', 'machinesStop', 'machinesBreak'].includes(g.whenShort?.rule)) say('goods.json', g.id, '"whenShort" needs a "rule" of "peopleDie", "machinesStop" or "machinesBreak".');
@@ -98,6 +108,10 @@ export function checkData(data: GameData): string[] {
     needs('events.json', e.id, e.needs);
     effects('events.json', e.id, e.effects);
     if (e.hits) mustExist('events.json', e.id, e.hits.cargo, data.cargo, 'cargo');
+    if (e.ifWatched) {
+      mustExist('events.json', e.id, e.ifWatched.by, data.satelliteParts, 'satellite part');
+      effects('events.json', e.id, e.ifWatched.effects);
+    }
   }
   const { slots, firstDesigns } = data.settings.rocket;
   for (const p of data.rocketParts) {
@@ -113,7 +127,7 @@ export function checkData(data: GameData): string[] {
     needs('investors.json', m.id, m.needs);
     if (m.world !== undefined) mustExist('investors.json', m.id, m.world, data.worlds, 'world');
   }
-  if (!ids(data.contracts).includes(data.settings.start.firstContract.contract)) say('settings.json', 'start', `there is no contract called "${data.settings.start.firstContract.contract}".`);
+  mustExist('settings.json', 'start', data.settings.start.firstMission.mission, data.missions, 'job');
   return problems;
 }
 
@@ -124,7 +138,7 @@ function allPlaces(data: GameData): string[] {
     if (typeof x === 'number') out.push(path);
     else if (x && typeof x === 'object' && !Array.isArray(x)) for (const [k, v] of Object.entries(x)) walk(v, `${path}.${k}`);
   };
-  for (const list of [data.cargo, data.goods, data.worlds, data.contracts, data.rocketParts] as { id: string }[][]) for (const x of list) walk(x, x.id);
+  for (const list of [data.cargo, data.goods, data.worlds, data.missions, data.rocketParts, data.satelliteParts] as { id: string }[][]) for (const x of list) walk(x, x.id);
   walk(data.settings, 'settings');
   return out;
 }

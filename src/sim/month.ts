@@ -1,6 +1,6 @@
 // Moves the whole game forward by one month.
 import { monthName, nextWindow, windowOpen } from './calendar';
-import { runCompany, startOfMonth, usualMonthlyNet, watchPrices } from './company';
+import { runCompany, startOfMonth, usualMonthlyNet } from './company';
 import { payForColony, runColony } from './colony';
 import { worldOf } from './data';
 import { landFlights } from './flights';
@@ -9,6 +9,7 @@ import { copyGame } from './game';
 import { whyBankrupt } from './explain';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
+import { watchPrices } from './missions';
 import { finishResearch } from './research';
 import { rulesFor } from './rules';
 import { cents } from './money';

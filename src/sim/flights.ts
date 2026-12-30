@@ -1,7 +1,6 @@
 // Loading, launching and landing ships. Every ship is a rocket the player designed, with its own load.
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { addToStore } from './colony';
-import { freePads } from './company';
 import { met, stillNeeds } from './conditions';
 import { changeConfidence } from './investors';
 import { rulesFor } from './rules';
@@ -10,6 +9,7 @@ import { crates, bedsIn } from './map';
 import { countFlight, designOf, rocketStats } from './rockets';
 import { cargoOf, goodOf, midSentence, worldOf } from './data';
 import { cents, spend } from './money';
+import { freePads } from './pads';
 import { tell } from './news';
 import type { Cargo, Colony, Flight, GameData, GameState, Load, ShipPlan, World } from './types';
 
@@ -98,7 +98,7 @@ export function launch(files: GameData, s: GameState, worldId: string, ships: Sh
   c.flightsSent += 1;
   const leaving = ships.map(({ design, load }, i) => {
     const { name, paint, build } = designOf(s, design)!;
-    pads[i].job = { kind: 'launch', what: `${name} to ${world.name}`, endsMonth: s.month + 1 };
+    pads[i].job = { kind: 'launch', what: `${name} to ${world.name}`, rocket: { name, paint, build }, signed: s.month, endsMonth: s.month + 1 };
     return { name, paint, build, load: { ...load }, risk: rocketStats(data, s, build).landRisk };
   });
   for (const ship of leaving) countFlight(s, ship.build);

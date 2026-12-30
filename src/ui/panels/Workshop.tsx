@@ -4,13 +4,33 @@ import { gameData as data, partsFor, rocketStats, whyNot, type Design, type Game
 import { PAINTS, RocketPicture } from '../scene/Rocket';
 import { money, Panel, signed } from '../parts';
 import type { Play } from '../useGame';
+import { Satellites } from './Satellites';
 
 const { slots, mostDesigns } = data.settings.rocket;
 const SLOT_NAMES: Record<string, string> = { nose: 'Nose', tank: 'Tank', engines: 'Engines', shield: 'Heat shield', legs: 'Legs' };
 const NAMES = ['Stork', 'Falcon', 'Albatross', 'Swift', 'Raven', 'Condor', 'Puffin', 'Ibis'];
 const same = (a: Design, b: Design) => a.name === b.name && a.paint === b.paint && slots.every(x => a.build[x] === b.build[x]);
 
-export function Rockets({ play, close }: { play: Play; close: () => void }) {
+export type Tab = 'rockets' | 'satellites';
+
+/** The workshop has two benches. */
+export function Workshop({ play, close, tab, setTab }: { play: Play; close: () => void; tab: Tab; setTab: (t: Tab) => void }) {
+  return (
+    <Panel
+      wide
+      title="Workshop"
+      note={tab === 'rockets' ? 'Rockets are drawn once and built for every flight. A part that has never flown is riskier, and gets safer each time.' : 'Draw a satellite of your own, choose a rocket that can lift it, and send it up.'}
+      onClose={close}
+    >
+      <div className="tabs" role="tablist">
+        {(['rockets', 'satellites'] as const).map(t => <button key={t} type="button" role="tab" aria-selected={t === tab} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t === 'rockets' ? 'Rockets' : 'Satellites'}</button>)}
+      </div>
+      {tab === 'rockets' ? <Rockets play={play} /> : <Satellites play={play} />}
+    </Panel>
+  );
+}
+
+function Rockets({ play }: { play: Play }) {
   const s = play.game;
   const [draft, setDraft] = useState<Design>(s.designs[0]);
   const saved = s.designs.find(d => d.id === draft.id);
@@ -25,7 +45,7 @@ export function Rockets({ play, close }: { play: Play; close: () => void }) {
     setDraft({ ...draft, id, name: NAMES.find(n => !used.includes(n)) ?? `Rocket ${id}`, paint: id % PAINTS.length });
   };
   return (
-    <Panel wide title="Rocket workshop" note="Rockets are drawn once and built for every flight. A part that has never flown is riskier, and gets safer each time." onClose={close}>
+    <>
       <div className="fleet">
         {s.designs.map(d => (
           <button key={d.id} type="button" className={d.id === draft.id ? 'kind on' : 'kind'} aria-pressed={d.id === draft.id} onClick={() => setDraft(d)}>
@@ -70,7 +90,7 @@ export function Rockets({ play, close }: { play: Play; close: () => void }) {
           {problem ? <p className="problem">{problem}</p> : !changed ? <p className="note">Saved. Change a part, the name or the colour.</p> : saved && <button type="button" className="link" onClick={() => setDraft(saved)}>Undo changes</button>}
         </div>
       </div>
-    </Panel>
+    </>
   );
 }
 

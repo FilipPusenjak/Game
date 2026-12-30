@@ -2,6 +2,7 @@
 // technology, storms and places have on them. Effects are written in the data as
 // { "change": "greenhouse.makes.food", "to": 15 }, with "to", "times" or "plus".
 import { eventOf, techOf } from './data';
+import { satellitePart, watchedBy, working } from './satellites';
 import type { Effect, GameData, GameState } from './types';
 
 const original = new WeakMap<GameData, GameData>();
@@ -10,14 +11,20 @@ const known = new WeakMap<GameData, Map<string, GameData>>();
 /** The data files as they apply in this game now. Give a world to include what is special about it. */
 export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
   const base = original.get(data) ?? data;
-  const key = [worldId, s.tech.done.join(), s.events.map(e => e.id).join()].join('|');
+  const parts = [...new Set(working(s).flatMap(b => Object.values(b.build)))].filter(id => satellitePart(base, id).effects.length > 0).sort();
+  const now = s.events.map(e => {
+    const kind = eventOf(base, e.id);
+    return { kind, seen: !!kind.ifWatched && watchedBy(base, s, kind.ifWatched.by) };
+  });
+  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join()].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
   if (!rules) {
     const effects = s.tech.done.flatMap(id => techOf(base, id).effects);
+    for (const id of parts) effects.push(...satellitePart(base, id).effects);
     for (const w of base.worlds) if (w.id === worldId) effects.push(...w.localEffects);
-    for (const e of s.events) if (eventOf(base, e.id).world === worldId) effects.push(...eventOf(base, e.id).effects);
+    for (const { kind, seen } of now) if (kind.world === worldId) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));
     rules = effects.length === 0 ? base : withEffects(base, effects, worldId);
     if (rules !== base) original.set(rules, base);
     sets.set(key, rules);
@@ -51,7 +58,7 @@ export function findPlace(data: GameData, path: string, worldId = ''): { holder:
   if (rest.length === 0) return null;
   const id = first === 'world' ? worldId : first;
   let holder: unknown = first === 'settings' ? data.settings : undefined;
-  for (const list of [data.cargo, data.goods, data.worlds, data.contracts, data.rocketParts]) {
+  for (const list of [data.cargo, data.goods, data.worlds, data.missions, data.rocketParts, data.satelliteParts]) {
     for (const item of list as { id: string }[]) if (holder === undefined && item.id === id) holder = item;
   }
   const key = rest[rest.length - 1];

@@ -1,7 +1,8 @@
 // The final test: holding every ship back for one whole gap between windows.
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { tryTo } from './actions';
-import { offersThisMonth, freePads } from './company';
+import { bestRocket } from './missions';
+import { freePads } from './pads';
 import { goodOf, worldOf } from './data';
 import { copyGame } from './game';
 import { finishMonth } from './month';
@@ -97,11 +98,9 @@ function causeOfTrouble(data: GameData, t: GameState, worldId: string, recent: R
   return (earlier ?? hit).id;
 }
 
-/** Keeps the company ticking over in trial runs: every free pad takes the best offer. */
+/** Keeps the company ticking over in trial runs: every free pad takes the best job there is. */
 function signBestOffers(data: GameData, s: GameState): void {
-  const free = freePads(s);
-  if (free.length === 0) return;
-  const best = offersThisMonth(data, s).reduce((a, b) => (b.likelyPay > a.likelyPay ? b : a));
-  if (best.likelyPay <= 0) return;
-  for (const pad of free) tryTo(data, s, { do: 'sign', pad: pad.id, contract: best.kind.id });
+  if (freePads(s).length === 0) return;
+  const list = s.offers.map(offer => ({ offer, best: bestRocket(data, s, offer) })).filter(x => x.best && x.best.each > data.settings.pads.smallJobsMillions).sort((a, b) => b.best!.each - a.best!.each);
+  for (const { offer, best } of list) tryTo(data, s, { do: 'fly', offer: offer.id, design: best!.design.id });
 }

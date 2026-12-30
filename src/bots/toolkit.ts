@@ -1,12 +1,14 @@
-// Running the company: pads, contracts, satellites and research.
-import { freePads, nextWindow, offersThisMonth, rulesFor, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState } from '../sim';
+// Running the company: pads, customers, satellites and research.
+import { bestRocket, freeForWindow, freePads, nextWindow, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState } from '../sim';
 import { MARS } from './fleet';
 
 export interface CompanyPlan {
   /** pads to work towards */
   pads: number;
-  /** satellite batches to keep in the sky */
-  satellites: number;
+  /** satellites to keep in the sky, in the order it wants them */
+  satellites: Record<string, string>[];
+  /** true to draw cheap rockets for customers in the first month */
+  drawsRockets: boolean;
   /** cash never to dip below when buying things */
   cushion: number;
   research: string[];
@@ -15,6 +17,12 @@ export interface CompanyPlan {
   /** true to pick offers at random instead of comparing them */
   careless?: boolean;
 }
+
+const CHEAP = [
+  { name: 'Light', build: { nose: 'slimNose', tank: 'shortTank', engines: 'kerosene', shield: 'noShield', legs: 'noLegs' } },
+  { name: 'Cabin', build: { nose: 'crewCabin', tank: 'shortTank', engines: 'kerosene', shield: 'noShield', legs: 'noLegs' } },
+  { name: 'Wide', build: { nose: 'wideNose', tank: 'mediumTank', engines: 'kerosene', shield: 'noShield', legs: 'noLegs' } },
+];
 
 /** What the next flight is likely to cost, for saving up. */
 export function nextFlightCost(rules: GameData, s: GameState, ships: number): number {
@@ -25,10 +33,11 @@ export function nextFlightCost(rules: GameData, s: GameState, ships: number): nu
 export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, ships: number, pick: (n: number) => number): void {
   const world = worldOf(data, MARS);
   const toWindow = nextWindow(world, s.month + 1) - s.month;
-  const coming = Math.max(0, usualMonthlyNet(rulesFor(data, s, MARS), s)) * toWindow;
-  const saving = Math.max(0, nextFlightCost(data, s, ships) - coming);
+  const income = Math.max(0, usualMonthlyNet(rulesFor(data, s, MARS), s)) * toWindow;
+  const saving = Math.max(0, nextFlightCost(data, s, ships) - income);
   const canSpend = (price: number) => s.cash - price >= plan.cushion + saving;
 
+  if (plan.drawsRockets && s.month === 1) CHEAP.forEach((d, i) => tryTo(data, s, { do: 'design', id: s.designs.length + 1, paint: 3 + i, ...d }));
   if (s.cash < plan.askBelow) tryTo(data, s, { do: 'askInvestors' });
 
   // Pads pay for themselves in about a year, so they come first.
@@ -39,21 +48,34 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
       if (tech && !s.tech.done.includes(id) && canSpend(tech.priceMillions) && tryTo(data, s, { do: 'research', tech: id })) break;
     }
   }
-  if (s.satellites.length < plan.satellites && freePads(s).length > 0 && canSpend(data.settings.satellites.priceMillions)) tryTo(data, s, { do: 'launchSatellites' });
+  const coming = s.pads.flatMap(p => (p.job?.kind === 'satellite' ? [p.job.satellite] : []));
+  const up = [...s.satellites.map(b => b.build), ...coming].map(b => JSON.stringify(b));
+  const lacking = plan.satellites.find(b => {
+    const at = up.indexOf(JSON.stringify(b));
+    if (at >= 0) up.splice(at, 1);
+    return at < 0;
+  });
+  if (lacking && freePads(s).length > 0 && toWindow > data.settings.satellites.buildMonths) {
+    const { tonnes, price } = satelliteStats(data, lacking);
+    const able = s.designs.map(d => ({ d, stats: rocketStats(data, s, d.build) })).filter(x => x.stats.carries >= tonnes).sort((a, b) => a.stats.price - b.stats.price)[0];
+    if (able && canSpend(price + able.stats.price)) tryTo(data, s, { do: 'satellite', build: lacking, design: able.d.id });
+  }
 
   // Fill empty pads, but keep enough free for the ships at the next window.
-  const offers = offersThisMonth(data, s);
-  for (const pad of freePads(s)) {
+  for (let i = freePads(s).length; i > 0; i--) {
     const tiedUp = s.pads.filter(p => p.job && p.job.endsMonth > s.month + toWindow).length;
     const mayBlock = s.pads.length - tiedUp > ships;
-    let choices = offers.filter(o => (mayBlock || o.freeForWindow) && o.likelyPay > 0);
-    if (choices.length === 0) continue;
+    const open = s.offers.filter(o => mayBlock || freeForWindow(data, s, o));
+    let choices = open.flatMap(offer => {
+      const best = bestRocket(data, s, offer);
+      return best && best.each > data.settings.pads.smallJobsMillions ? [{ offer, ...best }] : [];
+    });
+    if (choices.length === 0) break;
     if (plan.careless) choices = [choices[pick(choices.length)]];
-    const best = choices.reduce((a, b) => (b.likelyPay > a.likelyPay ? b : a));
-    tryTo(data, s, { do: 'sign', pad: pad.id, contract: best.kind.id });
+    const best = choices.reduce((a, b) => (b.each > a.each ? b : a));
+    if (!tryTo(data, s, { do: 'fly', offer: best.offer.id, design: best.design.id })) break;
   }
 }
-
 
 export const windowIsOpen = (data: GameData, s: GameState) => windowOpen(worldOf(data, MARS), s.month);
 

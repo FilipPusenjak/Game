@@ -15,22 +15,26 @@ export interface Settings {
     year: number;
     calendarMonth: number;
     cashMillions: number;
-    firstContract: { contract: string; payMillions: number; monthsLeft: number };
+    /** the job already on the first pad. "design" is the number of the first rocket that flies it */
+    firstMission: { mission: string; payMillions: number; monthsLeft: number; design: number };
   };
-  pads: { atStart: number; most: number; priceMillions: number; buildMonths: number };
+  pads: { atStart: number; most: number; priceMillions: number; buildMonths: number; smallJobsMillions: number };
   company: { costMillions: number; riseEachJanuaryMillions: number; bankruptAfterMonthsBelowZero: number };
-  contracts: {
+  missions: {
+    /** how many offers are open at a time, and for how long */
+    open: number;
+    openMonthsLow: number;
+    openMonthsHigh: number;
+    paidWhenSignedPercent: number;
     luckLow: number;
     luckHigh: number;
     /** prices hold for this many years, then fall each January by a percent of the first year's price */
     fullPayYears: number;
     payFallsEachJanuaryPercent: number;
     lowestPayPercent: number;
-    failureCostMillions: number;
-    safeMonthsAtStart: number;
-    breakCostMonthsOfPay: number;
   };
-  satellites: { priceMillions: number; lastMonths: number; earnMillions: number[] };
+  satellites: { slots: string[]; buildMonths: number; most: number };
+  research: { monthsTimes: number };
   breakdowns: {
     percentEachMonth: number;
     small: { sharePercent: number; tonnes: number; monthsOutLow: number; monthsOutHigh: number };
@@ -101,13 +105,44 @@ export interface SpotRule {
   words: string;
 }
 
-export interface ContractKind {
+/** A kind of job that customers offer. */
+export interface Mission {
   id: string;
   name: string;
   note: string;
   payMillions: number;
   months: number;
-  failPercent: number;
+  /** how likely it is to turn up, compared with the others */
+  often: number;
+  /** months it stays open, if not the usual number */
+  openMonths?: number;
+  /** what it asks of the rocket */
+  fit: { tonnes: number; seats?: number; can?: string[]; mostRisk?: number; wellTried?: boolean };
+  /** what else happens when it goes well */
+  done?: { confidence: number; words: string };
+  /** a chance that something about it comes out */
+  scandal?: { percent: number; confidence: number; words: string };
+  needs: Condition[];
+}
+
+/** A part of one of the company's own satellites. */
+export interface SatellitePart {
+  id: string;
+  slot: string;
+  name: string;
+  note: string;
+  priceMillions: number;
+  tonnes?: number;
+  /** a far orbit takes a stronger rocket, as if the satellite weighed more */
+  weightTimes?: number;
+  earnsMillions?: number;
+  earnsTimes?: number;
+  /** each further satellite with this job earns this much of the one before */
+  nextOneTimes?: number;
+  lastMonths?: number;
+  confidenceEachJanuary?: number;
+  /** changes to the rules while it works. A second one adds nothing */
+  effects: Effect[];
   needs: Condition[];
 }
 
@@ -219,6 +254,8 @@ export interface Trouble {
   effects: Effect[];
   /** it stops one building of this kind, and each month may jump to others beside it */
   hits?: { cargo: string; spreadPercent: number };
+  /** while a satellite with this job works, these effects and words replace the usual ones */
+  ifWatched?: { by: string; note: string; effects: Effect[] };
 }
 
 export interface Milestone {
@@ -240,13 +277,14 @@ export interface InvestorRules {
   /** every January they take this share of any cash above the limit */
   payout: { cashAboveMillions: number; sharePercent: number };
   yearlyLetter: { millionsForEachPoint: number; mostUp: number; mostDown: number };
-  bad: { shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; emptyWindow: number; brokenContract: number };
+  bad: { shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; launchFailureWithPeople: number; emptyWindow: number; brokenMission: number };
   milestones: Milestone[];
 }
 
 export interface GameData {
   settings: Settings;
-  contracts: ContractKind[];
+  missions: Mission[];
+  satelliteParts: SatellitePart[];
   worlds: World[];
   goods: Good[];
   cargo: Cargo[];
@@ -260,8 +298,27 @@ export interface GameData {
 // ---------- the state of one game ----------
 
 export type PadJob =
-  | { kind: 'contract'; contract: string; pay: number; signed: number; endsMonth: number }
-  | { kind: 'launch'; what: string; endsMonth: number };
+  | { kind: 'mission'; mission: string; rocket: Painted; risk: number; paid: number; toCome: number; cost: number; signed: number; endsMonth: number }
+  | { kind: 'satellite'; satellite: Record<string, string>; rocket: Painted; risk: number; signed: number; endsMonth: number }
+  | { kind: 'launch'; what: string; rocket: Painted; signed: number; endsMonth: number };
+
+/** A rocket as it was when it was built. Changing the design later does not change it. */
+export interface Painted {
+  name: string;
+  paint: number;
+  build: Record<string, string>;
+}
+
+/** A job that a customer offers now. */
+export interface Offer {
+  id: string;
+  /** offers fill a fixed number of places, so that taking one never changes the others */
+  place: number;
+  mission: string;
+  pay: number;
+  /** the last month it can be signed */
+  until: number;
+}
 
 export interface Pad {
   id: number;
@@ -271,6 +328,8 @@ export interface Pad {
 
 export interface Satellite {
   id: number;
+  /** one part for each slot */
+  build: Record<string, string>;
   worksFrom: number;
   endsMonth: number;
 }
@@ -390,6 +449,7 @@ export interface GameState {
   cash: number;
   monthsBelowZero: number;
   pads: Pad[];
+  offers: Offer[];
   satellites: Satellite[];
   satellitesEver: number;
   flights: Flight[];
@@ -428,10 +488,10 @@ export interface GameState {
 // ---------- everything a player can decide ----------
 
 export type Action =
-  | { do: 'sign'; pad: number; contract: string }
-  | { do: 'breakContract'; pad: number }
+  | { do: 'fly'; offer: string; design: number }
+  | { do: 'callOff'; pad: number }
   | { do: 'buildPad' }
-  | { do: 'launchSatellites' }
+  | { do: 'satellite'; build: Record<string, string>; design: number }
   | { do: 'launch'; world: string; ships: ShipPlan[] }
   | { do: 'place'; world: string; machine: string; spot: number }
   | { do: 'pack'; world: string; machine: string }

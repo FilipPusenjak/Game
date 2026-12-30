@@ -6,7 +6,7 @@ explain every decision in plain English, in chat and in commit messages.
 ## The brief
 - The player runs a private space company making humanity multiplanetary. The full game
   spans the solar system and ends when it survives without Earth. **This prototype is Moon and Mars only.**
-- Each turn is one month. Money comes from launch contracts and satellites. Mars windows open every 26 months.
+- Each turn is one month. Money comes from flying things for customers and from satellites. Mars windows open every 26 months.
 - The player chooses cargo within a mass limit: people, food, reactors, spare parts, factories, life support.
 - Investors want profit; colonies lose money for years.
 - **Key screen:** every vital good, and the % still coming from Earth.
@@ -25,6 +25,9 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **The player designs four things:** the Mars base, rockets, satellites and missions, and the crew. A game still takes about an hour.
 - **Mars base.** Every building is placed on a map of squares. Ice, metal ground, high ground and neighbours change how well it works. Every luck number draws a different map. Only squares that share a side are neighbours.
 - **Rockets** are made of a nose, a tank, engines, a heat shield and legs, with a name and a colour. Parts that have never flown are riskier. People need seats, and big buildings need a wide nose.
+- **Missions.** Three customers are always waiting. Each job asks for something: tonnes, seats, a wide nose, legs, a heat shield, low risk or well-tried parts. The player picks the job and the rocket. Half is paid at once and half when it flies. A lost rocket loses the second half, and 15 points of confidence if people were on board. A cheap rocket that just fits leaves the most money, so drawing rockets pays.
+- **Empty pads** earn $1M a month from small jobs.
+- **Own satellites** are drawn from a job, a power source and an orbit. Phones earn most but each extra one earns less. Earth pictures please investors. A telescope speeds up research. A Mars weather watch softens dust storms.
 - **Food and spare parts pack themselves.** The player chooses people and buildings, and whether to pack enough to outlast a lost ship.
 - **People need beds.** Whoever has no bed cannot work.
 - **Crop disease** starts in one greenhouse and spreads only to greenhouses beside it.
@@ -33,7 +36,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - The Moon is missing between steps 1 and 6.
 
 ## Agreed rules
-- **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad on a contract cannot launch for Mars, so every offer shows whether it ends before the next window.
+- **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
 - **"% from Earth"** is the share of this month's full need that was met by something only a ship can replace: packed supplies, reactors with sealed fuel, and life support units that wear out. What Mars made earlier and stored is shown separately. Always rounded up, never averaged across goods. Each row also shows how long it lasts with no more ships.
 - **Workers and power go where they are needed.** First nobody goes short this month, then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
@@ -53,7 +56,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Worlds, ground, cargo and buildings, rocket parts, technology, goods, contracts, events and settings, as plain JSON files |
+| `src/data` | Worlds, ground, cargo and buildings, rocket parts, satellite parts, missions, technology, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |
@@ -71,7 +74,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - Build in small playable steps, with one commit per step.
 
 ## Balance targets
-Careful player 75 to 90% wins. Beginner 40 to 60%. A company that ignores Mars until late: under 30%. Stockpiling without factories, or never holding: about 0%. Contract pay 10% lower should not cost the beginner more than about 20 points. Every game must end.
+Careful player 75 to 90% wins. Beginner 40 to 60%. A company that ignores Mars until late: under 30%. Stockpiling without factories, or never holding: about 0%. Customers paying 10% less should not cost the beginner more than about 20 points. Every game must end.
 
 ## Build steps
 1. The company. 2. First Mars ship and the key screen. 3. Things go wrong. 4. Made on Mars. 5. Hold the ships, and the bot script.

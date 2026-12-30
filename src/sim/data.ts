@@ -1,17 +1,18 @@
 // Gathers the data files into one object that the rules can read.
 import cargo from '../data/cargo.json';
-import contracts from '../data/contracts.json';
 import events from '../data/events.json';
 import goods from '../data/goods.json';
+import missions from '../data/missions.json';
 import rocketParts from '../data/rocketParts.json';
+import satelliteParts from '../data/satelliteParts.json';
 import terrain from '../data/terrain.json';
 import investors from '../data/investors.json';
 import settings from '../data/settings.json';
 import technology from '../data/technology.json';
 import worlds from '../data/worlds.json';
-import type { Cargo, GameData, Good, Tech, Trouble, World } from './types';
+import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './types';
 
-export const gameData = { settings, contracts, worlds, goods, cargo, technology, investors, events, terrain, rocketParts } as unknown as GameData;
+export const gameData = { settings, missions, satelliteParts, worlds, goods, cargo, technology, investors, events, terrain, rocketParts } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 
@@ -29,6 +30,7 @@ export const worldOf = (data: GameData, id: string): World => find(data.worlds, 
 export const cargoOf = (data: GameData, id: string): Cargo => find(data.cargo, id, 'cargo');
 export const goodOf = (data: GameData, id: string): Good => find(data.goods, id, 'good');
 export const techOf = (data: GameData, id: string): Tech => find(data.technology, id, 'technology');
+export const missionOf = (data: GameData, id: string): Mission => find(data.missions, id, 'job');
 export const eventOf = (data: GameData, id: string): Trouble => find(data.events, id, 'event');
 
 /** A name for the middle of a sentence: "Reactor" becomes "reactor", but "Moon base" keeps its capital. */

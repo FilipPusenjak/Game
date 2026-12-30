@@ -1,13 +1,14 @@
 // "Needs you now": facts that a player might miss. It says what is happening,
 // and never what to buy.
 import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
-import { freePads, padsFreeBy, usualMonthlyNet } from './company';
+import { usualMonthlyNet } from './company';
 import { eventOf, goodOf } from './data';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
 import { investorOffer, payoutOn, whyNotAsk } from './investors';
 import { monthsOfCash } from './month';
 import { forecast } from './outlook';
+import { freePads, padsFreeBy } from './pads';
 import type { GameData, GameState } from './types';
 
 export interface Need {
@@ -15,7 +16,7 @@ export interface Need {
   urgent: boolean;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'world' | 'load' | 'research';
+  where: 'company' | 'missions' | 'world' | 'load' | 'research';
 }
 
 export function needsYou(data: GameData, s: GameState): Need[] {
@@ -34,7 +35,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
 
     if (open && !holding && !flying.some(f => f.launched === s.month)) {
       const canHold = whyNotHold(data, s, world.id) === null;
-      add('window', true, free > 0 ? 'load' : 'company', `The ${world.name} window is open this month only. ${free === 0 ? 'Every launch pad is busy.' : `You have ${free} free ${free === 1 ? 'pad' : 'pads'}.`}${canHold ? ' You could also hold every ship back.' : ''}`);
+      add('window', true, free > 0 ? 'load' : 'missions', `The ${world.name} window is open this month only. ${free === 0 ? 'Every launch pad is busy.' : `You have ${free} free ${free === 1 ? 'pad' : 'pads'}.`}${canHold ? ' You could also hold every ship back.' : ''}`);
     }
     if (c.people > 0) {
       const { runsOut } = forecast(data, s, world, { flights: flying });
@@ -49,7 +50,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
         add('short', true, open && !holding && free > 0 ? 'load' : 'world', `${when} The next ship you could send lands in ${monthName(data, help)}.${more}`);
       }
     }
-    if (!open && !holding && padsFreeBy(s, next) === 0) add('padsBusy', next - s.month <= 6, 'company', `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
+    if (!open && !holding && padsFreeBy(s, next) === 0) add('padsBusy', next - s.month <= 6, 'missions', `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
     for (const e of s.events) if (eventOf(data, e.id).world === world.id && c.people > 0) add(e.id, false, 'world', `${eventOf(data, e.id).name} on ${world.name} until ${monthName(data, e.ends)}.`);
   }
 
@@ -64,7 +65,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   if (payout >= 1 && calendarMonth(data, s.month) >= 10) add('payout', false, 'company', `In January investors take a share of unused cash. With what you have now, that is $${Math.round(payout)}M.`);
 
   const free = freePads(s);
-  if (free.length > 0) add('pads', false, 'company', `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty and earning nothing.`);
+  if (free.length > 0) add('pads', false, 'missions', `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty. Small jobs earn very little.`);
   if (!s.tech.current && data.technology.some(t => !s.tech.done.includes(t.id) && t.priceMillions <= s.cash)) add('research', false, 'research', 'Your researchers have nothing to do.');
   return list;
 }

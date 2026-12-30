@@ -23,7 +23,21 @@
         "change": "settings.breakdowns.percentEachMonth",
         "times": 2
       }
-    ]
+    ],
+    "ifWatched": {
+      "by": "marsWeather",
+      "note": "Your weather satellite saw it coming. Solar fields in the open still make half of their power, and only a few more buildings break.",
+      "effects": [
+        {
+          "change": "solarField.exposedTimes",
+          "to": 0.5
+        },
+        {
+          "change": "settings.breakdowns.percentEachMonth",
+          "times": 1.2
+        }
+      ]
+    }
   },
   {
     "id": "cropDisease",

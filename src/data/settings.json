@@ -4,17 +4,20 @@
     "year": 2030,
     "calendarMonth": 5,
     "cashMillions": 250,
-    "firstContract": {
-      "contract": "companySatellites",
-      "payMillions": 5,
-      "monthsLeft": 8
+    "firstMission": {
+      "mission": "phoneSatellites",
+      "payMillions": 80,
+      "monthsLeft": 8,
+      "design": 3
     }
   },
   "pads": {
+    "note": "A pad with nothing to do earns a little from small jobs.",
     "atStart": 2,
     "most": 6,
     "priceMillions": 60,
-    "buildMonths": 1
+    "buildMonths": 1,
+    "smallJobsMillions": 1
   },
   "company": {
     "note": "Offices, engineers and insurance. The bill goes up every January.",
@@ -22,28 +25,31 @@
     "riseEachJanuaryMillions": 0.4,
     "bankruptAfterMonthsBelowZero": 3
   },
-  "contracts": {
-    "note": "Each month's offers are the base pay times a number between luckLow and luckHigh. Prices hold for fullPayYears. After that customers pay a little less every January, because rockets get cheaper.",
-    "luckLow": 0.85,
-    "luckHigh": 1.15,
+  "missions": {
+    "note": "Customers pay half when they sign and half when the rocket has flown. Each offer is the base pay times a number between luckLow and luckHigh. Prices hold for fullPayYears, then fall every January.",
+    "open": 3,
+    "openMonthsLow": 3,
+    "openMonthsHigh": 6,
+    "luckLow": 0.9,
+    "luckHigh": 1.12,
+    "paidWhenSignedPercent": 50,
     "fullPayYears": 10,
-    "payFallsEachJanuaryPercent": 10,
-    "lowestPayPercent": 20,
-    "failureCostMillions": 15,
-    "safeMonthsAtStart": 6,
-    "breakCostMonthsOfPay": 6
+    "payFallsEachJanuaryPercent": 9,
+    "lowestPayPercent": 40
   },
   "satellites": {
-    "note": "Each batch earns less than the one before, because the market fills up.",
-    "priceMillions": 50,
-    "lastMonths": 60,
-    "earnMillions": [
-      2,
-      1.5,
-      1.1,
-      0.8,
-      0.6
-    ]
+    "note": "Your own satellites, drawn from the parts in satelliteParts.json.",
+    "slots": [
+      "job",
+      "power",
+      "orbit"
+    ],
+    "buildMonths": 3,
+    "most": 8
+  },
+  "research": {
+    "note": "Research takes its usual time, times this number.",
+    "monthsTimes": 1
   },
   "packing": {
     "note": "Food and spare parts pack themselves. They last until the next ship could land, plus these months.",
@@ -79,7 +85,7 @@
       1.5,
       0.5
     ],
-    "mostDesigns": 5,
+    "mostDesigns": 6,
     "words": {
       "heatShield": "a heat shield",
       "legs": "landing legs",
@@ -106,6 +112,17 @@
           "engines": "methane",
           "shield": "thickShield",
           "legs": "simpleLegs"
+        }
+      },
+      {
+        "name": "Sparrow",
+        "paint": 2,
+        "build": {
+          "nose": "slimNose",
+          "tank": "mediumTank",
+          "engines": "kerosene",
+          "shield": "noShield",
+          "legs": "noLegs"
         }
       }
     ],

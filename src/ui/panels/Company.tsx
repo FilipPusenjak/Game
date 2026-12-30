@@ -1,48 +1,32 @@
-// The Earth side: launch pads, customers, satellites and investors.
-import { contractKind, freePads, gameData as data, investorOffer, monthName, offersThisMonth, padIsBuilt, satelliteIncome, shortMonth } from '../../sim';
+// The money: investors, and what came in and went out last month.
+import { expectedCash, gameData as data, investorOffer, monthName, nextWindow, payoutOn } from '../../sim';
 import { Do, money, Panel, signed } from '../parts';
 import type { Play } from '../useGame';
 
 export function Company({ play, close }: { play: Play; close: () => void }) {
   const s = play.game;
-  const free = freePads(s);
-  const offers = offersThisMonth(data, s);
+  const { confidence, log } = s.investors;
+  const { giveMoneyAt, payout } = data.investors;
+  const window = nextWindow(data.worlds[0], s.month + 1);
+  const taken = payoutOn(data, s.cash);
+  const [good, bad] = [s.lastMoney.filter(l => l.amount > 0), s.lastMoney.filter(l => l.amount < 0)];
+  const most = Math.max(1, ...s.lastMoney.map(l => Math.abs(l.amount)));
   return (
-    <Panel wide title="Company" note="Rockets for customers pay for everything on Mars." onClose={close}>
-      <h3>Launch pads</h3>
-      <ul className="pads">
-        {s.pads.map(p => (
-          <li key={p.id} className={p.job ? 'busy' : ''}>
-            <b>Pad {p.id}</b>
-            <span>{!padIsBuilt(s, p) ? `Ready in ${shortMonth(data, p.readyMonth)}` : p.job?.kind === 'contract' ? `${contractKind(data, p.job.contract).name}, ${money(p.job.pay)} a month until ${shortMonth(data, p.job.endsMonth)}` : p.job ? p.job.what : 'Free'}</span>
-          </li>
-        ))}
-      </ul>
-      <Do play={play} action={{ do: 'buildPad' }} quiet>Build another pad for {money(data.settings.pads.priceMillions)}</Do>
-      <h3>Customers {free.length ? '' : '(every pad is busy)'}</h3>
-      <div className="offers">
-        {offers.map(o => (
-          <article key={o.kind.id}>
-            <h4>{o.kind.name}</h4>
-            <p className="makes">{money(o.pay)} a month</p>
-            <p>{o.kind.months} months, until {monthName(data, o.endsMonth)}. {o.freeForWindow ? 'Done before the next Mars window.' : 'The pad will be busy at the next Mars window.'}</p>
-            <Do play={play} action={{ do: 'sign', pad: free[0]?.id ?? 0, contract: o.kind.id }}>Sign</Do>
-          </article>
-        ))}
-      </div>
-      <h3>Your own satellites</h3>
-      <p>{s.satellites.length === 0 ? 'None yet.' : `${s.satellites.length} ${s.satellites.length === 1 ? 'batch earns' : 'batches earn'} ${money(satelliteIncome(data, s))} a month.`}</p>
-      <Do play={play} action={{ do: 'launchSatellites' }} quiet>Launch a batch for {money(data.settings.satellites.priceMillions)}</Do>
+    <Panel title="Company" note={`If you sign nothing more, you will have about ${money(expectedCash(data, s, window))} when the ${data.worlds[0].name} window opens in ${monthName(data, window)}.`} onClose={close}>
       <h3>Investors</h3>
-      <p>Their confidence is {s.investors.confidence} out of 100. {s.investors.log.slice(-2).map(l => `${l.why} (${l.points > 0 ? '+' : ''}${l.points})`).join('. ')}</p>
-      <Do play={play} action={{ do: 'askInvestors' }} quiet>Ask for {money(investorOffer(data, s))}</Do>
+      <div className="mood">
+        <i className="bar tall"><i style={{ width: `${confidence}%` }} className={confidence < giveMoneyAt ? 'low' : ''} /><u style={{ left: `${giveMoneyAt}%` }} /></i>
+        <p><b>{confidence}</b> out of 100. Below {giveMoneyAt} they give no money.</p>
+      </div>
+      {log.length > 0 && <ul className="log">{log.slice(-4).reverse().map((l, i) => <li key={i} className={l.points > 0 ? 'up' : 'down'}><b>{l.points > 0 ? '+' : '\u2212'}{Math.abs(l.points)}</b> {l.why}</li>)}</ul>}
+      <Do play={play} action={{ do: 'askInvestors' }}>Ask them for {money(investorOffer(data, s))}</Do>
+      <p className="note">Asking costs {data.investors.askingCosts} points. Each January they take half of any cash above {money(payout.cashAboveMillions)}{taken > 0 ? `, which would be ${money(taken)} now` : ''}.</p>
       <h3>Last month</h3>
-      <table>
-        <tbody>
-          {s.lastMoney.map(l => <tr key={l.label + l.kind}><td>{l.label}</td><td>{signed(l.amount)}</td></tr>)}
-          <tr><th>Together</th><th>{signed(s.lastMoney.reduce((n, l) => n + l.amount, 0))}</th></tr>
-        </tbody>
-      </table>
+      {s.lastMoney.length === 0 ? <p className="note">Nothing yet.</p> : (
+        <ul className="flows">
+          {[...good, ...bad].map(l => <li key={l.label + l.kind} className={l.amount < 0 ? 'out' : ''}><span>{l.label}</span><b>{signed(l.amount)}</b><i style={{ width: `${(100 * Math.abs(l.amount)) / most}%` }} /></li>)}
+        </ul>
+      )}
     </Panel>
   );
 }

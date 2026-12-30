@@ -1,4 +1,7 @@
 import { newColony } from './colony';
+import { missionOf } from './data';
+import { halves, refreshOffers } from './missions';
+import { rocketStats } from './rockets';
 import type { Colony, GameData, GameState, Stock } from './types';
 
 export function newGame(data: GameData, luck: string): GameState {
@@ -10,6 +13,7 @@ export function newGame(data: GameData, luck: string): GameState {
     cash: start.cashMillions,
     monthsBelowZero: 0,
     pads: [],
+    offers: [],
     satellites: [],
     satellitesEver: 0,
     flights: [],
@@ -29,8 +33,13 @@ export function newGame(data: GameData, luck: string): GameState {
     outcome: null,
   };
   for (let id = 1; id <= pads.atStart; id++) s.pads.push({ id, readyMonth: 1, job: null });
-  const first = start.firstContract;
-  s.pads[0].job = { kind: 'contract', contract: first.contract, pay: first.payMillions, signed: 1, endsMonth: 1 + first.monthsLeft };
+  // The first pad is already busy with a job that was signed before the game began. It never fails.
+  const { mission, payMillions, monthsLeft, design } = start.firstMission;
+  const { name, paint, build } = s.designs[design - 1];
+  const { first, rest } = halves(data, payMillions);
+  const ends = 1 + monthsLeft;
+  s.pads[0].job = { kind: 'mission', mission, rocket: { name, paint, build }, risk: 0, paid: first, toCome: rest, cost: rocketStats(data, s, build).price, signed: ends - missionOf(data, mission).months, endsMonth: ends };
+  refreshOffers(data, s);
   return s;
 }
 
@@ -39,7 +48,8 @@ export function copyGame(s: GameState): GameState {
   return {
     ...s,
     pads: s.pads.map(p => ({ ...p, job: p.job ? { ...p.job } : null })),
-    satellites: s.satellites.map(b => ({ ...b })),
+    offers: s.offers.slice(),
+    satellites: s.satellites.slice(), // neither an offer nor a satellite ever changes
     flights: s.flights.slice(), // a flight never changes once it has left
     colonies: Object.fromEntries(Object.entries(s.colonies).map(([id, c]) => [id, copyColony(c)])),
     investors: { ...s.investors },

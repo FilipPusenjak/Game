@@ -1,7 +1,7 @@
 // Run with: npm run bots            1,000 games for every strategy
 //           npm run bots -- 200     200 games each
 //           npm run bots -- 1000 careful beginner
-// Add --from=5000 to use other luck numbers, or --pay=0.9 to cut contract pay by 10%.
+// Add --from=5000 to use other luck numbers, or --pay=0.9 to cut what customers pay by 10%.
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { playGame, strategies, type Result } from '../src/bots/strategies';
@@ -13,7 +13,7 @@ type Report = { bot: string; results: Result[] };
 if (process.send) {
   process.on('message', (job: Job) => {
     const data: GameData = JSON.parse(JSON.stringify(gameData));
-    for (const c of data.contracts) c.payMillions *= job.pay;
+    for (const c of data.missions) c.payMillions *= job.pay;
     const bot = strategies.find(b => b.id === job.bot)!;
     const results: Result[] = [];
     for (let i = job.from; i < job.to; i++) results.push(playGame(data, bot, String(i)));
@@ -65,7 +65,7 @@ async function main() {
 
   const share = (list: Result[], test: (r: Result) => boolean) => Math.round((100 * list.filter(test).length) / list.length) + '%';
   const middle = (list: number[]) => (list.length ? list.sort((a, b) => a - b)[Math.floor(list.length / 2)] : null);
-  console.log(`${games} games for each strategy, luck numbers ${from} to ${from + games - 1}${pay !== 1 ? `, contract pay times ${pay}` : ''} (${Math.round((Date.now() - started) / 1000)} seconds)\n`);
+  console.log(`${games} games for each strategy, luck numbers ${from} to ${from + games - 1}${pay !== 1 ? `, customer pay times ${pay}` : ''} (${Math.round((Date.now() - started) / 1000)} seconds)\n`);
   console.table(
     Object.fromEntries(
       chosen.map(bot => {
