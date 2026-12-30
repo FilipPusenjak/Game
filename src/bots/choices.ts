@@ -4,10 +4,10 @@ import { cardOf, whyNot, tryTo, type CardOption, type GameData, type GameState, 
 /** Roughly what a result is worth in millions. */
 function worth(data: GameData, r: Result | undefined, deep = true): number {
   if (!r) return 0;
-  let total = (r.cash ?? 0) + (r.confidence ?? 0) * 1.5 + (r.goods?.parts ?? 0) * 3 + (r.goods?.food ?? 0) * 0.1 + (r.goods?.air ?? 0) * 0.1;
+  let total = (r.cash ?? 0) + (r.confidence ?? 0) * 1.5 + (r.mood ?? 0) * 0.6 + (r.goods?.parts ?? 0) * 3 + (r.goods?.food ?? 0) * 0.1 + (r.goods?.air ?? 0) * 0.1;
   const long = Math.min(120, r.months ?? 120) / 12;
   for (const e of r.effects ?? []) {
-    if ('plus' in e) total += e.plus! * (e.change.endsWith('costMillions') ? -12 * long : 15);
+    if ('plus' in e) total += e.plus! * (e.change.endsWith('costMillions') ? -12 * long : e.change.endsWith('moodPlus') ? 4 : 15);
     else if ('times' in e) total += (e.times! - 1) * long * (e.change.endsWith('riskTimes') || e.change.endsWith('priceTimes') ? -15 : e.change.endsWith('payTimes') ? 40 : 30);
   }
   if (r.stops) total -= r.stops.count * r.stops.months * 2;

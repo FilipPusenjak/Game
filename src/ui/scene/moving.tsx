@@ -133,6 +133,8 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
       return <circle cx={a} cy={b - 41} r={2.6} fill="#ff6a4d" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     case 'greenhouse':
       return <ellipse cx={a} cy={b - 18} rx={30} ry={13} fill="#f7ffd9" className="glow" style={{ animationDelay: `${-seed * 0.7}s` }} />;
+    case 'rescueStation':
+      return <circle cx={at(x + 0.31, y + 0.31, z + 54)[0]} cy={at(x + 0.31, y + 0.31, z + 54)[1]} r={4} fill="#4aa8ff" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     case 'clubHouse':
       return <>{[0, 1].map(i => <path key={i} className="note-up" d={`M${a - 10 + i * 22} ${b - 38}v-13l8 -2.500v12`} fill="none" stroke="#ffe9b8" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{ animationDelay: `${-seed * 0.5 - i * 1.7}s` }} />)}</>;
     case 'gardenDome':
@@ -162,6 +164,55 @@ export function Feeling({ level, x, y, z, n }: { level: string; x: number; y: nu
     <g className="cloud" style={style}>
       <path d={`M${a - 17} ${b - 46}a7 7 0 0 1 4 -13a10 10 0 0 1 19 -1a8 8 0 0 1 5 14z`} fill={level === 'miserable' ? '#6b6478' : '#b5aebb'} />
       {level === 'miserable' && <path d={`M${a - 9} ${b - 42}l-2 7M${a} ${b - 42}l-2 7M${a + 8} ${b - 42}l-2 7`} stroke="#9fd0e6" strokeWidth={2.4} strokeLinecap="round" />}
+    </g>
+  );
+}
+
+/** What an emergency looks like in one building, from strength 1 to 3. */
+export function Trouble({ look, strength, x, y, z, n }: { look: string; strength: number; x: number; y: number; z: number; n: number }) {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  const late = (i: number) => ({ animationDelay: `${-((n * 3 + i * 5) % 7) * 0.13}s` });
+  if (look === 'flames') {
+    const spots = [[0, 2, 1], [-20, -2, 0.8], [19, 0, 0.85], [-8, -16, 0.7], [11, -14, 0.75]].slice(0, 1 + 2 * (strength - 1));
+    return (
+      <g className="nohit">
+        <ellipse cx={a} cy={b} rx={34} ry={16} fill="#ff7a2e" opacity={0.18 + 0.1 * strength} />
+        {spots.map(([dx, dy, k], i) => (
+          <g key={i} transform={`translate(${a + dx} ${b + dy}) scale(${k * (0.7 + 0.22 * strength)})`}>
+            <g className="fire" style={late(i)}>
+              <path d="M-13 0c-6 -13 4 -18 3 -31c8 4 9 11 8 16c3 -2 4 -5 4 -8c8 7 11 15 7 23c-3 7 -18 8 -22 0z" fill="#e4572e" />
+              <path d="M-8 1c-3 -8 3 -11 4 -18c6 5 5 9 5 11c2 -1 2 -2 3 -4c4 5 5 8 2 12c-3 4 -12 4 -14 -1z" fill="#ffb52e" />
+              <path d="M-3 2c-2 -5 2 -7 2 -10c4 4 4 7 3 10c-1 2 -4 2 -5 0z" fill="#fff2c9" />
+            </g>
+          </g>
+        ))}
+        {strength > 1 && [0, 1, 2].map(i => <circle key={i} className="puff" cx={a + 6} cy={b - 34 - 8 * strength} r={7 + 2 * strength} fill="#4a3a44" style={{ animationDelay: `${-i * 1.1}s` }} />)}
+      </g>
+    );
+  }
+  if (look === 'jets') return (
+    <g className="nohit">
+      {[[-16, -14, -1], [17, -18, 1], [2, -34, 1]].slice(0, strength).map(([dx, dy, way], i) => (
+        <g key={i} transform={`translate(${a + dx} ${b + dy}) scale(${way} 1)`}>
+          <circle r={4.5} fill="#3a2230" />
+          <g className="jet" style={late(i)}><path d="M3 -2L30 -14q8 6 4 16L3 3z" fill="#eafaff" opacity={0.85} /><path d="M4 0L24 -6" stroke="#9fd6e8" strokeWidth={2} strokeLinecap="round" /></g>
+        </g>
+      ))}
+    </g>
+  );
+  if (look === 'sparks') return (
+    <g className="nohit">
+      {[[-14, -12], [15, -20], [0, -38], [-22, -30]].slice(0, strength + 1).map(([dx, dy], i) => (
+        <path key={i} className="zap" style={late(i)} d={`M${a + dx} ${b + dy}l-7 11h6l-4 11 12 -14h-6l5 -8z`} fill="#fff27a" stroke="#d98a00" strokeWidth={1.6} strokeLinejoin="round" />
+      ))}
+    </g>
+  );
+  return (
+    <g className="nohit">
+      <ellipse cx={a} cy={b + 2} rx={36} ry={16} fill="#6b6478" opacity={0.3} />
+      {[[-18, 2], [14, 6], [-4, 10], [24, -4], [-28, -6], [4, -6]].slice(0, 2 * strength).map(([dx, dy], i) => <path key={i} d={`M${a + dx - 7} ${b + dy}l3 -9 8 -2 6 6 -2 6z`} fill={i % 2 ? '#8d8998' : '#a7a3b0'} stroke="#5f5a6c" strokeWidth={1} />)}
+      <path d={`M${a - 12} ${b - 30}l6 8 -5 6 8 9`} fill="none" stroke="#3a2230" strokeWidth={2.5} strokeLinejoin="round" />
+      {strength > 1 && [0, 1].map(i => <circle key={i} className="puff" cx={a} cy={b - 18} r={9} fill="#d9d5e0" style={{ animationDelay: `${-i * 1.6}s` }} />)}
     </g>
   );
 }

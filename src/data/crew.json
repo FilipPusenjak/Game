@@ -75,11 +75,15 @@
       "on": "mars",
       "name": "Commander",
       "skill": "leading",
-      "note": "People on Mars get 12% more work done.",
+      "note": "People on Mars get 12% more work done, and there is one more team in an emergency.",
       "effects": [
         {
           "change": "settings.work.handsTimes",
           "times": 1.12
+        },
+        {
+          "change": "settings.emergencies.teams",
+          "plus": 1
         }
       ]
     },
@@ -114,7 +118,7 @@
       "on": "mars",
       "name": "Doctor",
       "skill": "medicine",
-      "note": "People survive two months longer without food and one month without air. After that, half as many die.",
+      "note": "People survive two months longer without food and one month without air, and then half as many die. In an emergency, teams are in half as much danger.",
       "effects": [
         {
           "change": "food.whenShort.graceMonths",
@@ -130,6 +134,10 @@
         },
         {
           "change": "air.whenShort.shareDyingPercent",
+          "times": 0.5
+        },
+        {
+          "change": "settings.emergencies.riskTimes",
           "times": 0.5
         }
       ]

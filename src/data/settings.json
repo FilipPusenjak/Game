@@ -248,5 +248,19 @@
       "card": "strike",
       "gapMonths": 20
     }
+  },
+  "emergencies": {
+    "note": "Now and then something goes wrong in a town and time stands still. Each hour every team does one thing.",
+    "first": 20,
+    "gapLow": 11,
+    "gapHigh": 20,
+    "fewestPeople": 12,
+    "teams": 2,
+    "onePerPeople": 45,
+    "mostTeams": 6,
+    "riskTimes": 1,
+    "rescueRiskTimes": 2,
+    "mostHours": 9,
+    "allSafeConfidence": 3
   }
 }

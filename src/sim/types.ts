@@ -58,6 +58,20 @@ export interface Settings {
   packing: { extraMonths: number; worksShareOfTime: number };
   moving: { monthsOut: number };
   mood: MoodRules;
+  emergencies: {
+    first: number;
+    gapLow: number;
+    gapHigh: number;
+    fewestPeople: number;
+    /** teams that can go out every hour, and one more for so many people */
+    teams: number;
+    onePerPeople: number;
+    mostTeams: number;
+    riskTimes: number;
+    rescueRiskTimes: number;
+    mostHours: number;
+    allSafeConfidence: number;
+  };
   rocket: {
     /** the crew and the technology change this */
     riskTimes: number;
@@ -275,6 +289,58 @@ export interface MoodLevel {
   effects: Effect[];
 }
 
+/** Something that goes wrong in a town while time stands still. It has a strength from 1 to 3 in every building it reaches. */
+export interface Emergency {
+  id: string;
+  name: string;
+  /** how the map draws it */
+  look: 'flames' | 'jets' | 'sparks' | 'rubble';
+  often: number;
+  worlds: string[];
+  needs: Condition[];
+  title: string;
+  text: string;
+  /** how many buildings it starts in, and one more for so many people. "makes" keeps it to buildings that make this good */
+  starts: { low: number; high: number; onePerPeople: number; strengthLow: number; strengthHigh: number; makes?: string };
+  /** the chance each hour to get one stronger */
+  growsPercent: number;
+  /** the chance each hour to jump to a building beside it, for every point of strength */
+  spreadPercent: number;
+  /** true if a building is lost when it grows stronger than 3 */
+  wrecks: boolean;
+  /** what every point of strength takes out of the stores each hour */
+  drains?: { good: string; each: number };
+  /** people inside the buildings where it starts */
+  trapped: { low: number; high: number; percentWhenItSpreads: number };
+  /** the chance that a team loses somebody, at strength 1, 2 and 3 */
+  risk: [number, number, number];
+  orders: Record<Order, string>;
+  /** what shutting a building off does. Left out if that is not possible */
+  sealNote?: string;
+  over: string;
+}
+export type Order = 'fight' | 'rescue' | 'seal';
+
+/** An emergency going on now. */
+export interface Alarm {
+  id: string;
+  world: string;
+  hour: number;
+  /** every building where there is trouble, by its square */
+  at: Record<number, { strength: number; worst: number; trapped: number }>;
+  /** squares it has been to and cannot come back to */
+  done: number[];
+  teams: number;
+  teamsEachHour: number;
+  saved: number;
+  died: number;
+  lost: string[];
+  damaged: number;
+  drained: number;
+  /** what happened in the last hour */
+  says: string[];
+}
+
 /** Something the player decides about daily life in a town. */
 export interface TownRule {
   id: string;
@@ -396,6 +462,8 @@ export interface Cargo {
   breaksTimes?: number;
   /** how much it lifts the mood, and of how many people */
   cheers?: { points: number; people: number };
+  /** teams it adds in an emergency */
+  teams?: number;
   /** worked out from where it stands: how much the people who live in it like the place */
   homeCheers?: number;
 }
@@ -525,6 +593,7 @@ export interface GameData {
   terrain: Terrain[];
   rocketParts: RocketPart[];
   townRules: TownRule[];
+  emergencies: Emergency[];
 }
 
 // ---------- the state of one game ----------
@@ -731,6 +800,9 @@ export interface GameState {
   /** what must be decided now */
   card: { id: string; who: number | null } | null;
   cardsSeen: string[];
+  /** something is going wrong now, and time stands still */
+  alarm: Alarm | null;
+  nextAlarm: number;
   nextCard: number;
   /** old decisions that will come back */
   coming: { month: number; card: string | null; who: number | null; says: string }[];
@@ -798,6 +870,9 @@ export type Action =
   | { do: 'design'; id: number; name: string; paint: number; build: Record<string, string> }
   | { do: 'research'; tech: string }
   | { do: 'townRule'; world: string; rule: string; option: string }
+  | { do: 'order'; spot: number; order: Order }
+  | { do: 'nextHour' }
+  | { do: 'handOver' }
   | { do: 'hold'; world: string }
   | { do: 'askInvestors' };
 

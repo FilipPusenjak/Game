@@ -1,9 +1,9 @@
 // The map of a world: its ground, the buildings on it, and the squares you can choose.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { gameData as data, cargoOf, eventOf, portOf, spotWorth, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
+import { gameData as data, builtOn, cargoOf, emergencyOf, eventOf, threatened, portOf, spotWorth, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
-import { Alive, Feeling, Flame, GroundCloud, useStill, Walker, walks, type Step } from './moving';
+import { Alive, Feeling, Flame, GroundCloud, Trouble, useStill, Walker, walks, type Step } from './moving';
 import { Rocket } from './Rocket';
 
 interface Ground { tops: string[]; sides: [string, string]; high: number }
@@ -89,6 +89,8 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const ready = port ? Math.min(...Object.entries(port.uses).map(([id, n]) => Math.floor(c.materials[id] / n))) : 0;
   const yards = c.machines.filter(m => m.spot !== null && cargoOf(data, m.cargo).port).map(m => m.id);
   const shown = game.designs[Math.min(1, game.designs.length - 1)];
+  const alarm = game.alarm?.world === world.id ? game.alarm : null;
+  const reach = useMemo(() => (alarm ? threatened(data, alarm, builtOn(game, world.id)) : new Map<number, number>()), [alarm]);
   const ghostAt = placing ? (over !== null && worth?.[over] !== null ? over : chosen) : null;
 
   return (
@@ -103,7 +105,8 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
         const shades: Shades = [top, ...look.sides];
         const m = standsOn.get(i);
         const value = worth?.[i];
-        const canChoose = placing ? value !== null : !!m;
+        const bad = alarm?.at[i];
+        const canChoose = alarm ? !!bad : placing ? value !== null : !!m;
         const ground = data.terrain.find(t => t.id === kind)!;
         const name = m ? cargoOf(data, m.cargo).name : ground.name;
         const why = m && idle.get(m.id);
@@ -115,7 +118,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             className={canChoose ? 'tile can' : 'tile'}
             role={canChoose ? 'button' : undefined}
             tabIndex={canChoose ? 0 : undefined}
-            aria-label={canChoose ? `${name}, row ${y + 1}, square ${x + 1}${why ? `, ${BADGE[why].words}` : ''}` : undefined}
+            aria-label={canChoose ? `${name}, row ${y + 1}, square ${x + 1}${bad ? `, strength ${bad.strength}${bad.trapped ? `, ${bad.trapped} inside` : ''}` : why ? `, ${BADGE[why].words}` : ''}` : undefined}
             onPointerEnter={() => setOver(i)}
             onClick={() => canChoose && onChoose(i)}
             onKeyDown={e => {
@@ -156,7 +159,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             )}
             {value !== null && value !== undefined && <polygon points={face} className={`spot ${value > 0.05 ? 'good' : value < -0.05 ? 'poor' : 'fine'}`} />}
             {chosen === i && <polygon points={face} className="chosen" />}
-            {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}{!!cargoOf(data, m.cargo).beds && c.people > 0 && <Feeling level={c.level} x={x} y={y} z={z} n={i} />}</g>}
+            {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}{!alarm && !!cargoOf(data, m.cargo).beds && c.people > 0 && <Feeling level={c.level} x={x} y={y} z={z} n={i} />}</g>}
             {m && yards.includes(m.id) && m.id !== placing?.machine && (
               <g transform={`translate(${a + 4} ${b + 2}) scale(0.42)`} className="nohit">
                 {lifting[yards.indexOf(m.id)] && !still ? (
@@ -165,13 +168,40 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
               </g>
             )}
             {ghostAt === i && placing && <g opacity={0.8}><Building kind={placing.cargo} x={x} y={y} z={z} /></g>}
-            {why && why !== 'spare' && (
+            {bad && <Trouble look={emergencyOf(data, alarm!.id).look} strength={bad.strength} x={x} y={y} z={z} n={i} />}
+            {!alarm && why && why !== 'spare' && (
               <g transform={`translate(${a + 26} ${b - 40})`}>
                 <circle r={12} fill={BADGE[why].fill} stroke="#fffaf4" strokeWidth={2.5} />
                 <text y={5} textAnchor="middle" fontSize={15} fontWeight={800} fill="#fff">{BADGE[why].mark}</text>
               </g>
             )}
             {(steps.get(i) ?? []).map(step => <Walker key={step.key} step={step} />)}
+          </g>
+        );
+      })}
+      {alarm && order.map(i => {
+        // Drawn last, so no building hides a warning.
+        const bad = alarm.at[i];
+        const picked = bad && chosen === i;
+        if (!bad?.trapped && !reach.has(i) && !picked) return null;
+        const [x, y, z] = [i % wide, Math.floor(i / wide), heights[i]];
+        const [a, b] = at(x + 0.5, y + 0.5, z);
+        return (
+          <g key={i}>
+            {picked && <polygon points={points([at(x, y, z), at(x + 1, y, z), at(x + 1, y + 1, z), at(x, y + 1, z)])} className="picked" />}
+            {bad && bad.trapped > 0 && (
+              <g transform={`translate(${a + (x % 2 ? -26 : 10)} ${b - 50})`} className="nohit">
+                <path d="M-17 -13h34a6 6 0 0 1 6 6v14a6 6 0 0 1 -6 6h-13l-4 7 -4 -7h-13a6 6 0 0 1 -6 -6v-14a6 6 0 0 1 6 -6z" fill="#fffaf4" stroke="#b3261a" strokeWidth={2.5} />
+                <circle cx={-9} cy={-4} r={4} fill="#b3261a" /><path d="M-16 8a7 6 0 0 1 14 0z" fill="#b3261a" />
+                <text x={9} y={6} textAnchor="middle" fontSize={17} fontWeight={800} fill="#b3261a">{bad.trapped}</text>
+              </g>
+            )}
+            {reach.has(i) && (
+              <g transform={`translate(${a} ${b - 44})`} className="nohit">
+                <rect x={-21} y={-12} width={42} height={23} rx={11.5} fill="#3a2230" opacity={0.86} />
+                <text y={5} textAnchor="middle" fontSize={14} fontWeight={800} fill="#ffcf7a">{reach.get(i)}%</text>
+              </g>
+            )}
           </g>
         );
       })}

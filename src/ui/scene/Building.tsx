@@ -159,6 +159,20 @@ const gardenDome: Draw = (x, y, z) => {
   );
 };
 
+const rescueStation: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  const [p, q] = at(x + 0.84, y + 0.52, z);
+  return (
+    <>
+      <Shadow p={[a, b]} r={38} />
+      <Box x={x + 0.18} y={y + 0.18} w={0.66} d={0.66} z={z} h={24} c={['#fffaf4', '#d8452a', '#b93419']} />
+      <Box x={x + 0.22} y={y + 0.22} w={0.18} d={0.18} z={z + 24} h={26} c={['#fffaf4', '#efe2d6', '#dccabb']} />
+      <path d={`M${p - 16} ${q + 7}v-15l13 -6.5v15z`} fill="#fffaf4" />
+      <path d={`M${a - 24} ${b - 7}l16 8v8l-16 -8z`} fill="#fffaf4" /><path d={`M${a - 18} ${b - 1.5}l4 2M${a - 16} ${b - 4}v6`} stroke="#d8452a" strokeWidth={2.5} />
+    </>
+  );
+};
+
 const plain: Draw = (x, y, z) => (
   <>
     <Shadow p={at(x + 0.5, y + 0.5, z)} r={36} />
@@ -275,7 +289,7 @@ const rocketYard: Draw = (x, y, z) => {
   );
 };
 
-const DRAWINGS: Record<string, Draw> = { clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
+const DRAWINGS: Record<string, Draw> = { rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
 
 export const Building = ({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) => <>{(DRAWINGS[kind] ?? plain)(x, y, z)}</>;
 

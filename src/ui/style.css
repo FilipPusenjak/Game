@@ -228,6 +228,30 @@ button:disabled { cursor: not-allowed; }
 .what summary { font: 600 1.1rem Fredoka, sans-serif; min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .what ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.92rem; }
 .what li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; }
+.alarm { display: grid; gap: 12px; border: 3px solid #e4572e; }
+.alarm header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.alarm h2 { font-size: 1.5rem; color: #b3261a; }
+.alarm .hour { font: 600 1rem Fredoka, sans-serif; color: var(--soft); white-space: nowrap; }
+.alarm .teams { display: flex; align-items: center; gap: 3px; }
+.alarm .teams b { margin-left: 8px; font: 600 1.05rem Fredoka, sans-serif; }
+.alarm .target h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.alarm .orders { display: grid; gap: 8px; }
+.alarm .order { text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 9px 13px; display: grid; gap: 1px; box-shadow: 0 3px 0 #dcc7b6; }
+.alarm .order b { font: 600 1.05rem Fredoka, sans-serif; }
+.alarm .order span { font-size: 0.92rem; }
+.alarm .order:hover:not(:disabled) { border-color: #e4572e; }
+.alarm .order:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #dcc7b6; }
+.alarm .order:disabled { opacity: 0.5; }
+.alarm .order.grim { border-color: #b3261a; }
+.alarm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.alarm .says li { background: #fbe3da; border-radius: 10px; padding: 6px 11px; font-weight: 700; }
+.alarm .spots button { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: var(--tint); border-radius: 12px; padding: 5px 12px; min-height: 44px; text-align: left; }
+.alarm footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.decision.over { border-top: 10px solid #e4572e; }
+.decision.over.fine { border-top-color: #5aa552; }
+.picked { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; pointer-events: none; }
+.alarmed .map { background: radial-gradient(closest-side, #ff8a4a38, transparent); }
+.nohit { pointer-events: none; }
 .feeling { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; text-align: left; border: 0; width: 100%; padding: 14px 18px; cursor: pointer; }
 .feeling > span { display: grid; gap: 5px; }
 .feeling b, .feel h3 { font: 600 1.1rem Fredoka, sans-serif; }
@@ -473,6 +497,9 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .heart-up { animation: drift-up 6.5s ease-out infinite; }
   .cloud { animation: bob 2.6s ease-in-out infinite alternate; }
   .flutter { animation: flutter 7s ease-in-out infinite; }
+  .fire { animation: lick 0.42s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .jet { animation: hiss 0.24s linear infinite alternate; }
+  .zap { animation: zap 0.9s steps(1) infinite; }
   .puff { animation: puff 3.6s linear infinite; }
   .clouds { animation: clouds 60s ease-in-out infinite alternate; }
   .lands { animation: lands 2.7s cubic-bezier(0.16, 0.72, 0.3, 1) both; }
@@ -504,3 +531,7 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
 @keyframes drift-up { 0% { transform: translateY(8px); opacity: 0; } 20% { opacity: 1; } 60%, 100% { transform: translateY(-22px); opacity: 0; } }
 @keyframes flutter { 0%, 100% { transform: translate(-16px, 4px); } 25% { transform: translate(-2px, -9px); } 50% { transform: translate(18px, 2px); } 75% { transform: translate(6px, -6px); } }
+
+@keyframes lick { from { transform: scale(1, 0.9) skewX(-4deg); } to { transform: scale(0.94, 1.14) skewX(5deg); } }
+@keyframes hiss { from { transform: scale(0.86, 0.94); opacity: 0.7; } to { transform: scale(1.06); opacity: 1; } }
+@keyframes zap { 0%, 100% { opacity: 1; } 22% { opacity: 0; } 34% { opacity: 1; } 58% { opacity: 0.1; } 70% { opacity: 1; } }

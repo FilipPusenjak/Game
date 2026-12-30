@@ -27,5 +27,6 @@ export { asBuilt, bedsIn, beside, bestSpot, crates, drawMap, perksAt, placeAll, 
 export { billFor, portOf, shipStats, withYards, yardsOn, type Bill } from './ports';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
 export { levelOf, moodReasons, moodTarget, type Reason } from './mood';
+export { builtOn, dangerOf, emergencyOf, teamsIn, threatened, troubled } from './alarms';
 export { rehearseHold, type Rehearsal } from './hold';
 export { investorOffer, mayKeep, payoutOn, whyNotAsk } from './investors';

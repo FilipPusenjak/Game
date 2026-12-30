@@ -1,0 +1,164 @@
+[
+  {
+    "id": "fire",
+    "name": "Fire",
+    "look": "flames",
+    "often": 3,
+    "worlds": [
+      "mars",
+      "moon"
+    ],
+    "needs": [],
+    "title": "Fire!",
+    "text": "It started behind a panel, and the air inside a building is very good at burning. Flames grow every hour and jump to buildings that stand beside each other.",
+    "starts": {
+      "low": 1,
+      "high": 2,
+      "onePerPeople": 32,
+      "strengthLow": 1,
+      "strengthHigh": 3
+    },
+    "growsPercent": 80,
+    "spreadPercent": 14,
+    "wrecks": true,
+    "trapped": {
+      "low": 1,
+      "high": 3,
+      "percentWhenItSpreads": 45
+    },
+    "risk": [
+      1,
+      4,
+      9
+    ],
+    "orders": {
+      "fight": "Fight the fire",
+      "rescue": "Bring people out",
+      "seal": "Let the air out"
+    },
+    "sealNote": "The fire dies at once, but the building needs a big repair",
+    "over": "The fire is out"
+  },
+  {
+    "id": "holes",
+    "name": "Holes in the walls",
+    "look": "jets",
+    "often": 3,
+    "worlds": [
+      "mars",
+      "moon"
+    ],
+    "needs": [],
+    "title": "Small stones from space",
+    "text": "Nobody saw them coming. Several buildings have holes, and air is streaming out of the stores. Small holes tear open and get bigger.",
+    "starts": {
+      "low": 2,
+      "high": 3,
+      "onePerPeople": 26,
+      "strengthLow": 1,
+      "strengthHigh": 3
+    },
+    "growsPercent": 45,
+    "spreadPercent": 0,
+    "wrecks": false,
+    "drains": {
+      "good": "air",
+      "each": 5
+    },
+    "trapped": {
+      "low": 0,
+      "high": 2,
+      "percentWhenItSpreads": 0
+    },
+    "risk": [
+      0,
+      1,
+      3
+    ],
+    "orders": {
+      "fight": "Patch the hole",
+      "rescue": "Bring people out",
+      "seal": "Close the doors"
+    },
+    "sealNote": "No more air is lost here, but the building needs a big repair",
+    "over": "The last hole is closed"
+  },
+  {
+    "id": "shortCircuit",
+    "name": "Short circuit",
+    "look": "sparks",
+    "often": 2,
+    "worlds": [
+      "mars",
+      "moon"
+    ],
+    "needs": [],
+    "title": "Sparks everywhere",
+    "text": "A cable has burned through. The fault does not get worse, but it runs quickly along the cables to buildings that stand beside each other, and everything it touches breaks.",
+    "starts": {
+      "low": 1,
+      "high": 1,
+      "onePerPeople": 40,
+      "strengthLow": 2,
+      "strengthHigh": 3,
+      "makes": "power"
+    },
+    "growsPercent": 0,
+    "spreadPercent": 14,
+    "wrecks": false,
+    "trapped": {
+      "low": 0,
+      "high": 0,
+      "percentWhenItSpreads": 0
+    },
+    "risk": [
+      2,
+      4,
+      6
+    ],
+    "orders": {
+      "fight": "Cut the cable",
+      "rescue": "Bring people out",
+      "seal": "Close the doors"
+    },
+    "over": "The lights are on again"
+  },
+  {
+    "id": "quake",
+    "name": "Moonquake",
+    "look": "rubble",
+    "often": 3,
+    "worlds": [
+      "moon"
+    ],
+    "needs": [],
+    "title": "The ground shakes",
+    "text": "It lasted forty seconds. Roofs are coming down slowly, and there are people under them. A roof that is not held up falls in.",
+    "starts": {
+      "low": 2,
+      "high": 3,
+      "onePerPeople": 20,
+      "strengthLow": 1,
+      "strengthHigh": 2
+    },
+    "growsPercent": 70,
+    "spreadPercent": 0,
+    "wrecks": true,
+    "trapped": {
+      "low": 1,
+      "high": 2,
+      "percentWhenItSpreads": 0
+    },
+    "risk": [
+      2,
+      6,
+      12
+    ],
+    "orders": {
+      "fight": "Hold up the roof",
+      "rescue": "Dig people out",
+      "seal": "Close the doors"
+    },
+    "over": "The ground is quiet again"
+  }
+]

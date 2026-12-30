@@ -3,6 +3,7 @@ import { monthName, nextWindow, windowOpen } from './calendar';
 import { runCompany, startOfMonth, usualMonthlyNet } from './company';
 import { payForColony, runColony } from './colony';
 import { answerForThem, drawCard } from './choices';
+import { onTheirOwn, startAlarm } from './alarms';
 import { settlers } from './conditions';
 import { crewMonth } from './crew';
 import { worldOf } from './data';
@@ -30,6 +31,7 @@ export function advance(data: GameData, before: GameState): GameState {
 
 /** The same, but changes the game it is given. Used for trial runs, where speed matters. */
 export function finishMonth(data: GameData, s: GameState): void {
+  onTheirOwn(data, s);
   answerForThem(data, s);
   runCompany(rulesFor(data, s), s);
   for (const { id } of data.worlds) {
@@ -55,6 +57,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   finishHold(data, s);
   if (s.outcome) return;
   drawCard(data, s);
+  startAlarm(data, s);
   watchPrices(data, s);
   investorsJudge(data, s);
   goalsMonth(data, s);
@@ -104,6 +107,7 @@ export function monthsOfCash(data: GameData, s: GameState): number | null {
 export function mustStop(data: GameData, before: GameState, s: GameState): boolean {
   if (s.outcome) return true;
   if (s.card && !before.card) return true;
+  if (s.alarm && !before.alarm) return true;
   const seen = new Set(before.news);
   return s.news.some(n => n.stop && !seen.has(n)) || (!shortOfCash(data, before) && shortOfCash(data, s));
 }

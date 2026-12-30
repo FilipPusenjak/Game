@@ -1,6 +1,7 @@
 // Everything a player can decide. The screens, the bots, the tests and the
 // replays all come through here, so nobody can do anything the others cannot.
 import { launch, whyNotLaunch } from './flights';
+import { giveOrder, nextHour, onTheirOwn, whyNotOrder } from './alarms';
 import { monthName, nextWindow } from './calendar';
 import { goodOf, missionOf, worldOf } from './data';
 import { choose, whyNotChoose } from './choices';
@@ -23,6 +24,9 @@ import type { Action, GameData, GameState, ShipPlan } from './types';
 /** Says in plain English why a decision is not allowed, or null if it is fine. */
 export function whyNot(data: GameData, s: GameState, a: Action): string | null {
   if (s.outcome) return 'The game is over.';
+  const urgent = a.do === 'order' || a.do === 'nextHour' || a.do === 'handOver';
+  if (s.alarm && !urgent) return 'There is an emergency. Deal with it first.';
+  if (!s.alarm && urgent) return 'There is no emergency.';
   const cannotPay = (price: number) => (s.cash < price ? `You need $${price}M and have $${Math.floor(Math.max(0, s.cash))}M.` : null);
   switch (a.do) {
     case 'fly':
@@ -62,6 +66,11 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       return whyNotDesign(data, s, a);
     case 'research':
       return whyNotResearch(data, s, a.tech);
+    case 'order':
+      return whyNotOrder(data, s, a.spot, a.order);
+    case 'nextHour':
+    case 'handOver':
+      return null;
     case 'townRule':
       return whyNotTownRule(data, s, a.world, a.rule, a.option);
     case 'hold':
@@ -156,6 +165,15 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
     }
     case 'research':
       startResearch(data, s, a.tech);
+      break;
+    case 'order':
+      giveOrder(data, s, a.spot, a.order);
+      break;
+    case 'nextHour':
+      nextHour(data, s);
+      break;
+    case 'handOver':
+      onTheirOwn(data, s);
       break;
     case 'townRule':
       setTownRule(s, a.world, a.rule, a.option);

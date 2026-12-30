@@ -1,5 +1,6 @@
 // Seven ways of playing, used to check that the game is fair.
 import { calmRules, finishMonth, freePads, newGame, planPrice, rehearseHold, tryTo, worldOf, type GameData, type GameState, type Load } from '../sim';
+import { answerAlarm } from './alarm';
 import { decide } from './choices';
 import { boardCrew, hireSomebody } from './crew';
 import { MARS, planFleet, unpack, type FleetPlan } from './fleet';
@@ -79,6 +80,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
   let window = 0;
 
   while (!s.outcome && window <= LAST_WINDOW) {
+    if (s.alarm) answerAlarm(data, s, !!bot.company.careless);
     const rules = calmRules(data, s, MARS);
     window = windowNumber(data, s);
     if (windowIsOpen(data, s) && window >= bot.firstWindow) {

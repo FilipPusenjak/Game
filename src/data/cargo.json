@@ -374,6 +374,30 @@
     "kit": true
   },
   {
+    "id": "rescueStation",
+    "name": "Rescue station",
+    "plural": "Rescue stations",
+    "note": "Hoses, ropes and people who are awake all night. One more team in an emergency.",
+    "type": "machine",
+    "tonnes": 8,
+    "priceMillions": 12,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [],
+    "priority": 6,
+    "workers": 3,
+    "powerKw": 5,
+    "makes": {},
+    "teams": 1,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0,
+    "spots": [],
+    "kit": true,
+    "atMost": 2
+  },
+  {
     "id": "moonMine",
     "name": "Mine",
     "plural": "Mines",

@@ -20,6 +20,7 @@ export function checkData(data: GameData): string[] {
     ['terrain.json', data.terrain],
     ['rocketParts.json', data.rocketParts],
     ['townRules.json', data.townRules],
+    ['emergencies.json', data.emergencies],
   ];
   const ids = (list: { id: string }[]) => list.map(x => x.id);
   const say = (file: string, thing: string, words: string) => problems.push(`${file}, "${thing}": ${words}`);
@@ -174,6 +175,15 @@ export function checkData(data: GameData): string[] {
     if (!['people', 'fromEarth', 'satellites', 'buildings', 'jobs', 'losses'].includes(g.measure)) say('investors.json', g.id, '"measure" must be people, fromEarth, satellites, buildings, jobs or losses.');
     if (['people', 'fromEarth', 'buildings'].includes(g.measure) && !g.world) say('investors.json', g.id, 'it needs a "world".');
     if (g.measure === 'fromEarth' && !g.good) say('investors.json', g.id, 'it needs a "good".');
+  }
+  for (const e of data.emergencies) {
+    for (const k of ['often', 'growsPercent', 'spreadPercent']) number('emergencies.json', e.id, e, k);
+    for (const k of ['low', 'high', 'onePerPeople', 'strengthLow', 'strengthHigh']) number('emergencies.json', e.id, e.starts ?? {}, k, 1);
+    for (const w of e.worlds) mustExist('emergencies.json', e.id, w, data.worlds, 'world');
+    for (const g of [e.drains?.good, e.starts.makes]) if (g !== undefined) mustExist('emergencies.json', e.id, g, data.goods, 'good');
+    needs('emergencies.json', e.id, e.needs);
+    if (e.risk?.length !== 3) say('emergencies.json', e.id, '"risk" needs three numbers, for strength 1, 2 and 3.');
+    if (!['flames', 'jets', 'sparks', 'rubble'].includes(e.look)) say('emergencies.json', e.id, '"look" must be flames, jets, sparks or rubble.');
   }
   const { levels, strike } = data.settings.mood;
   if (levels[0]?.from !== 0) say('settings.json', 'mood', 'the first level must start "from" 0.');

@@ -53,6 +53,7 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 - **Taking care of the towns:** emergencies, happy people, rovers that explore, and the town's own rules.
 - **Mood.** Each town has a mood from 0 to 100. Every month it moves a little towards the sum of its reasons, and the player sees every reason with its points: town size, beds, shortages, fresh food, club houses, garden domes, what stands beside the homes, the town rules, and people who died. Four levels: miserable, grumpy, content, happy. They change how much work gets done and how often things break. A miserable Mars town goes on strike, but never during the final test.
 - **Three town rules** for each town: working hours, meals and days off. Each trades work, food or breakdowns against the mood. They can be changed at any time, also during the final test.
+- **Emergencies.** Every year or so something goes wrong in a town of 12 or more people and time stands still: fire, holes in the walls, a short circuit, and moonquakes on the Moon. It is played on the map, hour by hour. The player sends teams (two, one more for every 45 people, one more for a rescue station or a commander). Each team does one thing an hour: make the trouble one step smaller, bring people out, or shut the building off, which ends the trouble there but kills whoever is still inside and leaves a big repair. After every hour the trouble grows and jumps to buildings beside it. All chances are shown, on the map too. A building where a fire grows past its worst is lost for ever. "Let the crew handle it" is always possible, and usually worse. None during the final test.
 - **The final test keeps its rules.** Ships from the Moon are held back too, so that Mars is truly alone.
 
 ## Agreed rules
@@ -78,7 +79,7 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Worlds, ground, town rules, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, goods, events and settings, as plain JSON files |
+| `src/data` | Worlds, ground, town rules, emergencies, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |

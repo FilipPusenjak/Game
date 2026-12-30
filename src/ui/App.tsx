@@ -4,6 +4,7 @@ import {
   type Idle,
 } from '../sim';
 import { Ahead, Floating } from './panels/Ahead';
+import { AlarmCard, AlarmOver } from './panels/Alarm';
 import { BuildingCard, CrateTray, PlaceCard, type Placing } from './panels/Base';
 import { Company } from './panels/Company';
 import { Decision, StillGoing, type Answered } from './panels/Decision';
@@ -83,6 +84,12 @@ function Game() {
     clear();
     setPlace(id);
   };
+  // In an emergency, look at the town where it happens.
+  const alarmAt = s.alarm?.world;
+  useEffect(() => {
+    if (alarmAt) visit(alarmAt);
+  }, [alarmAt]);
+  const alarm = s.alarm && s.alarm.world === place && !play.running ? s.alarm : null;
   // When a ship lands, look at the place where it lands.
   const last = useRef(s);
   useEffect(() => {
@@ -94,7 +101,7 @@ function Game() {
   });
   // A building that was just placed or moved away is no longer waiting for a square.
   const active = placing && c.machines.some(m => m.id === placing.machine) ? placing : null;
-  const looking = !active && spot !== null ? c.machines.find(m => m.spot === spot) : undefined;
+  const looking = !alarm && !active && spot !== null ? c.machines.find(m => m.spot === spot) : undefined;
 
   const next = () => {
     const more = crates(c).filter(m => m.id !== active?.machine);
@@ -104,8 +111,8 @@ function Game() {
   };
 
   return (
-    <div className={`app at-${place} ${screen ? 'covered' : ''}`}>
-      <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} decide={s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
+    <div className={`app at-${place} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
+      <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
       <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (earth || place === HOME ? shut() : visit(HOME))} idleLab={openProjects(data, s).length > 0} />
       <main>
         <nav className="planets" aria-label="Worlds">
@@ -119,22 +126,25 @@ function Game() {
         </nav>
         <Ahead game={s} />
         <Floating game={s} />
-        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
-        {!earth && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
+        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
+        {!earth && !alarm && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
       </main>
       <aside>
-        {active ? (
+        {alarm ? (
+          <AlarmCard key={s.month} play={play} spot={spot} choose={setSpot} />
+        ) : active ? (
           <PlaceCard play={play} world={view} rules={viewRules} placing={active} spot={spot} done={next} cancel={clear} show={setSpot} />
         ) : looking ? (
           <BuildingCard play={play} world={view} rules={viewRules} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} />
         ) : null}
         {s.hold && <OnTheirOwn game={s} world={world} />}
         {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
-        {!earth && view.peopleLiveHere && <MoodCard game={s} world={view} plan={plan} open={() => open('town')} />}
-        {earth ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => open('send')} plans={canLoad ? 1 : 0} /> : view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : null}
+        {!earth && !alarm && view.peopleLiveHere && <MoodCard game={s} world={view} plan={plan} open={() => open('town')} />}
+        {earth || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => open('send')} plans={canLoad ? 1 : 0} /> : view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : null}
         <News play={play} />
       </aside>
-      {!play.running && !s.outcome && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
+      <AlarmOver play={play} />
+      {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
       {!welcomed && s.month === 1 && play.moves.length === 0 && <Welcome close={() => setWelcomed(true)} />}
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
       {screen === 'company' && <Company play={play} close={shut} />}
@@ -151,7 +161,7 @@ function Game() {
   );
 }
 
-function TopBar({ play, rules, canLoad, openLoad, waiting, decide }: { play: Play; rules: typeof data; canLoad: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
+function TopBar({ play, rules, canLoad, openLoad, waiting, busy, calls, decide }: { busy: boolean; calls: string; play: Play; rules: typeof data; canLoad: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
   const s = play.game;
   const world = data.worlds[0];
   const c = s.colonies[HOME];
@@ -186,7 +196,7 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, decide }: { play: Pla
           <span className={beds < c.people ? 'worry' : ''}>{beds < c.people ? `only ${beds} beds` : `${beds - c.people} beds free`}</span>
         </div>
       </div>
-      <div className="go">
+      {!busy && <div className="go">
         {asking === s.month && missed ? (
           <div className="card ask">
             <p>The {world.name} window closes this month.</p>
@@ -194,7 +204,7 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, decide }: { play: Pla
             <button type="button" className="btn quiet" onClick={go}>Send nothing</button>
           </div>
         ) : decide && !play.running ? (
-          <button type="button" className="btn big" onClick={decide}>Decide</button>
+          <button type="button" className="btn big" onClick={decide}>{calls}</button>
         ) : play.running ? (
           <>
             <button type="button" className="btn big" onClick={play.pause}>Pause</button>
@@ -207,7 +217,7 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, decide }: { play: Pla
           </>
         )}
         {waiting > 0 && asking !== s.month && <small>{waiting} {waiting === 1 ? 'crate is' : 'crates are'} still packed</small>}
-      </div>
+      </div>}
     </header>
   );
 }
