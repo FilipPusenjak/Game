@@ -4,6 +4,7 @@ import { percentFromEarth, planMonth } from './colony';
 import { met } from './conditions';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
+import { outpostsInJanuary } from './outposts';
 import { rulesFor } from './rules';
 import type { GameData, GameState } from './types';
 
@@ -80,6 +81,7 @@ export function investorsJudge(data: GameData, s: GameState): void {
   }
 
   if (isJanuary(data, s.month)) {
+    outpostsInJanuary(data, s);
     const { millionsForEachPoint, mostUp, mostDown } = data.investors.yearlyLetter;
     const profit = v.profit;
     const points = Math.max(-mostDown, Math.min(mostUp, Math.trunc(profit / millionsForEachPoint)));

@@ -130,7 +130,70 @@ const plain: Draw = (x, y, z) => (
   </>
 );
 
-const DRAWINGS: Record<string, Draw> = { greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
+const fuelWorks: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  return (
+    <>
+      <Shadow p={[a, b]} r={38} />
+      {[[-18, -4, 19], [18, -2, 16], [-1, 10, 14]].map(([dx, dy, r]) => (
+        <g key={dx}>
+          <path d={`M${a + dx - r * 0.7} ${b + dy}l${r * 0.7} ${r * 0.5} ${r * 0.7} ${-r * 0.5}v${-r * 0.7}h${-r * 1.4}z`} fill="#7d7889" />
+          <circle cx={a + dx} cy={b + dy - r} r={r} fill="#f4f1f6" />
+          <path d={`M${a + dx + r * 0.2} ${b + dy - r * 1.97}a${r} ${r} 0 0 1 0 ${r * 1.94}a${r * 1.3} ${r * 1.3} 0 0 0 0 ${-r * 1.94}z`} fill="#cbc4d2" />
+          <path d={`M${a + dx - r} ${b + dy - r}a${r} ${r * 0.35} 0 0 0 ${2 * r} 0`} fill="none" stroke="#e4572e" strokeWidth={3.5} />
+        </g>
+      ))}
+    </>
+  );
+};
+
+const moonHotel: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  return (
+    <>
+      <Shadow p={[a, b]} r={40} />
+      <Box x={x + 0.2} y={y + 0.2} w={0.6} d={0.6} z={z} h={34} c={['#fbe6ef', '#c9507f', '#a83a66']} />
+      <Box x={x + 0.28} y={y + 0.28} w={0.44} d={0.44} z={z + 34} h={16} c={['#fbe6ef', '#d9668f', '#b84a74']} />
+      {[0, 1, 2].map(i => <circle key={i} cx={a - 25 + i * 10} cy={b - 8 + i * 5} r={3.3} fill="#ffe9a8" />)}
+      {[0, 1, 2].map(i => <circle key={`r${i}`} cx={a + 5 + i * 10} cy={b + 2 - i * 5} r={3.3} fill="#ffd36b" />)}
+      <path d={`M${a - 15} ${b - 42}a15 13 0 0 1 30 0q-15 8 -30 0z`} fill="#9fdcec" opacity={0.9} />
+      <path d={`M${a - 9} ${b - 47}a9 8 0 0 1 8 -5`} stroke="#fff" strokeWidth={2.5} fill="none" strokeLinecap="round" />
+    </>
+  );
+};
+
+const moonTelescope: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  return (
+    <>
+      <Shadow p={[a, b]} r={30} />
+      <Box x={x + 0.36} y={y + 0.36} w={0.28} d={0.28} z={z} h={18} c={['#b8b2c4', '#8d869c', '#746d84']} />
+      <g transform={`translate(${a} ${b - 34}) rotate(-28)`}>
+        <ellipse cx={0} cy={0} rx={32} ry={13} fill="#f4f1f6" />
+        <path d="M-32 0a32 26 0 0 0 64 0a32 13 0 0 1 -64 0z" fill="#c4bccd" />
+        <path d="M-14 -4L0 -28 14 -4M0 -28v20" fill="none" stroke="#5b5470" strokeWidth={2.6} />
+        <circle cx={0} cy={-29} r={4.5} fill="#e4572e" />
+      </g>
+    </>
+  );
+};
+
+const testYard: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  return (
+    <>
+      <polygon points={points([at(x + 0.08, y + 0.08, z), at(x + 0.92, y + 0.08, z), at(x + 0.92, y + 0.92, z), at(x + 0.08, y + 0.92, z)])} fill="#a7a1b3" />
+      <polygon points={points([at(x + 0.08, y + 0.08, z), at(x + 0.92, y + 0.08, z), at(x + 0.92, y + 0.92, z), at(x + 0.08, y + 0.92, z)])} fill="none" stroke="#ffb52e" strokeWidth={3} strokeDasharray="9 7" />
+      <Box x={x + 0.52} y={y + 0.2} w={0.26} d={0.26} z={z} h={18} c={['#8fd07f', '#5aa552', '#468a41']} />
+      <Box x={x + 0.2} y={y + 0.52} w={0.28} d={0.28} z={z} h={22} c={['#f7cf74', '#e0a236', '#c48622']} />
+      <path d={`M${a - 2} ${b + 6}v-62l36 10M${a - 2} ${b - 56}l-14 6`} fill="none" stroke="#e4572e" strokeWidth={4.5} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={`M${a + 30} ${b - 47}v17`} stroke="#3a2230" strokeWidth={2} />
+      <rect x={a + 25} y={b - 31} width={10} height={8} fill="#3a2230" />
+    </>
+  );
+};
+
+const DRAWINGS: Record<string, Draw> = { fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
 
 export const Building = ({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) => <>{(DRAWINGS[kind] ?? plain)(x, y, z)}</>;
 

@@ -265,5 +265,166 @@
         "words": "On metal ground: 75% more spare parts"
       }
     ]
+  },
+  {
+    "id": "fuelWorks",
+    "name": "Fuel works",
+    "plural": "Fuel works",
+    "note": "Makes rocket fuel out of ice. With fuel waiting in space, every rocket you fly carries 2 t more.",
+    "type": "machine",
+    "tonnes": 16,
+    "priceMillions": 45,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [],
+    "priority": 5,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {},
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0,
+    "whileRunning": [
+      {
+        "change": "settings.rocket.extraTonnes",
+        "plus": 2
+      }
+    ],
+    "spots": [
+      {
+        "on": "iceField",
+        "gives": [
+          {
+            "change": "settings.rocket.extraTonnes",
+            "plus": 7
+          }
+        ],
+        "worth": 1,
+        "words": "On ice: every rocket carries 7 t more, instead of 2"
+      }
+    ]
+  },
+  {
+    "id": "moonHotel",
+    "name": "Moon hotel",
+    "plural": "Moon hotels",
+    "note": "Twelve rooms and a very small swimming pool. Earns money every month. Each further hotel earns a quarter less.",
+    "type": "machine",
+    "tonnes": 14,
+    "priceMillions": 40,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [],
+    "priority": 5,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {},
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0,
+    "earnsMillions": 2,
+    "nextOneTimes": 0.75,
+    "spots": [
+      {
+        "on": "highGround",
+        "earnsTimes": 1.75,
+        "worth": 0.75,
+        "words": "On high ground: 75% more money, because you can see the Earth from bed"
+      },
+      {
+        "beside": "fuelWorks",
+        "earnsTimes": 0.6,
+        "worth": -0.5,
+        "bad": true,
+        "words": "Beside a fuel works: 40% less money, nobody sleeps"
+      }
+    ]
+  },
+  {
+    "id": "moonTelescope",
+    "name": "Telescope",
+    "plural": "Telescopes",
+    "note": "No air, no clouds, no neighbours. Research takes 15% less time, and investors enjoy the pictures every January.",
+    "type": "machine",
+    "tonnes": 10,
+    "priceMillions": 30,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [],
+    "priority": 5,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {},
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0,
+    "whileRunning": [
+      {
+        "change": "settings.research.monthsTimes",
+        "times": 0.85
+      }
+    ],
+    "confidenceEachJanuary": 2,
+    "atMost": 1,
+    "spots": [
+      {
+        "on": "highGround",
+        "gives": [
+          {
+            "change": "settings.research.monthsTimes",
+            "times": 0.7
+          }
+        ],
+        "worth": 0.7,
+        "words": "On high ground: research takes 30% less time, instead of 15%"
+      },
+      {
+        "beside": "fuelWorks",
+        "gives": [],
+        "worth": -0.8,
+        "bad": true,
+        "words": "Beside a fuel works: dust on the glass, research is not faster"
+      }
+    ]
+  },
+  {
+    "id": "testYard",
+    "name": "Test yard",
+    "plural": "Test yards",
+    "note": "Every kind of building runs here first, and the mistakes stay here. After one year, buildings on Mars break down 40% less often.",
+    "type": "machine",
+    "tonnes": 12,
+    "priceMillions": 35,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [],
+    "priority": 5,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {},
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0,
+    "whileRunning": [
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 0.6
+      }
+    ],
+    "helpsAfterMonths": 12,
+    "atMost": 1,
+    "spots": [
+      {
+        "beside": "landingSite",
+        "gives": [
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 0.5
+          }
+        ],
+        "worth": 0.4,
+        "words": "Beside the landing site: half as many breakdowns on Mars, instead of 40% fewer"
+      }
+    ]
   }
 ]

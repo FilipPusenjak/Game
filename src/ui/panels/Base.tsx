@@ -117,7 +117,7 @@ export function BuildingCard({ play, world, rules, machine, why, move, close }: 
         <h2>{kind.name}</h2>
         <button type="button" className="close" aria-label="Close" onClick={close}>&times;</button>
       </header>
-      <p className="makes">{whatItMakes(kind).join('. ')}</p>
+      <p className="makes">{whatItMakes(kind).join('. ') || kind.note}</p>
       <p className="note">{whatItNeeds(kind)}</p>
       {why && (
         <p className="problem">

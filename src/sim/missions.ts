@@ -100,11 +100,13 @@ export function finishMission(data: GameData, s: GameState, pad: Pad): void {
   const { bad } = data.investors;
   countFlight(s, job.rocket.build);
   if (happens(job.risk, s.luck, 'missionFails', s.month, `pad${pad.id}`)) {
+    s.tally.rocketsLost += 1;
     const aboard = !!kind.fit.seats;
     changeConfidence(s, -(aboard ? bad.launchFailureWithPeople : bad.launchFailure), aboard ? 'People died on your rocket' : 'A launch failure');
     tell(s, 'bad', `${job.rocket.name} was lost`, `${kind.name}: the rocket failed after ${job.endsMonth - job.signed} months of work. ${aboard ? 'Everyone on board died. ' : ''}The other $${Math.round(job.toCome)}M will not be paid.`, true);
     return;
   }
+  s.tally.jobs += 1;
   moveMoney(s, 'Customers', job.toCome, 'income');
   let extra = '';
   if (kind.done) {

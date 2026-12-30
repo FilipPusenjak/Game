@@ -170,6 +170,40 @@ button:disabled { cursor: not-allowed; }
 .sky b, .sky small { display: block; }
 .sky small { color: #d9cfee; }
 
+/* ---------- worlds ---------- */
+.planets { position: absolute; left: 0; top: 0; z-index: 2; display: flex; gap: 6px; }
+.planets button { display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: rgb(255 250 244 / 0.6); padding: 7px 16px 7px 8px; min-height: 44px; font: 600 1.05rem Fredoka, sans-serif; position: relative; }
+.planets button.on { background: var(--card); box-shadow: 0 4px 0 rgb(58 34 48 / 0.16); }
+.planets i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset -6px -4px 0 rgb(0 0 0 / 0.16); }
+.planets .count { position: static; margin-left: 2px; }
+.app.at-moon { background: linear-gradient(#2b2347, #575080 78%, #6d6694); }
+.app.at-moon .go .link, .app.at-moon .go small { color: #fffaf4; }
+.gives { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 7px; }
+.gives li { background: #e4f1df; color: #24561f; border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+.gives li.later { background: #f3ebe3; color: var(--soft); }
+.gives small { display: block; font-weight: 400; }
+.has { display: block; font: 400 0.86rem 'Nunito Sans', sans-serif; color: var(--soft); }
+
+/* ---------- goals, the final test, the end ---------- */
+.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px 40px; margin-top: 10px; }
+.promise h3 { margin: 0; }
+.promise { border: 2px solid #ffc94d; background: #fff6dd; border-radius: 18px; padding: 14px 16px; display: grid; gap: 8px; margin-bottom: 16px; }
+.icon.table { width: 100%; height: auto; display: block; margin: 8px 0 12px; background: none; padding: 0; }
+.dials { display: grid; justify-items: center; align-content: start; gap: 12px; text-align: center; }
+.icon.dial { width: min(250px, 70vw); height: auto; background: none; padding: 0; }
+.dial .arc { stroke: #e8912c; }
+.dial.fine .arc { stroke: #4c9b46; }
+.dial.poor .arc { stroke: var(--red); }
+.dial .bigtext { font: 600 44px Fredoka, sans-serif; fill: var(--ink); }
+.dial .smalltext { font: 700 14px 'Nunito Sans', sans-serif; fill: var(--soft); }
+.alonelist { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 14px; }
+.alonelist .bar i { background: #e8912c; }
+.alonelist .ok .bar i { background: #4c9b46; }
+.end .facts { list-style: none; margin: 2px 0; padding: 12px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; border-block: 2px solid var(--line); }
+.end .facts li { display: grid; justify-items: center; text-align: center; }
+.end .facts b { font: 600 1.6rem Fredoka, sans-serif; line-height: 1.1; }
+.end .facts span { font-size: 0.8rem; color: var(--soft); line-height: 1.2; }
+
 /* ---------- decisions ---------- */
 .decision { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 16px 20px 18px; display: grid; gap: 10px; box-shadow: 0 0 0 200vmax rgb(58 34 48 / 0.38), 0 14px 40px rgb(58 34 48 / 0.35); }
 .scenery { position: relative; height: clamp(150px, 26dvh, 215px); border-radius: 18px; overflow: hidden; }
@@ -236,7 +270,6 @@ select { border: 2px solid var(--line); border-radius: 12px; padding: 7px 10px; 
 form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .odds b { font-size: 2.4rem; }
 .past ul { list-style: none; margin: 4px 0 0; padding: 0; }
-.end { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 26px 8px; display: grid; gap: 10px; overflow-y: auto; }
 .end.won { border: 5px solid #ffc94d; }
 .end h2 { font-size: 1.9rem; }
 .mistakes { max-width: 60rem; margin: 40px auto; }
@@ -321,15 +354,18 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .facts h1 { grid-column: 1 / -1; font-size: 1.35rem; }
   .facts b { font-size: 1.05rem; }
   .facts span { font-size: 0.76rem; white-space: normal; display: block; line-height: 1.2; }
-  .go { position: fixed; z-index: 6; right: 12px; bottom: 84px; }
+  .go { position: fixed; z-index: 6; left: 0; right: 0; bottom: 74px; padding: 10px 12px 14px; background: linear-gradient(rgb(255 250 244 / 0), var(--card) 34%); }
+  .app.at-moon .go .link, .app.at-moon .go small { color: var(--ink); }
   .go .link { background: var(--card); border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; }
   .go small { background: var(--card); border-radius: 10px; padding: 4px 10px; flex-basis: auto; }
   .ask { max-width: calc(100vw - 24px); }
   .rail { position: fixed; z-index: 7; left: 0; right: 0; bottom: 0; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 20px 20px 0 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
   .rail button { font-size: 0.68rem; padding: 6px 0; }
+  .rail button:disabled { display: none; }
+  .planets { position: static; margin-top: 6px; }
   .dot { right: calc(50% - 20px); top: 3px; }
   .map { height: auto; }
-  .app > aside { overflow: visible; padding: 12px 0 70px; margin: 0; }
+  .app > aside { overflow: visible; padding: 12px 0 84px; margin: 0; }
   .panel, .panel.wide { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 92dvh; z-index: 8; border-radius: 24px 24px 0 0; }
   .panel > * { padding-inline: 16px; }
   .panel footer { margin-inline: -16px; padding-inline: 16px; }
@@ -342,7 +378,6 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .site > li { flex: 0 0 204px; }
   .slots fieldset > div { grid-template-columns: 1fr 1fr; }
   .beside { position: static; margin-top: 16px; }
-  .end { transform: none; top: 8dvh; bottom: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .dust { animation: dust 5s ease-in-out infinite alternate; }

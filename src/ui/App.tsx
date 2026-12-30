@@ -6,9 +6,10 @@ import {
 import { BuildingCard, CrateTray, PlaceCard, type Placing } from './panels/Base';
 import { Company } from './panels/Company';
 import { Decision, StillGoing, type Answered } from './panels/Decision';
-import { HoldPanel, OnTheirOwn } from './panels/Hold';
+import { HoldPanel, OnTheirOwn, TheEnd } from './panels/Hold';
 import { freshDraft, Launch, type Draft } from './panels/Launch';
-import { EarlierWindows, Menu } from './panels/Menu';
+import { Menu } from './panels/Menu';
+import { OutpostCard, SendPanel } from './panels/Moon';
 import { Needs } from './panels/Needs';
 import { Research } from './panels/Research';
 import { Crew } from './panels/Crew';
@@ -22,7 +23,7 @@ const data = gameData;
 const HOME = data.worlds[0].id;
 const mistakes = checkData(data);
 
-export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -41,16 +42,20 @@ function Game() {
   const s = play.game;
   const rules = rulesFor(data, s, HOME);
   const world = worldOf(rules, HOME);
-  const c = s.colonies[HOME];
   const [screen, setScreen] = useState<Screen | null>(null);
   const [draft, setDraft] = useState<Draft>(() => freshDraft(0));
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [spot, setSpot] = useState<number | null>(null);
   const [bench, setBench] = useState<Tab>('rockets');
+  /** the world on the map */
+  const [place, setPlace] = useState(HOME);
   const [answered, setAnswered] = useState<Answered | null>(null);
   /** the month of the decision that the player wants to think about */
   const [waitWith, setWaitWith] = useState(0);
-  const plan = useMemo(() => planMonth(rules, c, s.month), [rules, c, s.month]);
+  const view = worldOf(data, place);
+  const c = s.colonies[place];
+  const viewRules = rulesFor(data, s, place);
+  const plan = useMemo(() => planMonth(viewRules, c, s.month), [viewRules, c, s.month]);
   const idle = useMemo(() => new Map<string, Idle>(plan.idle.map(i => [i.machine.id, i.why])), [plan]);
   const canLoad = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && !s.flights.some(f => f.world === HOME && f.launched === s.month);
   const clear = () => {
@@ -62,7 +67,12 @@ function Game() {
     setScreen(screen === x ? null : x);
   };
   const shut = () => setScreen(null);
-  const waiting = crates(c).length;
+  const waiting = Object.values(s.colonies).reduce((n, x) => n + crates(x).length, 0);
+  const visit = (id: string) => {
+    shut();
+    clear();
+    setPlace(id);
+  };
   // A building that was just placed or moved away is no longer waiting for a square.
   const active = placing && c.machines.some(m => m.id === placing.machine) ? placing : null;
   const looking = !active && spot !== null ? c.machines.find(m => m.spot === spot) : undefined;
@@ -75,21 +85,29 @@ function Game() {
   };
 
   return (
-    <div className={`app ${screen ? 'covered' : ''}`}>
+    <div className={`app at-${place} ${screen ? 'covered' : ''}`}>
       <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} decide={s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
-      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} home={() => { shut(); clear(); }} idleLab={openProjects(data, s).length > 0} />
+      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => visit(HOME)} idleLab={openProjects(data, s).length > 0} />
       <main>
-        <WorldMap game={s} world={world} idle={idle} placing={active} chosen={active || looking ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />
-        <CrateTray game={s} world={world} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />
+        <nav className="planets" aria-label="Worlds">
+          {data.worlds.map(w => (
+            <button key={w.id} type="button" className={w.id === place ? 'on' : ''} aria-pressed={w.id === place} onClick={() => visit(w.id)}>
+              <i style={{ background: w.colour }} />{w.name[0].toUpperCase() + w.name.slice(1)}
+              {crates(s.colonies[w.id]).length > 0 && w.id !== place && <b className="count" aria-label="crates to unpack">{crates(s.colonies[w.id]).length}</b>}
+            </button>
+          ))}
+        </nav>
+        <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />
+        <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />
       </main>
       <aside>
         {active ? (
-          <PlaceCard play={play} world={world} rules={rules} placing={active} spot={spot} done={next} cancel={clear} show={setSpot} />
+          <PlaceCard play={play} world={view} rules={viewRules} placing={active} spot={spot} done={next} cancel={clear} show={setSpot} />
         ) : looking ? (
-          <BuildingCard play={play} world={world} rules={rules} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} />
+          <BuildingCard play={play} world={view} rules={viewRules} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} />
         ) : null}
         {s.hold && <OnTheirOwn game={s} world={world} />}
-        <Needs game={s} world={world} rules={rules} plan={plan} />
+        {view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : <OutpostCard game={s} world={view} send={() => open('send')} />}
         <News play={play} />
       </aside>
       {!play.running && !s.outcome && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
@@ -100,6 +118,7 @@ function Game() {
       {screen === 'crew' && <Crew play={play} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}
       {screen === 'hold' && <HoldPanel play={play} world={world} close={shut} />}
+      {screen === 'send' && !view.peopleLiveHere && <SendPanel play={play} world={view} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
       {screen === 'load' && canLoad && <Launch play={play} world={world} draft={draft.month === s.month ? draft : freshDraft(s.month)} setDraft={setDraft} close={shut} />}
     </div>
@@ -158,7 +177,7 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, decide }: { play: Pla
             <button type="button" className="link" disabled={!!s.outcome} onClick={play.oneMonth}>Just one month</button>
           </>
         )}
-        {waiting > 0 && asking !== s.month && c.people > 0 && <small>{waiting} {waiting === 1 ? 'crate is' : 'crates are'} still packed</small>}
+        {waiting > 0 && asking !== s.month && <small>{waiting} {waiting === 1 ? 'crate is' : 'crates are'} still packed</small>}
       </div>
     </header>
   );
@@ -176,7 +195,7 @@ const ICONS: Record<string, string> = {
   menu: 'M4 7h20M4 14h20M4 21h20',
 };
 
-function Rail({ screen, open, home, canLoad, free, hiring, idleLab }: { screen: Screen | null; open: (s: Screen) => void; home: () => void; canLoad: boolean; free: number; hiring: boolean; idleLab: boolean }) {
+function Rail({ screen, open, home, canLoad, free, hiring, wish, idleLab }: { screen: Screen | null; open: (s: Screen) => void; home: () => void; canLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
   const item = (id: Screen | 'home', name: string, dot = false, disabled = false) => (
     <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id) ? 'on' : ''} disabled={disabled} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
       <svg width={28} height={28} viewBox="0 0 28 28" aria-hidden="true"><path d={ICONS[id]} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" /></svg>
@@ -186,13 +205,13 @@ function Rail({ screen, open, home, canLoad, free, hiring, idleLab }: { screen: 
   );
   return (
     <nav className="card rail">
-      {item('home', data.worlds[0].name)}
+      {item('home', 'Map')}
       {item('load', 'Load', canLoad, !canLoad)}
       {item('missions', 'Missions', free > 0)}
       {item('workshop', 'Workshop')}
       {item('crew', 'Crew', hiring)}
       {item('research', 'Research', idleLab)}
-      {item('company', 'Company')}
+      {item('company', 'Company', wish)}
       {item('hold', 'Final test')}
       {item('menu', 'Game')}
     </nav>
@@ -216,24 +235,6 @@ function News({ play }: { play: Play }) {
         <ul>{list.map((n, i) => <li key={`${n.month}${n.title}${i}`} className={n.tone}><b>{n.title}</b> {n.text}</li>)}</ul>
       )}
       <StillGoing game={s} />
-    </section>
-  );
-}
-
-function TheEnd({ play }: { play: Play }) {
-  const end = play.game.outcome!;
-  const [hidden, setHidden] = useState(false);
-  if (hidden) return null;
-  return (
-    <section className={`card panel end ${end.kind}`} role="dialog" aria-label={end.title}>
-      <h2>{end.title}</h2>
-      <p className="note">{monthName(data, end.month)}</p>
-      {end.why.map(w => <p key={w}>{w}</p>)}
-      <div className="row">
-        <button type="button" className="btn" onClick={() => play.restart()}>New game</button>
-        <button type="button" className="btn quiet" onClick={() => setHidden(true)}>Look around</button>
-      </div>
-      <EarlierWindows play={play} />
     </section>
   );
 }

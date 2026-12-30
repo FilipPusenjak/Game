@@ -378,9 +378,15 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
 }
 
 /** What a world costs and earns each month. */
-export function colonyMoney(data: GameData, world: World, c: Colony): { cost: number; income: number } {
+export function colonyMoney(data: GameData, world: World, c: Colony, month: number): { cost: number; income: number } {
   let income = 0;
-  for (const m of c.machines) if (m.spot !== null) income += cargoOf(data, m.cargo).earnsMillions ?? 0;
+  // The best of a kind earns in full, and the next ones less and less.
+  const share: Record<string, number> = {};
+  const earners = c.machines.filter(m => m.spot !== null && m.outUntil <= month).map(m => asBuilt(data, m)).filter(k => k.earnsMillions).sort((a, b) => b.earnsMillions! - a.earnsMillions!);
+  for (const kind of earners) {
+    income += kind.earnsMillions! * (share[kind.id] ?? 1);
+    share[kind.id] = (share[kind.id] ?? 1) * (kind.nextOneTimes ?? 1);
+  }
   if (c.people === 0) return { cost: 0, income: cents(income) };
   return {
     cost: cents(world.upkeepMillions.fixed + world.upkeepMillions.perPerson * c.people),
@@ -389,7 +395,7 @@ export function colonyMoney(data: GameData, world: World, c: Colony): { cost: nu
 }
 
 export function payForColony(data: GameData, s: GameState, world: World): void {
-  const { cost, income } = colonyMoney(data, world, s.colonies[world.id]);
+  const { cost, income } = colonyMoney(data, world, s.colonies[world.id], s.month);
   moveMoney(s, world.incomeName, income, 'income');
   moveMoney(s, `Supporting ${world.name}`, -cost, 'cost');
 }

@@ -44,5 +44,63 @@
       "firstPeople": 20
     },
     "spendingIs": "cost"
+  },
+  {
+    "id": "moon",
+    "name": "the Moon",
+    "note": "Three days away, and open every month. Nobody lives there for long, so nobody can die there.",
+    "colour": "#b9b6c2",
+    "travelMonths": 1,
+    "windows": {
+      "firstMonth": 1,
+      "everyMonths": 1
+    },
+    "ship": {
+      "mustHave": [
+        "legs"
+      ],
+      "firstShipAlwaysLands": true
+    },
+    "map": {
+      "wide": 5,
+      "deep": 4,
+      "ground": {
+        "highGround": {
+          "patches": 1,
+          "tilesLow": 2,
+          "tilesHigh": 3
+        },
+        "iceField": {
+          "patches": 1,
+          "tilesLow": 2,
+          "tilesHigh": 3
+        },
+        "boulders": {
+          "patches": 2,
+          "tilesLow": 1,
+          "tilesHigh": 1
+        },
+        "landingSite": {
+          "patches": 1,
+          "tilesLow": 1,
+          "tilesHigh": 1
+        }
+      }
+    },
+    "peopleLiveHere": false,
+    "stores": {},
+    "eachPersonBrings": {},
+    "localEffects": [],
+    "independence": null,
+    "incomeName": "Moon hotels",
+    "upkeepMillions": {
+      "fixed": 0,
+      "perPerson": 0
+    },
+    "earnsMillions": {
+      "perPerson": 0,
+      "firstPeople": 0
+    },
+    "spendingIs": "investment"
   }
 ]

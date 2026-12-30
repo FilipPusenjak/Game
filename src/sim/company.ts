@@ -19,7 +19,7 @@ export function companyCost(data: GameData, s: GameState): number {
 function steadyNet(data: GameData, s: GameState): number {
   let net = satelliteIncome(data, s) - companyCost(data, s);
   for (const world of data.worlds) {
-    const { cost, income } = colonyMoney(data, world, s.colonies[world.id]);
+    const { cost, income } = colonyMoney(data, world, s.colonies[world.id], s.month);
     net += income - cost;
   }
   return net;

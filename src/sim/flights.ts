@@ -6,6 +6,7 @@ import { board, land, lose, whyNotBoard } from './crew';
 import { changeConfidence } from './investors';
 import { rulesFor } from './rules';
 import { happens } from './luck';
+import { howMany } from './outposts';
 import { crates, bedsIn } from './map';
 import { countFlight, designOf, rocketStats } from './rockets';
 import { cargoOf, goodOf, midSentence, worldOf } from './data';
@@ -73,12 +74,13 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, shi
   const world = worldOf(data, worldId);
   if (!windowOpen(world, s.month)) return `The ${world.name} window is closed. It opens in ${monthName(data, nextWindow(world, s.month))}.`;
   if (s.hold?.world === worldId) return `You are holding every ship back until ${monthName(data, s.hold.ends)}.`;
-  if (s.flights.some(f => f.world === worldId && f.launched === s.month)) return 'This month’s ships have already left.';
+  if (world.windows.everyMonths > 1 && s.flights.some(f => f.world === worldId && f.launched === s.month)) return 'This month’s ships have already left.';
   if (ships.length === 0) return 'Add a ship first.';
   for (const ship of ships) {
     const problem = whyNotShip(data, s, world, ship);
     if (problem) return problem;
   }
+  for (const c of data.cargo) if (c.atMost !== undefined && ships.some(x => x.load[c.id]) && howMany(s, world, c.id, ships.map(x => x.load)) > c.atMost) return `${c.name}: ${c.atMost === 1 ? 'one is enough' : `you can have ${c.atMost}`}.`;
   const named = ships.flatMap(x => x.crew ?? []);
   if (new Set(named).size !== named.length) return 'Nobody can fly on two ships.';
   for (const ship of ships) {
@@ -176,6 +178,7 @@ export function landFlights(files: GameData, s: GameState): void {
     c.deaths += killed;
     const landed = flight.ships.length - lost.length;
     if (lost.length > 0) {
+      s.tally.rocketsLost += lost.length;
       changeConfidence(s, -lost.length * data.investors.bad.shipLost, `${lost.length === 1 ? 'A ship' : `${lost.length} ships`} lost at ${world.name}`);
       const who = killed === 0 ? 'Nobody was on board.' : `${killed} ${killed === 1 ? 'person' : 'people'} died.`;
       tell(s, 'bad', `${lost.length === 1 ? `${lost[0]} was` : `${lost.length} ships were`} lost landing on ${world.name}`, `${who} ${landed === 0 ? 'Nothing arrived.' : `The other ${landed === 1 ? 'ship' : `${landed} ships`} landed safely.`}`, true);
@@ -189,7 +192,7 @@ export function landFlights(files: GameData, s: GameState): void {
         s,
         'good',
         first ? `Touchdown. ${arrived} people are living on ${world.name}` : `${landed === 1 ? 'A ship has' : `${landed} ships have`} landed on ${world.name}`,
-        first ? `For now everything they need came from Earth.${unpack}` : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${c.people} people live there now.${unpack}`,
+        first ? `For now everything they need came from Earth.${unpack}` : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${world.peopleLiveHere ? `${c.people} people live there now.` : ''}${unpack}`.trim(),
         true,
       );
     }

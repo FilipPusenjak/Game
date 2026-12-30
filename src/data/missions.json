@@ -201,5 +201,25 @@
       "words": "The film is a hit, and your name is on the rocket."
     },
     "needs": []
+  },
+  {
+    "id": "hotelGuests",
+    "name": "Guests for your Moon hotel",
+    "note": "They have brought far too much luggage. The rocket has to land on the Moon.",
+    "payMillions": 118,
+    "months": 10,
+    "often": 4,
+    "fit": {
+      "tonnes": 18,
+      "seats": 8,
+      "can": [
+        "legs"
+      ]
+    },
+    "needs": [
+      {
+        "running": "moonHotel"
+      }
+    ]
   }
 ]

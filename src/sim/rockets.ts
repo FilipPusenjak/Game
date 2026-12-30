@@ -30,7 +30,7 @@ const half = (x: number) => Math.round(x * 2) / 2;
 /** Give it the plain data files. What the crew and the technology change is added here. */
 export function rocketStats(files: GameData, s: GameState, parts: Record<string, string>): RocketStats {
   const data = rulesFor(files, s);
-  const { riskTimes, priceTimes } = data.settings.rocket;
+  const { riskTimes, priceTimes, extraTonnes } = data.settings.rocket;
   const list = data.settings.rocket.slots.map(slot => partOf(data, parts[slot]));
   const extra = data.settings.rocket.newPartRisk;
   let lifted = 0;
@@ -54,7 +54,7 @@ export function rocketStats(files: GameData, s: GameState, parts: Record<string,
     newness += extra[s.flown[p.id] ?? 0] ?? 0;
   }
   return {
-    carries: Math.max(0, Math.round(lifted * lift - weight)),
+    carries: Math.max(0, Math.round(lifted * lift - weight + extraTonnes)),
     price: Math.round(price * times * priceTimes),
     seats,
     risk: half((risk + newness) * riskTimes),

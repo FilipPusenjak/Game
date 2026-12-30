@@ -14,6 +14,8 @@ export { freePads, padIsBuilt, padsFreeBy } from './pads';
 export { bestRocket, checkFit, endsIfSigned, fits, freeForWindow, halves, likelyEachMonth, payPercent } from './missions';
 export { satelliteEarnings, satelliteIncome, satellitePartsFor, satelliteStats, working, type SatelliteStats } from './satellites';
 export { openProjects, researchMonths, rivalOf } from './research';
+export { goalNow, goalOf, goalWords } from './goals';
+export { givesHere, helpsNow, howMany } from './outposts';
 export { cardOf, sureCash, withName } from './choices';
 export { crewAt, flawOf, holderOf, jobOf, levelAt } from './crew';
 export * from './calendar';

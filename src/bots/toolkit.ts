@@ -1,12 +1,15 @@
 // Running the company: pads, customers, satellites and research.
 import { bestRocket, freeForWindow, freePads, nextWindow, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState } from '../sim';
 import { MARS } from './fleet';
+import { buildOnTheMoon, HOPPER } from './moon';
 
 export interface CompanyPlan {
   /** pads to work towards */
   pads: number;
   /** satellites to keep in the sky, in the order it wants them */
   satellites: Record<string, string>[];
+  /** buildings for the Moon, in order */
+  moon: string[];
   /** true to draw cheap rockets for customers in the first month */
   drawsRockets: boolean;
   /** cash never to dip below when buying things */
@@ -37,6 +40,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   const saving = Math.max(0, nextFlightCost(data, s, ships) - income);
   const canSpend = (price: number) => s.cash - price >= plan.cushion + saving;
 
+  if (plan.drawsRockets && s.month === 1) tryTo(data, s, { do: 'design', id: 3, paint: 2, ...HOPPER });
   if (plan.drawsRockets && s.month === 1) CHEAP.forEach((d, i) => tryTo(data, s, { do: 'design', id: s.designs.length + 1, paint: 3 + i, ...d }));
   // New parts are no use until somebody draws them.
   if (s.tech.done.includes('boosters')) for (const d of s.designs) if (d.build.legs === 'legs') tryTo(data, s, { do: 'design', ...d, build: { ...d.build, legs: 'homingLegs' } });
@@ -50,6 +54,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
       if (tech && !s.tech.done.includes(id) && canSpend(tech.priceMillions) && tryTo(data, s, { do: 'research', tech: id })) break;
     }
   }
+  if (toWindow > 1) buildOnTheMoon(data, s, plan.moon, canSpend);
   const coming = s.pads.flatMap(p => (p.job?.kind === 'satellite' ? [p.job.satellite] : []));
   const up = [...s.satellites.map(b => b.build), ...coming].map(b => JSON.stringify(b));
   const lacking = plan.satellites.find(b => {

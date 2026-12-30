@@ -73,6 +73,6 @@ Some numbers you can change with `effects`:
 After a change like this, run `npm run bots` to see whether the game became too easy or too hard.
 
 ## Where the numbers are
-All in `src/data`: `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `technology.json`, `investors.json`, `events.json` (storms and disease) and `settings.json`.
+All in `src/data`: `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `technology.json`, `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).

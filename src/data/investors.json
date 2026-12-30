@@ -94,5 +94,128 @@
       "eachGoodFromEarthAtMost": 0,
       "world": "mars"
     }
-  ]
+  ],
+  "goals": {
+    "note": "Every 26 months investors suggest goals and the player takes one, or none. They are timed so that ships from the next window still count.",
+    "firstMonth": 20,
+    "everyMonths": 26,
+    "suggest": 3,
+    "openMonths": 3,
+    "list": [
+      {
+        "id": "biggerTown",
+        "name": "A bigger town",
+        "words": "Have {n} people on Mars",
+        "measure": "people",
+        "needs": [],
+        "world": "mars",
+        "more": 10,
+        "morePercent": 40,
+        "roundTo": 5,
+        "rewardMillions": 70,
+        "up": 6,
+        "down": 8
+      },
+      {
+        "id": "homeCooking",
+        "name": "Home cooking",
+        "words": "Get no more than {n}% of the food on Mars from Earth",
+        "measure": "fromEarth",
+        "needs": [
+          {
+            "people": 6,
+            "on": "mars"
+          }
+        ],
+        "world": "mars",
+        "good": "food",
+        "atMost": 10,
+        "rewardMillions": 60,
+        "up": 6,
+        "down": 6
+      },
+      {
+        "id": "ownAir",
+        "name": "Fresh air",
+        "words": "Get no more than {n}% of the air and water on Mars from Earth",
+        "measure": "fromEarth",
+        "needs": [
+          {
+            "people": 6,
+            "on": "mars"
+          }
+        ],
+        "world": "mars",
+        "good": "air",
+        "atMost": 10,
+        "rewardMillions": 60,
+        "up": 6,
+        "down": 6
+      },
+      {
+        "id": "ownParts",
+        "name": "Made on Mars",
+        "words": "Get no more than {n}% of the spare parts on Mars from Earth",
+        "measure": "fromEarth",
+        "needs": [
+          {
+            "people": 20,
+            "on": "mars"
+          }
+        ],
+        "world": "mars",
+        "good": "parts",
+        "atMost": 40,
+        "rewardMillions": 70,
+        "up": 7,
+        "down": 6
+      },
+      {
+        "id": "busyPads",
+        "name": "Busy launch pads",
+        "words": "Fly {n} more jobs for customers",
+        "measure": "jobs",
+        "needs": [],
+        "more": 9,
+        "rewardMillions": 50,
+        "up": 5,
+        "down": 6
+      },
+      {
+        "id": "moreSatellites",
+        "name": "Eyes in the sky",
+        "words": "Have {n} satellites at work",
+        "measure": "satellites",
+        "needs": [],
+        "more": 2,
+        "rewardMillions": 45,
+        "up": 5,
+        "down": 5
+      },
+      {
+        "id": "moonTown",
+        "name": "Lights on the Moon",
+        "words": "Have {n} buildings on the Moon",
+        "measure": "buildings",
+        "needs": [],
+        "world": "moon",
+        "more": 2,
+        "rewardMillions": 50,
+        "up": 6,
+        "down": 5
+      },
+      {
+        "id": "safeHands",
+        "name": "Safe hands",
+        "words": "Lose no rocket and nobody on Mars",
+        "measure": "losses",
+        "needs": [],
+        "world": "mars",
+        "atMostMore": 0,
+        "rewardMillions": 45,
+        "up": 7,
+        "down": 7
+      }
+    ]
+  }
 }

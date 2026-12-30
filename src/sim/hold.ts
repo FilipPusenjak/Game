@@ -24,6 +24,9 @@ export function startHold(data: GameData, s: GameState, worldId: string): void {
   const world = worldOf(data, worldId);
   const ends = nextWindow(world, s.month + 1);
   s.hold = { world: worldId, started: s.month, ends, peopleAtStart: s.colonies[worldId].people };
+  // Investors hold their breath too: a goal that needs ships would be unfair now.
+  s.goal = null;
+  s.suggested = [];
   tell(s, 'plain', `Every ship held back`, `${world.name} is on its own until ${monthName(data, ends)}. It needs ${world.independence!.aliveToWin} people alive on that day.`, false);
 }
 

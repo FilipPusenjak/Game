@@ -25,7 +25,8 @@ export function drawMap(data: GameData, world: World, luck: string): string[] {
   const far = (i: number) => (i % wide) + (i - (i % wide)) / wide <= (wide + deep) / 2 - 3;
   let n = 0;
   const pick = (list: number[]) => list[wholeNumber(0, list.length - 1, luck, 'map', n++, world.id)];
-  for (const kind of data.terrain) {
+  for (const usual of data.terrain) {
+    const kind = world.map.ground ? { ...usual, ...(world.map.ground[usual.id] ?? { patches: 0 }) } : usual;
     const free = (i: number) => isFree(i) && (!kind.atTheBack || far(i));
     for (let p = 0; p < (kind.patches ?? 0); p++) {
       const size = wholeNumber(kind.tilesLow!, kind.tilesHigh!, luck, 'patch', p, `${world.id}/${kind.id}`);
@@ -95,14 +96,16 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
     let times = rules.some(r => r.sheltered) ? 1 : (base.exposedTimes ?? 1);
     let workers = base.workers ?? 0;
     let beds = base.beds ?? 0;
+    let earns = base.earnsMillions ?? 0;
     for (const r of rules) {
       times *= r.makesTimes ?? 1;
       workers += r.workers ?? 0;
       beds += r.beds ?? 0;
+      earns *= r.earnsTimes ?? 1;
     }
     const makes: Record<string, number> = {};
     for (const good in base.makes) makes[good] = Math.round(base.makes[good] * times * 1000) / 1000;
-    kind = { ...base, workers: Math.max(0, workers), beds: Math.max(0, beds), makes };
+    kind = { ...base, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, earnsMillions: Math.round(earns * 100) / 100 };
     kinds.set(key, kind);
   }
   return kind;

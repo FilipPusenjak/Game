@@ -4,6 +4,7 @@ import { launch, whyNotLaunch } from './flights';
 import { monthName, nextWindow } from './calendar';
 import { goodOf, missionOf, worldOf } from './data';
 import { choose, whyNotChoose } from './choices';
+import { takeGoal, whyNotGoal } from './goals';
 import { assign, hire, whyNotAssign, whyNotHire } from './crew';
 import { copyGame } from './game';
 import { settle, whyNotPlace } from './map';
@@ -32,6 +33,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
     }
     case 'choose':
       return whyNotChoose(data, s, a.option);
+    case 'goal':
+      return whyNotGoal(s, a.goal);
     case 'hire':
       return whyNotHire(s, a.person);
     case 'assign':
@@ -97,6 +100,9 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
     }
     case 'choose':
       choose(data, s, a.option);
+      break;
+    case 'goal':
+      takeGoal(s, a.goal);
       break;
     case 'hire':
       hire(data, s, a.person);

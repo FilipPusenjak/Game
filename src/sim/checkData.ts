@@ -108,8 +108,10 @@ export function checkData(data: GameData): string[] {
     number('cargo.json', c.id, c, 'tonnes', 0.001);
     number('cargo.json', c.id, c, 'priceMillions');
     needs('cargo.json', c.id, c.needs);
+    effects('cargo.json', c.id, c.whileRunning ?? []);
     for (const w of c.onlyTo ?? []) mustExist('cargo.json', c.id, w, data.worlds, 'world');
     for (const r of c.spots ?? []) {
+      effects('cargo.json', c.id, r.gives ?? []);
       if (!r.words) say('cargo.json', c.id, 'every entry in "spots" needs "words" that explain it.');
       for (const where of [r.on, r.notOn]) if (where !== undefined) mustExist('cargo.json', c.id, where, data.terrain, 'kind of ground');
       if (r.beside !== undefined) mustExist('cargo.json', c.id, r.beside, [...data.terrain, ...data.cargo], 'ground or building');
@@ -122,6 +124,7 @@ export function checkData(data: GameData): string[] {
     number('worlds.json', w.id, w, 'travelMonths', 1);
     number('worlds.json', w.id, w.windows ?? {}, 'everyMonths', 1);
     for (const k of ['wide', 'deep']) number('worlds.json', w.id, w.map ?? {}, k, 3);
+    for (const k of Object.keys(w.map.ground ?? {})) mustExist('worlds.json', w.id, k, data.terrain, 'kind of ground');
     for (const x of w.ship.mustHave) if (!data.rocketParts.some(p => p.can.includes(x))) say('worlds.json', w.id, `no rocket part has "${x}" in its "can" list.`);
     for (const good of Object.keys({ ...w.stores, ...w.eachPersonBrings })) mustExist('worlds.json', w.id, good, data.goods, 'good');
     effects('worlds.json', w.id, w.localEffects);
@@ -157,6 +160,15 @@ export function checkData(data: GameData): string[] {
     number('investors.json', m.id, m, 'points');
     needs('investors.json', m.id, m.needs);
     if (m.world !== undefined) mustExist('investors.json', m.id, m.world, data.worlds, 'world');
+  }
+  for (const g of data.investors.goals.list) {
+    for (const k of ['rewardMillions', 'up', 'down']) number('investors.json', g.id, g, k);
+    needs('investors.json', g.id, g.needs);
+    if (g.world !== undefined) mustExist('investors.json', g.id, g.world, data.worlds, 'world');
+    if (g.good !== undefined) mustExist('investors.json', g.id, g.good, data.goods, 'good');
+    if (!['people', 'fromEarth', 'satellites', 'buildings', 'jobs', 'losses'].includes(g.measure)) say('investors.json', g.id, '"measure" must be people, fromEarth, satellites, buildings, jobs or losses.');
+    if (['people', 'fromEarth', 'buildings'].includes(g.measure) && !g.world) say('investors.json', g.id, 'it needs a "world".');
+    if (g.measure === 'fromEarth' && !g.good) say('investors.json', g.id, 'it needs a "good".');
   }
   mustExist('settings.json', 'start', data.settings.start.firstMission.mission, data.missions, 'job');
   return problems;

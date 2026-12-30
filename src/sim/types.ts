@@ -54,6 +54,8 @@ export interface Settings {
     /** the crew and the technology change this */
     riskTimes: number;
     priceTimes: number;
+    /** what every rocket carries on top of its own strength */
+    extraTonnes: number;
     /** from the top of the rocket to the bottom */
     slots: string[];
     /** extra risk from a part that has flown 0, 1, 2... times */
@@ -110,6 +112,10 @@ export interface SpotRule {
   workers?: number;
   beds?: number;
   sheltered?: boolean;
+  /** for buildings that earn money */
+  earnsTimes?: number;
+  /** what the building gives here, instead of its usual "whileRunning" */
+  gives?: Effect[];
   bad?: boolean;
   /** how much this matters to the "best spot" helper, when it changes no number above */
   worth?: number;
@@ -239,7 +245,8 @@ export interface World {
     mustHave: string[];
     firstShipAlwaysLands: boolean;
   };
-  map: { wide: number; deep: number };
+  /** "ground" says how many patches of each kind of ground there are, if they are not the usual ones in terrain.json */
+  map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }> };
   peopleLiveHere: boolean;
   /** the most of each good that can be stored */
   stores: Record<string, number>;
@@ -306,6 +313,14 @@ export interface Cargo {
   wearsOutAfterMonths?: number | null;
   partsEachMonth?: number;
   earnsMillions?: number;
+  /** what every further one of its kind earns, compared with the one before */
+  nextOneTimes?: number;
+  /** changes to the rules everywhere, for as long as it stands and works */
+  whileRunning?: Effect[];
+  /** months after landing before it helps */
+  helpsAfterMonths?: number;
+  confidenceEachJanuary?: number;
+  atMost?: number;
   /** 0.5 means it breaks half as often */
   breaksTimes?: number;
 }
@@ -362,6 +377,36 @@ export interface InvestorRules {
   yearlyLetter: { millionsForEachPoint: number; mostUp: number; mostDown: number };
   bad: { shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; launchFailureWithPeople: number; emptyWindow: number; brokenMission: number };
   milestones: Milestone[];
+  goals: { firstMonth: number; everyMonths: number; suggest: number; openMonths: number; list: Goal[] };
+}
+/** Something investors would like. {n} in the words is the number to reach. */
+export interface Goal {
+  id: string;
+  name: string;
+  words: string;
+  measure: 'people' | 'fromEarth' | 'satellites' | 'buildings' | 'jobs' | 'losses';
+  world?: string;
+  good?: string;
+  /** so many more than now, or so many percent more if that is higher */
+  more?: number;
+  morePercent?: number;
+  roundTo?: number;
+  /** no more than this */
+  atMost?: number;
+  /** no more than so many on top of what there is now */
+  atMostMore?: number;
+  needs: Condition[];
+  rewardMillions: number;
+  up: number;
+  down: number;
+}
+export interface GoalTaken {
+  id: string;
+  target: number;
+  /** the number when it was suggested */
+  from: number;
+  since: number;
+  due: number;
 }
 
 export interface GameData {
@@ -582,6 +627,11 @@ export interface GameState {
     /** why confidence last changed */
     log: { month: number; points: number; why: string }[];
   };
+  /** goals investors suggest now, and the one the player took */
+  suggested: (GoalTaken & { until: number })[];
+  goal: GoalTaken | null;
+  /** jobs flown for customers and rockets lost, since the start */
+  tally: { jobs: number; rocketsLost: number };
   /** set while the player is holding every ship back from a world */
   hold: { world: string; started: number; ends: number; peopleAtStart: number } | null;
   tech: { done: string[]; current: { id: string; endsMonth: number } | null };
@@ -609,6 +659,7 @@ export type Action =
   | { do: 'fly'; offer: string; design: number }
   | { do: 'callOff'; pad: number }
   | { do: 'choose'; option: number }
+  | { do: 'goal'; goal: string }
   | { do: 'hire'; person: number }
   | { do: 'assign'; person: number; job: string | null }
   | { do: 'buildPad' }

@@ -28,6 +28,9 @@ export function newGame(data: GameData, luck: string): GameState {
     flights: [],
     colonies: Object.fromEntries(data.worlds.map(w => [w.id, newColony(data, w, luck)])),
     investors: { confidence: data.investors.startAt, lastAsked: null, reached: [], profit: 0, deathsCounted: 0, log: [] },
+    suggested: [],
+    goal: null,
+    tally: { jobs: 0, rocketsLost: 0 },
     hold: null,
     tech: { done: [], current: null },
     events: [],
@@ -65,6 +68,7 @@ export function copyGame(s: GameState): GameState {
     flights: s.flights.slice(), // a flight never changes once it has left
     colonies: Object.fromEntries(Object.entries(s.colonies).map(([id, c]) => [id, copyColony(c)])),
     investors: { ...s.investors },
+    tally: { ...s.tally },
     hold: s.hold && { ...s.hold },
     tech: { done: s.tech.done.slice(), current: s.tech.current && { ...s.tech.current } },
     events: s.events.slice(),

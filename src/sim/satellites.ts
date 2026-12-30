@@ -93,6 +93,7 @@ export function finishSatellite(data: GameData, s: GameState, pad: Pad): void {
   const { lasts, job: what } = satelliteStats(data, job.satellite);
   countFlight(s, job.rocket.build);
   if (happens(job.risk, s.luck, 'satelliteFails', s.month, `pad${pad.id}`)) {
+    s.tally.rocketsLost += 1;
     changeConfidence(s, -data.investors.bad.launchFailure, 'A launch failure');
     tell(s, 'bad', `${job.rocket.name} was lost`, `Your satellite (${what.name.toLowerCase()}) burned with it.`, true);
     return;

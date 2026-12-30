@@ -9,6 +9,7 @@ import { landFlights } from './flights';
 import { runEvents } from './events';
 import { copyGame } from './game';
 import { whyBankrupt } from './explain';
+import { goalsMonth } from './goals';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
 import { watchPrices } from './missions';
@@ -55,6 +56,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   drawCard(data, s);
   watchPrices(data, s);
   investorsJudge(data, s);
+  goalsMonth(data, s);
   remindAboutWindows(data, s);
 }
 

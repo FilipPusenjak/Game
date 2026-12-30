@@ -37,7 +37,9 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **Crop disease** starts in one greenhouse and spreads only to greenhouses beside it.
 - **Time runs by itself** after "Go on" and stops only when there is something to decide.
 - Steps: 1. the Mars base. 2. the rocket workshop. 3. missions and satellites. 4. crew. 5. hard choices and either-or research. 6. the Moon, investors and the final test in the new look. 7. balance, phone check, guides.
-- The Moon is missing between steps 1 and 6.
+- **The Moon** is a second, smaller map, one tap away. Nobody lives there. Rockets need legs, and can go in any month. Four buildings: fuel works (every rocket carries more, and much more if it stands on ice), hotels (money, best on high ground, each further one earns less), a telescope (faster research, investors like the pictures) and a test yard (after a year, fewer breakdowns on Mars). Good squares are few, so they compete.
+- **Investor goals.** From month 20, every 26 months, investors suggest three goals. The player promises one or none. Doing it brings money and confidence, missing it costs confidence only. The final test ends a promise without punishment.
+- **The final test** has its own screen: the odds, and how many of the 26 months each vital good would last.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -47,7 +49,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **Repairs** go first to machines whose good Mars cannot make enough of, then to the most important ones.
 - **Spare parts leave Earth last.** Mars workshops can cover at most 75% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
 - **The first 20 people on Mars earn a little** (TV and research). Mars still loses money for years.
-- **Moon flights use the same code and cargo as Mars**, with different numbers. A machine that has run on the Moon for a year breaks down half as often on Mars.
+- **Moon flights use the same code as Mars**, with different numbers and their own buildings.
 - **Luck:** customer launches fail, Mars ships are lost, machines break, crops get diseased, great dust storms hit. The first Mars ship always lands. Storms and disease are in `events.json`.
 - **Win:** hold every ship back with 100 or more people on Mars, and have 75 or more alive when the next window opens. Fewer than 75 but more than none: the game continues.
 - **Lose:** cash below zero at the end of three months in a row, or everyone on Mars dead.

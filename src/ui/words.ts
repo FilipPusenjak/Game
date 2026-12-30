@@ -7,6 +7,7 @@ const round = (x: number) => (Math.abs(x) >= 10 ? Math.round(x) : Math.round(x *
 export function whatItMakes(kind: Cargo): string[] {
   const out = data.goods.filter(g => kind.makes?.[g.id]).map(g => g.says.replace('#', String(round(kind.makes![g.id]))));
   if (kind.beds) out.push(`Beds for ${kind.beds} people`);
+  if (kind.earnsMillions) out.push(`Earns $${kind.earnsMillions}M a month`);
   return out;
 }
 

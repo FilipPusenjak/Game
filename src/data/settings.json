@@ -142,7 +142,8 @@
       "noShield": 3,
       "noLegs": 3
     },
-    "priceTimes": 1
+    "priceTimes": 1,
+    "extraTonnes": 0
   },
   "moving": {
     "note": "A building that is moved stands still for this long.",
