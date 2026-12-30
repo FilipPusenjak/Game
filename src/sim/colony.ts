@@ -1,6 +1,7 @@
 // Life on a world: who works, what gets power, what is made, what is used, who dies.
 import { monthName } from './calendar';
 import { met } from './conditions';
+import { whyColonyDied, whyShort } from './explain';
 import { cargoOf, midSentence } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
@@ -290,19 +291,19 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
     const without = Math.min(c.people, Math.ceil(flow.missing / good.eachPersonNeeds));
     if (months <= rule.graceMonths) {
       const deadline = s.month + rule.graceMonths - months + 1;
-      tell(s, 'bad', `${without} of ${c.people} people have no ${good.name.toLowerCase()}`, `The store on ${world.name} is empty. If this goes on, people start to die in ${monthName(data, deadline)}.`, true);
+      tell(s, 'bad', `${without} of ${c.people} people have no ${good.name.toLowerCase()}`, s.quiet ? '' : `${whyShort(data, s, world, c, plan, good)} If this goes on, people start to die in ${monthName(data, deadline)}.`, true);
       continue;
     }
     const dead = Math.min(c.people, Math.ceil((without * rule.shareDyingPercent) / 100));
     c.people -= dead;
     c.deaths += dead;
-    tell(s, 'bad', `${dead} ${dead === 1 ? 'person has' : 'people have'} died on ${world.name}`, `They ran out of ${good.name.toLowerCase()}. ${c.people === 0 ? 'Nobody is left alive.' : `${c.people} are alive.`}`, true);
+    tell(s, 'bad', `${dead} ${dead === 1 ? 'person has' : 'people have'} died on ${world.name}`, `They ran out of ${good.name.toLowerCase()}. ${c.people === 0 ? 'Nobody is left alive.' : `${c.people} ${c.people === 1 ? 'is' : 'are'} alive.`}`, true);
     if (c.people === 0) {
       s.outcome = {
         kind: 'colonyDied',
         month: s.month,
         title: `The ${world.name} colony has died`,
-        why: [`The last ${dead === 1 ? 'person' : `${dead} people`} ran out of ${good.name.toLowerCase()} in ${monthName(data, s.month)}.`],
+        why: s.quiet ? [] : whyColonyDied(data, s, world, c, plan, good.id, dead),
       };
     }
   }

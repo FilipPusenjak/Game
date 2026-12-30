@@ -84,6 +84,13 @@ export function usualMonthlyNet(data: GameData, s: GameState): number {
   return cents(net);
 }
 
+/** Cash at the start of a later month if nothing new is signed or bought. Contracts that end stop paying. */
+export function expectedCash(data: GameData, s: GameState, month: number): number {
+  let cash = s.cash + usualMonthlyNet(data, s) * (month - s.month);
+  for (const { job } of s.pads) if (job?.kind === 'contract' && job.endsMonth < month) cash -= job.pay * (month - job.endsMonth);
+  return cents(cash);
+}
+
 /** Runs the company for the month: contracts pay or fail, satellites pay, bills are paid. */
 export function runCompany(data: GameData, s: GameState): void {
   const { failureCostMillions, safeMonthsAtStart } = data.settings.contracts;

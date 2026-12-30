@@ -6,7 +6,8 @@ import { worldOf } from './data';
 import { landFlights } from './flights';
 import { runEvents } from './events';
 import { copyGame } from './game';
-import { investorsJudge, investorsWatch } from './investors';
+import { whyBankrupt } from './explain';
+import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
 import { finishResearch } from './research';
 import { rulesFor } from './rules';
@@ -63,7 +64,7 @@ function checkBankruptcy(data: GameData, s: GameState): void {
       kind: 'bankrupt',
       month: s.month,
       title: 'Your company is bankrupt',
-      why: [`Cash was below zero for ${limit} months in a row.`],
+      why: s.quiet ? [] : whyBankrupt(data, s, limit, whyNotAsk(data, s) === null ? investorOffer(data, s) : 0),
     };
   } else {
     const left = limit - s.monthsBelowZero;

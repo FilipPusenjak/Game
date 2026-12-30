@@ -1,18 +1,20 @@
 // Holding every ship back: the decision, and the 26 months that follow.
 import { useEffect, useState } from 'react';
 import { gameData, goodOf, monthName, nextWindow, rehearseHold, shortMonth, whyNot, type GameState, type Rehearsal, type World } from '../../sim';
+import { Tag } from '../parts';
 import type { Play } from '../useGame';
 
 const TRIALS = 200;
 
 /** Shown while a window is open and the colony is big enough to try. */
-export function HoldBox({ play, world }: { play: Play; world: World }) {
+export function HoldBox({ play, world, weak }: { play: Play; world: World; weak: string[] }) {
   const s = play.game;
   const [sure, setSure] = useState(false);
   const test = world.independence;
   const action = { do: 'hold' as const, world: world.id };
   const odds = useOdds(s, world, !whyNot(gameData, s, action));
-  if (!test || whyNot(gameData, s, action)) return null;
+  if (!test) return null;
+  if (whyNot(gameData, s, action)) return <Goal game={s} world={world} weak={weak} />;
   const until = nextWindow(world, s.month + 1);
   return (
     <section className="hold">
@@ -36,6 +38,29 @@ export function HoldBox({ play, world }: { play: Play; world: World }) {
           Hold every ship back
         </button>
       )}
+    </section>
+  );
+}
+
+/** What winning takes, and how much of it is ready. */
+function Goal({ game: s, world, weak }: { game: GameState; world: World; weak: string[] }) {
+  const { peopleToHold, aliveToWin } = world.independence!;
+  const { people } = s.colonies[world.id];
+  const tick = (done: boolean) => (done ? 'done' : '');
+  return (
+    <section>
+      <h2>To win</h2>
+      <ol className="steps">
+        <li className={tick(people >= peopleToHold)}>
+          <strong>{peopleToHold} people on {world.name}.</strong> {people >= peopleToHold ? <Tag tone="good">Ready</Tag> : `There are ${people}.`}
+        </li>
+        <li className={tick(weak.length === 0)}>
+          <strong>Enough of all four vital goods to last them through a missed window.</strong> {weak.length === 0 ? <Tag tone="good">Ready</Tag> : `Not yet: ${weak.join(', ')}.`}
+        </li>
+        <li>
+          <strong>Hold every ship back when a window opens.</strong> You win if {aliveToWin} are alive at the next one, in {world.windows.everyMonths} months.
+        </li>
+      </ol>
     </section>
   );
 }

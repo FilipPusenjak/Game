@@ -44,7 +44,9 @@ export function investorsWatch(data: GameData, s: GameState): void {
   }
   for (const world of data.worlds) {
     if (world.windows.everyMonths === 1 || !windowOpen(world, s.month) || s.hold?.world === world.id) continue;
-    if (!s.flights.some(f => f.world === world.id && f.launched === s.month)) changeConfidence(s, -bad.emptyWindow, `No ship used the ${world.name} window`);
+    if (s.flights.some(f => f.world === world.id && f.launched === s.month)) continue;
+    changeConfidence(s, -bad.emptyWindow, `No ship used the ${world.name} window`);
+    if (!s.quiet && s.colonies[world.id].people > 0) s.warnings.push({ month: s.month, text: `the ${world.name} window closed and you had sent no ship.` });
   }
 }
 

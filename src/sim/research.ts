@@ -2,7 +2,7 @@
 import { monthName } from './calendar';
 import { stillNeeds } from './conditions';
 import { techOf } from './data';
-import { moveMoney } from './money';
+import { spend } from './money';
 import { tell } from './news';
 import type { GameData, GameState } from './types';
 
@@ -18,7 +18,7 @@ export function whyNotResearch(data: GameData, s: GameState, id: string): string
 
 export function startResearch(data: GameData, s: GameState, id: string): void {
   const tech = techOf(data, id);
-  moveMoney(s, 'Research', -tech.priceMillions, 'cost');
+  spend(s, 'Research', tech.priceMillions, 'cost');
   s.tech.current = { id, endsMonth: s.month + tech.months };
 }
 

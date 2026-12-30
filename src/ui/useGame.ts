@@ -1,16 +1,11 @@
 // Holds the game being played, sends decisions to the rules, and saves after every change.
 import { useCallback, useEffect, useState } from 'react';
-import { advance, apply, gameData as data, newGame, skip, type Action, type GameState, type Move } from '../sim';
+import { advance, apply, fingerprint, fromCode, gameData as data, newGame, replay, skip, toCode, type Action, type GameState, type Move } from '../sim';
 
 const SAVE = 'missed-window-save';
 
 /** Changes whenever the data files or the shape of a game change, so an old save never breaks a new version. */
-const VERSION = (() => {
-  const text = JSON.stringify(data) + Object.keys(newGame(data, '')).join();
-  let n = 7;
-  for (let i = 0; i < text.length; i++) n = (Math.imul(n, 31) + text.charCodeAt(i)) >>> 0;
-  return String(n);
-})();
+const VERSION = fingerprint(data);
 
 interface Run {
   version: string;
@@ -52,7 +47,17 @@ export function useGame() {
   const skipAhead = useCallback(() => setRun(r => ({ ...r, game: skip(data, r.game) })), []);
   const restart = useCallback((luck?: string) => setRun(fresh(luck?.trim() || randomLuck())), []);
 
-  return { game: run.game, moves: run.moves, act, next, skipAhead, restart };
+  const goBack = useCallback((month: number) => setRun(r => ({ ...r, game: replay(data, r.game.luck, r.moves, month), moves: r.moves.filter(m => m.month < month) })), []);
+  const code = () => toCode(data, run.game, run.moves);
+  /** Opens a game code. Returns what is wrong with it, or null if it worked. */
+  const open = (text: string): string | null => {
+    const read = fromCode(data, text);
+    if ('problem' in read) return read.problem;
+    setRun({ version: VERSION, ...read });
+    return null;
+  };
+
+  return { game: run.game, moves: run.moves, act, next, skipAhead, restart, goBack, code, open };
 }
 
 export type Play = ReturnType<typeof useGame>;

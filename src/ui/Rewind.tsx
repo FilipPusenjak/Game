@@ -1,0 +1,95 @@
+// Going back to an earlier window, sharing a game as a code, and starting again.
+import { useState } from 'react';
+import { gameData as data, monthName, windowOpen } from '../sim';
+import { money } from './parts';
+import type { Play } from './useGame';
+
+const world = data.worlds[0];
+
+/** Every window so far, newest first. Going back undoes everything decided from that month on. */
+export function EarlierWindows({ play }: { play: Play }) {
+  const s = play.game;
+  const past = s.history.filter(h => h.month + 1 < s.month + (s.outcome ? 1 : 0) && windowOpen(world, h.month + 1)).reverse();
+  if (past.length === 0) return null;
+  return (
+    <div className="past">
+      <p>Go back to the start of a window. Everything you decided after that is undone.</p>
+      <ul>
+        {past.map(h => (
+          <li key={h.month}>
+            <button type="button" className="link" onClick={() => play.goBack(h.month + 1)}>
+              {monthName(data, h.month + 1)}
+            </button>{' '}
+            <small>
+              {h.people} {h.people === 1 ? 'person' : 'people'} on {world.name}, {money(h.cash)}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function ThisGame({ play }: { play: Play }) {
+  const [luck, setLuck] = useState('');
+  const [code, setCode] = useState('');
+  const [told, setTold] = useState('');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(play.code());
+      setTold('Copied. Paste it anywhere to keep or share this game.');
+    } catch {
+      setCode(play.code());
+      setTold('Your browser does not allow copying. The code is in the box below, so you can select it yourself.');
+    }
+  };
+  return (
+    <section className="luck">
+      <h2>Luck number {play.game.luck}</h2>
+      <p>The same number and the same decisions give exactly the same game.</p>
+      {!play.game.outcome && play.game.month > world.windows.firstMonth && (
+        <details>
+          <summary>Go back in time</summary>
+          <EarlierWindows play={play} />
+        </details>
+      )}
+      <details>
+        <summary>Start a new game</summary>
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            play.restart(luck);
+            setLuck('');
+          }}
+        >
+          <label htmlFor="luck">Luck number</label>
+          <input id="luck" value={luck} onChange={e => setLuck(e.target.value)} placeholder="random" maxLength={24} />
+          <button type="submit" className="quiet">
+            Start new game
+          </button>
+        </form>
+      </details>
+      <details>
+        <summary>Save or share this game as a code</summary>
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            const problem = play.open(code);
+            setTold(problem ?? 'Game opened.');
+            if (!problem) setCode('');
+          }}
+        >
+          <button type="button" className="quiet" onClick={copy}>
+            Copy this game’s code
+          </button>
+          <label htmlFor="code">Open a code</label>
+          <input id="code" value={code} onChange={e => setCode(e.target.value)} placeholder="MW1/…" />
+          <button type="submit" className="quiet" disabled={!code.trim()}>
+            Open this game
+          </button>
+        </form>
+        <p role="status">{told}</p>
+      </details>
+    </section>
+  );
+}

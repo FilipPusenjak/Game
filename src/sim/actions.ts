@@ -2,12 +2,16 @@
 // replays all come through here, so nobody can do anything the others cannot.
 import { contractKind, freePads, offersThisMonth } from './company';
 import { launch, whyNotLaunch } from './flights';
+import { monthName, nextWindow } from './calendar';
+import { goodOf, worldOf } from './data';
 import { copyGame } from './game';
+import { outlookAfter } from './pack';
+import { calmRules } from './rules';
 import { askInvestors, changeConfidence, whyNotAsk } from './investors';
 import { startHold, whyNotHold } from './hold';
-import { cents, moveMoney } from './money';
+import { cents, moveMoney, spend } from './money';
 import { startResearch, whyNotResearch } from './research';
-import type { Action, GameData, GameState } from './types';
+import type { Action, GameData, GameState, Load } from './types';
 
 /** Says in plain English why a decision is not allowed, or null if it is fine. */
 export function whyNot(data: GameData, s: GameState, a: Action): string | null {
@@ -81,18 +85,19 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       break;
     }
     case 'buildPad':
-      moveMoney(s, 'New launch pad', -data.settings.pads.priceMillions, 'investment');
+      spend(s, 'New launch pads', data.settings.pads.priceMillions, 'investment');
       s.pads.push({ id: s.pads.length + 1, readyMonth: s.month + data.settings.pads.buildMonths, job: null });
       break;
     case 'launchSatellites': {
       const { priceMillions, lastMonths } = data.settings.satellites;
-      moveMoney(s, 'Satellites launched', -priceMillions, 'investment');
+      spend(s, 'New satellites', priceMillions, 'investment');
       freePads(s)[0].job = { kind: 'launch', what: 'Your satellites', endsMonth: s.month + 1 };
       s.satellitesEver += 1;
       s.satellites.push({ id: s.satellitesEver, worksFrom: s.month + 1, endsMonth: s.month + 1 + lastMonths });
       break;
     }
     case 'launch':
+      if (!s.quiet) noteWarning(data, s, a.world, a.load);
       launch(data, s, a.world, a.load);
       break;
     case 'research':
@@ -105,4 +110,15 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       askInvestors(data, s);
       break;
   }
+}
+
+/** Remembers if the player launched although something would run out before help could land. */
+function noteWarning(files: GameData, s: GameState, worldId: string, load: Load): void {
+  const data = calmRules(files, s, worldId);
+  const world = worldOf(data, worldId);
+  if (!world.peopleLiveHere) return;
+  const help = nextWindow(world, s.month + 1) + world.travelMonths;
+  const { runsOut } = outlookAfter(files, s, world, load);
+  const first = data.goods.filter(g => runsOut[g.id] !== null && runsOut[g.id]! < help).sort((a, b) => runsOut[a.id]! - runsOut[b.id]!)[0];
+  if (first) s.warnings.push({ month: s.month, text: `the launch check said that ${goodOf(data, first.id).name.toLowerCase()} would run out in ${monthName(data, runsOut[first.id]!)}, before help could land in ${monthName(data, help)}.` });
 }

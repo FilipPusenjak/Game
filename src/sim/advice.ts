@@ -1,0 +1,67 @@
+// "Needs you now": facts that a player might miss. It says what is happening,
+// and never what to buy.
+import { monthName, nextWindow, windowOpen } from './calendar';
+import { freePads, usualMonthlyNet } from './company';
+import { eventOf, goodOf } from './data';
+import { nextPossibleLanding } from './flights';
+import { whyNotHold } from './hold';
+import { investorOffer, whyNotAsk } from './investors';
+import { monthsOfCash } from './month';
+import { forecast } from './outlook';
+import type { GameData, GameState } from './types';
+
+export interface Need {
+  id: string;
+  urgent: boolean;
+  text: string;
+  /** the screen where something can be done about it */
+  where: 'company' | 'world' | 'load' | 'research';
+}
+
+export function needsYou(data: GameData, s: GameState): Need[] {
+  if (s.outcome) return [];
+  const list: Need[] = [];
+  const add = (id: string, urgent: boolean, where: Need['where'], text: string) => list.push({ id, urgent, where, text });
+
+  for (const world of data.worlds) {
+    if (world.windows.everyMonths === 1) continue;
+    const c = s.colonies[world.id];
+    const flying = s.flights.filter(f => f.world === world.id);
+    const holding = s.hold?.world === world.id;
+    const open = windowOpen(world, s.month);
+    const next = nextWindow(world, s.month + 1);
+    const free = freePads(s).length;
+
+    if (open && !holding && !flying.some(f => f.launched === s.month)) {
+      const canHold = whyNotHold(data, s, world.id) === null;
+      add('window', true, free > 0 ? 'load' : 'company', `The ${world.name} window is open this month only. ${free === 0 ? 'Every launch pad is busy.' : `You have ${free} free ${free === 1 ? 'pad' : 'pads'}.`}${canHold ? ' You could also hold every ship back.' : ''}`);
+    }
+    if (c.people > 0) {
+      const { runsOut } = forecast(data, s, world, { flights: flying });
+      // Ships on the way have already been counted, so help means the next one that could still be sent.
+      const help = nextPossibleLanding(world, s);
+      const short = data.goods.filter(g => runsOut[g.id] !== null && runsOut[g.id]! <= help).sort((a, b) => runsOut[a.id]! - runsOut[b.id]!);
+      if (short.length > 0) {
+        const { id } = short[0];
+        const now = runsOut[id]! <= s.month;
+        const more = short.length > 1 ? ` ${short.length - 1} more will run short too.` : '';
+        const when = now ? `${goodOf(data, id).name} on ${world.name} is running short now.` : `${goodOf(data, id).name} on ${world.name} should last until ${monthName(data, runsOut[id]!)}.`;
+        add('short', true, open && !holding && free > 0 ? 'load' : 'world', `${when} The next ship you could send lands in ${monthName(data, help)}.${more}`);
+      }
+    }
+    if (!open && !holding && next - s.month <= 3 && !s.pads.some(p => !p.job || p.job.endsMonth <= next)) add('padsBusy', true, 'company', `Every launch pad is busy when the ${world.name} window opens in ${monthName(data, next)}.`);
+    for (const e of s.events) if (eventOf(data, e.id).world === world.id && c.people > 0) add(e.id, false, 'world', `${eventOf(data, e.id).name} on ${world.name} until ${monthName(data, e.ends)}.`);
+  }
+
+  const left = monthsOfCash(data, s);
+  const offer = whyNotAsk(data, s) === null ? investorOffer(data, s) : 0;
+  const ask = offer > 0 ? ` Investors would give you $${Math.round(offer)}M today.` : '';
+  const limit = data.settings.company.bankruptAfterMonthsBelowZero;
+  if (s.cash < 0) add('money', true, 'company', `You are overdrawn. After ${limit} months below zero in a row the company is bankrupt.${ask}`);
+  else if (left !== null && left <= 12) add('money', true, 'company', `You lose about $${Math.round(-usualMonthlyNet(data, s))}M a month. Your cash runs out in ${monthName(data, s.month + left)}.${ask}`);
+
+  const free = freePads(s);
+  if (free.length > 0) add('pads', false, 'company', `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty and earning nothing.`);
+  if (!s.tech.current && data.technology.some(t => !s.tech.done.includes(t.id) && t.priceMillions <= s.cash)) add('research', false, 'research', 'Your researchers have nothing to do.');
+  return list;
+}

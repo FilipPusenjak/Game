@@ -316,6 +316,10 @@ export interface GameState {
   /** the whole of last month, kept for the screens */
   lastMoney: MoneyLine[];
   history: MonthRecord[];
+  /** large payments, kept to explain a bankruptcy */
+  bigSpends: { month: number; label: string; amount: number }[];
+  /** warnings the player saw and launched anyway */
+  warnings: { month: number; text: string }[];
   news: News[];
   outcome: Outcome | null;
 }

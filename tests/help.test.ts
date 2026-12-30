@@ -1,0 +1,119 @@
+import { describe, expect, test } from 'vitest';
+import { advance, apply, expectedCash, fromCode, gameData as data, needsYou, newGame, packEssentials, replay, toCode, whyNot, worldOf, type Action, type GameState, type Machine, type Move } from '../src/sim';
+
+const go = (s: GameState, n: number) => {
+  for (let i = 0; i < n && !s.outcome; i++) s = advance(data, s);
+  return s;
+};
+const ids = (s: GameState) => needsYou(data, s).map(n => n.id);
+/** A small first colony that landed with very little. */
+function hungry(luck = 'a'): GameState {
+  const s: GameState = { ...newGame(data, luck), cash: 2000, month: 11 };
+  const machines: Machine[] = ['lifeSupportUnit', 'reactor'].map(cargo => ({ id: `mars/${cargo}/1`, cargo, arrived: 11, repair: null }));
+  s.colonies.mars = { ...s.colonies.mars, people: 4, machines, stores: Object.fromEntries(data.goods.map(g => [g.id, { earth: g.id === 'food' ? 12 : 10, local: 0 }])) };
+  return s;
+}
+
+describe('needs you now', () => {
+  test('points out the empty pad at the start, and stops once it is busy', () => {
+    const s = newGame(data, 'a');
+    expect(ids(s)).toContain('pads');
+    const signed = apply(data, s, { do: 'sign', pad: 2, contract: data.contracts[0].id });
+    expect(ids(signed)).not.toContain('pads');
+  });
+  test('says when the window is open, and when something runs out before a ship can land', () => {
+    const s = hungry();
+    expect(needsYou(data, { ...s, month: 36 }).find(n => n.id === 'window')).toBeTruthy();
+    const short = needsYou(data, s).find(n => n.id === 'short')!;
+    expect(short.text).toMatch(/^Food on Mars should last until .* The next ship you could send lands in /);
+  });
+  test('warns about money before it is gone, and mentions what investors would give', () => {
+    const s = { ...newGame(data, 'a'), cash: 10, pads: [] };
+    expect(needsYou(data, s).find(n => n.id === 'money')!.text).toMatch(/Your cash runs out in .* Investors would give you \$120M today\./);
+  });
+  test('expected cash is right when nothing goes wrong', () => {
+    const calm = structuredClone(data);
+    for (const c of calm.contracts) c.failPercent = 0;
+    const s = newGame(calm, 'a');
+    let later = s;
+    for (let i = 0; i < 7; i++) later = advance(calm, later);
+    expect(expectedCash(calm, s, 8)).toBeCloseTo(later.cash, 1);
+  });
+});
+
+describe('why you lost', () => {
+  test('a dead colony names what ran out, since when, and why nothing replaced it', () => {
+    const s = go(hungry(), 60);
+    expect(s.outcome!.kind).toBe('colonyDied');
+    const why = s.outcome!.why.join(' ');
+    expect(why).toMatch(/ran out of food\. They had been going short since/);
+    expect(why).toMatch(/No machine on Mars was making food/);
+  });
+  test('a warning at launch that was ignored is remembered', () => {
+    let s: GameState = { ...newGame(data, 'a'), cash: 2000, month: 10, pads: [1, 2].map(id => ({ id, readyMonth: 1, job: null })) };
+    s = apply(data, s, { do: 'launch', world: 'mars', load: { settler: 4, packedFood: 1, lifeSupportUnit: 1, reactor: 1 } });
+    expect(s.warnings[0].text).toMatch(/^the launch check said that .* would run out in .*, before help could land in/);
+    s = go(s, 80);
+    expect(s.outcome!.why.some(w => /window closed and you had sent no ship|launch check said/.test(w))).toBe(true);
+  });
+  test('a bankruptcy names the biggest payments and what investors offered', () => {
+    let s: GameState = { ...newGame(data, 'a'), cash: 65, pads: [] };
+    s = go(apply(data, s, { do: 'buildPad' }), 20);
+    expect(s.outcome!.kind).toBe('bankrupt');
+    expect(s.outcome!.why.join(' ')).toMatch(/New launch pads \(\$60M\).*Company bills.*Investors would still have given you/);
+  });
+});
+
+describe('game codes and going back', () => {
+  /** Plays a few decisions and writes them down as the screens do. */
+  function played(until = 40) {
+    let s = newGame(data, 'my luck/7');
+    const moves: Move[] = [];
+    const act = (action: Action) => {
+      if (whyNot(data, s, action)) return;
+      s = apply(data, s, action);
+      moves.push({ month: s.month, action });
+    };
+    act({ do: 'sign', pad: 2, contract: data.contracts[0].id });
+    act({ do: 'askInvestors' });
+    while (s.month < until && !s.outcome) {
+      if (s.month === 9) act({ do: 'buildPad' });
+      if (s.month === 10) act({ do: 'launch', world: 'mars', load: packEssentials(data, s, worldOf(data, 'mars'), { settler: 4 }) });
+      if (s.month === 12) act({ do: 'research', tech: data.technology[0].id });
+      s = advance(data, s);
+    }
+    return { s, moves };
+  }
+  test('a code brings back exactly the same game', () => {
+    const { s, moves } = played();
+    const read = fromCode(data, toCode(data, s, moves));
+    if ('problem' in read) throw new Error(read.problem);
+    expect(read.game).toEqual(s);
+    expect(read.moves).toEqual(moves);
+  });
+  test('decisions made this month and finished games survive the trip too', () => {
+    const { s, moves } = played(10);
+    const signed = { do: 'breakContract', pad: 2 } as const;
+    const now = { s: apply(data, s, signed), moves: [...moves, { month: s.month, action: signed }] };
+    expect(fromCode(data, toCode(data, now.s, now.moves))).toEqual({ game: now.s, moves: now.moves });
+    const done = played(200);
+    expect(done.s.outcome).not.toBeNull();
+    expect(fromCode(data, toCode(data, done.s, done.moves))).toEqual({ game: done.s, moves: done.moves });
+  });
+  test('a broken code or one from another version is refused in plain English', () => {
+    const { s, moves } = played();
+    const code = toCode(data, s, moves);
+    expect(fromCode(data, 'hello')).toEqual({ problem: 'That is not a game code. A code starts with MW1.' });
+    expect(fromCode(data, code.replace('sign', 'sing'))).toHaveProperty('problem');
+    const other = structuredClone(data);
+    other.settings.start.cashMillions = 1;
+    expect(fromCode(other, code)).toHaveProperty('problem');
+  });
+  test('going back to a window gives the game as it was at the start of that month', () => {
+    const { s, moves } = played();
+    const back = replay(data, s.luck, moves, 36);
+    expect(back.month).toBe(36);
+    expect(back.outcome).toBeNull();
+    expect(replay(data, s.luck, moves.filter(m => m.month < 36), 36)).toEqual(back);
+  });
+});

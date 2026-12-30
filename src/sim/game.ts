@@ -22,6 +22,8 @@ export function newGame(data: GameData, luck: string): GameState {
     money: [],
     lastMoney: [],
     history: [],
+    bigSpends: [],
+    warnings: [],
     news: [],
     outcome: null,
   };
@@ -46,6 +48,8 @@ export function copyGame(s: GameState): GameState {
     proven: s.proven.slice(),
     money: s.money.map(l => ({ ...l })),
     history: s.history.slice(),
+    bigSpends: s.bigSpends.slice(),
+    warnings: s.warnings.slice(),
     news: s.news.slice(),
   };
 }

@@ -7,7 +7,7 @@ import { changeConfidence } from './investors';
 import { rulesFor } from './rules';
 import { happens } from './luck';
 import { cargoOf, goodOf, midSentence, worldOf } from './data';
-import { cents, moveMoney } from './money';
+import { cents, spend } from './money';
 import { tell } from './news';
 import type { Cargo, Colony, Flight, GameData, GameState, Load, World } from './types';
 
@@ -86,8 +86,8 @@ export function launch(files: GameData, s: GameState, worldId: string, load: Loa
   const data = rulesFor(files, s, worldId);
   const world = worldOf(data, worldId);
   const ships = shipsNeeded(data, world, load);
-  moveMoney(s, `Ships to ${world.name}`, -cents(ships * world.ship.priceMillions), world.spendingIs);
-  moveMoney(s, `Cargo for ${world.name}`, -loadPrice(data, load), world.spendingIs);
+  spend(s, `Ships to ${world.name}`, cents(ships * world.ship.priceMillions), world.spendingIs);
+  spend(s, `Cargo for ${world.name}`, loadPrice(data, load), world.spendingIs);
   freePads(s).slice(0, ships).forEach(pad => {
     pad.job = { kind: 'launch', what: `Ship to ${world.name}`, endsMonth: s.month + 1 };
   });

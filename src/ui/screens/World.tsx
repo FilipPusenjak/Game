@@ -1,22 +1,22 @@
 // The key screen: every vital good, how much still comes from Earth, and how long it lasts.
 import { useState } from 'react';
 import {
-  cargoOf, eventOf, flightPrice, forecast, gameData, monthName, nextPossibleLanding, nextWindow, packEssentials, peopleIn, percentFromEarth, planMonth, rulesFor, shortMonth,
-  usualMonthlyNet, windowOpen, type Flow, type GameState, type Good, type Plan, type World,
+  cargoOf, eventOf, expectedCash, flightPrice, forecast, freePads, gameData, monthName, nextPossibleLanding, nextWindow, packEssentials, peopleIn, percentFromEarth, planMonth, rulesFor, shortMonth,
+  windowOpen, type Flow, type GameState, type Good, type Plan, type World,
 } from '../../sim';
 import { money, Tag } from '../parts';
 import { Skyline } from '../Skyline';
 import type { Play } from '../useGame';
 import { HoldBox, OnTheirOwn } from './Hold';
 
-export function WorldScreen({ play, world, onLoad }: { play: Play; world: World; onLoad: () => void }) {
+export function WorldScreen({ play, world, go }: { play: Play; world: World; go: (tab: 'company' | 'load') => void }) {
   const s = play.game;
   const data = rulesFor(gameData, s, world.id);
   const colony = s.colonies[world.id];
   const flying = s.flights.filter(f => f.world === world.id);
   const [open, setOpen] = useState<string | null>(null);
 
-  if (colony.people === 0) return <RoadTo play={play} world={world} onLoad={onLoad} />;
+  if (colony.people === 0) return <RoadTo play={play} world={world} go={go} />;
 
   const plan = planMonth(data, colony, s.month);
   const alone = forecast(gameData, s, world);
@@ -51,13 +51,21 @@ export function WorldScreen({ play, world, onLoad }: { play: Play; world: World;
           {plan.jobs > 0 && `, and ${plan.jobs} ${plan.jobs === 1 ? 'has a job' : 'have jobs'} running machines`}.
         </p>
         {windowOpen(world, s.month) && !s.hold && !flying.some(f => f.launched === s.month) && (
-          <button type="button" onClick={onLoad}>
+          <button type="button" onClick={() => go('load')}>
             The window is open: load the ships
           </button>
         )}
       </section>
 
-      {s.hold?.world === world.id ? <OnTheirOwn game={s} world={world} /> : <HoldBox play={play} world={world} />}
+      {s.hold?.world === world.id ? (
+        <OnTheirOwn game={s} world={world} />
+      ) : (
+        <HoldBox
+          play={play}
+          world={world}
+          weak={data.goods.filter(g => statusOf(world, plan.flows[g.id], alone.runsOut[g.id], helped ? helped.runsOut[g.id] : undefined, landing).tone !== 'good').map(g => g.name.toLowerCase())}
+        />
+      )}
 
       <section className="goods" aria-label={`What ${world.name} needs`}>
         <div className="goods-head">
@@ -254,7 +262,7 @@ function Sums({ game: s, world, good, plan }: { game: GameState; world: World; g
 }
 
 /** Before anyone lives there: what the first flight will cost, and whether you can pay for it. */
-function RoadTo({ play, world, onLoad }: { play: Play; world: World; onLoad: () => void }) {
+function RoadTo({ play, world, go }: { play: Play; world: World; go: (tab: 'company' | 'load') => void }) {
   const s = play.game;
   const data = rulesFor(gameData, s, world.id);
   const flying = s.flights.find(f => f.world === world.id);
@@ -262,7 +270,20 @@ function RoadTo({ play, world, onLoad }: { play: Play; world: World; onLoad: () 
   const people = data.cargo.find(c => c.type === 'people' && c.onlyTo.includes(world.id));
   const firstLoad = people ? packEssentials(data, s, world, { [people.id]: data.settings.packing.firstFlightPeople }) : {};
   const price = flightPrice(data, world, firstLoad);
-  const cashThen = s.cash + usualMonthlyNet(data, s) * (window - s.month);
+  const cashThen = expectedCash(data, s, window);
+  const open = window === s.month;
+  const four = data.settings.packing.firstFlightPeople;
+  const steps = [
+    { done: freePads(s).length === 0 || open, text: 'Put every launch pad to work.', more: 'Customers pay you every month.', where: 'company' as const },
+    {
+      done: s.cash >= price,
+      text: `Save ${money(price)}.`,
+      more: s.cash >= price ? 'You have enough.' : open ? `You have ${money(s.cash)}.` : `If you sign nothing new, you will have about ${money(cashThen)} when the window opens.`,
+      where: 'company' as const,
+    },
+    { done: s.pads.some(p => !p.job || p.job.endsMonth <= window), text: `Have a pad free in ${monthName(data, window)}.`, more: 'Mars ships can only leave in that month.', where: 'company' as const },
+    { done: false, text: `Load ${four} people and everything they need.`, more: open ? 'The window is open now.' : `They land ${world.travelMonths} months later.`, where: 'load' as const },
+  ];
   return (
     <>
       <section>
@@ -272,16 +293,22 @@ function RoadTo({ play, world, onLoad }: { play: Play; world: World; onLoad: () 
           <p className="lead">They land in {monthName(data, flying.lands)}. Until then, get the money ready for the next flight.</p>
         ) : (
           <>
-            <p className="lead">
-              {window === s.month
-                ? `The window is open now. A first ship with ${data.settings.packing.firstFlightPeople} people and everything they need costs about ${money(price)}. You have ${money(s.cash)}.`
-                : `The next window opens in ${monthName(data, window)}. A first ship with ${data.settings.packing.firstFlightPeople} people and everything they need costs about ${money(price)}. At today’s rate you will have about ${money(cashThen)} by then.`}
-            </p>
-            {window === s.month && (
-              <button type="button" onClick={onLoad}>
-                Load the first ship
-              </button>
-            )}
+            <p className="lead">Your goal is a colony that can live through a missed launch window without a single ship from Earth. It starts with one ship in {monthName(data, window)}.</p>
+            <ol className="steps">
+              {steps.map(x => (
+                <li key={x.text} className={x.done ? 'done' : ''}>
+                  <strong>{x.text}</strong> {x.done && <Tag tone="good">Ready</Tag>}
+                  <p>
+                    {x.more}{' '}
+                    {!x.done && (x.where === 'company' || open) && (
+                      <button type="button" className="link" onClick={() => go(x.where)}>
+                        {x.where === 'load' ? 'Load the first ship' : 'Go to Company'}
+                      </button>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ol>
           </>
         )}
       </section>
@@ -294,7 +321,7 @@ function RoadTo({ play, world, onLoad }: { play: Play; world: World; onLoad: () 
             <p>Starts at 100% from Earth when people land.</p>
           </article>
         ))}
-        <p className="lead">Your job is to bring these down. Anything from Earth runs out on a date. Anything made on {world.name} keeps coming.</p>
+        <p className="lead">You win by bringing these down. Anything from Earth runs out on a date. Anything made on {world.name} keeps coming.</p>
       </section>
     </>
   );

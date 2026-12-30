@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { checkData, gameData, rulesFor, worldOf, monthName, monthsOfCash, nextWindow, usualMonthlyNet, windowOpen, type Load } from '../sim';
+import { NeedsYou } from './NeedsYou';
 import { money, signed } from './parts';
+import { EarlierWindows, ThisGame } from './Rewind';
 import { Company } from './screens/Company';
 import { LoadShips } from './screens/LoadShips';
 import { MoonScreen } from './screens/Moon';
@@ -19,7 +21,7 @@ export function App() {
   const play = useGame();
   const s = play.game;
   const world = worldOf(rulesFor(data, s, HOME), HOME);
-  const [tab, setTab] = useState<Tab>('company');
+  const [tab, setTab] = useState<Tab>('world');
   const [load, setLoad] = useState<{ month: number; load: Load }>({ month: 0, load: {} });
   const canLoad = !s.outcome && s.hold?.world !== world.id && windowOpen(world, s.month) && !s.flights.some(f => f.world === world.id && f.launched === s.month);
   const showing: Tab = tab === 'load' && !canLoad ? 'world' : tab;
@@ -55,6 +57,7 @@ export function App() {
       )}
       <main>
         <div className="screen">
+          {!s.outcome && <NeedsYou game={s} here={showing} go={setTab} />}
           {s.outcome ? (
             <TheEnd play={play} />
           ) : showing === 'company' ? (
@@ -66,12 +69,12 @@ export function App() {
           ) : showing === 'load' ? (
             <LoadShips play={play} world={world} load={load.month === s.month ? load.load : {}} setLoad={l => setLoad({ month: s.month, load: l })} onLaunched={() => setTab('world')} />
           ) : (
-            <WorldScreen play={play} world={world} onLoad={() => setTab('load')} />
+            <WorldScreen play={play} world={world} go={setTab} />
           )}
         </div>
         <aside>
           <NewsList play={play} />
-          <LuckNumber play={play} />
+          <ThisGame play={play} />
         </aside>
       </main>
     </>
@@ -156,29 +159,6 @@ function NewsList({ play }: { play: Play }) {
   );
 }
 
-function LuckNumber({ play }: { play: Play }) {
-  const [text, setText] = useState('');
-  return (
-    <section className="luck">
-      <h2>Luck number {play.game.luck}</h2>
-      <p>The same number and the same decisions give exactly the same game.</p>
-      <form
-        onSubmit={e => {
-          e.preventDefault();
-          play.restart(text);
-          setText('');
-        }}
-      >
-        <label htmlFor="luck">New game with luck number</label>
-        <input id="luck" value={text} onChange={e => setText(e.target.value)} placeholder="random" maxLength={24} />
-        <button type="submit" className="quiet">
-          Start new game
-        </button>
-      </form>
-    </section>
-  );
-}
-
 function TheEnd({ play }: { play: Play }) {
   const end = play.game.outcome!;
   return (
@@ -191,8 +171,9 @@ function TheEnd({ play }: { play: Play }) {
       {end.why.map(w => (
         <p key={w}>{w}</p>
       ))}
-      <button type="button" onClick={() => play.restart(play.game.luck)}>
-        Try again with the same luck
+      {end.kind !== 'won' && <EarlierWindows play={play} />}
+      <button type="button" className={end.kind === 'won' ? '' : 'quiet'} onClick={() => play.restart(end.kind === 'won' ? undefined : play.game.luck)}>
+        {end.kind === 'won' ? 'Play a new game' : 'Start again with the same luck'}
       </button>
     </section>
   );

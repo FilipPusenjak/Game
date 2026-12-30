@@ -11,3 +11,9 @@ export function moveMoney(s: GameState, label: string, amount: number, kind: Mon
   if (line) line.amount = cents(line.amount + amount);
   else s.money.push({ label, amount: cents(amount), kind });
 }
+
+/** A large one-off payment. It is also remembered, to explain a bankruptcy. */
+export function spend(s: GameState, label: string, amount: number, kind: 'cost' | 'investment'): void {
+  moveMoney(s, label, -amount, kind);
+  if (!s.quiet && amount > 0) s.bigSpends.push({ month: s.month, label, amount });
+}
