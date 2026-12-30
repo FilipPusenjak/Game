@@ -89,7 +89,7 @@ function Post({ play, job, here }: { play: Play; job: CrewJob; here: Person[] })
       {others.length > 0 && (
         <div className="pick" role="group" aria-label={`Give the job of ${job.name.toLowerCase()} to`}>
           {others.map(p => (
-            <button key={p.id} type="button" title={`${p.name}. ${talents(p).join('. ')}${busy(s, p)}`} aria-label={`${p.name}, ${effect(levelAt(p, job.id)).toLowerCase()}`} onClick={() => play.act({ do: 'assign', person: p.id, job: job.id })}>
+            <button key={p.id} type="button" disabled={!!s.outcome} title={`${p.name}. ${talents(p).join('. ')}${busy(s, p)}`} aria-label={`${p.name}, ${effect(levelAt(p, job.id)).toLowerCase()}`} onClick={() => play.act({ do: 'assign', person: p.id, job: job.id })}>
               <Face look={p.look} size={34} />
               <span>{p.name.split(' ')[0]}{levelAt(p, job.id) > 0 ? (levelAt(p, job.id) > 1 ? ' ★★' : ' ★') : ''}</span>
             </button>

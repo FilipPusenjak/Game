@@ -1,8 +1,8 @@
 // Holds the game being played, sends decisions to the rules, and saves after every change.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { advance, apply, fingerprint, fromCode, gameData as data, mustStop, newGame, replay, toCode, type Action, type GameState, type Move } from '../sim';
+import { advance, apply, fingerprint, fromCode, gameData as data, mustStop, newGame, replay, toCode, whyNot, type Action, type GameState, type Move } from '../sim';
 
-const SAVE = 'missed-window-save-2';
+export const SAVE = 'missed-window-save-2';
 /** How long each month shows on the screen while time runs on. */
 const TICK = 130;
 const LONGEST = 60;
@@ -59,8 +59,9 @@ export function useGame() {
     return () => clearTimeout(timer);
   }, [run, running]);
 
+  /** Does what the player decided. A decision that is no longer possible, like a second press on the same button, changes nothing. */
   const act = useCallback((action: Action) => {
-    setRun(r => ({ ...r, game: apply(data, r.game, action), moves: [...r.moves, { month: r.game.month, action }] }));
+    setRun(r => (whyNot(data, r.game, action) ? r : { ...r, game: apply(data, r.game, action), moves: [...r.moves, { month: r.game.month, action }] }));
   }, []);
   /** Lets time run until something needs the player. */
   const go = () => {
