@@ -39,6 +39,19 @@ Open the address it prints. To make a single file you can open or share, run `np
 | `npm run bots -- 100 careful beginner` | The same with 100 games, for only the players you name |
 | `npm run bots -- 1000 --pay=0.9` | The same with customers paying 10% less |
 
+## Is it fair?
+Seven computer players, 1,000 games each (step 7 of the redesign):
+
+| Player | Wins | What it does |
+|---|---|---|
+| Careful | 88% | Grows people and factories together |
+| People first | 86% | Sends people quickly, factories just in time |
+| Gambler | 82% | Takes the final test as soon as it can |
+| Beginner | 53% | Picks jobs at random, builds anywhere |
+| Business first | 9% | Ignores Mars for nine years |
+| Stockpiler | 0% | Never builds a factory on Mars |
+| Never holds | 0% | Never dares to take the final test |
+
 ## Add a technology yourself
 You only need to copy a block of text. No programming.
 
