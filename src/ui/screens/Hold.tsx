@@ -53,7 +53,7 @@ function Odds({ odds }: { odds: Rehearsal }) {
       </div>
       <p className="note">
         This comes from playing the months ahead {odds.trials} times with different luck.
-        {failed > 0 && odds.weakest && ` When people died, ${goodOf(gameData, odds.weakest.good).name.toLowerCase()} usually ran out first.`}
+        {failed > 0 && odds.weakest && ` When it failed, the trouble usually started with ${goodOf(gameData, odds.weakest.good).name.toLowerCase()}.`}
         {odds.bankrupt > 0 && ` Your company went bankrupt in ${odds.bankrupt} of them.`}
       </p>
     </>

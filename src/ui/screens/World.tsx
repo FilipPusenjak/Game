@@ -1,7 +1,7 @@
 // The key screen: every vital good, how much still comes from Earth, and how long it lasts.
 import { useState } from 'react';
 import {
-  cargoOf, flightPrice, gameData, lookAhead, monthName, nextPossibleLanding, nextWindow, packEssentials, peopleIn, percentFromEarth, planMonth, rulesFor, shortMonth,
+  cargoOf, eventOf, flightPrice, forecast, gameData, monthName, nextPossibleLanding, nextWindow, packEssentials, peopleIn, percentFromEarth, planMonth, rulesFor, shortMonth,
   usualMonthlyNet, windowOpen, type Flow, type GameState, type Good, type Plan, type World,
 } from '../../sim';
 import { money, Tag } from '../parts';
@@ -19,8 +19,8 @@ export function WorldScreen({ play, world, onLoad }: { play: Play; world: World;
   if (colony.people === 0) return <RoadTo play={play} world={world} onLoad={onLoad} />;
 
   const plan = planMonth(data, colony, s.month);
-  const alone = lookAhead(data, world, colony, s.month);
-  const helped = flying.length > 0 ? lookAhead(data, world, colony, s.month, { flights: flying }) : null;
+  const alone = forecast(gameData, s, world);
+  const helped = flying.length > 0 ? forecast(gameData, s, world, { flights: flying }) : null;
   const landing = flying.length > 0 ? Math.min(...flying.map(f => f.lands)) : nextPossibleLanding(world, s);
   const first = data.goods.filter(g => alone.runsOut[g.id] !== null).sort((a, b) => alone.runsOut[a.id]! - alone.runsOut[b.id]!)[0];
   const scale = 72;
@@ -29,6 +29,11 @@ export function WorldScreen({ play, world, onLoad }: { play: Play; world: World;
     <>
       <section>
         <Skyline game={s} world={world} />
+        {s.events.map(e => (
+          <p key={e.id} className="trouble">
+            <strong>{eventOf(data, e.id).name}</strong> until {monthName(data, e.ends)}. {eventOf(data, e.id).note}
+          </p>
+        ))}
         <h2 className="headline">
           {first ? (
             <>

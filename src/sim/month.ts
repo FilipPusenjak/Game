@@ -4,6 +4,7 @@ import { runCompany, startOfMonth, usualMonthlyNet } from './company';
 import { payForColony, proveMachines, runColony } from './colony';
 import { worldOf } from './data';
 import { landFlights } from './flights';
+import { runEvents } from './events';
 import { copyGame } from './game';
 import { investorsJudge, investorsWatch } from './investors';
 import { finishHold } from './hold';
@@ -42,6 +43,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   startOfMonth(data, s);
   finishResearch(data, s);
   landFlights(data, s);
+  runEvents(data, s);
   proveMachines(data, s);
   finishHold(data, s);
   if (s.outcome) return;

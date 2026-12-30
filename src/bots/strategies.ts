@@ -1,5 +1,5 @@
 // Seven ways of playing, used to check that the game is fair.
-import { finishMonth, newGame, rehearseHold, rulesFor, tryTo, worldOf, type GameData, type GameState } from '../sim';
+import { calmRules, finishMonth, newGame, rehearseHold, tryTo, worldOf, type GameData, type GameState } from '../sim';
 import { MARS, nextFlightCost, planLoad, runTheCompany, shipsPossible, windowIsOpen, windowNumber, type CompanyPlan, type LoadPlan } from './toolkit';
 
 export interface Strategy {
@@ -20,13 +20,13 @@ const ALL_RESEARCH = ['betterCrops', 'waterFromIce', 'solarFields', 'metalFromRo
 const COMPANY: CompanyPlan = { pads: 5, satellites: 3, cushion: 25, askBelow: Infinity, research: ALL_RESEARCH, moon: [{ moonBase: 1 }, { moonFuelPlant: 1 }, { lifeSupportUnit: 1, reactor: 1, waterPlant: 1 }] };
 
 export const strategies: Strategy[] = [
-  { id: 'careful', name: 'Careful', about: 'Grows people and factories together, holds when the odds are good.', company: COMPANY, firstWindow: 1, load: { margin: 1.2, people: 125, factories: true, heedsWarnings: true }, mostShips: 5, holdAt: 85 },
+  { id: 'careful', name: 'Careful', about: 'Grows people and factories together, holds when the odds are good.', company: COMPANY, firstWindow: 1, load: { margin: 1.2, people: 125, factories: true, heedsWarnings: true, stormReady: true }, mostShips: 5, holdAt: 85 },
   { id: 'peopleFirst', name: 'People first', about: 'Sends people quickly and factories only just in time.', company: { ...COMPANY, cushion: 15 }, firstWindow: 1, load: { margin: 0.8, people: 115, factories: true }, mostShips: 5, holdAt: 70 },
   { id: 'gambler', name: 'Gambler', about: 'Holds as soon as there are 100 people, whatever the odds.', company: { ...COMPANY, cushion: 5 }, firstWindow: 1, load: { margin: 1, people: 105, factories: true }, mostShips: 6, holdAt: 0 },
   { id: 'beginner', name: 'Beginner', about: 'Picks contracts carelessly, researches late, holds at a coin toss.', company: { pads: 4, satellites: 1, cushion: 40, askBelow: 80, research: ['waterFromIce', 'betterCrops', 'solarFields', 'metalFromRock', 'marsElectronics'], moon: [{ moonBase: 1 }], careless: true }, firstWindow: 1, load: { margin: 0.9, people: 110, factories: true }, mostShips: 4, holdAt: 50 },
   { id: 'stockpiler', name: 'Stockpiler', about: 'Never builds a factory. Relies on full stores.', company: { ...COMPANY, research: [] }, firstWindow: 1, load: { margin: 0, people: 110, factories: false }, mostShips: 5, holdAt: 0 },
-  { id: 'businessFirst', name: 'Business first', about: 'Ignores Mars until the fifth window.', company: { ...COMPANY, pads: 6, satellites: 5 }, firstWindow: 5, load: { margin: 1.2, people: 125, factories: true, heedsWarnings: true }, mostShips: 6, holdAt: 85 },
-  { id: 'neverHolds', name: 'Never holds', about: 'Plays carefully but never dares to miss a window.', company: COMPANY, firstWindow: 1, load: { margin: 1.2, people: 125, factories: true, heedsWarnings: true }, mostShips: 5, holdAt: null },
+  { id: 'businessFirst', name: 'Business first', about: 'Ignores Mars until the fifth window.', company: { ...COMPANY, pads: 6, satellites: 5 }, firstWindow: 5, load: { margin: 1.2, people: 125, factories: true, heedsWarnings: true, stormReady: true }, mostShips: 6, holdAt: 85 },
+  { id: 'neverHolds', name: 'Never holds', about: 'Plays carefully but never dares to miss a window.', company: COMPANY, firstWindow: 1, load: { margin: 1.2, people: 125, factories: true, heedsWarnings: true, stormReady: true }, mostShips: 5, holdAt: null },
 ];
 
 export interface Result {
@@ -59,7 +59,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
   let window = 0;
 
   while (!s.outcome && window <= LAST_WINDOW) {
-    const rules = rulesFor(data, s, MARS);
+    const rules = calmRules(data, s, MARS);
     window = windowNumber(data, s);
     if (windowIsOpen(data, s) && window >= bot.firstWindow) {
       const world = worldOf(rules, MARS);

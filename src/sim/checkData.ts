@@ -10,6 +10,7 @@ export function checkData(data: GameData): string[] {
     ['cargo.json', data.cargo],
     ['technology.json', data.technology],
     ['contracts.json', data.contracts],
+    ['events.json', data.events],
   ];
   const ids = (list: { id: string }[]) => list.map(x => x.id);
   const say = (file: string, thing: string, words: string) => problems.push(`${file}, "${thing}": ${words}`);
@@ -85,6 +86,12 @@ export function checkData(data: GameData): string[] {
     number('technology.json', t.id, t, 'months', 1);
     needs('technology.json', t.id, t.needs);
     effects('technology.json', t.id, t.effects);
+  }
+  for (const e of data.events) {
+    for (const k of ['percentEachGap', 'monthsLow', 'monthsHigh']) number('events.json', e.id, e, k);
+    mustExist('events.json', e.id, e.world, data.worlds, 'world');
+    needs('events.json', e.id, e.needs);
+    effects('events.json', e.id, e.effects);
   }
   for (const m of data.investors.milestones) {
     number('investors.json', m.id, m, 'points');

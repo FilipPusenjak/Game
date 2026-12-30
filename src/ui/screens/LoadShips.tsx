@@ -1,7 +1,7 @@
 // Choosing cargo within the weight limit. Only used while a window is open.
 import {
-  cargoFor, checkLosses, flightPrice, freePads, gameData, goodOf, loadPrice, loadTonnes, lookAhead, monthName, mostShips, nextWindow, outlookAfter, packEssentials, percentFromEarth,
-  planMonth, rulesFor, shipsNeeded, stillNeeds, usualMonthlyNet, whyNot, type Cargo, type GameData, type Load, type World,
+  calmRules, cargoFor, checkLosses, flightPrice, forecast, freePads, gameData, goodOf, loadPrice, loadTonnes, monthName, mostShips, nextWindow, outlookAfter, packEssentials, percentFromEarth,
+  planMonth, shipsNeeded, stillNeeds, usualMonthlyNet, whyNot, type Cargo, type GameData, type Load, type World,
 } from '../../sim';
 import { CargoRow } from '../CargoRow';
 import { money } from '../parts';
@@ -17,7 +17,7 @@ interface Props {
 
 export function LoadShips({ play, world, load, setLoad, onLaunched }: Props) {
   const s = play.game;
-  const data = rulesFor(gameData, s, world.id);
+  const data = calmRules(gameData, s, world.id);
   const items = cargoFor(data, s, world);
   const locked = data.cargo.filter(c => !items.includes(c) && (c.onlyTo.length === 0 || c.onlyTo.includes(world.id)));
   const people = items.find(c => c.type === 'people');
@@ -109,7 +109,7 @@ function After({ play, data, world, load }: { play: Play; data: GameData; world:
   const help = nextWindow(world, s.month + 1) + world.travelMonths;
   const lands = s.month + world.travelMonths;
   const flight = { id: 'planned', world: world.id, launched: s.month, lands, ships: [load] };
-  const onArrival = lookAhead(data, world, colony, s.month, { months: world.travelMonths + 1, flights: [...s.flights, flight] }).end;
+  const onArrival = forecast(gameData, s, world, { months: world.travelMonths + 1, flights: [...s.flights, flight] }).end;
   const plan = planMonth(data, onArrival, lands);
   const noWorkers = plan.idle.filter(i => i.why === 'noWorkers').length;
   const noPower = plan.idle.filter(i => i.why === 'noPower').length;

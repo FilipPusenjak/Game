@@ -1,7 +1,7 @@
 // Works out the rules in force right now: the data files, plus every effect that
-// technology, special buildings, proven machines and places have on them. Effects are written in the data as
+// technology, special buildings, proven machines, storms and places have on them. Effects are written in the data as
 // { "change": "greenhouse.makes.food", "to": 15 }, with "to", "times" or "plus".
-import { cargoOf, techOf } from './data';
+import { cargoOf, eventOf, techOf } from './data';
 import type { Effect, GameData, GameState } from './types';
 
 const original = new WeakMap<GameData, GameData>();
@@ -11,13 +11,14 @@ const known = new WeakMap<GameData, Map<string, GameData>>();
 export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
   const base = original.get(data) ?? data;
   const special = standingSpecials(base, s);
-  const key = [worldId, s.tech.done.join(), special.join(), s.proven.join()].join('|');
+  const key = [worldId, s.tech.done.join(), special.join(), s.proven.join(), s.events.map(e => e.id).join()].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
   if (!rules) {
     const effects = [...s.tech.done.flatMap(id => techOf(base, id).effects), ...special.flatMap(id => cargoOf(base, id).whileRunning!)];
     for (const w of base.worlds) if (w.id === worldId) effects.push(...w.localEffects);
+    for (const e of s.events) if (eventOf(base, e.id).world === worldId) effects.push(...eventOf(base, e.id).effects);
     rules = effects.length + s.proven.length === 0 ? base : withEffects(base, effects, worldId);
     const calmer = base.worlds.reduce((x, w) => (w.provesMachines ? w.provesMachines.breakdownsTimes : x), 1);
     for (const c of rules.cargo) if (c.group && s.proven.includes(c.group)) c.breaksTimes = calmer;
@@ -26,6 +27,9 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
   }
   return rules;
 }
+
+/** The same, but as if no storm or disease were going on. Used for planning ahead. */
+export const calmRules = (data: GameData, s: GameState, worldId = ''): GameData => rulesFor(data, s.events.length ? { ...s, events: [] } : s, worldId);
 
 /** The buildings with effects of their own that are standing somewhere. */
 function standingSpecials(base: GameData, s: GameState): string[] {

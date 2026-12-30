@@ -8,12 +8,14 @@ import { tell } from './news';
 import type { Cargo, Colony, GameData, GameState, Good, Machine, Stock, World } from './types';
 
 const TINY = 1e-6;
+/** Nobody notices going this little short. */
+const ENOUGH = 0.02;
 export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 
 export function newColony(data: GameData): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, machines: [], arrivals: {}, shortMonths: {}, flightsSent: 0, biggestFlight: 0 };
+  return { people: 0, deaths: 0, stores, machines: [], arrivals: {}, shortMonths: {}, shortNow: [], flightsSent: 0, biggestFlight: 0 };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -186,6 +188,7 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   if (!world.peopleLiveHere || c.people === 0) return;
 
   const plan = planMonth(data, c, s.month);
+  c.shortNow = data.goods.filter(g => plan.flows[g.id].missing > plan.flows[g.id].need * ENOUGH || plan.idle.some(i => i.why === 'noPower' && g.whenShort.rule === 'machinesStop')).map(g => g.id);
   for (const good of data.goods) {
     if (good.whenShort.rule !== 'peopleDie') continue;
     const flow = plan.flows[good.id];
@@ -281,7 +284,7 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
     const rule = good.whenShort;
     if (rule.rule !== 'peopleDie' || c.people === 0) continue;
     const flow = plan.flows[good.id];
-    const months = flow.missing > flow.need * 0.02 ? (c.shortMonths[good.id] ?? 0) + 1 : 0;
+    const months = flow.missing > flow.need * ENOUGH ? (c.shortMonths[good.id] ?? 0) + 1 : 0;
     c.shortMonths[good.id] = months;
     if (months === 0) continue;
     const without = Math.min(c.people, Math.ceil(flow.missing / good.eachPersonNeeds));

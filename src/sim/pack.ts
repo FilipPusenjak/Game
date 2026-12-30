@@ -2,7 +2,7 @@
 // load will need until the next ship can land. It does the sums, not the choosing.
 import { nextWindow } from './calendar';
 import { copyColony } from './game';
-import { lookAhead } from './outlook';
+import { forecast } from './outlook';
 import { alwaysLands, cargoFor, dealToShips, shipsNeeded, unload } from './flights';
 import type { GameData, GameState, Load, World } from './types';
 
@@ -15,7 +15,7 @@ export function packEssentials(data: GameData, s: GameState, world: World, wante
   const load: Load = { ...wanted };
   const allowed = cargoFor(data, s, world);
   const landing = s.month + world.travelMonths;
-  const onArrival = lookAhead(data, world, s.colonies[world.id], s.month, { months: world.travelMonths, flights: s.flights, upTime: CAREFUL }).end;
+  const onArrival = forecast(data, s, world, { months: world.travelMonths, flights: s.flights, upTime: CAREFUL }).end;
   const nextLanding = nextWindow(world, s.month + 1) + world.travelMonths;
 
   const lastsUntil = (good: string, freePower: boolean) => {
@@ -24,7 +24,7 @@ export function packEssentials(data: GameData, s: GameState, world: World, wante
     if (c.people === 0) return { month: null, people: 0, full: false };
     const store = c.stores[good];
     const full = store.earth + store.local >= (world.stores[good] ?? 0) - 0.5 && good in world.stores;
-    return { month: lookAhead(data, world, c, landing, { months: smallColonyCoverMonths, upTime: CAREFUL, freePower, until: good }).runsOut[good], people: c.people, full };
+    return { month: forecast(data, s, world, { months: smallColonyCoverMonths, upTime: CAREFUL, freePower, until: good }, c, landing).runsOut[good], people: c.people, full };
   };
 
   // Life support first, then the power to run it all, then parts for everything.
@@ -68,7 +68,7 @@ const planned = (s: GameState, world: World, ships: Load[]) => ({
 
 /** How long things would last if this load were launched now and every ship landed. */
 export function outlookAfter(data: GameData, s: GameState, world: World, load: Load) {
-  return lookAhead(data, world, s.colonies[world.id], s.month, { flights: [...s.flights, planned(s, world, [load])] });
+  return forecast(data, s, world, { flights: [...s.flights, planned(s, world, [load])] });
 }
 
 export interface LossCheck {
@@ -87,7 +87,7 @@ export function checkLosses(data: GameData, s: GameState, world: World, load: Lo
   let worst: LossCheck = { safe: risky.length === 0, good: null, month: null };
   for (const i of risky) {
     const rest = { ...flight, ships: ships.filter((_, k) => k !== i) };
-    const { runsOut } = lookAhead(data, world, s.colonies[world.id], s.month, { flights: [...s.flights, rest], months: helpLands - s.month + 1 });
+    const { runsOut } = forecast(data, s, world, { flights: [...s.flights, rest], months: helpLands - s.month + 1 });
     for (const good of data.goods) {
       const month = runsOut[good.id];
       if (month !== null && month < helpLands && (worst.month === null || month < worst.month)) worst = { safe: false, good: good.id, month };

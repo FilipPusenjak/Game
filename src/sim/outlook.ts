@@ -2,8 +2,10 @@
 // It repeats an ordinary month with average luck. Nothing here changes the real game.
 import { partsGood, planMonth, startRepair, useStores } from './colony';
 import { copyColony } from './game';
+import { eventOf } from './data';
 import { unload } from './flights';
-import type { Colony, Flight, GameData, World } from './types';
+import { calmRules, rulesFor } from './rules';
+import type { Colony, Flight, GameData, GameState, World } from './types';
 
 export const FAR = 120;
 
@@ -23,18 +25,22 @@ export interface LookOptions {
   /** share of the time machines work */
   upTime?: number;
   freePower?: boolean;
+  /** the rules once today's storm or disease is over, and the month that happens */
+  after?: { month: number; rules: GameData };
   /** stop as soon as this good runs out, to save time */
   until?: string;
 }
 
-export function lookAhead(data: GameData, world: World, from: Colony, month: number, options: LookOptions = {}): Outlook {
-  const { months = FAR, flights = [], upTime = 1, freePower = false, until } = options;
+export function lookAhead(now: GameData, world: World, from: Colony, month: number, options: LookOptions = {}): Outlook {
+  const { months = FAR, flights = [], upTime = 1, freePower = false, until, after } = options;
+  let data = now;
   const c = copyColony(from);
   const runsOut: Record<string, number | null> = {};
   const wasted: Record<string, number> = {};
   for (const g of data.goods) runsOut[g.id] = null;
   const parts = partsGood(data);
   for (let m = month; m < month + months; m++) {
+    if (after && m >= after.month) data = after.rules;
     for (const f of flights) if (f.world === world.id && f.lands === m) for (const ship of f.ships) {
       for (const [good, n] of Object.entries(unload(data, world, c, ship, m))) wasted[good] = (wasted[good] ?? 0) + n;
     }
@@ -54,4 +60,11 @@ export function lookAhead(data: GameData, world: World, from: Colony, month: num
     }
   }
   return { runsOut, wasted, end: c };
+}
+
+/** Looks ahead from the game as it is, knowing when today's troubles should end. */
+export function forecast(files: GameData, s: GameState, world: World, options: LookOptions = {}, from: Colony = s.colonies[world.id], month = s.month): Outlook {
+  const here = s.events.filter(e => eventOf(files, e.id).world === world.id);
+  const after = here.length ? { month: Math.max(...here.map(e => e.ends)), rules: calmRules(files, s, world.id) } : undefined;
+  return lookAhead(rulesFor(files, s, world.id), world, from, month, { ...options, after });
 }

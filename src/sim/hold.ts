@@ -49,7 +49,7 @@ export interface Rehearsal {
   trials: number;
   won: number;
   bankrupt: number;
-  /** the good that most often ran out first when people died, and in how many trials */
+  /** what most often started the trouble when it failed, and in how many trials */
   weakest: { good: string; times: number } | null;
 }
 
@@ -67,21 +67,34 @@ export function rehearseHold(data: GameData, s: GameState, worldId: string, tria
     t.history = [];
     t.luck = `rehearsal ${i} of ${s.month}`;
     startHold(data, t, worldId);
-    let firstShort = '';
+    let cause = '';
+    const recent: Record<string, number> = {};
     while (t.hold && !t.outcome) {
       signBestOffers(data, t);
       finishMonth(data, t);
-      const short = t.colonies[worldId].shortMonths;
-      if (!firstShort) for (const good in short) if (short[good] > 0) firstShort = good;
+      if (!cause) cause = causeOfTrouble(data, t, worldId, recent);
     }
     if (t.outcome?.kind === 'won') result.won++;
     else {
       if (t.outcome?.kind === 'bankrupt') result.bankrupt++;
-      if (firstShort) blame[firstShort] = (blame[firstShort] ?? 0) + 1;
+      if (cause) blame[cause] = (blame[cause] ?? 0) + 1;
     }
   }
   for (const [good, times] of Object.entries(blame)) if (!result.weakest || times > result.weakest.times) result.weakest = { good: goodOf(data, good).id, times };
   return result;
+}
+
+/**
+ * Once people go short, says what began it. Air can run out because the power
+ * failed, so a recent shortage of power or parts gets the blame before air does.
+ */
+function causeOfTrouble(data: GameData, t: GameState, worldId: string, recent: Record<string, number>): string {
+  const c = t.colonies[worldId];
+  for (const good of c.shortNow) recent[good] = t.month;
+  const hit = data.goods.find(g => (c.shortMonths[g.id] ?? 0) > 0);
+  if (!hit) return '';
+  const earlier = data.goods.find(g => g.whenShort.rule !== 'peopleDie' && t.month - (recent[g.id] ?? -99) <= 6);
+  return (earlier ?? hit).id;
 }
 
 /** Keeps the company ticking over in trial runs: every free pad takes the best offer. */

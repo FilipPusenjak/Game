@@ -144,6 +144,21 @@ export interface Tech {
   effects: Effect[];
 }
 
+/** Something bad that can happen to a whole world, at most once in each gap between windows. */
+export interface Trouble {
+  id: string;
+  name: string;
+  note: string;
+  /** what the news says when it ends */
+  over: string;
+  world: string;
+  needs: Condition[];
+  percentEachGap: number;
+  monthsLow: number;
+  monthsHigh: number;
+  effects: Effect[];
+}
+
 export interface Milestone {
   id: string;
   name: string;
@@ -173,6 +188,7 @@ export interface GameData {
   cargo: Cargo[];
   technology: Tech[];
   investors: InvestorRules;
+  events: Trouble[];
 }
 
 // ---------- the state of one game ----------
@@ -229,6 +245,8 @@ export interface Colony {
   arrivals: Record<string, number>;
   /** months in a row that people have gone short of each good */
   shortMonths: Record<string, number>;
+  /** the goods that fell short last month, whatever kind they are */
+  shortNow: string[];
   flightsSent: number;
   biggestFlight: number;
 }
@@ -289,6 +307,8 @@ export interface GameState {
   /** set while the player is holding every ship back from a world */
   hold: { world: string; started: number; ends: number; peopleAtStart: number } | null;
   tech: { done: string[]; current: { id: string; endsMonth: number } | null };
+  /** bad things going on now */
+  events: { id: string; ends: number }[];
   /** groups of machines that have been proven on another world */
   proven: string[];
   /** money moved so far this month, line by line */

@@ -83,6 +83,8 @@ export interface LoadPlan {
   factories: boolean;
   /** reads the warning about losing a ship, and packs extra supplies because of it */
   heedsWarnings?: boolean;
+  /** keeps enough reactors for homes, air and water when dust covers the solar fields */
+  stormReady?: boolean;
 }
 
 /** Fits as many people as possible with the factories and supplies they need. */
@@ -95,7 +97,10 @@ export function planLoad(rules: GameData, s: GameState, ships: number, budget: n
     const wanted: Load = { settler: people };
     if (plan.factories) Object.assign(wanted, factoriesFor(rules, s, world, here + people, margin));
     for (const id of Object.keys(wanted)) if (!wanted[id]) delete wanted[id];
-    return packEssentials(rules, s, world, wanted);
+    const load = packEssentials(rules, s, world, wanted);
+    if (plan.stormReady) load.reactor = Math.max(load.reactor ?? 0, stormReactors(rules, s, world, load, here + people));
+    if (!load.reactor) delete load.reactor;
+    return load;
   };
   const most = Math.max(0, Math.min(plan.people - here, Math.floor((ships * world.ship.carriesTonnes) / 3)));
   for (const margin of [plan.margin, 1, 0.5, 0]) {
@@ -115,6 +120,18 @@ export function planLoad(rules: GameData, s: GameState, ships: number, budget: n
     }
   }
   return null;
+}
+
+/** How many more reactors keep homes, air and water going in a dust storm. */
+function stormReactors(rules: GameData, s: GameState, world: World, load: Load, people: number): number {
+  const kind = (id: string) => rules.cargo.find(c => c.id === id)!;
+  const { machines } = s.colonies[MARS];
+  const count = (id: string) => machines.filter(m => m.cargo === id).length + (load[id] ?? 0);
+  const life = kind('reactor').wearsOutAfterMonths ?? Infinity;
+  const until = nextWindow(world, s.month + 1) + world.windows.everyMonths;
+  const lasting = machines.filter(m => m.cargo === 'reactor' && m.arrived + life > until).length;
+  const need = people + count('waterPlant') * kind('waterPlant').powerKw! + count('greenhouse') * kind('greenhouse').powerKw! * 0.5 - count('solarField') * kind('solarField').makes!.power * 0.2;
+  return Math.max(0, Math.ceil(need / kind('reactor').makes!.power) - lasting);
 }
 
 /** If losing one ship would leave people short, packs more of what they would run out of, and fewer people if it must. */
