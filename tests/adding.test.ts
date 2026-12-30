@@ -1,7 +1,8 @@
 // The guide in README.md must keep working, so this test follows it to the letter.
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { advance, apply, checkData, gameData, newGame, rulesFor, worldOf, type GameData, type GameState } from '../src/sim';
+import { advance, apply, checkData, gameData, newGame, rulesFor, type GameData, type GameState } from '../src/sim';
+import { colony, FULL } from './helpers';
 
 const readme = readFileSync('README.md', 'utf8');
 const block = readme.match(/```json\n([\s\S]*?)```/)![1];
@@ -16,14 +17,13 @@ test('the block from the guide works when pasted where the guide says', () => {
   expect(data.technology.length).toBe(gameData.technology.length + 1);
   expect(checkData(data)).toEqual([]);
   const tech = data.technology[0];
-  let s: GameState = { ...newGame(data, 'a'), cash: 500 };
-  s.colonies.mars.people = 4;
-  s.colonies.mars.stores.food.earth = s.colonies.mars.stores.air.earth = 400;
-  const before = worldOf(rulesFor(data, s, 'mars'), 'mars').ship.lostPercent;
+  let s: GameState = { ...newGame(data, 'a'), cash: 5000 };
+  s.colonies.mars = colony(4, { habitat: 1 }, FULL);
+  const solar = (g: GameState) => rulesFor(data, g, 'mars').cargo.find(c => c.id === 'solarField')!.makes!.power;
+  const before = solar(s);
   s = apply(data, s, { do: 'research', tech: tech.id });
   for (let i = 0; i < tech.months; i++) s = advance(data, s);
-  const after = worldOf(rulesFor(data, s, 'mars'), 'mars').ship.lostPercent;
-  expect([before, after]).toEqual([4, 2]);
+  expect([before, solar(s)]).toEqual([40, 50]);
 });
 
 test('every number the guide says you can change is really there', () => {

@@ -2,7 +2,7 @@ import { newColony } from './colony';
 import type { Colony, GameData, GameState, Stock } from './types';
 
 export function newGame(data: GameData, luck: string): GameState {
-  const { start, pads } = data.settings;
+  const { start, pads, rocket } = data.settings;
   const s: GameState = {
     luck,
     quiet: false,
@@ -13,12 +13,13 @@ export function newGame(data: GameData, luck: string): GameState {
     satellites: [],
     satellitesEver: 0,
     flights: [],
-    colonies: Object.fromEntries(data.worlds.map(w => [w.id, newColony(data)])),
+    colonies: Object.fromEntries(data.worlds.map(w => [w.id, newColony(data, w, luck)])),
     investors: { confidence: data.investors.startAt, lastAsked: null, reached: [], profit: 0, deathsCounted: 0, log: [] },
     hold: null,
     tech: { done: [], current: null },
     events: [],
-    proven: [],
+    designs: rocket.firstDesigns.map((d, i) => ({ id: i + 1, name: d.name, paint: d.paint, build: { ...d.build } })),
+    flown: { ...rocket.flownAtStart },
     money: [],
     lastMoney: [],
     history: [],
@@ -45,7 +46,7 @@ export function copyGame(s: GameState): GameState {
     hold: s.hold && { ...s.hold },
     tech: { done: s.tech.done.slice(), current: s.tech.current && { ...s.tech.current } },
     events: s.events.slice(),
-    proven: s.proven.slice(),
+    designs: s.designs.slice(), // a design is replaced, never changed
     money: s.money.map(l => ({ ...l })),
     history: s.history.slice(),
     bigSpends: s.bigSpends.slice(),

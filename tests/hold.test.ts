@@ -1,20 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { advance, apply, gameData as data, newGame, rehearseHold, whyNot, type GameData, type GameState, type Machine } from '../src/sim';
+import { advance, apply, gameData as data, rehearseHold, whyNot, type GameData, type GameState } from '../src/sim';
 import { playGame, strategies } from '../src/bots/strategies';
+import { calm, FULL, TOWN, town } from './helpers';
 
-const calm: GameData = structuredClone(data);
-calm.settings.breakdowns.percentEachMonth = 0;
-
-/** A colony at an open window that makes everything it needs. */
-function ready(people = 110, luck = 'a', factories = true): GameState {
-  const s: GameState = { ...newGame(data, luck), cash: 3000, month: 192, tech: { done: data.technology.map(t => t.id), current: null }, pads: [] };
-  const list: Record<string, number> = factories ? { greenhouse: 9, waterPlant: 6, solarField: 9, workshop: 4 } : {};
-  const machines: Machine[] = Object.entries(list).flatMap(([cargo, n]) => Array.from({ length: n }, (_, i) => ({ id: `mars/${cargo}/${i + 1}`, cargo, arrived: 150, repair: null })));
-  const full = { food: 1200, air: 400, parts: 40, power: 0 } as Record<string, number>;
-  s.colonies.mars = { ...s.colonies.mars, people, machines, flightsSent: 7, stores: Object.fromEntries(data.goods.map(g => [g.id, { earth: full[g.id], local: 0 }])) };
-  return s;
-}
+const ready = town;
 const hold = { do: 'hold', world: 'mars' } as const;
+const ship = { do: 'launch', world: 'mars', ships: [{ design: 1, load: { spareParts: 1 } }] } as const;
 const run = (d: GameData, s: GameState) => {
   while (s.hold && !s.outcome) s = advance(d, s);
   return s;
@@ -28,7 +19,7 @@ describe('holding every ship back', () => {
   });
   test('no ship can leave during it', () => {
     const s = apply(data, ready(), hold);
-    expect(whyNot(data, s, { do: 'launch', world: 'mars', load: { spareParts: 1 } })).toMatch(/holding every ship back/);
+    expect(whyNot(data, s, ship as never)).toMatch(/holding every ship back/);
   });
   test('a colony that makes everything wins, exactly 26 months later and not before', () => {
     let s = apply(calm, ready(), hold);
@@ -45,12 +36,12 @@ describe('holding every ship back', () => {
       expect(end.outcome?.kind).toBe(kind);
       if (!kind) {
         expect(end.month).toBe(218);
-        expect(whyNot(calm, end, { do: 'launch', world: 'mars', load: { spareParts: 1 } })).toMatch(/launch pad/);
+        expect(whyNot(calm, end, ship as never)).toMatch(/launch pad/);
       }
     }
   });
   test('full stores without factories are not enough', () => {
-    const s = run(calm, apply(calm, ready(110, 'a', false), hold));
+    const s = run(calm, apply(calm, ready(110, 'a', calm, { habitat: 9 }), hold));
     expect(s.outcome?.kind).toBe('colonyDied');
   });
 });
@@ -65,14 +56,7 @@ describe('the odds', () => {
   });
   test('are honest: they match what really happens across many games', () => {
     // A weak colony, so that the odds are far from both 0 and 100.
-    const weak = (luck: string) => {
-      const s = ready(100, luck);
-      s.colonies.mars.stores.parts.earth = 6;
-      s.colonies.mars.stores.air.earth = 100;
-      s.colonies.mars.machines = s.colonies.mars.machines.filter(m => !['mars/greenhouse/8', 'mars/greenhouse/9', 'mars/waterPlant/6', 'mars/workshop/3', 'mars/workshop/4', 'mars/waterPlant/5'].includes(m.id));
-      s.colonies.mars.stores.food.earth = 0;
-      return s;
-    };
+    const weak = (luck: string) => town(100, luck, data, { ...TOWN, greenhouse: 4, waterPlant: 3, workshop: 1 }, { ...FULL, food: [150, 0], parts: [5, 0], air: [100, 0] });
     const said = rehearseHold(data, weak('x'), 'mars', 300).won / 300;
     let won = 0;
     for (let i = 0; i < 300; i++) if (run(data, apply(data, { ...weak(`game${i}`), quiet: true }, hold)).outcome?.kind === 'won') won++;

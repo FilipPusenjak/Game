@@ -1,11 +1,11 @@
 // Life on a world: who works, what gets power, what is made, what is used, who dies.
 import { monthName } from './calendar';
-import { met } from './conditions';
 import { whyColonyDied, whyShort } from './explain';
-import { cargoOf, midSentence } from './data';
+import { cargoOf, eventOf, midSentence } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
 import { tell } from './news';
+import { asBuilt, beside, drawMap, settle } from './map';
 import { madeNow, outputOf, shareOutWork } from './staffing';
 import type { Cargo, Colony, GameData, GameState, Good, Machine, Stock, World } from './types';
 
@@ -14,10 +14,10 @@ const TINY = 1e-6;
 const ENOUGH = 0.02;
 export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 
-export function newColony(data: GameData): Colony {
+export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, machines: [], arrivals: {}, shortMonths: {}, shortNow: [], flightsSent: 0, biggestFlight: 0 };
+  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], flightsSent: 0 };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -39,24 +39,22 @@ export interface Flow {
 
 /**
  * "spare" means there is nobody to run it, but this world already makes all it needs of that good.
- * "useless" means that it could make nothing this month, such as a greenhouse during crop disease.
+ * "stopped" means that it was just moved, or that it is sick.
  */
-export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'useless';
+export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped';
 export interface Plan {
   flows: Record<string, Flow>;
   running: Machine[];
   idle: { machine: Machine; why: Idle }[];
   /** people running a machine this month */
   jobs: number;
+  beds: number;
 }
 
 const wornOut = (cargo: Cargo, m: Machine, month: number) => !!cargo.wearsOutAfterMonths && month - m.arrived >= cargo.wearsOutAfterMonths;
 
 /** Things about a set of rules that never change, worked out once because they are needed all the time. */
 interface Known {
-  /** every kind of machine, most important first */
-  kinds: Cargo[];
-  place: Map<string, number>;
   energy: Good | undefined;
   mending: Good | undefined;
   averageRepair: number;
@@ -65,12 +63,9 @@ const known = new WeakMap<GameData, Known>();
 function knownAbout(data: GameData): Known {
   let k = known.get(data);
   if (!k) {
-    const kinds = data.cargo.filter(c => c.type === 'machine').sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9));
     const { percentEachMonth, small, serious } = data.settings.breakdowns;
     const smallShare = small.sharePercent / 100;
     k = {
-      kinds,
-      place: new Map(kinds.map((c, i) => [c.id, i])),
       energy: data.goods.find(g => g.whenShort.rule === 'machinesStop'),
       mending: data.goods.find(g => g.whenShort.rule === 'machinesBreak'),
       averageRepair: (percentEachMonth / 100) * (smallShare * small.tonnes + (1 - smallShare) * serious.tonnes),
@@ -81,6 +76,14 @@ function knownAbout(data: GameData): Known {
 }
 export const partsGood = (data: GameData) => knownAbout(data).mending;
 
+const total = (kind: Cargo) => Object.values(kind.makes ?? {}).reduce((a, b) => a + b, 0);
+
+/** The different ways that buildings stand here, the most important first and the best of each kind before the rest. */
+function kindsHere(data: GameData, machines: Machine[]): { kinds: Cargo[]; place: Map<Cargo, number> } {
+  const kinds = [...new Set(machines.map(m => asBuilt(data, m)))].sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9) || total(b) - total(a) || (a.workers ?? 0) - (b.workers ?? 0) || (a.id < b.id ? -1 : 1));
+  return { kinds, place: new Map(kinds.map((k, i) => [k, i])) };
+}
+
 /**
  * Works out a month without changing anything. The key screen shows this, and
  * the month itself then carries it out, so the two can never disagree.
@@ -88,14 +91,21 @@ export const partsGood = (data: GameData) => knownAbout(data).mending;
  * "freePower" pretends there is always enough power, for working out how much to send.
  */
 export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, freePower = false): Plan {
-  const { kinds, place, energy: power, averageRepair } = knownAbout(data);
+  const { energy: power, averageRepair } = knownAbout(data);
+  const built = c.machines.filter(m => m.spot !== null);
+  const { kinds, place } = kindsHere(data, built);
   const idle: Plan['idle'] = [];
   const working: Machine[][] = kinds.map(() => []);
-  for (const m of c.machines) {
-    const k = place.get(m.cargo)!;
-    if (wornOut(kinds[k], m, month)) continue;
-    if (m.repair) idle.push({ machine: m, why: 'broken' });
-    else working[k].push(m);
+  let beds = 0;
+  for (const m of built) {
+    const kind = asBuilt(data, m);
+    if (wornOut(kind, m, month)) continue;
+    if (m.outUntil > month) idle.push({ machine: m, why: 'stopped' });
+    else if (m.repair) idle.push({ machine: m, why: 'broken' });
+    else {
+      working[place.get(kind)!].push(m);
+      beds += kind.beds ?? 0;
+    }
   }
 
   /** power wanted by machines that have a crew but stand dark */
@@ -106,7 +116,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     // An ordinary month: steady wear, plus the average cost of breakdowns.
     return kinds.reduce((sum, kind, k) => sum + (kind.partsEachMonth ? on[k] * (kind.partsEachMonth + averageRepair * (kind.breaksTimes ?? 1)) : 0), 0);
   };
-  const job = { kinds, ready: working.map(list => list.length), people: c.people, goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
+  const job = { kinds, ready: working.map(list => list.length), people: c.people, hands: Math.min(c.people, beds), goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
   const { on, handsLeft } = shareOutWork(job);
 
   // Says why the others stand idle. Power comes last, because it depends on who is left in the dark.
@@ -130,8 +140,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
           const { local, localMost } = madeNow(job, g, on);
           return local >= localMost - TINY;
         });
-        const useless = makes.length === 0 && Object.keys(kind.makes ?? {}).length > 0;
-        idle.push({ machine, why: useless ? 'useless' : enough ? 'spare' : 'noWorkers' });
+        idle.push({ machine, why: enough ? 'spare' : 'noWorkers' });
       }
     });
   }
@@ -141,7 +150,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     const { need, local, fromEarth } = madeNow(job, good, on);
     flows[good.id] = share(good, need, local, fromEarth, good === power ? EMPTY : c.stores[good.id]);
   }
-  return { flows, running: working.flat(), idle, jobs: c.people - handsLeft };
+  return { flows, running: working.flat(), idle, jobs: Math.min(c.people, beds) - handsLeft, beds };
 }
 const EMPTY: Stock = { earth: 0, local: 0 };
 
@@ -195,7 +204,9 @@ export function addToStore(store: Stock, room: number, from: keyof Stock, amount
 export function runColony(data: GameData, s: GameState, world: World): void {
   const c = s.colonies[world.id];
   removeWornOut(data, s, world, c);
-  if (!world.peopleLiveHere || c.people === 0) return;
+  if (!world.peopleLiveHere) return;
+  spreadSickness(data, s, world, c);
+  if (c.people === 0) return;
 
   const plan = planMonth(data, c, s.month);
   c.shortNow = data.goods.filter(g => plan.flows[g.id].missing > plan.flows[g.id].need * ENOUGH || plan.idle.some(i => i.why === 'noPower' && g.whenShort.rule === 'machinesStop')).map(g => g.id);
@@ -208,10 +219,28 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   peopleGoShort(data, s, world, c, plan);
 }
 
+/** Sickness jumps from one building to others of its kind standing beside it. */
+function spreadSickness(data: GameData, s: GameState, world: World, c: Colony): void {
+  for (const m of c.machines) if (m.hitBy && m.outUntil <= s.month) m.hitBy = null;
+  for (const e of s.events) {
+    const { hits, name } = eventOf(data, e.id);
+    if (!hits) continue;
+    const sick = c.machines.filter(m => m.hitBy === e.id && m.spot !== null);
+    for (const m of c.machines) {
+      if (m.cargo !== hits.cargo || m.spot === null || m.hitBy || !sick.some(x => beside(world, x.spot!).includes(m.spot!))) continue;
+      if (!happens(hits.spreadPercent, s.luck, 'spreads', s.month, m.id)) continue;
+      m.hitBy = e.id;
+      m.outUntil = e.ends;
+      tell(s, 'bad', `${name} has spread`, `It jumped to a ${midSentence(data, cargoOf(data, m.cargo).name)} standing beside a sick one.`, false);
+    }
+  }
+}
+
 function removeWornOut(data: GameData, s: GameState, world: World, c: Colony): void {
   const gone = c.machines.filter(m => wornOut(cargoOf(data, m.cargo), m, s.month));
   if (gone.length === 0) return;
   c.machines = c.machines.filter(m => !gone.includes(m));
+  settle(data, world, c);
   for (const id of new Set(gone.map(m => m.cargo))) {
     const n = gone.filter(m => m.cargo === id).length;
     const kind = cargoOf(data, id);
@@ -236,7 +265,7 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
   let wear = 0;
   let made = 0;
   for (const m of plan.running) {
-    const kind = cargoOf(data, m.cargo);
+    const kind = asBuilt(data, m);
     wear += kind.partsEachMonth ?? 0;
     made += kind.makes?.[good.id] ?? 0;
   }
@@ -276,11 +305,12 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
  * enough of without them, then to the most important. The look ahead mends in the same order.
  */
 export function mendBroken(data: GameData, parts: Good, c: Colony): { machine: Machine; tonnes: number; months: number; mended: boolean }[] {
-  const { kinds, place, energy: power, averageRepair } = knownAbout(data);
-  const kindOf = (m: Machine) => kinds[place.get(m.cargo)!];
-  const waiting = c.machines.filter(m => m.repair && m.repair.tonnes > 0).sort((a, b) => place.get(a.cargo)! - place.get(b.cargo)!);
+  const { energy: power, averageRepair } = knownAbout(data);
+  const kindOf = (m: Machine) => asBuilt(data, m);
+  const rank = (m: Machine) => kindOf(m).priority ?? 9;
+  const waiting = c.machines.filter(m => m.repair && m.repair.tonnes > 0).sort((a, b) => rank(a) - rank(b));
   if (waiting.length === 0) return [];
-  const able = c.machines.filter(m => !waiting.includes(m));
+  const able = c.machines.filter(m => m.spot !== null && !waiting.includes(m));
   const isShort = (good: Good) => {
     const total = (what: (kind: Cargo) => number) => able.reduce((sum, m) => sum + what(kindOf(m)), 0);
     let need = c.people * good.eachPersonNeeds;
@@ -346,7 +376,7 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
 /** What a world costs and earns each month. */
 export function colonyMoney(data: GameData, world: World, c: Colony): { cost: number; income: number } {
   let income = 0;
-  for (const m of c.machines) income += cargoOf(data, m.cargo).earnsMillions ?? 0;
+  for (const m of c.machines) if (m.spot !== null) income += cargoOf(data, m.cargo).earnsMillions ?? 0;
   if (c.people === 0) return { cost: 0, income: cents(income) };
   return {
     cost: cents(world.upkeepMillions.fixed + world.upkeepMillions.perPerson * c.people),
@@ -358,18 +388,4 @@ export function payForColony(data: GameData, s: GameState, world: World): void {
   const { cost, income } = colonyMoney(data, world, s.colonies[world.id]);
   moveMoney(s, world.incomeName, income, 'income');
   moveMoney(s, `Supporting ${world.name}`, -cost, 'cost');
-}
-
-/** Machines that have run long enough on a testing world prove their whole group. */
-export function proveMachines(data: GameData, s: GameState): void {
-  for (const world of data.worlds) {
-    const test = world.provesMachines;
-    if (!test || !met(s, test.needs)) continue;
-    for (const m of s.colonies[world.id].machines) {
-      const { group } = cargoOf(data, m.cargo);
-      if (!group || s.proven.includes(group) || s.month - m.arrived < test.afterMonths || !cargoOf(data, m.cargo).partsEachMonth) continue;
-      s.proven = [...s.proven, group];
-      tell(s, 'good', `Proven on ${world.name}: ${group}`, `They ran there for ${test.afterMonths} months. From now on, all your ${group} break down less often.`, true);
-    }
-  }
 }

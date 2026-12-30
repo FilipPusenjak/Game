@@ -4,6 +4,7 @@ import { monthName } from './calendar';
 import { met } from './conditions';
 import { eventOf, worldOf } from './data';
 import { happens, wholeNumber } from './luck';
+import { standing } from './map';
 import { tell } from './news';
 import type { GameData, GameState } from './types';
 
@@ -24,6 +25,14 @@ export function runEvents(data: GameData, s: GameState): void {
     if (s.month !== strikes || !met(s, kind.needs) || !happens(kind.percentEachGap, s.luck, 'event', gapStarts, kind.id)) continue;
     if (s.events.some(e => e.id === kind.id)) continue;
     const ends = s.month + wholeNumber(kind.monthsLow, kind.monthsHigh, s.luck, 'eventLength', gapStarts, kind.id);
+    if (kind.hits) {
+      const { cargo } = kind.hits;
+      const list = standing(s.colonies[kind.world]).filter(m => m.cargo === cargo);
+      const first = list[wholeNumber(0, list.length - 1, s.luck, 'eventHits', gapStarts, kind.id)];
+      if (!first) continue;
+      first.hitBy = kind.id;
+      first.outUntil = ends;
+    }
     s.events.push({ id: kind.id, ends });
     tell(s, 'bad', `${kind.name} on ${worldOf(data, kind.world).name}`, `${kind.note} It should be over by ${monthName(data, ends)}.`, true);
   }

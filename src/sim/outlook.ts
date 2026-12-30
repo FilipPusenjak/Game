@@ -4,6 +4,7 @@ import { mendBroken, partsGood, planMonth, useStores } from './colony';
 import { copyColony } from './game';
 import { eventOf } from './data';
 import { unload } from './flights';
+import { placeAll } from './map';
 import { calmRules, rulesFor } from './rules';
 import type { Colony, Flight, GameData, GameState, World } from './types';
 
@@ -35,14 +36,16 @@ export function lookAhead(now: GameData, world: World, from: Colony, month: numb
   const { months = FAR, flights = [], upTime = 1, freePower = false, until, after } = options;
   let data = now;
   const c = copyColony(from);
+  if (c.machines.some(m => m.spot === null)) placeAll(now, world, c);
   const runsOut: Record<string, number | null> = {};
   const wasted: Record<string, number> = {};
   for (const g of data.goods) runsOut[g.id] = null;
   const parts = partsGood(data);
   for (let m = month; m < month + months; m++) {
     if (after && m >= after.month) data = after.rules;
-    for (const f of flights) if (f.world === world.id && f.lands === m) for (const ship of f.ships) {
-      for (const [good, n] of Object.entries(unload(data, world, c, ship, m))) wasted[good] = (wasted[good] ?? 0) + n;
+    for (const f of flights) if (f.world === world.id && f.lands === m) {
+      for (const { load } of f.ships) for (const [good, n] of Object.entries(unload(data, world, c, load, m))) wasted[good] = (wasted[good] ?? 0) + n;
+      placeAll(data, world, c);
     }
     if (c.people === 0) continue;
     const plan = planMonth(data, c, m, upTime, freePower);

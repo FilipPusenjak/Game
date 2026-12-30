@@ -1,0 +1,165 @@
+// The ground of a world: which squares are ice or high ground, and what a
+// building gains or loses from where it stands.
+import { cargoOf } from './data';
+import { wholeNumber } from './luck';
+import type { Cargo, Colony, GameData, Machine, SpotRule, World } from './types';
+
+/** The squares that share a side with this one. */
+export function beside(world: World, spot: number): number[] {
+  const { wide, deep } = world.map;
+  const x = spot % wide;
+  const y = (spot - x) / wide;
+  const out: number[] = [];
+  if (y > 0) out.push(spot - wide);
+  if (x < wide - 1) out.push(spot + 1);
+  if (y < deep - 1) out.push(spot + wide);
+  if (x > 0) out.push(spot - 1);
+  return out;
+}
+
+/** Draws the map of a world. The same luck number always gives the same map. */
+export function drawMap(data: GameData, world: World, luck: string): string[] {
+  const { wide, deep } = world.map;
+  const map: string[] = Array.from({ length: wide * deep }, () => data.terrain[0].id);
+  const isFree = (i: number) => map[i] === data.terrain[0].id;
+  const far = (i: number) => (i % wide) + (i - (i % wide)) / wide <= (wide + deep) / 2 - 3;
+  let n = 0;
+  const pick = (list: number[]) => list[wholeNumber(0, list.length - 1, luck, 'map', n++, world.id)];
+  for (const kind of data.terrain) {
+    const free = (i: number) => isFree(i) && (!kind.atTheBack || far(i));
+    for (let p = 0; p < (kind.patches ?? 0); p++) {
+      const size = wholeNumber(kind.tilesLow!, kind.tilesHigh!, luck, 'patch', p, `${world.id}/${kind.id}`);
+      // Big patches start at the edge, so there is room to build in the middle.
+      const all = map.map((_, i) => i).filter(free);
+      const start = size > 2 ? all.filter(i => beside(world, i).length < 4 && beside(world, i).every(isFree)) : all.filter(i => beside(world, i).every(isFree));
+      let at = pick(start.length ? start : all);
+      const patch = [at];
+      map[at] = kind.id;
+      while (patch.length < size) {
+        const edge = [...new Set(patch.flatMap(i => beside(world, i)))].filter(free);
+        if (edge.length === 0) break;
+        // Squares that touch the patch twice are likelier, which keeps it round.
+        const round = edge.filter(i => beside(world, i).filter(k => patch.includes(k)).length > 1);
+        at = pick(round.length ? round : edge);
+        patch.push(at);
+        map[at] = kind.id;
+      }
+    }
+  }
+  return map;
+}
+
+export const standing = (c: Colony) => c.machines.filter(m => m.spot !== null);
+export const crates = (c: Colony) => c.machines.filter(m => m.spot === null);
+
+/** Which rules hold for a building of this kind on this square. "stands" says what is built where. */
+function rulesAt(world: World, c: Colony, stands: Map<number, string>, item: Cargo, spot: number): number[] {
+  const ground = c.map[spot];
+  const near = beside(world, spot);
+  const holds = (r: SpotRule) =>
+    (r.on === undefined || ground === r.on) &&
+    (r.notOn === undefined || ground !== r.notOn) &&
+    (r.beside === undefined || near.some(i => c.map[i] === r.beside || stands.get(i) === r.beside));
+  return (item.spots ?? []).map((r, i) => (holds(r) ? i : -1)).filter(i => i >= 0);
+}
+
+const whatStands = (c: Colony) => {
+  const stands = new Map<number, string>();
+  for (const m of c.machines) if (m.spot !== null) stands.set(m.spot, m.cargo);
+  return stands;
+};
+
+/** Works out again what every building gains from its neighbours. Call it whenever something moves. */
+export function settle(data: GameData, world: World, c: Colony): void {
+  const stands = whatStands(c);
+  for (const m of c.machines) m.perks = m.spot === null ? '' : rulesAt(world, c, stands, cargoOf(data, m.cargo), m.spot).join();
+}
+
+/** What a building of this kind would gain or lose on this square. */
+export function perksAt(data: GameData, world: World, c: Colony, cargo: string, spot: number): SpotRule[] {
+  const item = cargoOf(data, cargo);
+  return rulesAt(world, c, whatStands(c), item, spot).map(i => item.spots![i]);
+}
+
+const known = new WeakMap<GameData, Map<string, Cargo>>();
+
+/** The building as it works where it stands: its kind, changed by its spot. */
+export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Cargo {
+  let kinds = known.get(data);
+  if (!kinds) known.set(data, (kinds = new Map()));
+  const key = m.cargo + '/' + m.perks;
+  let kind = kinds.get(key);
+  if (!kind) {
+    const base = cargoOf(data, m.cargo);
+    const rules = m.perks === '' ? [] : m.perks.split(',').map(i => base.spots![Number(i)]);
+    let times = rules.some(r => r.sheltered) ? 1 : (base.exposedTimes ?? 1);
+    let workers = base.workers ?? 0;
+    let beds = base.beds ?? 0;
+    for (const r of rules) {
+      times *= r.makesTimes ?? 1;
+      workers += r.workers ?? 0;
+      beds += r.beds ?? 0;
+    }
+    const makes: Record<string, number> = {};
+    for (const good in base.makes) makes[good] = Math.round(base.makes[good] * times * 1000) / 1000;
+    kind = { ...base, workers: Math.max(0, workers), beds: Math.max(0, beds), makes };
+    kinds.set(key, kind);
+  }
+  return kind;
+}
+
+export function whyNotPlace(data: GameData, world: World, c: Colony, id: string, spot: number): string | null {
+  const m = c.machines.find(x => x.id === id);
+  if (!m) return 'That building is not there.';
+  if (!Number.isInteger(spot) || c.map[spot] === undefined) return 'That is off the map.';
+  const ground = data.terrain.find(t => t.id === c.map[spot])!;
+  if (!ground.build) return `${ground.name}: ${ground.note.toLowerCase()}`;
+  if (c.machines.some(x => x.spot === spot && x !== m)) return 'Something already stands there.';
+  if (m.spot === spot) return 'It already stands there.';
+  return null;
+}
+
+/** How good a square is for a building, counting what it does to its neighbours. */
+export function spotWorth(data: GameData, world: World, c: Colony, cargo: string, spot: number, stands = whatStands(c)): number {
+  const worth = (item: Cargo, at: number) => {
+    let sum = 0;
+    for (const i of rulesAt(world, c, stands, item, at)) {
+      const r = item.spots![i];
+      sum += (r.makesTimes ?? 1) - 1 + (r.beds ?? 0) / 10 - (r.workers ?? 0) / 12 + (r.worth ?? 0);
+    }
+    return sum;
+  };
+  const near = beside(world, spot).filter(i => stands.has(i));
+  const before = near.reduce((n, i) => n + worth(cargoOf(data, stands.get(i)!), i), 0);
+  stands.set(spot, cargo);
+  const after = near.reduce((n, i) => n + worth(cargoOf(data, stands.get(i)!), i), 0);
+  const item = cargoOf(data, cargo);
+  const own = worth(item, spot);
+  stands.delete(spot);
+  // Special ground is scarce, so it is kept for the buildings that gain from it.
+  const wasted = c.map[spot] !== data.terrain[0].id && !(item.spots ?? []).some(r => r.on === c.map[spot]) ? 0.5 : 0;
+  return own + after - before - wasted;
+}
+
+/** The best free square for a building, or null if the map is full. */
+export function bestSpot(data: GameData, world: World, c: Colony, cargo: string): number | null {
+  const stands = whatStands(c);
+  let best: number | null = null;
+  let most = -Infinity;
+  for (let i = 0; i < c.map.length; i++) {
+    if (stands.has(i) || !data.terrain.find(t => t.id === c.map[i])!.build) continue;
+    const worth = spotWorth(data, world, c, cargo, i, stands);
+    if (worth > most) [best, most] = [i, worth];
+  }
+  return best;
+}
+
+/** Unpacks every crate onto its best square. Used for looking ahead. */
+export function placeAll(data: GameData, world: World, c: Colony): void {
+  const rank = (m: Machine) => cargoOf(data, m.cargo).priority ?? 9;
+  const waiting = crates(c).sort((a, b) => rank(a) - rank(b));
+  for (const m of waiting) m.spot = bestSpot(data, world, c, m.cargo);
+  if (waiting.length) settle(data, world, c);
+}
+
+export const bedsIn = (data: GameData, c: Colony) => c.machines.reduce((n, m) => (m.spot === null ? n : n + (asBuilt(data, m).beds ?? 0)), 0);

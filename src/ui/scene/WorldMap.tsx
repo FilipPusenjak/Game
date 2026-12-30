@@ -1,0 +1,136 @@
+// The map of a world: its ground, the buildings on it, and the squares you can choose.
+import { useMemo, useState } from 'react';
+import { gameData as data, cargoOf, eventOf, spotWorth, whyNotPlace, type GameState, type Idle, type World } from '../../sim';
+import { at, points, TILE, type Shades } from './iso';
+import { Box, Building } from './Building';
+import { Rocket } from './Rocket';
+
+interface Ground { tops: string[]; sides: [string, string]; high: number }
+const LOOK: Record<string, Record<string, Ground>> = {
+  mars: {
+    openGround: { tops: ['#dc7a4c', '#d87447', '#df8154'], sides: ['#a9482c', '#93391f'], high: 0 },
+    highGround: { tops: ['#ea9465', '#e98f5f', '#ec9a6c'], sides: ['#b4512f', '#9c3f22'], high: 34 },
+    iceField: { tops: ['#d7f1f4', '#cdecf1', '#dff5f7'], sides: ['#86c3d1', '#6aaabd'], high: -6 },
+    metalGround: { tops: ['#b9674f', '#b3624b', '#bd6c54'], sides: ['#8d3b2c', '#7a3022'], high: 8 },
+  },
+  moon: {
+    openGround: { tops: ['#c9c6cf', '#c4c1ca', '#cfccd5'], sides: ['#8f8b99', '#7b7786'], high: 0 },
+    highGround: { tops: ['#e3e0e6', '#dedbe2', '#e7e5ea'], sides: ['#a39fad', '#8d8998'], high: 34 },
+    iceField: { tops: ['#bfe3ee', '#b6dfeb', '#c8e8f1'], sides: ['#7fb2c6', '#6a9db2'], high: -6 },
+  },
+};
+const groundOf = (world: World, kind: string): Ground => LOOK[world.id]?.[kind] ?? LOOK[world.id]?.openGround ?? LOOK.mars.openGround;
+
+const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
+  broken: { mark: '!', fill: '#c22f1c', words: 'broken' },
+  noWorkers: { mark: '?', fill: '#b8720b', words: 'waiting for workers' },
+  noPower: { mark: '\u26a1', fill: '#b8720b', words: 'waiting for power' },
+  stopped: { mark: '\u2026', fill: '#5b5470', words: 'standing still' },
+  spare: { mark: 'z', fill: '#7c7488', words: 'not needed now' },
+};
+
+export interface MapProps {
+  game: GameState;
+  world: World;
+  /** why each building that is not working stands idle, by its permanent name */
+  idle: Map<string, Idle>;
+  /** the building being placed, if any */
+  placing: { machine: string; cargo: string } | null;
+  chosen: number | null;
+  onChoose: (spot: number) => void;
+}
+
+const HEAD = 92;
+const FOOT = 52;
+
+export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapProps) {
+  const [over, setOver] = useState<number | null>(null);
+  const { wide, deep } = world.map;
+  const c = game.colonies[world.id];
+  const standsOn = new Map(c.machines.filter(m => m.spot !== null).map(m => [m.spot!, m]));
+  const worth = useMemo(() => {
+    if (!placing) return null;
+    const others = { ...c, machines: c.machines.filter(m => m.id !== placing.machine) };
+    return c.map.map((_, i) => (whyNotPlace(data, world, c, placing.machine, i) ? null : spotWorth(data, world, others, placing.cargo, i)));
+  }, [placing, c, world]);
+
+  // Drawn from the back to the front, so nearer things cover those behind.
+  const order = c.map.map((_, i) => i).sort((a, b) => (a % wide) + Math.floor(a / wide) - (b % wide) - Math.floor(b / wide) || a - b);
+  const width = ((wide + deep) * TILE.w) / 2;
+  const height = ((wide + deep) * TILE.h) / 2;
+  const storm = game.events.some(e => eventOf(data, e.id).world === world.id && !eventOf(data, e.id).hits);
+  const ghostAt = placing ? (over !== null && worth?.[over] !== null ? over : chosen) : null;
+
+  return (
+    <svg className={`map ${placing ? 'placing' : ''}`} viewBox={`${(-deep * TILE.w) / 2 - 6} ${-HEAD} ${width + 12} ${height + HEAD + FOOT}`} role="group" aria-label={`Map of ${world.name}`} onPointerLeave={() => setOver(null)}>
+      {order.map(i => {
+        const x = i % wide;
+        const y = Math.floor(i / wide);
+        const kind = c.map[i];
+        const look = groundOf(world, kind);
+        const z = look.high;
+        const top = look.tops[(x * 7 + y * 13) % 3];
+        const shades: Shades = [top, ...look.sides];
+        const m = standsOn.get(i);
+        const value = worth?.[i];
+        const canChoose = placing ? value !== null : !!m;
+        const ground = data.terrain.find(t => t.id === kind)!;
+        const name = m ? cargoOf(data, m.cargo).name : ground.name;
+        const why = m && idle.get(m.id);
+        const face = points([at(x, y, z), at(x + 1, y, z), at(x + 1, y + 1, z), at(x, y + 1, z)]);
+        const [a, b] = at(x + 0.5, y + 0.5, z);
+        return (
+          <g
+            key={i}
+            className={canChoose ? 'tile can' : 'tile'}
+            role={canChoose ? 'button' : undefined}
+            tabIndex={canChoose ? 0 : undefined}
+            aria-label={canChoose ? `${name}, row ${y + 1}, square ${x + 1}${why ? `, ${BADGE[why].words}` : ''}` : undefined}
+            onPointerEnter={() => setOver(i)}
+            onClick={() => canChoose && onChoose(i)}
+            onKeyDown={e => {
+              if (canChoose && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                onChoose(i);
+              }
+            }}
+          >
+            <title>{why ? `${name}: ${BADGE[why].words}` : name}</title>
+            <Box x={x} y={y} w={1} d={1} z={-46} h={46 + z} c={shades} />
+            <polygon points={face} fill="none" stroke="#fff" strokeOpacity={0.12} />
+            {kind === 'metalGround' && !m && [[0.3, 0.3], [0.65, 0.55], [0.35, 0.7]].map(([q, w]) => <Box key={q} x={x + q} y={y + w} w={0.14} d={0.14} z={z} h={7} c={['#f0b94a', '#c58a26', '#a87018']} />)}
+            {kind === 'iceField' && !m && <path d={`M${a - 18} ${b}l14 -6M${a + 2} ${b + 7}l16 -7`} stroke="#fff" strokeWidth={3} strokeLinecap="round" />}
+            {kind === 'boulders' && [[-16, -2, 1], [14, 5, 0.72]].map(([dx, dy, k]) => (
+              <g key={dx} transform={`translate(${a + dx} ${b + dy}) scale(${k})`}>
+                <ellipse cx={5} cy={4} rx={25} ry={11} fill="#3a1410" opacity={0.2} />
+                <path d="M-22 2l5 -20 14 -11 15 5 10 14 -1 12 -18 9 -17 -2z" fill={look.sides[0]} />
+                <path d="M-17 -18l14 -11 15 5 -10 9z" fill={look.tops[2]} />
+                <path d="M2 -15l10 -9 10 14 -1 12 -18 9z" fill={look.sides[1]} />
+              </g>
+            ))}
+            {kind === 'landingSite' && (
+              <>
+                <ellipse cx={a} cy={b} rx={44} ry={22} fill="#f4e6da" />
+                <ellipse cx={a} cy={b} rx={33} ry={16} fill="none" stroke="#e4572e" strokeWidth={4} />
+                {c.machines.length > 0 && <g transform={`translate(${a} ${b + 2}) scale(0.36)`}><Rocket parts={game.designs[0].build} paint={game.designs[0].paint} /></g>}
+              </>
+            )}
+            {value !== null && value !== undefined && <polygon points={face} className={`spot ${value > 0.05 ? 'good' : value < -0.05 ? 'poor' : 'fine'}`} />}
+            {chosen === i && <polygon points={face} className="chosen" />}
+            {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={m.cargo} x={x} y={y} z={z} /></g>}
+            {ghostAt === i && placing && <g opacity={0.8}><Building kind={placing.cargo} x={x} y={y} z={z} /></g>}
+            {why && why !== 'spare' && (
+              <g transform={`translate(${a + 26} ${b - 40})`}>
+                <circle r={12} fill={BADGE[why].fill} stroke="#fffaf4" strokeWidth={2.5} />
+                <text y={5} textAnchor="middle" fontSize={15} fontWeight={800} fill="#fff">{BADGE[why].mark}</text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+      {storm && <rect className="dust" x={-deep * TILE.w} y={-HEAD} width={width * 2} height={height + HEAD + FOOT} />}
+    </svg>
+  );
+}
+
+export const whyIdle = (why: Idle) => BADGE[why].words;

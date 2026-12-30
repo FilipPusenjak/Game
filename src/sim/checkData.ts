@@ -11,6 +11,8 @@ export function checkData(data: GameData): string[] {
     ['technology.json', data.technology],
     ['contracts.json', data.contracts],
     ['events.json', data.events],
+    ['terrain.json', data.terrain],
+    ['rocketParts.json', data.rocketParts],
   ];
   const ids = (list: { id: string }[]) => list.map(x => x.id);
   const say = (file: string, thing: string, words: string) => problems.push(`${file}, "${thing}": ${words}`);
@@ -59,14 +61,18 @@ export function checkData(data: GameData): string[] {
     if (!['peopleDie', 'machinesStop', 'machinesBreak'].includes(g.whenShort?.rule)) say('goods.json', g.id, '"whenShort" needs a "rule" of "peopleDie", "machinesStop" or "machinesBreak".');
     number('goods.json', g.id, g, 'eachPersonNeeds');
     number('goods.json', g.id, g, 'localAtMostPercent');
-    mustExist('goods.json', g.id, g.packWith, data.cargo, 'cargo');
+    if (g.packWith) mustExist('goods.json', g.id, g.packWith, data.cargo, 'cargo');
   }
   for (const c of data.cargo) {
     number('cargo.json', c.id, c, 'tonnes', 0.001);
     number('cargo.json', c.id, c, 'priceMillions');
     needs('cargo.json', c.id, c.needs);
     for (const w of c.onlyTo ?? []) mustExist('cargo.json', c.id, w, data.worlds, 'world');
-    if (c.whileRunning) effects('cargo.json', c.id, c.whileRunning);
+    for (const r of c.spots ?? []) {
+      if (!r.words) say('cargo.json', c.id, 'every entry in "spots" needs "words" that explain it.');
+      for (const where of [r.on, r.notOn]) if (where !== undefined) mustExist('cargo.json', c.id, where, data.terrain, 'kind of ground');
+      if (r.beside !== undefined) mustExist('cargo.json', c.id, r.beside, [...data.terrain, ...data.cargo], 'ground or building');
+    }
     if (!['people', 'supplies', 'machine'].includes(c.type)) say('cargo.json', c.id, '"type" must be "people", "supplies" or "machine".');
     for (const good of Object.keys({ ...c.brings, ...c.makes })) mustExist('cargo.json', c.id, good, data.goods, 'good');
     if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
@@ -74,11 +80,10 @@ export function checkData(data: GameData): string[] {
   for (const w of data.worlds) {
     number('worlds.json', w.id, w, 'travelMonths', 1);
     number('worlds.json', w.id, w.windows ?? {}, 'everyMonths', 1);
-    number('worlds.json', w.id, w.ship ?? {}, 'carriesTonnes', 1);
-    number('worlds.json', w.id, w.ship ?? {}, 'priceMillions');
+    for (const k of ['wide', 'deep']) number('worlds.json', w.id, w.map ?? {}, k, 3);
+    for (const x of w.ship.mustHave) if (!data.rocketParts.some(p => p.can.includes(x))) say('worlds.json', w.id, `no rocket part has "${x}" in its "can" list.`);
     for (const good of Object.keys({ ...w.stores, ...w.eachPersonBrings })) mustExist('worlds.json', w.id, good, data.goods, 'good');
     effects('worlds.json', w.id, w.localEffects);
-    if (w.provesMachines) needs('worlds.json', w.id, w.provesMachines.needs);
     if (!['cost', 'investment'].includes(w.spendingIs)) say('worlds.json', w.id, '"spendingIs" must be "cost" or "investment".');
   }
   for (const t of data.technology) {
@@ -92,7 +97,17 @@ export function checkData(data: GameData): string[] {
     mustExist('events.json', e.id, e.world, data.worlds, 'world');
     needs('events.json', e.id, e.needs);
     effects('events.json', e.id, e.effects);
+    if (e.hits) mustExist('events.json', e.id, e.hits.cargo, data.cargo, 'cargo');
   }
+  const { slots, firstDesigns } = data.settings.rocket;
+  for (const p of data.rocketParts) {
+    for (const k of ['priceMillions', 'risk']) number('rocketParts.json', p.id, p, k);
+    number('rocketParts.json', p.id, p, 'tonnes', -100);
+    needs('rocketParts.json', p.id, p.needs);
+    if (!Array.isArray(p.can)) say('rocketParts.json', p.id, '"can" is missing. Write [] if it makes nothing special possible.');
+    if (!slots.includes(p.slot)) say('rocketParts.json', p.id, `"slot" must be one of ${slots.join(', ')}.`);
+  }
+  for (const d of firstDesigns) for (const slot of slots) if (!data.rocketParts.some(p => p.id === d.build[slot] && p.slot === slot)) say('settings.json', d.name, `its ${slot} is not a part in rocketParts.json.`);
   for (const m of data.investors.milestones) {
     number('investors.json', m.id, m, 'points');
     needs('investors.json', m.id, m.needs);
@@ -109,7 +124,7 @@ function allPlaces(data: GameData): string[] {
     if (typeof x === 'number') out.push(path);
     else if (x && typeof x === 'object' && !Array.isArray(x)) for (const [k, v] of Object.entries(x)) walk(v, `${path}.${k}`);
   };
-  for (const list of [data.cargo, data.goods, data.worlds, data.contracts] as { id: string }[][]) for (const x of list) walk(x, x.id);
+  for (const list of [data.cargo, data.goods, data.worlds, data.contracts, data.rocketParts] as { id: string }[][]) for (const x of list) walk(x, x.id);
   walk(data.settings, 'settings');
   return out;
 }

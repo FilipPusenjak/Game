@@ -1,0 +1,134 @@
+// Unpacking crates and looking at buildings: the card beside the map.
+import { asBuilt, bestSpot, cargoOf, crates, gameData as data, monthName, perksAt, whyNot, type GameData, type GameState, type Idle, type Machine, type SpotRule, type World } from '../../sim';
+import { BuildingIcon } from '../scene/Building';
+import { whyIdle } from '../scene/WorldMap';
+import type { Play } from '../useGame';
+import { whatItMakes, whatItNeeds } from '../words';
+
+export interface Placing {
+  machine: string;
+  cargo: string;
+}
+
+const Perks = ({ rules }: { rules: SpotRule[] }) => (
+  <ul className="perks">
+    {rules.map(r => (
+      <li key={r.words} className={r.bad ? 'bad' : ''}>{r.words}</li>
+    ))}
+  </ul>
+);
+
+/** Buildings nearby that this one would help or harm. */
+function neighbours(rules: GameData, world: World, game: GameState, placing: Placing, spot: number): SpotRule[] {
+  const c = game.colonies[world.id];
+  const others = { ...c, machines: c.machines.filter(m => m.id !== placing.machine) };
+  const after = { ...others, machines: [...others.machines, { ...c.machines.find(m => m.id === placing.machine)!, spot }] };
+  const out: SpotRule[] = [];
+  for (const m of others.machines) {
+    if (m.spot === null) continue;
+    const before = perksAt(rules, world, others, m.cargo, m.spot);
+    for (const r of perksAt(rules, world, after, m.cargo, m.spot)) {
+      if (before.includes(r) || (m.cargo === placing.cargo && out.some(o => o.words.endsWith(r.words)))) continue;
+      out.push({ ...r, words: `Changes the ${cargoOf(data, m.cargo).name.toLowerCase()} next to it. ${r.words}` });
+    }
+  }
+  return out;
+}
+
+export function CrateTray({ game, world, placing, choose }: { game: GameState; world: World; placing: Placing | null; choose: (p: Placing | null) => void }) {
+  const waiting = crates(game.colonies[world.id]);
+  if (waiting.length === 0) return null;
+  const kinds = [...new Set(waiting.map(m => m.cargo))];
+  return (
+    <section className="card tray" aria-label="Crates to unpack">
+      <h2>{waiting.length} {waiting.length === 1 ? 'crate' : 'crates'} to unpack</h2>
+      <div className="kinds">
+        {kinds.map(id => {
+          const list = waiting.filter(m => m.cargo === id);
+          const on = placing?.cargo === id && list.some(m => m.id === placing.machine);
+          return (
+            <button key={id} type="button" className={on ? 'kind on' : 'kind'} aria-pressed={on} onClick={() => choose(on ? null : { machine: list[0].id, cargo: id })}>
+              <BuildingIcon kind={id} />
+              <span>{cargoOf(data, id).name}</span>
+              {list.length > 1 && <b className="count">{list.length}</b>}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function PlaceCard({ play, world, rules, placing, spot, done, cancel, show }: { play: Play; world: World; rules: GameData; placing: Placing; spot: number | null; done: () => void; cancel: () => void; show: (spot: number) => void }) {
+  const c = play.game.colonies[world.id];
+  const item = cargoOf(rules, placing.cargo);
+  const machine = c.machines.find(m => m.id === placing.machine);
+  if (!machine) return null;
+  const moving = machine.spot !== null;
+  if (spot === null) {
+    const best = bestSpot(rules, world, c, placing.cargo);
+    return (
+      <section className="card choice" aria-live="polite">
+        <h2>Where should the {item.name.toLowerCase()} go?</h2>
+        <p>{item.note} Tap a square to see what it does there.</p>
+        <p className="key"><i className="good" /> gains something <i className="poor" /> loses something</p>
+        <div className="row">
+          {best !== null && <button type="button" className="btn quiet" onClick={() => show(best)}>Show me a good square</button>}
+          <button type="button" className="btn quiet" onClick={cancel}>Not now</button>
+        </div>
+      </section>
+    );
+  }
+  const others = { ...c, machines: c.machines.filter(m => m.id !== placing.machine) };
+  const perks = perksAt(rules, world, others, placing.cargo, spot);
+  const kind = asBuilt(rules, { cargo: placing.cargo, perks: perks.map(r => item.spots!.indexOf(r)).join() });
+  // Special ground is scarce, so say who else could use it.
+  const better = perks.some(r => r.on) ? [] : rules.cargo.filter(x => x.spots?.some(r => r.on === c.map[spot] && !r.bad));
+  const nearby = neighbours(rules, world, play.game, placing, spot);
+  const action = { do: 'place' as const, world: world.id, machine: placing.machine, spot };
+  const problem = whyNot(data, play.game, action);
+  return (
+    <section className="card choice" aria-live="polite">
+      <h2>{item.name} here?</h2>
+      <p className="ground">{data.terrain.find(t => t.id === c.map[spot])!.name}</p>
+      {perks.length + nearby.length > 0 ? <Perks rules={[...perks, ...nearby]} /> : <p>Nothing nearby helps it or harms it.</p>}
+      {better.length > 0 && <p className="note">This ground suits {better.map(x => x.plural.toLowerCase()).join(' and ')} better. There is not much of it.</p>}
+      <p className="makes">{whatItMakes(kind).join('. ') || item.note}</p>
+      <p className="note">{whatItNeeds(kind)}</p>
+      {problem && <p className="problem">{problem}</p>}
+      <div className="row">
+        <button type="button" className="btn" disabled={!!problem} onClick={() => { play.act(action); done(); }}>{moving ? 'Move it here' : 'Build here'}</button>
+        <button type="button" className="btn quiet" onClick={cancel}>Cancel</button>
+      </div>
+      {moving && <p className="note">Moving takes {data.settings.moving.monthsOut} months. It stands still until then.</p>}
+    </section>
+  );
+}
+
+export function BuildingCard({ play, world, rules, machine, why, move, close }: { play: Play; world: World; rules: GameData; machine: Machine; why: Idle | undefined; move: () => void; close: () => void }) {
+  const s = play.game;
+  const c = s.colonies[world.id];
+  const kind = asBuilt(rules, machine);
+  const perks = perksAt(rules, world, { ...c, machines: c.machines.filter(m => m.id !== machine.id) }, machine.cargo, machine.spot!);
+  const wears = kind.wearsOutAfterMonths ? machine.arrived + kind.wearsOutAfterMonths : null;
+  return (
+    <section className="card choice">
+      <header>
+        <h2>{kind.name}</h2>
+        <button type="button" className="close" aria-label="Close" onClick={close}>&times;</button>
+      </header>
+      <p className="makes">{whatItMakes(kind).join('. ')}</p>
+      <p className="note">{whatItNeeds(kind)}</p>
+      {why && (
+        <p className="problem">
+          {machine.repair
+            ? machine.repair.tonnes > 0 ? `Broken. It needs ${machine.repair.tonnes} t of spare parts.` : `Broken. Working again in ${machine.repair.months} ${machine.repair.months === 1 ? 'month' : 'months'}.`
+            : why === 'stopped' ? `Standing still until ${monthName(data, machine.outUntil)}.` : `It is ${whyIdle(why)}.`}
+        </p>
+      )}
+      {perks.length > 0 && <Perks rules={perks} />}
+      {wears !== null && <p className="note">Worn out in {monthName(data, wears)}. Only a ship can replace it.</p>}
+      <button type="button" className="btn quiet" onClick={move}>Move it</button>
+    </section>
+  );
+}

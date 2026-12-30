@@ -24,6 +24,8 @@ export interface Jobs {
   /** how many of each kind are in working order */
   ready: number[];
   people: number;
+  /** people who can work */
+  hands: number;
   goods: Good[];
   power: Good | undefined;
   stores: Record<string, Stock>;
@@ -55,7 +57,7 @@ export function shareOutWork(job: Jobs): Staffing {
   const workers = kinds.map(k => k.workers ?? 0);
   /** what one machine adds to the power, less what it uses */
   const gives = kinds.map(k => (power ? outputOf(k, power) * upTime : 0) - (k.powerKw ?? 0));
-  let hands = people;
+  let hands = job.hands;
   let spare = power ? -people * power.eachPersonNeeds : Infinity;
 
   const allHands = ready.reduce((sum, n, k) => sum + n * workers[k], 0);

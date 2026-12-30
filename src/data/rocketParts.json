@@ -1,0 +1,200 @@
+[
+  {
+    "id": "slimNose",
+    "slot": "nose",
+    "name": "Slim nose",
+    "note": "Light and cheap. No people, no big buildings.",
+    "tonnes": 0,
+    "priceMillions": 2,
+    "risk": 0,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "wideNose",
+    "slot": "nose",
+    "name": "Wide nose",
+    "note": "The only way to carry big buildings.",
+    "tonnes": -5,
+    "priceMillions": 6,
+    "risk": 0.5,
+    "can": [
+      "big"
+    ],
+    "needs": []
+  },
+  {
+    "id": "crewCabin",
+    "slot": "nose",
+    "name": "Crew cabin",
+    "note": "Seats 16 people.",
+    "tonnes": -8,
+    "priceMillions": 12,
+    "risk": 0,
+    "seats": 16,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "shortTank",
+    "slot": "tank",
+    "name": "Short tank",
+    "note": "Cheap, for small jobs.",
+    "tonnes": 30,
+    "priceMillions": 7,
+    "risk": 0,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "mediumTank",
+    "slot": "tank",
+    "name": "Medium tank",
+    "note": "A bit of everything.",
+    "tonnes": 50,
+    "priceMillions": 13,
+    "risk": 0.5,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "longTank",
+    "slot": "tank",
+    "name": "Long tank",
+    "note": "Carries a lot, costs a lot.",
+    "tonnes": 72,
+    "priceMillions": 22,
+    "risk": 1,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "kerosene",
+    "slot": "engines",
+    "name": "Kerosene engines",
+    "note": "Old, cheap and trusted, but weak.",
+    "lift": 0.8,
+    "tonnes": 0,
+    "priceMillions": 8,
+    "risk": 1,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "methane",
+    "slot": "engines",
+    "name": "Methane engines",
+    "note": "Strong, at a fair price.",
+    "lift": 1,
+    "tonnes": 0,
+    "priceMillions": 14,
+    "risk": 2,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "hydrogen",
+    "slot": "engines",
+    "name": "Hydrogen engines",
+    "note": "The strongest. Dear, and hard to handle.",
+    "lift": 1.25,
+    "tonnes": 0,
+    "priceMillions": 26,
+    "risk": 3,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "noShield",
+    "slot": "shield",
+    "name": "No heat shield",
+    "note": "Fine near Earth. It would burn up at Mars.",
+    "tonnes": 0,
+    "priceMillions": 0,
+    "risk": 0,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "thinShield",
+    "slot": "shield",
+    "name": "Thin heat shield",
+    "note": "Light, but Mars is hard on it.",
+    "tonnes": -3,
+    "priceMillions": 4,
+    "risk": 0,
+    "landRisk": 3,
+    "can": [
+      "heatShield"
+    ],
+    "needs": []
+  },
+  {
+    "id": "thickShield",
+    "slot": "shield",
+    "name": "Thick heat shield",
+    "note": "Heavy and safe.",
+    "tonnes": -8,
+    "priceMillions": 8,
+    "risk": 0,
+    "landRisk": 0.5,
+    "can": [
+      "heatShield"
+    ],
+    "needs": []
+  },
+  {
+    "id": "noLegs",
+    "slot": "legs",
+    "name": "No legs",
+    "note": "Used once, then thrown away. Cannot land.",
+    "tonnes": 0,
+    "priceMillions": 0,
+    "risk": 0,
+    "can": [],
+    "needs": []
+  },
+  {
+    "id": "simpleLegs",
+    "slot": "legs",
+    "name": "Simple legs",
+    "note": "They work, usually.",
+    "tonnes": -2,
+    "priceMillions": 3,
+    "risk": 0,
+    "landRisk": 2,
+    "can": [
+      "legs"
+    ],
+    "needs": []
+  },
+  {
+    "id": "strongLegs",
+    "slot": "legs",
+    "name": "Strong legs",
+    "note": "A soft landing nearly every time.",
+    "tonnes": -6,
+    "priceMillions": 7,
+    "risk": 0,
+    "landRisk": 0.5,
+    "can": [
+      "legs"
+    ],
+    "needs": []
+  },
+  {
+    "id": "homingLegs",
+    "slot": "legs",
+    "name": "Fly-home legs",
+    "note": "The bottom half flies back to Earth, so each flight costs 35% less.",
+    "tonnes": -9,
+    "priceMillions": 9,
+    "priceTimes": 0.65,
+    "risk": 0.5,
+    "landRisk": 1.5,
+    "can": [
+      "legs"
+    ],
+    "needs": []
+  }
+]

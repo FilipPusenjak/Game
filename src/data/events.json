@@ -2,28 +2,47 @@
   {
     "id": "dustStorm",
     "name": "Great dust storm",
-    "note": "Solar fields make only a fifth of their power, and machines break down twice as often.",
+    "note": "Solar fields in the open make only a fifth of their power, and buildings break down twice as often.",
     "over": "The dust storm has cleared.",
     "world": "mars",
-    "needs": [{ "people": 1, "on": "mars" }],
+    "needs": [
+      {
+        "people": 1,
+        "on": "mars"
+      }
+    ],
     "percentEachGap": 50,
     "monthsLow": 4,
     "monthsHigh": 10,
     "effects": [
-      { "change": "solarField.makes.power", "times": 0.2 },
-      { "change": "settings.breakdowns.percentEachMonth", "times": 2 }
+      {
+        "change": "solarField.exposedTimes",
+        "to": 0.2
+      },
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 2
+      }
     ]
   },
   {
     "id": "cropDisease",
     "name": "Crop disease",
-    "note": "Greenhouses grow nothing until the disease is gone.",
+    "note": "One greenhouse grows nothing until it is clean. It can jump to greenhouses standing beside it.",
     "over": "The greenhouses are healthy again.",
     "world": "mars",
-    "needs": [{ "running": "greenhouse" }],
-    "percentEachGap": 33,
-    "monthsLow": 3,
-    "monthsHigh": 3,
-    "effects": [{ "change": "greenhouse.makes.food", "times": 0 }]
+    "needs": [
+      {
+        "running": "greenhouse"
+      }
+    ],
+    "percentEachGap": 50,
+    "monthsLow": 4,
+    "monthsHigh": 6,
+    "effects": [],
+    "hits": {
+      "cargo": "greenhouse",
+      "spreadPercent": 60
+    }
   }
 ]

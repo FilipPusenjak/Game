@@ -1,0 +1,54 @@
+[
+  {
+    "id": "openGround",
+    "name": "Open ground",
+    "note": "Good for anything.",
+    "build": true
+  },
+  {
+    "id": "highGround",
+    "name": "High ground",
+    "note": "More sun, but nothing to hide behind in a dust storm.",
+    "build": true,
+    "patches": 1,
+    "tilesLow": 7,
+    "tilesHigh": 9,
+    "atTheBack": true
+  },
+  {
+    "id": "iceField",
+    "name": "Ice",
+    "note": "Frozen water just under the dust.",
+    "build": true,
+    "patches": 1,
+    "tilesLow": 5,
+    "tilesHigh": 7
+  },
+  {
+    "id": "metalGround",
+    "name": "Metal ground",
+    "note": "Rock full of iron.",
+    "build": true,
+    "patches": 1,
+    "tilesLow": 4,
+    "tilesHigh": 5
+  },
+  {
+    "id": "boulders",
+    "name": "Boulders",
+    "note": "Nothing can be built here.",
+    "build": false,
+    "patches": 3,
+    "tilesLow": 1,
+    "tilesHigh": 1
+  },
+  {
+    "id": "landingSite",
+    "name": "Landing site",
+    "note": "Ships from Earth land here.",
+    "build": false,
+    "patches": 1,
+    "tilesLow": 1,
+    "tilesHigh": 1
+  }
+]

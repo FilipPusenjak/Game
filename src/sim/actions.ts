@@ -5,13 +5,15 @@ import { launch, whyNotLaunch } from './flights';
 import { monthName, nextWindow } from './calendar';
 import { goodOf, worldOf } from './data';
 import { copyGame } from './game';
-import { outlookAfter } from './pack';
+import { settle, whyNotPlace } from './map';
+import { designOf, whyNotDesign } from './rockets';
+import { outlookAfter } from './supplies';
 import { calmRules } from './rules';
 import { askInvestors, changeConfidence, whyNotAsk } from './investors';
 import { startHold, whyNotHold } from './hold';
 import { cents, moveMoney, spend } from './money';
 import { startResearch, whyNotResearch } from './research';
-import type { Action, GameData, GameState, Load } from './types';
+import type { Action, GameData, GameState, ShipPlan } from './types';
 
 /** Says in plain English why a decision is not allowed, or null if it is fine. */
 export function whyNot(data: GameData, s: GameState, a: Action): string | null {
@@ -37,13 +39,26 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       if (freePads(s).length === 0) return 'You need a free launch pad this month.';
       return cannotPay(data.settings.satellites.priceMillions);
     case 'launch':
-      return whyNotLaunch(data, s, a.world, a.load);
+      return whyNotLaunch(data, s, a.world, a.ships);
+    case 'place':
+      return s.colonies[a.world] ? whyNotPlace(data, worldOf(data, a.world), s.colonies[a.world], a.machine, a.spot) : 'There is no such place.';
+    case 'pack': {
+      const c = s.colonies[a.world];
+      const m = c?.machines.find(x => x.id === a.machine);
+      if (!m || m.spot === null) return 'That building is not standing.';
+      if (m.repair) return 'Mend it first.';
+      return null;
+    }
+    case 'design':
+      return whyNotDesign(data, s, a);
     case 'research':
       return whyNotResearch(data, s, a.tech);
     case 'hold':
       return whyNotHold(data, s, a.world);
     case 'askInvestors':
       return whyNotAsk(data, s);
+    default:
+      return 'There is no such decision.';
   }
 }
 
@@ -97,9 +112,33 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       break;
     }
     case 'launch':
-      if (!s.quiet) noteWarning(data, s, a.world, a.load);
-      launch(data, s, a.world, a.load);
+      if (!s.quiet) noteWarning(data, s, a.world, a.ships);
+      launch(data, s, a.world, a.ships);
       break;
+    case 'place': {
+      const world = worldOf(data, a.world);
+      const c = s.colonies[a.world];
+      const m = c.machines.find(x => x.id === a.machine)!;
+      const moved = m.spot !== null;
+      m.spot = a.spot;
+      if (moved) m.outUntil = Math.max(m.outUntil, s.month + data.settings.moving.monthsOut);
+      settle(data, world, c);
+      break;
+    }
+    case 'pack': {
+      const c = s.colonies[a.world];
+      const m = c.machines.find(x => x.id === a.machine)!;
+      m.spot = null;
+      m.outUntil = Math.max(m.outUntil, s.month + data.settings.moving.monthsOut);
+      settle(data, worldOf(data, a.world), c);
+      break;
+    }
+    case 'design': {
+      const { slots } = data.settings.rocket;
+      const next = { id: a.id, name: a.name.trim().slice(0, 18), paint: a.paint, build: Object.fromEntries(slots.map(x => [x, a.build[x]])) };
+      s.designs = designOf(s, a.id) ? s.designs.map(d => (d.id === a.id ? next : d)) : [...s.designs, next];
+      break;
+    }
     case 'research':
       startResearch(data, s, a.tech);
       break;
@@ -113,12 +152,12 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
 }
 
 /** Remembers if the player launched although something would run out before help could land. */
-function noteWarning(files: GameData, s: GameState, worldId: string, load: Load): void {
+function noteWarning(files: GameData, s: GameState, worldId: string, ships: ShipPlan[]): void {
   const data = calmRules(files, s, worldId);
   const world = worldOf(data, worldId);
   if (!world.peopleLiveHere) return;
   const help = nextWindow(world, s.month + 1) + world.travelMonths;
-  const { runsOut } = outlookAfter(files, s, world, load);
+  const { runsOut } = outlookAfter(files, s, world, ships);
   const first = data.goods.filter(g => runsOut[g.id] !== null && runsOut[g.id]! < help).sort((a, b) => runsOut[a.id]! - runsOut[b.id]!)[0];
   if (first) s.warnings.push({ month: s.month, text: `the launch check said that ${goodOf(data, first.id).name.toLowerCase()} would run out in ${monthName(data, runsOut[first.id]!)}, before help could land in ${monthName(data, help)}.` });
 }

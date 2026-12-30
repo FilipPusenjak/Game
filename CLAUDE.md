@@ -19,13 +19,26 @@ explain every decision in plain English, in chat and in commit messages.
 3. Unhappy investors stop giving money. They never end the game themselves.
 4. One game takes about an hour: 8 to 10 Mars windows, about 20 game years. A button skips quiet months.
 
+## The redesign (agreed after the first version)
+The owner found the first version dull to look at and thin on real choices. These replace anything above or below that disagrees.
+- **Look: Miniature Mars.** A small 3D model of the base fills the screen, with rounded cream cards around it. As few tables as possible.
+- **The player designs four things:** the Mars base, rockets, satellites and missions, and the crew. A game still takes about an hour.
+- **Mars base.** Every building is placed on a map of squares. Ice, metal ground, high ground and neighbours change how well it works. Every luck number draws a different map. Only squares that share a side are neighbours.
+- **Rockets** are made of a nose, a tank, engines, a heat shield and legs, with a name and a colour. Parts that have never flown are riskier. People need seats, and big buildings need a wide nose.
+- **Food and spare parts pack themselves.** The player chooses people and buildings, and whether to pack enough to outlast a lost ship.
+- **People need beds.** Whoever has no bed cannot work.
+- **Crop disease** starts in one greenhouse and spreads only to greenhouses beside it.
+- **Time runs by itself** after "Go on" and stops only when there is something to decide.
+- Steps: 1. the Mars base. 2. the rocket workshop. 3. missions and satellites. 4. crew. 5. hard choices and either-or research. 6. the Moon, investors and the final test in the new look. 7. balance, phone check, guides.
+- The Moon is missing between steps 1 and 6.
+
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad on a contract cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
 - **"% from Earth"** is the share of this month's full need that was met by something only a ship can replace: packed supplies, reactors with sealed fuel, and life support units that wear out. What Mars made earlier and stored is shown separately. Always rounded up, never averaged across goods. Each row also shows how long it lasts with no more ships.
 - **Workers and power go where they are needed.** First nobody goes short this month, then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
 - **Repairs** go first to machines whose good Mars cannot make enough of, then to the most important ones.
-- **Spare parts leave Earth last.** Mars workshops can cover at most 60% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
+- **Spare parts leave Earth last.** Mars workshops can cover at most 75% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
 - **The first 20 people on Mars earn a little** (TV and research). Mars still loses money for years.
 - **Moon flights use the same code and cargo as Mars**, with different numbers. A machine that has run on the Moon for a year breaks down half as often on Mars.
 - **Luck:** customer launches fail, Mars ships are lost, machines break, crops get diseased, great dust storms hit. The first Mars ship always lands. Storms and disease are in `events.json`.
@@ -40,9 +53,9 @@ explain every decision in plain English, in chat and in commit messages.
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Worlds, cargo, technology, goods, contracts, events and settings, as plain JSON files |
+| `src/data` | Worlds, ground, cargo and buildings, rocket parts, technology, goods, contracts, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
-| `src/ui` | The screens (React). They only show the game and send it the player's decisions |
+| `src/ui` | The screens (React). They only show the game and send it the player's decisions. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |
 | `scripts` | `npm run bots` (win rates) and `npm run check-data` (finds mistakes in the data files) |
 | `tests` | Automatic checks, run with `npm test` |
@@ -63,3 +76,4 @@ Careful player 75 to 90% wins. Beginner 40 to 60%. A company that ignores Mars u
 ## Build steps
 1. The company. 2. First Mars ship and the key screen. 3. Things go wrong. 4. Made on Mars. 5. Hold the ships, and the bot script.
 6. Investors. 7. The Moon. 8. Storms and crop disease. 9. Help for beginners. 10. Balance, then the owner adds a technology by copying a block (guide in README.md).
+All ten are done. The steps of the redesign are listed above.

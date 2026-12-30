@@ -1,0 +1,179 @@
+// How the computer players plan a Mars launch: how many people, which buildings, on which rockets.
+// They use the same helpers and the same actions a person has.
+import {
+  asBuilt, bedsIn, bestSpot, cargoOf, crates, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, rocketStats, standing, tryTo, worldOf,
+  type Cover, type Design, type GameData, type GameState, type Load, type ShipPlan,
+} from '../sim';
+
+export const MARS = 'mars';
+
+export interface FleetPlan {
+  /** how much more Mars should make than its people need: 1.2 means a fifth more */
+  margin: number;
+  /** the most people it wants on Mars */
+  people: number;
+  /** false to rely on supplies from Earth */
+  factories: boolean;
+  /** power that still works in a dust storm, as a share of the need */
+  stormPower: number;
+  cover: Cover;
+  /** below this many people it packs enough to outlast a lost ship */
+  coverWhenSmall: number;
+  /** false to look only at the ground and never at the neighbours, as a beginner might */
+  goodSpots: boolean;
+}
+
+interface Totals { beds: number; air: number; food: number; power: number; steady: number; use: number; parts: number; airBig: number }
+
+/** What Mars will make when the next ship after this one could land. */
+function totals(rules: GameData, s: GameState): Totals {
+  const world = worldOf(rules, MARS);
+  const until = nextWindow(world, s.month + 1) + world.travelMonths;
+  const t: Totals = { beds: 0, air: 0, food: 0, power: 0, steady: 0, use: 0, parts: 0, airBig: 0 };
+  const c = s.colonies[MARS];
+  t.beds = bedsIn(rules, c) + crates(c).reduce((n, m) => n + (cargoOf(rules, m.cargo).beds ?? 0), 0);
+  for (const m of c.machines) {
+    const kind = asBuilt(rules, m);
+    t.use += kind.powerKw ?? 0;
+    if (kind.wearsOutAfterMonths && m.arrived + kind.wearsOutAfterMonths < until) continue;
+    t.air += kind.makes?.air ?? 0;
+    t.food += kind.makes?.food ?? 0;
+    t.power += kind.makes?.power ?? 0;
+    t.steady += (kind.makes?.power ?? 0) * (kind.exposedTimes !== undefined ? 0.2 : 1);
+    t.parts += kind.makes?.parts ?? 0;
+    if (!kind.wearsOutAfterMonths) t.airBig += kind.makes?.air ?? 0;
+  }
+  return t;
+}
+
+/** The buildings that so many people need, the most urgent first. */
+export function kitsFor(rules: GameData, s: GameState, people: number, plan: FleetPlan, first: boolean): string[] {
+  const t = totals(rules, s);
+  const kind = (id: string) => cargoOf(rules, id);
+  const c = s.colonies[MARS];
+  const taken = new Set(standing(c).map(m => m.spot));
+  const free = (ground: string) => c.map.filter((g, i) => g === ground && !taken.has(i)).length;
+  let ice = free('iceField');
+  let high = free('highGround');
+  const list: string[] = [];
+  const add = (id: string) => {
+    list.push(id);
+    t.use += kind(id).powerKw ?? 0;
+  };
+  for (let beds = t.beds; beds < people; beds += beds === 0 ? 12 : 14) add('habitat');
+  let air = plan.factories && !first ? t.airBig : t.air;
+  while (air < people * (first ? 1 : plan.margin)) {
+    if (first || !plan.factories || ice === 0) {
+      add('airMaker');
+      air += 20;
+    } else {
+      add('waterPlant');
+      air += 35;
+      ice--;
+    }
+  }
+  if (plan.factories && !first) {
+    for (let food = t.food; food < people * plan.margin; food += kind('greenhouse').makes!.food * 1.2) add('greenhouse');
+    if (people >= 30) for (let parts = t.parts; parts < people * 0.018 * plan.margin; parts += 1.3) add('workshop');
+  }
+  let { power, steady } = t;
+  const need = () => people + t.use;
+  while (power < need() * 1.05 || steady < need() * plan.stormPower) {
+    const solar = !first && plan.factories && power < need() * 1.05 && (steady >= need() * plan.stormPower);
+    add(solar ? 'solarField' : 'reactor');
+    power += solar ? (high-- > 0 ? 60 : 40) : 100;
+    steady += solar ? 8 : 100;
+  }
+  return list;
+}
+
+/** Fits the people and buildings onto a number of rockets. Null if they do not fit. */
+export function deal(rules: GameData, s: GameState, people: number, kits: string[], ships: number): ShipPlan[] | null {
+  const stats = new Map<Design, ReturnType<typeof rocketStats>>(s.designs.map(d => [d, rocketStats(rules, s, d.build)]));
+  const world = worldOf(rules, MARS);
+  const able = s.designs.filter(d => world.ship.mustHave.every(x => stats.get(d)!.can.includes(x)));
+  const best = (ok: (d: Design) => boolean) => able.filter(ok).sort((a, b) => stats.get(b)!.carries - stats.get(a)!.carries)[0];
+  const cabin = best(d => stats.get(d)!.seats > 0);
+  const wide = best(d => stats.get(d)!.can.includes('big'));
+  if (!cabin) return null;
+  const big = kits.some(k => cargoOf(rules, k).big);
+  const withSeats = Math.max(people > 0 ? 1 : 0, Math.ceil(people / stats.get(cabin)!.seats));
+  if (withSeats + (big ? 1 : 0) > ships || (big && !wide)) return null;
+  const plans = Array.from({ length: ships }, (_, i) => {
+    const d = i < withSeats ? cabin : wide ?? cabin;
+    return { d, load: {} as Load, room: stats.get(d)!.carries };
+  });
+  const put = (id: string, ok: (p: (typeof plans)[0]) => boolean) => {
+    const { tonnes } = cargoOf(rules, id);
+    const p = plans.filter(x => x.room >= tonnes && ok(x)).sort((a, b) => b.room - a.room)[0];
+    if (!p) return false;
+    p.load[id] = (p.load[id] ?? 0) + 1;
+    p.room -= tonnes;
+    return true;
+  };
+  for (let i = 0; i < people; i++) if (!put('settler', p => stats.get(p.d)!.seats > (p.load.settler ?? 0))) return null;
+  const sorted = [...kits].sort((a, b) => Number(!!cargoOf(rules, b).big) - Number(!!cargoOf(rules, a).big) || cargoOf(rules, b).tonnes - cargoOf(rules, a).tonnes);
+  for (const id of sorted) if (!put(id, p => !cargoOf(rules, id).big || stats.get(p.d)!.can.includes('big'))) return null;
+  return plans.filter(p => Object.keys(p.load).length > 0).map(p => ({ design: p.d.id, load: p.load }));
+}
+
+/** As many people as possible with everything they need. Null if nothing sensible can be sent. */
+export function planFleet(rules: GameData, s: GameState, ships: number, budget: number, plan: FleetPlan): ShipPlan[] | null {
+  const world = worldOf(rules, MARS);
+  const here = s.colonies[MARS].people;
+  const first = here === 0;
+  const help = nextWindow(world, s.month + 1) + world.travelMonths;
+  /** a quick guess at the food to pack, so that the slow sums are done only for loads that might fit */
+  const foodGuess = (people: number, kits: string[]) => {
+    const made = totals(rules, s).food + kits.filter(k => k === 'greenhouse').length * cargoOf(rules, 'greenhouse').makes!.food;
+    return Math.ceil((Math.max(0, people - made * 0.8) * (help - s.month)) / 30) + 2;
+  };
+  const build = (add: number, margin: number, exact: boolean): ShipPlan[] | null => {
+    const kits = kitsFor(rules, s, here + add, { ...plan, margin }, first);
+    const dealt = deal(rules, s, add, kits, ships);
+    if (!dealt) return null;
+    const room = dealt.reduce((n, p) => n + rocketStats(rules, s, s.designs.find(d => d.id === p.design)!.build).carries - loadTonnes(rules, p.load), 0);
+    if (room < foodGuess(here + add, kits) * 0.6 || planPrice(rules, s, dealt) > budget) return null;
+    if (!exact) return dealt;
+    // A small colony never hangs on a single ship.
+    if (!first && here < plan.coverWhenSmall && dealt.length === 1 && ships > 1) dealt.push({ design: dealt[0].design, load: {} });
+    const { ships: full, wanted, packed } = packSupplies(rules, s, world, dealt, !first && here < plan.coverWhenSmall ? 'afterNext' : plan.cover);
+    if (Object.keys(wanted).some(id => (packed[id] ?? 0) < wanted[id]) || planPrice(rules, s, full) > budget) return null;
+    const { runsOut } = outlookAfter(rules, s, world, full);
+    return rules.goods.every(g => g.whenShort.rule === 'machinesBreak' || runsOut[g.id] === null || runsOut[g.id]! >= help || runsOut[g.id]! < s.month + world.travelMonths) ? full : null;
+  };
+  const most = Math.max(0, Math.min(plan.people - here, first ? 10 : 200, ships * 16));
+  for (const margin of [plan.margin, 1, 0.6]) {
+    let low = -1;
+    let high = most + 1;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      if (build(middle, margin, false)) low = middle;
+      else high = middle;
+    }
+    for (let add = low; add >= Math.max(0, low - 12); add -= 3) {
+      const full = build(add, margin, true);
+      if (full && full.length && (add > 0 || most === 0 || margin <= 0.6)) return full;
+    }
+  }
+  return null;
+}
+
+/** The first free square on ground that suits the building, or else on open ground, or else anywhere. */
+function groundSpot(data: GameData, c: GameState['colonies'][string], cargo: string): number | null {
+  const free = c.map.map((_, i) => i).filter(i => !c.machines.some(x => x.spot === i) && data.terrain.find(t => t.id === c.map[i])!.build);
+  const likes = cargoOf(data, cargo).spots?.filter(r => r.on && !r.bad).map(r => r.on) ?? [];
+  return free.find(i => likes.includes(c.map[i])) ?? free.find(i => c.map[i] === data.terrain[0].id) ?? free[0] ?? null;
+}
+
+/** Unpacks every crate. */
+export function unpack(data: GameData, s: GameState, plan: FleetPlan): void {
+  const world = worldOf(data, MARS);
+  const c = s.colonies[MARS];
+  if (c.people === 0) return;
+  const rank = (id: string) => cargoOf(data, id).priority ?? 9;
+  for (const m of crates(c).sort((a, b) => rank(a.cargo) - rank(b.cargo))) {
+    const spot = plan.goodSpots ? bestSpot(data, world, c, m.cargo) : groundSpot(data, c, m.cargo);
+    if (spot !== null) tryTo(data, s, { do: 'place', world: MARS, machine: m.id, spot });
+  }
+}

@@ -24,16 +24,6 @@
   },
   "milestones": [
     {
-      "id": "moonBaseBuilt",
-      "name": "A base on the Moon",
-      "points": 5,
-      "needs": [
-        {
-          "running": "moonBase"
-        }
-      ]
-    },
-    {
       "id": "firstPeople",
       "name": "First people on Mars",
       "points": 15,

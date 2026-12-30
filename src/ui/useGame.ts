@@ -1,8 +1,11 @@
 // Holds the game being played, sends decisions to the rules, and saves after every change.
-import { useCallback, useEffect, useState } from 'react';
-import { advance, apply, fingerprint, fromCode, gameData as data, newGame, replay, skip, toCode, type Action, type GameState, type Move } from '../sim';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { advance, apply, fingerprint, fromCode, gameData as data, mustStop, newGame, replay, toCode, type Action, type GameState, type Move } from '../sim';
 
-const SAVE = 'missed-window-save';
+const SAVE = 'missed-window-save-2';
+/** How long each month shows on the screen while time runs on. */
+const TICK = 130;
+const LONGEST = 60;
 
 /** Changes whenever the data files or the shape of a game change, so an old save never breaks a new version. */
 const VERSION = fingerprint(data);
@@ -31,33 +34,62 @@ function load(): Run {
 
 export function useGame() {
   const [run, setRun] = useState<Run>(load);
+  const [running, setRunning] = useState(false);
+  /** the month when time was last set going, so the screen can show what happened since */
+  const [since, setSince] = useState(run.game.month);
+  const ticks = useRef(0);
 
   useEffect(() => {
+    if (running) return;
     try {
       localStorage.setItem(SAVE, JSON.stringify(run));
     } catch {
       // Saving is a convenience. The game still works without it.
     }
-  }, [run]);
+  }, [run, running]);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => {
+      const next = advance(data, run.game);
+      ticks.current += 1;
+      setRun({ ...run, game: next });
+      if (mustStop(data, run.game, next) || ticks.current >= LONGEST) setRunning(false);
+    }, TICK);
+    return () => clearTimeout(timer);
+  }, [run, running]);
 
   const act = useCallback((action: Action) => {
     setRun(r => ({ ...r, game: apply(data, r.game, action), moves: [...r.moves, { month: r.game.month, action }] }));
   }, []);
-  const next = useCallback(() => setRun(r => ({ ...r, game: advance(data, r.game) })), []);
-  const skipAhead = useCallback(() => setRun(r => ({ ...r, game: skip(data, r.game) })), []);
-  const restart = useCallback((luck?: string) => setRun(fresh(luck?.trim() || randomLuck())), []);
-
-  const goBack = useCallback((month: number) => setRun(r => ({ ...r, game: replay(data, r.game.luck, r.moves, month), moves: r.moves.filter(m => m.month < month) })), []);
+  /** Lets time run until something needs the player. */
+  const go = () => {
+    ticks.current = 0;
+    setSince(run.game.month);
+    setRunning(true);
+  };
+  const oneMonth = () => {
+    setSince(run.game.month);
+    setRun({ ...run, game: advance(data, run.game) });
+  };
+  const pause = () => setRunning(false);
+  const start = (r: Run) => {
+    setRunning(false);
+    setRun(r);
+    setSince(r.game.month);
+  };
+  const restart = (luck?: string) => start(fresh(luck?.trim() || randomLuck()));
+  const goBack = (month: number) => start({ ...run, game: replay(data, run.game.luck, run.moves, month), moves: run.moves.filter(m => m.month < month) });
   const code = () => toCode(data, run.game, run.moves);
   /** Opens a game code. Returns what is wrong with it, or null if it worked. */
   const open = (text: string): string | null => {
     const read = fromCode(data, text);
     if ('problem' in read) return read.problem;
-    setRun({ version: VERSION, ...read });
+    start({ version: VERSION, ...read });
     return null;
   };
 
-  return { game: run.game, moves: run.moves, act, next, skipAhead, restart, goBack, code, open };
+  return { game: run.game, moves: run.moves, running, since, act, go, oneMonth, pause, restart, goBack, code, open };
 }
 
 export type Play = ReturnType<typeof useGame>;

@@ -36,12 +36,69 @@ export interface Settings {
     small: { sharePercent: number; tonnes: number; monthsOutLow: number; monthsOutHigh: number };
     serious: { tonnes: number; monthsOutLow: number; monthsOutHigh: number };
   };
-  packing: {
-    coverMonths: number;
-    smallColonyPeople: number;
-    smallColonyCoverMonths: number;
-    firstFlightPeople: number;
+  packing: { extraMonths: number; worksShareOfTime: number };
+  moving: { monthsOut: number };
+  rocket: {
+    /** from the top of the rocket to the bottom */
+    slots: string[];
+    /** extra risk from a part that has flown 0, 1, 2... times */
+    newPartRisk: number[];
+    mostDesigns: number;
+    /** plain words for what a part can do */
+    words: Record<string, string>;
+    firstDesigns: { name: string; paint: number; build: Record<string, string> }[];
+    flownAtStart: Record<string, number>;
   };
+}
+
+/** A kind of ground on the map. */
+export interface Terrain {
+  id: string;
+  name: string;
+  note: string;
+  build: boolean;
+  /** how many separate patches of it a map has, and how big each is */
+  patches?: number;
+  tilesLow?: number;
+  tilesHigh?: number;
+  /** keeps this ground in the far half of the map, so that it never hides what is behind it */
+  atTheBack?: boolean;
+}
+
+export interface RocketPart {
+  id: string;
+  slot: string;
+  name: string;
+  note: string;
+  /** what it adds to the load, or takes away */
+  tonnes: number;
+  /** engines multiply what the tank can lift */
+  lift?: number;
+  priceMillions: number;
+  priceTimes?: number;
+  /** how many flights in a hundred it ruins */
+  risk: number;
+  /** the same for landings on another world */
+  landRisk?: number;
+  seats?: number;
+  /** what it makes possible, such as "big" cargo */
+  can: string[];
+  needs: Condition[];
+}
+
+/** What a building gains or loses from where it stands. */
+export interface SpotRule {
+  on?: string;
+  notOn?: string;
+  beside?: string;
+  makesTimes?: number;
+  workers?: number;
+  beds?: number;
+  sheltered?: boolean;
+  bad?: boolean;
+  /** how much this matters to the "best spot" helper, when it changes no number above */
+  worth?: number;
+  words: string;
 }
 
 export interface ContractKind {
@@ -62,15 +119,11 @@ export interface World {
   travelMonths: number;
   windows: { firstMonth: number; everyMonths: number };
   ship: {
-    priceMillions: number;
-    carriesTonnes: number;
-    /** how many in a hundred are lost at landing */
-    lostPercent: number;
+    /** what a rocket needs to land here */
+    mustHave: string[];
     firstShipAlwaysLands: boolean;
-    /** leave both out for no limit */
-    mostShipsFirstFlight?: number;
-    moreShipsEachFlight?: number;
   };
+  map: { wide: number; deep: number };
   peopleLiveHere: boolean;
   /** the most of each good that can be stored */
   stores: Record<string, number>;
@@ -83,8 +136,6 @@ export interface World {
   incomeName: string;
   /** whether flights there count as a cost or as an investment for the yearly letter */
   spendingIs: 'cost' | 'investment';
-  /** a machine that has run here this long proves its whole group, which then breaks down less elsewhere */
-  provesMachines: { afterMonths: number; needs: Condition[]; breakdownsTimes: number } | null;
 }
 
 /** What running short of a good does. These are the only behaviours the rules know. */
@@ -98,12 +149,16 @@ export interface Good {
   name: string;
   note: string;
   unit: string;
+  /** what a building that makes it says about itself, with # for the amount */
+  says: string;
   eachPersonNeeds: number;
   whenShort: WhenShort;
   /** the most of any use that goods made on this world can cover */
   localAtMostPercent: number;
-  /** the cargo that the Pack the essentials button uses to supply it */
-  packWith: string;
+  /** the supplies that pack themselves to cover it, if any */
+  packWith: string | null;
+  /** packs this many times what an average run of luck needs */
+  packTimes?: number;
 }
 
 export interface Cargo {
@@ -119,8 +174,13 @@ export interface Cargo {
   needs: Condition[];
   // supplies
   brings?: Record<string, number>;
-  // machines
-  group?: string;
+  // machines, which are the buildings on the map
+  /** only a rocket with a wide nose can carry it */
+  big?: boolean;
+  beds?: number;
+  spots?: SpotRule[];
+  /** what is left of its output in a dust storm, unless it is sheltered */
+  exposedTimes?: number;
   /** lower numbers are looked after first: mended first, and staffed first when nobody can be spared for both */
   priority?: number;
   workers?: number;
@@ -129,12 +189,8 @@ export interface Cargo {
   /** machines that wear out count as coming from Earth, since only a ship can replace them */
   wearsOutAfterMonths?: number | null;
   partsEachMonth?: number;
-  /** the most that may stand on one world */
-  atMost?: number;
   earnsMillions?: number;
-  /** effects on the rules for as long as one of these is standing somewhere */
-  whileRunning?: Effect[];
-  /** set by the rules: 0.5 means it breaks half as often */
+  /** 0.5 means it breaks half as often */
   breaksTimes?: number;
 }
 
@@ -161,6 +217,8 @@ export interface Trouble {
   monthsLow: number;
   monthsHigh: number;
   effects: Effect[];
+  /** it stops one building of this kind, and each month may jump to others beside it */
+  hits?: { cargo: string; spreadPercent: number };
 }
 
 export interface Milestone {
@@ -195,6 +253,8 @@ export interface GameData {
   technology: Tech[];
   investors: InvestorRules;
   events: Trouble[];
+  terrain: Terrain[];
+  rocketParts: RocketPart[];
 }
 
 // ---------- the state of one game ----------
@@ -218,13 +278,36 @@ export interface Satellite {
 /** How many of each cargo item, by id. */
 export type Load = Record<string, number>;
 
+/** A rocket the player has drawn. */
+export interface Design {
+  id: number;
+  name: string;
+  paint: number;
+  /** one part for each slot */
+  build: Record<string, string>;
+}
+
+/** One ship the player wants to launch. */
+export interface ShipPlan {
+  design: number;
+  load: Load;
+}
+
+export interface Ship {
+  name: string;
+  paint: number;
+  build: Record<string, string>;
+  load: Load;
+  /** the chance in a hundred that it is lost, fixed on the day it leaves */
+  risk: number;
+}
+
 export interface Flight {
   id: string;
   world: string;
   launched: number;
   lands: number;
-  /** what each ship carries */
-  ships: Load[];
+  ships: Ship[];
 }
 
 export interface Machine {
@@ -232,6 +315,14 @@ export interface Machine {
   id: string;
   cargo: string;
   arrived: number;
+  /** where it stands on the map, counted row by row. Null while it is still in its crate. */
+  spot: number | null;
+  /** which of its spot rules hold where it stands, such as "0,2" */
+  perks: string;
+  /** it does nothing before this month, because it was moved or is sick */
+  outUntil: number;
+  /** what stopped it, for buildings hit by crop disease and the like */
+  hitBy: string | null;
   /** null while it works. "tonnes" is the spare parts the repair still needs before work can start. */
   repair: { tonnes: number; months: number } | null;
 }
@@ -246,6 +337,8 @@ export interface Colony {
   people: number;
   deaths: number;
   stores: Record<string, Stock>;
+  /** what kind of ground every square is, row by row */
+  map: string[];
   machines: Machine[];
   /** how many of each machine have ever arrived, used for their names */
   arrivals: Record<string, number>;
@@ -254,7 +347,6 @@ export interface Colony {
   /** the goods that fell short last month, whatever kind they are */
   shortNow: string[];
   flightsSent: number;
-  biggestFlight: number;
 }
 
 /** "investment" is money spent on things that last, and "raised" comes from investors. Neither counts as profit or loss. */
@@ -315,8 +407,9 @@ export interface GameState {
   tech: { done: string[]; current: { id: string; endsMonth: number } | null };
   /** bad things going on now */
   events: { id: string; ends: number }[];
-  /** groups of machines that have been proven on another world */
-  proven: string[];
+  designs: Design[];
+  /** how many times each rocket part has flown */
+  flown: Record<string, number>;
   /** money moved so far this month, line by line */
   money: MoneyLine[];
   /** the whole of last month, kept for the screens */
@@ -337,7 +430,10 @@ export type Action =
   | { do: 'breakContract'; pad: number }
   | { do: 'buildPad' }
   | { do: 'launchSatellites' }
-  | { do: 'launch'; world: string; load: Load }
+  | { do: 'launch'; world: string; ships: ShipPlan[] }
+  | { do: 'place'; world: string; machine: string; spot: number }
+  | { do: 'pack'; world: string; machine: string }
+  | { do: 'design'; id: number; name: string; paint: number; build: Record<string, string> }
   | { do: 'research'; tech: string }
   | { do: 'hold'; world: string }
   | { do: 'askInvestors' };

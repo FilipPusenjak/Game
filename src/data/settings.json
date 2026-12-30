@@ -46,25 +46,85 @@
     ]
   },
   "packing": {
-    "note": "Used by the Pack the essentials button.",
-    "coverMonths": 30,
-    "smallColonyPeople": 15,
-    "smallColonyCoverMonths": 55,
-    "firstFlightPeople": 4
+    "note": "Food and spare parts pack themselves. They last until the next ship could land, plus these months.",
+    "extraMonths": 2,
+    "worksShareOfTime": 0.8
   },
   "breakdowns": {
     "note": "Chance each month that a running machine breaks. Most breaks are small.",
-    "percentEachMonth": 2.5,
+    "percentEachMonth": 2,
     "small": {
       "sharePercent": 80,
-      "tonnes": 1,
+      "tonnes": 0.5,
       "monthsOutLow": 1,
       "monthsOutHigh": 3
     },
     "serious": {
-      "tonnes": 3,
+      "tonnes": 1.5,
       "monthsOutLow": 3,
       "monthsOutHigh": 6
     }
+  },
+  "rocket": {
+    "note": "A part that has never flown adds the first number to the risk, one that has flown once adds the second, and so on.",
+    "slots": [
+      "nose",
+      "tank",
+      "engines",
+      "shield",
+      "legs"
+    ],
+    "newPartRisk": [
+      2.5,
+      1.5,
+      0.5
+    ],
+    "mostDesigns": 5,
+    "words": {
+      "heatShield": "a heat shield",
+      "legs": "landing legs",
+      "big": "a wide nose"
+    },
+    "firstDesigns": [
+      {
+        "name": "Heron",
+        "paint": 0,
+        "build": {
+          "nose": "crewCabin",
+          "tank": "longTank",
+          "engines": "methane",
+          "shield": "thickShield",
+          "legs": "simpleLegs"
+        }
+      },
+      {
+        "name": "Pelican",
+        "paint": 1,
+        "build": {
+          "nose": "wideNose",
+          "tank": "longTank",
+          "engines": "methane",
+          "shield": "thickShield",
+          "legs": "simpleLegs"
+        }
+      }
+    ],
+    "flownAtStart": {
+      "crewCabin": 3,
+      "wideNose": 3,
+      "slimNose": 3,
+      "mediumTank": 3,
+      "longTank": 3,
+      "kerosene": 3,
+      "methane": 3,
+      "thickShield": 3,
+      "simpleLegs": 3,
+      "noShield": 3,
+      "noLegs": 3
+    }
+  },
+  "moving": {
+    "note": "A building that is moved stands still for this long.",
+    "monthsOut": 2
   }
 }

@@ -1,7 +1,7 @@
 // Moves the whole game forward by one month.
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { runCompany, startOfMonth, usualMonthlyNet, watchPrices } from './company';
-import { payForColony, proveMachines, runColony } from './colony';
+import { payForColony, runColony } from './colony';
 import { worldOf } from './data';
 import { landFlights } from './flights';
 import { runEvents } from './events';
@@ -45,7 +45,6 @@ export function finishMonth(data: GameData, s: GameState): void {
   finishResearch(data, s);
   landFlights(data, s);
   runEvents(data, s);
-  proveMachines(data, s);
   finishHold(data, s);
   if (s.outcome) return;
   watchPrices(data, s);
@@ -92,15 +91,20 @@ export function monthsOfCash(data: GameData, s: GameState): number | null {
   return Math.max(0, Math.floor(s.cash / -net));
 }
 
+/** True if something happened between these two months that the player should see before going on. */
+export function mustStop(data: GameData, before: GameState, s: GameState): boolean {
+  if (s.outcome) return true;
+  const seen = new Set(before.news);
+  return s.news.some(n => n.stop && !seen.has(n)) || (!shortOfCash(data, before) && shortOfCash(data, s));
+}
+
 /** Presses "next month" until something needs the player. */
 export function skip(data: GameData, before: GameState): GameState {
   let s = before;
-  const wasShort = shortOfCash(data, before);
   for (let i = 0; i < 60; i++) {
+    const last = s;
     s = advance(data, s);
-    if (s.outcome) return s;
-    if (s.news.some(n => n.stop && n.month >= s.month - 1 && !before.news.includes(n))) return s;
-    if (!wasShort && shortOfCash(data, s)) return s;
+    if (mustStop(data, last, s)) return s;
   }
   return s;
 }

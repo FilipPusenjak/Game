@@ -3,13 +3,15 @@ import cargo from '../data/cargo.json';
 import contracts from '../data/contracts.json';
 import events from '../data/events.json';
 import goods from '../data/goods.json';
+import rocketParts from '../data/rocketParts.json';
+import terrain from '../data/terrain.json';
 import investors from '../data/investors.json';
 import settings from '../data/settings.json';
 import technology from '../data/technology.json';
 import worlds from '../data/worlds.json';
 import type { Cargo, GameData, Good, Tech, Trouble, World } from './types';
 
-export const gameData = { settings, contracts, worlds, goods, cargo, technology, investors, events } as unknown as GameData;
+export const gameData = { settings, contracts, worlds, goods, cargo, technology, investors, events, terrain, rocketParts } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 

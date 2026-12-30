@@ -10,12 +10,15 @@
       "everyMonths": 26
     },
     "ship": {
-      "priceMillions": 50,
-      "carriesTonnes": 50,
-      "mostShipsFirstFlight": 1,
-      "moreShipsEachFlight": 1,
-      "lostPercent": 4,
+      "mustHave": [
+        "heatShield",
+        "legs"
+      ],
       "firstShipAlwaysLands": true
+    },
+    "map": {
+      "wide": 9,
+      "deep": 7
     },
     "peopleLiveHere": true,
     "stores": {
@@ -24,7 +27,7 @@
       "parts": 60
     },
     "eachPersonBrings": {
-      "air": 6
+      "air": 3
     },
     "localEffects": [],
     "independence": {
@@ -40,48 +43,6 @@
       "perPerson": 0.4,
       "firstPeople": 20
     },
-    "spendingIs": "cost",
-    "provesMachines": null
-  },
-  {
-    "id": "moon",
-    "name": "the Moon",
-    "note": "Three days away, and open every month.",
-    "colour": "#8f8a86",
-    "travelMonths": 1,
-    "windows": {
-      "firstMonth": 1,
-      "everyMonths": 1
-    },
-    "ship": {
-      "priceMillions": 15,
-      "carriesTonnes": 30,
-      "lostPercent": 0,
-      "firstShipAlwaysLands": true
-    },
-    "peopleLiveHere": false,
-    "stores": {},
-    "eachPersonBrings": {},
-    "independence": null,
-    "localEffects": [],
-    "incomeName": "Moon base",
-    "upkeepMillions": {
-      "fixed": 0,
-      "perPerson": 0
-    },
-    "earnsMillions": {
-      "perPerson": 0,
-      "firstPeople": 0
-    },
-    "spendingIs": "investment",
-    "provesMachines": {
-      "afterMonths": 12,
-      "needs": [
-        {
-          "running": "moonBase"
-        }
-      ],
-      "breakdownsTimes": 0.5
-    }
+    "spendingIs": "cost"
   }
 ]

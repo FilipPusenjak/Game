@@ -1,8 +1,8 @@
 // Going back to an earlier window, sharing a game as a code, and starting again.
 import { useState } from 'react';
-import { gameData as data, monthName, windowOpen } from '../sim';
-import { money } from './parts';
-import type { Play } from './useGame';
+import { gameData as data, monthName, windowOpen } from '../../sim';
+import { money, Panel } from '../parts';
+import type { Play } from '../useGame';
 
 const world = data.worlds[0];
 
@@ -30,7 +30,7 @@ export function EarlierWindows({ play }: { play: Play }) {
   );
 }
 
-export function ThisGame({ play }: { play: Play }) {
+export function Menu({ play, close }: { play: Play; close: () => void }) {
   const [luck, setLuck] = useState('');
   const [code, setCode] = useState('');
   const [told, setTold] = useState('');
@@ -44,9 +44,7 @@ export function ThisGame({ play }: { play: Play }) {
     }
   };
   return (
-    <section className="luck">
-      <h2>Luck number {play.game.luck}</h2>
-      <p>The same number and the same decisions give exactly the same game.</p>
+    <Panel title="This game" note={`Luck number ${play.game.luck}. The same number and the same decisions give exactly the same game.`} onClose={close}>
       {!play.game.outcome && play.game.month > world.windows.firstMonth && (
         <details>
           <summary>Go back in time</summary>
@@ -64,7 +62,7 @@ export function ThisGame({ play }: { play: Play }) {
         >
           <label htmlFor="luck">Luck number</label>
           <input id="luck" value={luck} onChange={e => setLuck(e.target.value)} placeholder="random" maxLength={24} />
-          <button type="submit" className="quiet">
+          <button type="submit" className="btn quiet">
             Start new game
           </button>
         </form>
@@ -79,17 +77,17 @@ export function ThisGame({ play }: { play: Play }) {
             if (!problem) setCode('');
           }}
         >
-          <button type="button" className="quiet" onClick={copy}>
+          <button type="button" className="btn quiet" onClick={copy}>
             Copy this game’s code
           </button>
           <label htmlFor="code">Open a code</label>
-          <input id="code" value={code} onChange={e => setCode(e.target.value)} placeholder="MW1/…" />
-          <button type="submit" className="quiet" disabled={!code.trim()}>
+          <input id="code" value={code} onChange={e => setCode(e.target.value)} placeholder="MW2/…" />
+          <button type="submit" className="btn quiet" disabled={!code.trim()}>
             Open this game
           </button>
         </form>
         <p role="status">{told}</p>
       </details>
-    </section>
+    </Panel>
   );
 }

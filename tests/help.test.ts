@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { advance, apply, expectedCash, fromCode, gameData as data, needsYou, newGame, packEssentials, replay, toCode, whyNot, worldOf, type Action, type GameState, type Machine, type Move } from '../src/sim';
+import { advance, apply, bestSpot, expectedCash, fromCode, gameData as data, needsYou, newGame, packSupplies, replay, toCode, whyNot, worldOf, type Action, type GameState, type Move } from '../src/sim';
+import { colony } from './helpers';
 
 const go = (s: GameState, n: number) => {
   for (let i = 0; i < n && !s.outcome; i++) s = advance(data, s);
@@ -9,8 +10,7 @@ const ids = (s: GameState) => needsYou(data, s).map(n => n.id);
 /** A small first colony that landed with very little. */
 function hungry(luck = 'a'): GameState {
   const s: GameState = { ...newGame(data, luck), cash: 2000, month: 11 };
-  const machines: Machine[] = ['lifeSupportUnit', 'reactor'].map(cargo => ({ id: `mars/${cargo}/1`, cargo, arrived: 11, repair: null }));
-  s.colonies.mars = { ...s.colonies.mars, people: 4, machines, stores: Object.fromEntries(data.goods.map(g => [g.id, { earth: g.id === 'food' ? 12 : 10, local: 0 }])) };
+  s.colonies.mars = colony(4, { habitat: 1, reactor: 1, airMaker: 1 }, { food: [12, 0], air: [10, 0], parts: [10, 0] });
   return s;
 }
 
@@ -54,11 +54,11 @@ describe('why you lost', () => {
     expect(s.outcome!.kind).toBe('colonyDied');
     const why = s.outcome!.why.join(' ');
     expect(why).toMatch(/ran out of food\. They had been going short since/);
-    expect(why).toMatch(/No machine on Mars was making food/);
+    expect(why).toMatch(/Nothing on Mars was making food|No machine on Mars was making food/);
   });
   test('a warning at launch that was ignored is remembered', () => {
     let s: GameState = { ...newGame(data, 'a'), cash: 2000, month: 10, pads: [1, 2].map(id => ({ id, readyMonth: 1, job: null })) };
-    s = apply(data, s, { do: 'launch', world: 'mars', load: { settler: 4, packedFood: 1, lifeSupportUnit: 1, reactor: 1 } });
+    s = apply(data, s, { do: 'launch', world: 'mars', ships: [{ design: 1, load: { settler: 4, packedFood: 1, habitat: 1, airMaker: 1, reactor: 1 } }] });
     expect(s.warnings[0].text).toMatch(/^the launch check said that .* would run out in .*, before help could land in/);
     s = go(s, 80);
     expect(s.outcome!.why.some(w => /window closed and you had sent no ship|launch check said/.test(w))).toBe(true);
@@ -84,8 +84,8 @@ describe('game codes and going back', () => {
     act({ do: 'sign', pad: 2, contract: data.contracts[0].id });
     act({ do: 'askInvestors' });
     while (s.month < until && !s.outcome) {
-      if (s.month === 9) act({ do: 'buildPad' });
-      if (s.month === 10) act({ do: 'launch', world: 'mars', load: packEssentials(data, s, worldOf(data, 'mars'), { settler: 4 }) });
+      if (s.month === 10) act({ do: 'launch', world: 'mars', ships: packSupplies(data, s, worldOf(data, 'mars'), [{ design: 1, load: { settler: 4, habitat: 1, reactor: 1, airMaker: 1 } }]).ships });
+      for (const m of s.colonies.mars.machines.filter(x => x.spot === null)) act({ do: 'place', world: 'mars', machine: m.id, spot: bestSpot(data, worldOf(data, 'mars'), s.colonies.mars, m.cargo)! });
       if (s.month === 12) act({ do: 'research', tech: data.technology[0].id });
       s = advance(data, s);
     }
@@ -110,8 +110,8 @@ describe('game codes and going back', () => {
   test('a broken code or one from another version is refused in plain English', () => {
     const { s, moves } = played();
     const code = toCode(data, s, moves);
-    expect(fromCode(data, 'hello')).toEqual({ problem: 'That is not a game code. A code starts with MW1.' });
-    expect(fromCode(data, code.replace('sign', 'sing'))).toHaveProperty('problem');
+    expect(fromCode(data, 'hello')).toEqual({ problem: 'That is not a game code. A code starts with MW2.' });
+    expect(fromCode(data, code.replace(encodeURIComponent('"sign"'), encodeURIComponent('"sing"')))).toHaveProperty('problem');
     const other = structuredClone(data);
     other.settings.start.cashMillions = 1;
     expect(fromCode(other, code)).toHaveProperty('problem');

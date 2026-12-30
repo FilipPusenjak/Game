@@ -35,13 +35,13 @@ You only need to copy a block of text. No programming.
 
 ```json
   {
-    "id": "saferLandings",
-    "name": "Safer landings",
-    "note": "Only 2 ships in 100 are lost landing on Mars, instead of 4.",
+    "id": "betterPanels",
+    "name": "Better solar panels",
+    "note": "Every solar field makes a quarter more power.",
     "priceMillions": 70,
     "months": 12,
     "needs": [{ "people": 1, "on": "mars" }],
-    "effects": [{ "change": "mars.ship.lostPercent", "to": 2 }]
+    "effects": [{ "change": "solarField.makes.power", "times": 1.25 }]
   },
 ```
 
@@ -65,13 +65,13 @@ Some numbers you can change with `effects`:
 | `greenhouse.makes.food` | People fed by one greenhouse |
 | `reactor.wearsOutAfterMonths` | How long a reactor lasts |
 | `settler.tonnes` | The weight of one person and their things |
-| `mars.ship.priceMillions` | The price of a Mars ship |
+| `habitat.beds` | Beds in one building of homes |
 | `mars.stores.parts` | Room for spare parts on Mars |
 | `settings.breakdowns.percentEachMonth` | How often machines break |
 
 After a change like this, run `npm run bots` to see whether the game became too easy or too hard.
 
 ## Where the numbers are
-All in `src/data`: `worlds.json`, `goods.json`, `cargo.json`, `technology.json`, `contracts.json`, `investors.json`, `events.json` (storms and disease) and `settings.json`.
+All in `src/data`: `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `technology.json`, `contracts.json`, `investors.json`, `events.json` (storms and disease) and `settings.json`.
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).
