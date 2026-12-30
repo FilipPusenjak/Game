@@ -1,18 +1,18 @@
 // Run with: npm run bots            1,000 games for every strategy
 //           npm run bots -- 200     200 games each
 //           npm run bots -- 1000 careful beginner
-// Add --from=5000 to use other luck numbers, or --pay=0.9 to cut what customers pay by 10%.
+// Add --level=easy or --level=hard to play at another level, --from=5000 to use other luck numbers, or --pay=0.9 to cut what customers pay by 10%.
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { playGame, strategies, type Result } from '../src/bots/strategies';
-import { gameData, type GameData } from '../src/sim';
+import { atLevel, gameData, type GameData } from '../src/sim';
 
-interface Job { bot: string; from: number; to: number; pay: number }
+interface Job { bot: string; from: number; to: number; pay: number; level: string }
 type Report = { bot: string; results: Result[] };
 
 if (process.send) {
   process.on('message', (job: Job) => {
-    const data: GameData = JSON.parse(JSON.stringify(gameData));
+    const data: GameData = JSON.parse(JSON.stringify(atLevel(gameData, job.level)));
     for (const c of data.missions) c.payMillions *= job.pay;
     const bot = strategies.find(b => b.id === job.bot)!;
     const results: Result[] = [];
@@ -26,6 +26,8 @@ if (process.send) {
 async function main() {
   const args = process.argv.slice(2);
   const option = (name: string, or: number) => Number(args.find(a => a.startsWith(`--${name}=`))?.split('=')[1] ?? or);
+  const level = args.find(a => a.startsWith('--level='))?.split('=')[1] ?? gameData.level;
+  atLevel(gameData, level); // stops here if there is no such level
   const plain = args.filter(a => !a.startsWith('--'));
   const games = Number(plain.find(a => /^\d+$/.test(a)) ?? 1000);
   const names = plain.filter(a => !/^\d+$/.test(a));
@@ -34,7 +36,7 @@ async function main() {
 
   const jobs: Job[] = [];
   const size = Math.max(5, Math.ceil(games / 20));
-  for (const bot of chosen) for (let i = 0; i < games; i += size) jobs.push({ bot: bot.id, from: from + i, to: from + Math.min(games, i + size), pay });
+  for (const bot of chosen) for (let i = 0; i < games; i += size) jobs.push({ bot: bot.id, from: from + i, to: from + Math.min(games, i + size), pay, level });
   const all = new Map<string, Result[]>(chosen.map(b => [b.id, []]));
   const started = Date.now();
   const total = jobs.length;
@@ -65,7 +67,7 @@ async function main() {
 
   const share = (list: Result[], test: (r: Result) => boolean) => Math.round((100 * list.filter(test).length) / list.length) + '%';
   const middle = (list: number[]) => (list.length ? list.sort((a, b) => a - b)[Math.floor(list.length / 2)] : null);
-  console.log(`${games} games for each strategy, luck numbers ${from} to ${from + games - 1}${pay !== 1 ? `, customer pay times ${pay}` : ''} (${Math.round((Date.now() - started) / 1000)} seconds)\n`);
+  console.log(`${games} ${level} games for each strategy, luck numbers ${from} to ${from + games - 1}${pay !== 1 ? `, customer pay times ${pay}` : ''} (${Math.round((Date.now() - started) / 1000)} seconds)\n`);
   console.table(
     Object.fromEntries(
       chosen.map(bot => {

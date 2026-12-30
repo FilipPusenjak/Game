@@ -1,6 +1,7 @@
 // Sending rovers out to explore the land around a town.
 import { useState } from 'react';
-import { atHome, findOf, landformOf, gameData as data, tripMonths, tripRisk, vehicles, whyNot, type GameState, type World } from '../../sim';
+import { atHome, findOf, landformOf, tripMonths, tripRisk, vehicles, whyNot, type GameState, type World } from '../../sim';
+import { data } from '../data';
 import { Do, Panel } from '../parts';
 import { FindMark, LandMap } from '../scene/Land';
 import { Rover } from '../scene/moving';

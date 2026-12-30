@@ -430,6 +430,8 @@ export interface World {
     firstShipAlwaysLands: boolean;
     /** how much of its load a rocket from Earth can bring this far */
     carriesTimes: number;
+    /** how many of its seats can be used, because a long flight needs more room */
+    seatsTimes: number;
   };
   /** a load that works for the first people, offered as help */
   firstShip?: Load;
@@ -646,7 +648,19 @@ export interface GoalTaken {
   due: number;
 }
 
+/** How hard the game is. */
+export interface Level {
+  id: string;
+  name: string;
+  note: string;
+  /** numbers in the data files that are different at this level */
+  effects: Effect[];
+}
+
 export interface GameData {
+  /** the level these numbers belong to */
+  level: string;
+  levels: Level[];
   settings: Settings;
   missions: Mission[];
   satelliteParts: SatellitePart[];
@@ -862,6 +876,8 @@ export interface Office {
 }
 
 export interface GameState {
+  /** how hard this game is */
+  level: string;
   luck: string;
   /** true in trial runs, which nobody reads the news of */
   quiet: boolean;

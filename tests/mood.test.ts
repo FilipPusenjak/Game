@@ -60,7 +60,7 @@ describe('how people feel', () => {
     expect(work('grumpy')).toBeGreaterThan(work('miserable'));
     expect(breaks('miserable')).toBeGreaterThan(breaks('happy') * 2);
     // The mood of one town changes nothing in another.
-    expect(rulesFor(data, feeling(town(), 'miserable', 5), 'moon').settings.work.handsTimes).toBe(1);
+    expect(rulesFor(data, feeling(town(), 'miserable', 5), 'moon').settings.work.handsTimes).toBe(rulesFor(data, town(), 'moon').settings.work.handsTimes);
   });
   test('a miserable town stops working one day, but never during the final test', () => {
     let s = rule(rule(rule(town(), 'hours', 'long'), 'meals', 'small'), 'daysOff', 'none');

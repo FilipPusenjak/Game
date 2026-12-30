@@ -1,0 +1,94 @@
+[
+  {
+    "id": "easy",
+    "name": "Easy",
+    "note": "For a first game. More money, stronger rockets, and less goes wrong.",
+    "effects": [
+      {
+        "change": "settings.start.cashMillions",
+        "plus": 50
+      },
+      {
+        "change": "settings.company.riseEachJanuaryMillions",
+        "to": 0.7
+      },
+      {
+        "change": "settings.missions.fameForEachPersonPercent",
+        "to": 2.5
+      },
+      {
+        "change": "settings.pads.most",
+        "to": 6
+      },
+      {
+        "change": "settings.emergencies.gapLow",
+        "to": 20
+      },
+      {
+        "change": "settings.emergencies.gapHigh",
+        "to": 36
+      },
+      {
+        "change": "mars.ship.carriesTimes",
+        "to": 0.9
+      },
+      {
+        "change": "mars.ship.seatsTimes",
+        "to": 1
+      },
+      {
+        "change": "mars.upkeepMillions.perPerson",
+        "to": 0.08
+      },
+      {
+        "change": "investors.payout.moreForEachPersonMillions",
+        "to": 8
+      },
+      {
+        "change": "settings.work.handsTimes",
+        "to": 0.75
+      }
+    ]
+  },
+  {
+    "id": "normal",
+    "name": "Normal",
+    "note": "Money is tight. You will want the Moon, and a town that likes you.",
+    "effects": []
+  },
+  {
+    "id": "hard",
+    "name": "Hard",
+    "note": "Little money, weak rockets, and a lot goes wrong. Most companies fail.",
+    "effects": [
+      {
+        "change": "settings.missions.payTimes",
+        "times": 0.92
+      },
+      {
+        "change": "settings.company.riseEachJanuaryMillions",
+        "to": 1.3
+      },
+      {
+        "change": "settings.emergencies.gapLow",
+        "to": 7
+      },
+      {
+        "change": "settings.emergencies.gapHigh",
+        "to": 13
+      },
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "to": 2.4
+      },
+      {
+        "change": "mars.ship.carriesTimes",
+        "to": 0.7
+      },
+      {
+        "change": "mars.upkeepMillions.perPerson",
+        "to": 0.16
+      }
+    ]
+  }
+]

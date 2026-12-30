@@ -1,5 +1,6 @@
 // The card beside the map of a world that is close to Earth: its crew, what it digs up, and the ships it can build.
-import { asBuilt, bedsIn, cargoOf, colonyMoney, gameData as data, givesHere, helpsNow, isCrewed, monthName, nextWindow, percentFromEarth, portOf, rulesFor, standing, supplyBill, yardsOn, type Effect, type GameState, type Plan, type World } from '../../sim';
+import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, isCrewed, monthName, nextWindow, percentFromEarth, portOf, rulesFor, standing, supplyBill, yardsOn, type Effect, type GameState, type Plan, type World } from '../../sim';
+import { data } from '../data';
 import { money } from '../parts';
 
 /** Says in plain words what a change to the rules means for the player. */

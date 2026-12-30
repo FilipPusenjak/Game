@@ -1,5 +1,6 @@
 // Research. Most questions have two answers, and choosing one closes the other.
-import { gameData as data, monthName, researchMonths, rivalOf, techOf, type Tech } from '../../sim';
+import { monthName, researchMonths, rivalOf, techOf, type Tech } from '../../sim';
+import { data } from '../data';
 import { Do, money, Panel } from '../parts';
 import type { Play } from '../useGame';
 

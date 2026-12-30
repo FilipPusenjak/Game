@@ -1,6 +1,7 @@
 // What is coming: a line of the months until the next window, and news that floats past.
 import { useEffect, useRef, useState } from 'react';
-import { gameData as data, nextWindow, shortMonth, techOf, worldOf, type GameState, type News } from '../../sim';
+import { nextWindow, shortMonth, techOf, worldOf, type GameState, type News } from '../../sim';
+import { data } from '../data';
 
 interface Mark { month: number; icon: string; words: string; tone: string }
 const ICON = {

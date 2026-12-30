@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  bedsIn, checkData, crates, freePads, gameData, monthName, monthsOfCash, needsYou, nextWindow, openProjects, planMonth, rulesFor, usualMonthlyNet, windowOpen, worldOf,
+  bedsIn, checkData, crates, freePads, monthName, monthsOfCash, needsYou, nextWindow, openProjects, planMonth, rulesFor, usualMonthlyNet, windowOpen, worldOf,
   type Idle,
 } from '../sim';
+import { data } from './data';
 import { Ahead, Floating } from './panels/Ahead';
 import { AlarmCard, AlarmOver } from './panels/Alarm';
 import { BuildingCard, CrateTray, PlaceCard, type Placing } from './panels/Base';
@@ -26,7 +27,6 @@ import { Spaceport, useLeaving } from './scene/Spaceport';
 import { WorldMap } from './scene/WorldMap';
 import { useGame, type Play } from './useGame';
 
-const data = gameData;
 const HOME = data.worlds[0].id;
 /** The launch site. It is a place to look at, not a world with rules of its own. */
 const EARTH = 'earth';
@@ -59,7 +59,8 @@ function Game() {
   /** the world on the map */
   const [place, setPlace] = useState(s.month < worldOf(data, HOME).windows.firstMonth ? EARTH : HOME);
   const earth = place === EARTH;
-  const [welcomed, setWelcomed] = useState(false);
+  /** the luck number of the game whose opening card was closed */
+  const [welcomed, setWelcomed] = useState('');
   const [answered, setAnswered] = useState<Answered | null>(null);
   /** the month of the decision that the player wants to think about */
   const [waitWith, setWaitWith] = useState(0);
@@ -147,7 +148,7 @@ function Game() {
       </aside>
       <AlarmOver play={play} />
       {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
-      {!welcomed && s.month === 1 && play.moves.length === 0 && <Welcome close={() => setWelcomed(true)} />}
+      {welcomed !== s.luck && s.month === 1 && play.moves.length === 0 && <Welcome play={play} close={() => setWelcomed(s.luck)} />}
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
       {screen === 'company' && <Company play={play} close={shut} />}
       {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} />}

@@ -1,6 +1,7 @@
 // Going back to an earlier window, sharing a game as a code, and starting again.
 import { useState } from 'react';
-import { gameData as data, monthName, windowOpen } from '../../sim';
+import { monthName, windowOpen } from '../../sim';
+import { data } from '../data';
 import { money, Panel } from '../parts';
 import type { Play } from '../useGame';
 
@@ -44,7 +45,7 @@ export function Menu({ play, close }: { play: Play; close: () => void }) {
     }
   };
   return (
-    <Panel title="This game" note={`Luck number ${play.game.luck}. The same number and the same decisions give exactly the same game.`} onClose={close}>
+    <Panel title="This game" note={`${data.levels.find(l => l.id === play.game.level)!.name} game, luck number ${play.game.luck}. The same number and the same decisions give exactly the same game.`} onClose={close}>
       {!play.game.outcome && play.game.month > world.windows.firstMonth && (
         <details>
           <summary>Go back in time</summary>
@@ -81,7 +82,7 @@ export function Menu({ play, close }: { play: Play; close: () => void }) {
             Copy this game’s code
           </button>
           <label htmlFor="code">Open a code</label>
-          <input id="code" value={code} onChange={e => setCode(e.target.value)} placeholder="MW2/…" />
+          <input id="code" value={code} onChange={e => setCode(e.target.value)} placeholder="MW3/…" />
           <button type="submit" className="btn quiet" disabled={!code.trim()}>
             Open this game
           </button>

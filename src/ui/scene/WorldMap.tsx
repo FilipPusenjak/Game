@@ -1,6 +1,7 @@
 // The map of a world: its ground, the buildings on it, and the squares you can choose.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { gameData as data, builtOn, cargoOf, emergencyOf, eventOf, threatened, portOf, spotWorth, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
+import { builtOn, cargoOf, emergencyOf, eventOf, threatened, portOf, spotWorth, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
+import { data } from '../data';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
 import { Alive, Feeling, Flame, GroundCloud, Trouble, useStill, Walker, walks, type Step } from './moving';

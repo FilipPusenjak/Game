@@ -48,7 +48,7 @@ export function shipStats(files: GameData, s: GameState, world: World, plan: { d
   const design = s.designs.find(d => d.id === plan.design)!;
   const stats = rocketStats(files, s, design.build);
   const port = plan.from ? portOf(files, s, plan.from) : undefined;
-  if (!port) return { ...stats, carries: Math.round(stats.carries * world.ship.carriesTimes) };
+  if (!port) return { ...stats, carries: Math.round(stats.carries * world.ship.carriesTimes), seats: Math.round(stats.seats * world.ship.seatsTimes) };
   return { ...stats, carries: Math.round(stats.carries * port.carriesTimes), seats: Math.round(stats.seats * port.seatsTimes), price: 0 };
 }
 

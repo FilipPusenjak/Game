@@ -1,6 +1,7 @@
 // The card beside the map while something is going wrong in a town. Time stands still, and the player sends teams.
 import { useEffect, useRef, useState } from 'react';
-import { builtOn, cargoOf, dangerOf, emergencyOf, gameData as data, threatened, troubled, whyNot, worldOf, type Order } from '../../sim';
+import { builtOn, cargoOf, dangerOf, emergencyOf, threatened, troubled, whyNot, worldOf, type Order } from '../../sim';
+import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import type { Play } from '../useGame';
 

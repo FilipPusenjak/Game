@@ -1,6 +1,7 @@
 // Small pieces used on every screen.
 import type { ReactNode } from 'react';
-import { whyNot, gameData as data, type Action } from '../sim';
+import { whyNot, type Action } from '../sim';
+import { data } from './data';
 import type { Play } from './useGame';
 
 /** $114M, or $4.5M when small enough for the decimal to matter. */

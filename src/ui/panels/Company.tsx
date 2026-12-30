@@ -1,5 +1,6 @@
 // The money: what investors want, how they feel, and what came in and went out last month.
-import { expectedCash, gameData as data, goalNow, goalOf, goalWords, investorOffer, mayKeep, monthName, nextWindow, payoutOn, type GoalTaken } from '../../sim';
+import { expectedCash, goalNow, goalOf, goalWords, investorOffer, mayKeep, monthName, nextWindow, payoutOn, type GoalTaken } from '../../sim';
+import { data } from '../data';
 import { Do, money, Panel, signed } from '../parts';
 import type { Play } from '../useGame';
 

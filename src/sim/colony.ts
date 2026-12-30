@@ -50,8 +50,9 @@ export interface Plan {
   flows: Record<string, Flow>;
   running: Machine[];
   idle: { machine: Machine; why: Idle }[];
-  /** people running a machine this month */
+  /** people running a machine this month, and how many could */
   jobs: number;
+  hands: number;
   beds: number;
 }
 
@@ -156,7 +157,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     const { need, local, fromEarth } = madeNow(job, good, on);
     flows[good.id] = share(good, need, local, fromEarth, good === power ? EMPTY : c.stores[good.id]);
   }
-  return { flows, running: working.flat(), idle, jobs: most - handsLeft, beds };
+  return { flows, running: working.flat(), idle, jobs: most - handsLeft, hands: most, beds };
 }
 const EMPTY: Stock = { earth: 0, local: 0 };
 

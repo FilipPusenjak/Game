@@ -6,6 +6,8 @@ You run a private space company. Grow a colony on Mars until it can live through
 The game is at https://missed-window.vercel.app. Every change pushed to GitHub is put online there by itself, about a minute later. Your saved game stays in your own browser.
 
 ## How to play, in one minute
+Choose **Easy** for a first game. Normal and Hard are much less forgiving.
+
 1. **Crew.** Hire one of the three people who want to join.
 2. **Workshop.** Draw a cheap rocket that just fits the small jobs.
 3. **Missions.** Put a job on every free pad. Look at the green or red line: it says whether the pad is free again before the next Mars window.
@@ -13,7 +15,10 @@ The game is at https://missed-window.vercel.app. Every change pushed to GitHub i
 5. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
 6. **Map.** Unpack the crates and choose the squares. Ice, metal ground, high ground and neighbours all matter.
 7. **The Moon.** Send a small crew in any month. A mine, a fuel works and a rocket yard can build ships there. A ship from the Moon carries 2.5 times as much to Mars and needs no launch pad.
-8. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
+8. **Your town.** Happy people work more, break less and earn more. Tap the smiling face to see why they feel that way, and to change working hours, meals and days off.
+9. **Rovers.** They come on a ship. Send a team to look at the land around the town. Dangerous places hide the best things.
+10. **Emergencies.** Now and then there is a fire or a leak. Time stands still, and you send teams, hour by hour.
+11. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
 
 Do not leave Mars empty for long. Customers pay less every year after the fourth, unless people live on Mars. From the fourth January, investors take the cash you do not use.
 
@@ -35,22 +40,21 @@ Open the address it prints. To make a single file you can open or share, run `np
 |---|---|
 | `npm test` | Checks that the rules still work |
 | `npm run check-data` | Finds mistakes in the data files and says how to fix them |
-| `npm run bots` | Seven computer players play 1,000 games each and report how often they win |
+| `npm run bots` | Eight computer players play 1,000 games each and report how often they win |
 | `npm run bots -- 100 careful beginner` | The same with 100 games, for only the players you name |
+| `npm run bots -- 100 --level=hard` | The same on Hard, or on Easy |
 | `npm run bots -- 1000 --pay=0.9` | The same with customers paying 10% less |
 
 ## Is it fair?
-Seven computer players, 1,000 games each (step 7 of the redesign):
+Computer players, 100 games each:
 
-| Player | Wins | What it does |
-|---|---|---|
-| Careful | 88% | Grows people and factories together |
-| People first | 86% | Sends people quickly, factories just in time |
-| Gambler | 82% | Takes the final test as soon as it can |
-| Beginner | 53% | Picks jobs at random, builds anywhere |
-| Business first | 9% | Ignores Mars for nine years |
-| Stockpiler | 0% | Never builds a factory on Mars |
-| Never holds | 0% | Never dares to take the final test |
+| Player | Easy | Normal | Hard | What it does |
+|---|---|---|---|---|
+| Careful | 95% | 82% | 42% | Does everything well |
+| Everyday | 89% | 31% | 1% | Picks good work, but builds anywhere and lets the town look after itself |
+| Beginner | 47% | 0% | 0% | Picks jobs at random and ignores the warnings |
+
+On Normal, sending people quickly wins 81% and gambling on the final test 85%. Ignoring Mars for nine years, never building a factory, or never daring to take the final test never wins.
 
 ## Add a technology yourself
 You only need to copy a block of text. No programming.
@@ -98,6 +102,6 @@ Some numbers you can change with `effects`:
 After a change like this, run `npm run bots` to see whether the game became too easy or too hard.
 
 ## Where the numbers are
-All in `src/data`: `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `technology.json`, `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
+All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json`, `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).

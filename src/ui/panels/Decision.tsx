@@ -1,5 +1,6 @@
 // Something happened, and the player has to say what to do about it.
-import { cardOf, flawOf, gameData as data, goodOf, sureCash, whyNot, withName, type CardOption, type GameState } from '../../sim';
+import { cardOf, flawOf, goodOf, sureCash, whyNot, withName, type CardOption, type GameState } from '../../sim';
+import { data } from '../data';
 import { money } from '../parts';
 import { Face } from '../scene/Face';
 import { Picture } from '../scene/Picture';

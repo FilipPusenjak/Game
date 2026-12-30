@@ -17,6 +17,15 @@ describe('sharing out workers', () => {
     const s = town();
     expect(planMonth(rulesFor(data, s, 'mars'), s.colonies.mars, 193).idle.filter(i => i.why !== 'spare')).toEqual([]);
   });
+  test('when power runs short, homes go dark before the machine that keeps people alive', () => {
+    const c = colony(60, { habitat: 5, waterPlant: 1, solarField: 1 }, { food: [600, 0], parts: [30, 0] });
+    const plan = planMonth(data, c, 5);
+    expect(plan.running.some(m => m.cargo === 'waterPlant')).toBe(true);
+    expect(plan.flows.power.missing).toBeGreaterThan(0);
+    // With enough air in the stores there is no need for that.
+    const stored = colony(60, { habitat: 5, waterPlant: 1, solarField: 1 }, { ...FULL });
+    expect(planMonth(data, stored, 5).running.some(m => m.cargo === 'waterPlant')).toBe(false);
+  });
   test('no colony gets more hands or more power than it has, and the sums always add up', () => {
     let n = 1;
     const dice = (most: number) => (n = (n * 48271) % 2147483647) % (most + 1);
@@ -28,7 +37,9 @@ describe('sharing out workers', () => {
       expect(plan.jobs).toBe(total('workers'));
       expect(plan.jobs).toBeLessThanOrEqual(Math.min(c.people, plan.beds));
       const made = plan.running.reduce((sum, m) => sum + (asBuilt(data, m).makes?.power ?? 0), 0);
-      if (total('powerKw') > 0) expect(total('powerKw') + c.people).toBeLessThanOrEqual(made + 0.001);
+      // Homes may go dark to keep people alive, but no machine runs on power that is not there.
+      expect(total('powerKw')).toBeLessThanOrEqual(made + 0.001);
+      if (total('powerKw') + c.people > made + 0.001) expect(plan.running.filter(m => asBuilt(data, m).powerKw).every(m => asBuilt(data, m).makes?.air || asBuilt(data, m).makes?.food)).toBe(true);
       for (const f of Object.values(plan.flows)) expect(f.made + f.ownStore + f.earth + f.missing).toBeCloseTo(f.need, 2);
     }
   });

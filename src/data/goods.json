@@ -33,7 +33,7 @@
   {
     "id": "power",
     "name": "Power",
-    "note": "Homes get power first, then the most important machines.",
+    "note": "When there is too little, homes go dark before the machines that keep people alive.",
     "unit": "kW",
     "eachPersonNeeds": 1,
     "whenShort": {

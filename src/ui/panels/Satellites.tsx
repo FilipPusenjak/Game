@@ -1,6 +1,7 @@
 // The satellite bench: choose what it does, how it gets power and how high it flies.
 import { useState } from 'react';
-import { gameData as data, rocketStats, satelliteEarnings, satellitePartsFor, satelliteStats, shortMonth, working, type GameState, type SatellitePart } from '../../sim';
+import { rocketStats, satelliteEarnings, satellitePartsFor, satelliteStats, shortMonth, working, type GameState, type SatellitePart } from '../../sim';
+import { data } from '../data';
 import { Do, money } from '../parts';
 import { RocketPicture } from '../scene/Rocket';
 import { SatellitePicture } from '../scene/Satellite';

@@ -2,6 +2,7 @@
 export * from './types';
 export { gameData, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
 export { calmRules, rulesFor, withEffects } from './rules';
+export { atLevel, levelNamed } from './levels';
 export { met, settlers, stillNeeds } from './conditions';
 export { checkData } from './checkData';
 export { copyGame, newGame } from './game';

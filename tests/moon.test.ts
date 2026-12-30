@@ -67,8 +67,8 @@ describe('the Moon', () => {
     const cost = (g: GameState) => -(go(calm, g, 4).lastMoney.find(l => l.label === 'Supplies for the Moon')?.amount ?? 0);
     const without = cost(base(s, []));
     const water = cost(base(s, [['waterPlant', at(s, 'iceField')]]));
-    expect(without).toBeGreaterThan(3);
-    expect(water).toBeLessThan(without - 2);
+    expect(without).toBeGreaterThan(1.5);
+    expect(water).toBeLessThan(without - 0.8);
     expect(go(calm, base(s, []), 12).colonies.moon.deaths).toBe(0);
   });
   test('without money nothing comes, everyone there dies, and the game goes on', () => {
@@ -83,12 +83,13 @@ describe('the Moon', () => {
   });
   test('hotels earn more with a view, less beside a fuel works, and each one less than the last', () => {
     const s = rich();
+    const one = data.cargo.find(c => c.id === 'moonHotel')!.earnsMillions!;
     const earns = (list: [string, number][]) => colonyMoney(data, moon, base(s, list).colonies.moon, 5).income;
     const pair = open(s).flatMap(i => (open(s).includes(i + 1) && i % 6 < 5 ? [[i, i + 1]] : [])).at(-1)!;
-    expect(earns([['moonHotel', open(s).at(-1)!]])).toBe(2);
-    expect(earns([['moonHotel', at(s, 'highGround')]])).toBe(3.5);
-    expect(earns([['moonHotel', pair[0]], ['fuelWorks', pair[1]]])).toBe(1.2);
-    expect(earns([['moonHotel', at(s, 'highGround')], ['moonHotel', open(s).at(-1)!]])).toBe(5);
+    expect(earns([['moonHotel', open(s).at(-1)!]])).toBe(one);
+    expect(earns([['moonHotel', at(s, 'highGround')]])).toBeCloseTo(one * 1.75, 1);
+    expect(earns([['moonHotel', pair[0]], ['fuelWorks', pair[1]]])).toBeCloseTo(one * 0.6, 1);
+    expect(earns([['moonHotel', at(s, 'highGround')], ['moonHotel', open(s).at(-1)!]])).toBeCloseTo(one * 2.5, 1);
   });
   test('the telescope speeds up research, the test yard helps Mars after a year, and neither works without a crew', () => {
     const s = rich();
@@ -117,7 +118,7 @@ describe('ships from the Moon', () => {
     const mars = worldOf(data, 'mars');
     const from = (x?: string) => shipStats(data, s, mars, { design: 1, from: x });
     expect(from('moon').carries).toBeGreaterThan(from().carries * 2.5);
-    expect(from('moon').seats).toBe(from().seats * 2);
+    expect(from('moon').seats).toBeGreaterThan(from().seats * 2);
     const busy = { ...s, pads: [] };
     expect(why(busy, ship({ settler: 3, habitat: 1 }, ''))).toMatch(/pad/);
     const after = apply(calm, busy, { do: 'launch', world: 'mars', ships: [ship({ settler: 3, habitat: 1 })] });

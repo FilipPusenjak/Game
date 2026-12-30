@@ -9,7 +9,7 @@
   "payout": {
     "cashAboveMillions": 150,
     "sharePercent": 100,
-    "moreForEachPersonMillions": 8,
+    "moreForEachPersonMillions": 2.5,
     "firstYearsFree": 3
   },
   "yearlyLetter": {

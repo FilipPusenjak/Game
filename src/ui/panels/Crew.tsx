@@ -1,5 +1,6 @@
 // People with a name: who wants to join, who does what, and who is waiting.
-import { crewAt, flawOf, gameData as data, holderOf, jobOf, levelAt, monthName, type CrewJob, type GameState, type Person } from '../../sim';
+import { crewAt, flawOf, holderOf, jobOf, levelAt, monthName, type CrewJob, type GameState, type Person } from '../../sim';
+import { data } from '../data';
 import { Do, Panel } from '../parts';
 import { Face } from '../scene/Face';
 import type { Play } from '../useGame';

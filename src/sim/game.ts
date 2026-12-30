@@ -8,6 +8,7 @@ import type { Colony, GameData, GameState, Stock } from './types';
 export function newGame(data: GameData, luck: string): GameState {
   const { start, pads, rocket } = data.settings;
   const s: GameState = {
+    level: data.level,
     luck,
     quiet: false,
     month: 1,

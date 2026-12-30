@@ -14,7 +14,7 @@
   "pads": {
     "note": "A pad with nothing to do earns a little from small jobs.",
     "atStart": 2,
-    "most": 6,
+    "most": 4,
     "priceMillions": 60,
     "buildMonths": 1,
     "smallJobsMillions": 1
@@ -22,7 +22,7 @@
   "company": {
     "note": "Offices, engineers and insurance. The bill goes up every January.",
     "costMillions": 8,
-    "riseEachJanuaryMillions": 0.7,
+    "riseEachJanuaryMillions": 0.9,
     "bankruptAfterMonthsBelowZero": 3
   },
   "missions": {
@@ -37,7 +37,7 @@
     "fullPayYears": 4,
     "payFallsEachJanuaryPercent": 20,
     "lowestPayPercent": 10,
-    "fameForEachPersonPercent": 2.5,
+    "fameForEachPersonPercent": 1.6,
     "officeFeePercent": 4,
     "officeAtStart": {
       "now": 1,
@@ -133,6 +133,17 @@
           "shield": "noShield",
           "legs": "noLegs"
         }
+      },
+      {
+        "name": "Wren",
+        "paint": 3,
+        "build": {
+          "nose": "slimNose",
+          "tank": "shortTank",
+          "engines": "kerosene",
+          "shield": "noShield",
+          "legs": "noLegs"
+        }
       }
     ],
     "flownAtStart": {
@@ -156,8 +167,8 @@
     "monthsOut": 2
   },
   "work": {
-    "note": "How much work the people on a world get done, times this number.",
-    "handsTimes": 1
+    "note": "How many of the people on a world run machines. The others cook, heal, teach and mend.",
+    "handsTimes": 0.6
   },
   "choices": {
     "note": "Something happens that asks for a decision. The first comes early, and then one every few months.",
@@ -187,16 +198,20 @@
         "id": "miserable",
         "name": "miserable",
         "from": 0,
-        "note": "35% less work, and 80% more breakdowns",
+        "note": "40% less work, twice as many breakdowns, and hardly any TV money",
         "confidence": -5,
         "effects": [
           {
             "change": "settings.work.handsTimes",
-            "times": 0.65
+            "times": 0.6
           },
           {
             "change": "settings.breakdowns.percentEachMonth",
-            "times": 1.8
+            "times": 2.2
+          },
+          {
+            "change": "world.earnsMillions.perPerson",
+            "times": 0.4
           }
         ]
       },
@@ -204,16 +219,20 @@
         "id": "grumpy",
         "name": "grumpy",
         "from": 30,
-        "note": "12% less work, and 30% more breakdowns",
+        "note": "18% less work, half as many breakdowns again, and 15% less TV money",
         "confidence": 0,
         "effects": [
           {
             "change": "settings.work.handsTimes",
-            "times": 0.88
+            "times": 0.82
           },
           {
             "change": "settings.breakdowns.percentEachMonth",
-            "times": 1.3
+            "times": 1.5
+          },
+          {
+            "change": "world.earnsMillions.perPerson",
+            "times": 0.85
           }
         ]
       },
@@ -229,16 +248,20 @@
         "id": "happy",
         "name": "happy",
         "from": 74,
-        "note": "8% more work, and 15% fewer breakdowns",
+        "note": "15% more work, 30% fewer breakdowns, and 40% more TV money",
         "confidence": 0,
         "effects": [
           {
             "change": "settings.work.handsTimes",
-            "times": 1.08
+            "times": 1.15
           },
           {
             "change": "settings.breakdowns.percentEachMonth",
-            "times": 0.85
+            "times": 0.7
+          },
+          {
+            "change": "world.earnsMillions.perPerson",
+            "times": 1.4
           }
         ]
       }
@@ -252,8 +275,8 @@
   "emergencies": {
     "note": "Now and then something goes wrong in a town and time stands still. Each hour every team does one thing.",
     "first": 20,
-    "gapLow": 11,
-    "gapHigh": 20,
+    "gapLow": 9,
+    "gapHigh": 16,
     "fewestPeople": 12,
     "teams": 2,
     "onePerPeople": 45,

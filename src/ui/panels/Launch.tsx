@@ -2,10 +2,11 @@
 import { useMemo } from 'react';
 import {
   billFor, portOf, shipStats, withYards, yardsOn,
-  bedsFor, cargoFor, crewAt, flawOf, cargoOf, gameData as data, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
+  bedsFor, cargoFor, crewAt, flawOf, cargoOf, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
   howMany,
   type Cargo, type Cover, type GameData, type GameState, type Load, type RocketStats, type ShipPlan, type World,
 } from '../../sim';
+import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { Face } from '../scene/Face';
 import { talents } from './Crew';
@@ -187,7 +188,7 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
             </select>
           </label>
           <p>{port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{port ? '' : ` as far as ${world.name}`}</p>
-          <p>{stats.seats > 0 ? `${stats.seats} seats` : 'No seats'}{stats.can.includes('big') ? ', takes big buildings' : ''}</p>
+          <p>{stats.seats > 0 ? `${stats.seats} seats${!port && world.ship.seatsTimes < 1 ? ' (a long flight needs more room)' : ''}` : 'No seats'}{stats.can.includes('big') ? ', takes big buildings' : ''}</p>
           <p>{stats.landRisk} in 100 are lost</p>
           {remove && <button type="button" className="link" onClick={remove}>Leave this ship out</button>}
         </div>

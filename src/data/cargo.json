@@ -68,8 +68,8 @@
     "spots": [
       {
         "beside": "habitat",
-        "beds": 3,
-        "words": "Beside other homes: 3 more beds"
+        "beds": 4,
+        "words": "Beside other homes: 4 more beds"
       },
       {
         "beside": "reactor",
@@ -177,7 +177,7 @@
     ],
     "needs": [],
     "priority": 4,
-    "workers": 5,
+    "workers": 4,
     "powerKw": 25,
     "makes": {
       "food": 20
@@ -187,8 +187,8 @@
     "spots": [
       {
         "beside": "waterPlant",
-        "makesTimes": 1.25,
-        "words": "Beside a water plant: 25% more food"
+        "makesTimes": 1.5,
+        "words": "Beside a water plant: 50% more food"
       },
       {
         "beside": "habitat",
@@ -266,8 +266,8 @@
     "spots": [
       {
         "beside": "waterPlant",
-        "makesTimes": 1.25,
-        "words": "Beside a water plant: 25% more power from better cooling"
+        "makesTimes": 1.4,
+        "words": "Beside a water plant: 40% more power from better cooling"
       }
     ]
   },
@@ -540,8 +540,8 @@
     "partsEachMonth": 0.02,
     "port": {
       "uses": {
-        "metal": 90,
-        "fuel": 120
+        "metal": 60,
+        "fuel": 80
       },
       "madeOf": "kits",
       "carriesTimes": 2.5,
@@ -581,7 +581,7 @@
     "makes": {},
     "wearsOutAfterMonths": null,
     "partsEachMonth": 0,
-    "earnsMillions": 2,
+    "earnsMillions": 3.5,
     "nextOneTimes": 0.75,
     "spots": [
       {

@@ -1,6 +1,7 @@
 // The workshop: draw a rocket from parts, name it and paint it.
 import { useState } from 'react';
-import { gameData as data, partsFor, rocketStats, whyNot, type Design, type GameState, type RocketPart, type RocketStats } from '../../sim';
+import { partsFor, rocketStats, whyNot, type Design, type GameState, type RocketPart, type RocketStats } from '../../sim';
+import { data } from '../data';
 import { PAINTS, RocketPicture } from '../scene/Rocket';
 import { money, Panel, signed } from '../parts';
 import type { Play } from '../useGame';
@@ -116,6 +117,7 @@ function Stats({ now, before }: { now: RocketStats; before?: RocketStats }) {
   return (
     <dl>
       <div><dt>Carries</dt><dd>{now.carries} t {diff(now.carries, before?.carries, plus)}</dd></div>
+      {lacks.length === 0 && <div><dt>As far as {mars.name}</dt><dd>{Math.round(now.carries * mars.ship.carriesTimes)} t{now.seats > 0 && `, ${Math.round(now.seats * mars.ship.seatsTimes)} seats`}</dd></div>}
       <div><dt>Each flight costs</dt><dd>{money(now.price)} {diff(now.price, before?.price, signed, true)}</dd></div>
       <div><dt>Seats</dt><dd>{now.seats || 'None'} {diff(now.seats, before?.seats, plus)}</dd></div>
       <div><dt>Big buildings</dt><dd>{now.can.includes('big') ? 'Yes' : 'No'}</dd></div>

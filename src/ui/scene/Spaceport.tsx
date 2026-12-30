@@ -1,6 +1,7 @@
 // The launch site on Earth: every pad with the rocket that stands on it, and rockets that leave.
 import { useEffect, useRef, useState } from 'react';
-import { gameData as data, missionOf, padIsBuilt, satelliteStats, shortMonth, type GameState, type Pad, type Painted } from '../../sim';
+import { missionOf, padIsBuilt, satelliteStats, shortMonth, type GameState, type Pad, type Painted } from '../../sim';
+import { data } from '../data';
 import { Box } from './Building';
 import { at, points } from './iso';
 import { Flame, GroundCloud, Rover, useStill, walk, Walker, type Step } from './moving';

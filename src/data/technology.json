@@ -4,7 +4,7 @@
     "fork": "What should greenhouses be good at?",
     "name": "Better crops",
     "note": "Every greenhouse grows half as much food again.",
-    "priceMillions": 60,
+    "priceMillions": 35,
     "months": 12,
     "needs": [],
     "effects": [
@@ -19,7 +19,7 @@
     "fork": "What should greenhouses be good at?",
     "name": "Hardy crops",
     "note": "Greenhouses grow a fifth more, need 2 workers fewer, and crop disease never spreads.",
-    "priceMillions": 60,
+    "priceMillions": 35,
     "months": 12,
     "needs": [],
     "effects": [
@@ -42,7 +42,7 @@
     "fork": "What should your rockets learn?",
     "name": "Rockets that fly home",
     "note": "A new part for the workshop: legs that bring the lower half back. Every flight costs about a third less.",
-    "priceMillions": 50,
+    "priceMillions": 30,
     "months": 10,
     "needs": [],
     "effects": []
@@ -52,7 +52,7 @@
     "fork": "What should your rockets learn?",
     "name": "Giant tanks",
     "note": "A new part for the workshop: a tank that lifts 96 tonnes.",
-    "priceMillions": 50,
+    "priceMillions": 30,
     "months": 10,
     "needs": [],
     "effects": []
@@ -62,7 +62,7 @@
     "fork": "What should customers love about you?",
     "name": "White gloves",
     "note": "New jobs pay 8% more.",
-    "priceMillions": 50,
+    "priceMillions": 30,
     "months": 10,
     "needs": [],
     "effects": [
@@ -77,7 +77,7 @@
     "fork": "What should customers love about you?",
     "name": "Quick pads",
     "note": "Every job for a customer takes a sixth less time.",
-    "priceMillions": 50,
+    "priceMillions": 30,
     "months": 10,
     "needs": [],
     "effects": [
@@ -92,7 +92,7 @@
     "fork": "Where should Mars get its power?",
     "name": "Bright panels",
     "note": "Solar fields make 40% more power, and need nobody to look after them.",
-    "priceMillions": 55,
+    "priceMillions": 35,
     "months": 12,
     "needs": [
       {
@@ -116,7 +116,7 @@
     "fork": "Where should Mars get its power?",
     "name": "Light reactors",
     "note": "Reactors weigh 7 tonnes instead of 12, and last 3 years longer.",
-    "priceMillions": 55,
+    "priceMillions": 35,
     "months": 12,
     "needs": [
       {
@@ -140,7 +140,7 @@
     "fork": "How should people live on Mars?",
     "name": "Homes of red rock",
     "note": "Most of a home is built from Mars itself. It weighs half as much, and has 2 more beds.",
-    "priceMillions": 60,
+    "priceMillions": 35,
     "months": 12,
     "needs": [
       {
@@ -164,7 +164,7 @@
     "fork": "How should people live on Mars?",
     "name": "Flat packs",
     "note": "Greenhouses, water plants and workshops weigh a quarter less.",
-    "priceMillions": 60,
+    "priceMillions": 35,
     "months": 12,
     "needs": [
       {
@@ -192,7 +192,7 @@
     "fork": "Who should help the people on Mars?",
     "name": "Robots",
     "note": "They carry and sweep. 15% more work gets done.",
-    "priceMillions": 70,
+    "priceMillions": 40,
     "months": 14,
     "needs": [
       {
@@ -212,7 +212,7 @@
     "fork": "Who should help the people on Mars?",
     "name": "Tough machines",
     "note": "Buildings break down 40% less often.",
-    "priceMillions": 70,
+    "priceMillions": 40,
     "months": 14,
     "needs": [
       {
@@ -232,7 +232,7 @@
     "fork": "How should your rockets grow up?",
     "name": "Atomic engines",
     "note": "A new part for the workshop: engines that lift half as much again.",
-    "priceMillions": 80,
+    "priceMillions": 50,
     "months": 16,
     "needs": [
       {
@@ -247,7 +247,7 @@
     "fork": "How should your rockets grow up?",
     "name": "Great cabins",
     "note": "A new part for the workshop: a cabin with 40 seats.",
-    "priceMillions": 80,
+    "priceMillions": 50,
     "months": 16,
     "needs": [
       {
@@ -262,7 +262,7 @@
     "fork": "How does Mars mend its last machines?",
     "name": "Mars electronics",
     "note": "Workshops can make every kind of part, so repairs no longer need anything from Earth.",
-    "priceMillions": 90,
+    "priceMillions": 60,
     "months": 24,
     "needs": [
       {
@@ -282,7 +282,7 @@
     "fork": "How does Mars mend its last machines?",
     "name": "Deep stores",
     "note": "The spare parts store is three times as big, and buildings break down a third less often.",
-    "priceMillions": 90,
+    "priceMillions": 60,
     "months": 14,
     "needs": [
       {
@@ -306,7 +306,7 @@
     "fork": "What should the Moon be good at?",
     "name": "Big diggers",
     "note": "Mines and fuel works on the Moon bring up 40% more.",
-    "priceMillions": 60,
+    "priceMillions": 35,
     "months": 12,
     "needs": [
       {
@@ -329,7 +329,7 @@
     "fork": "What should the Moon be good at?",
     "name": "Light hulls",
     "note": "A ship built on the Moon takes 35% less metal and fuel.",
-    "priceMillions": 60,
+    "priceMillions": 35,
     "months": 12,
     "needs": [
       {

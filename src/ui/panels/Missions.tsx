@@ -1,9 +1,10 @@
 // The launch site: what stands on every pad, and the customers who want something flown.
 import { useState } from 'react';
 import {
-  bestRocket, checkFit, endsIfSigned, freeForWindow, freePads, gameData as data, halves, likelyEachMonth, missionOf, monthName, padIsBuilt, payPercent, rocketStats, satelliteStats, shortMonth,
+  bestRocket, checkFit, endsIfSigned, freeForWindow, freePads, halves, likelyEachMonth, missionOf, monthName, padIsBuilt, payPercent, rocketStats, satelliteStats, shortMonth,
   type Offer, type Pad,
 } from '../../sim';
+import { data } from '../data';
 import { Do, money, Panel } from '../parts';
 import { RocketPicture } from '../scene/Rocket';
 import { Office } from './Earth';

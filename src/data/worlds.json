@@ -15,10 +15,11 @@
         "legs"
       ],
       "firstShipAlwaysLands": true,
-      "carriesTimes": 0.82
+      "carriesTimes": 0.75,
+      "seatsTimes": 0.6
     },
     "firstShip": {
-      "settler": 4,
+      "settler": 3,
       "habitat": 1,
       "airMaker": 1,
       "reactor": 1
@@ -44,7 +45,7 @@
     "incomeName": "Mars TV and research",
     "upkeepMillions": {
       "fixed": 1,
-      "perPerson": 0.08
+      "perPerson": 0.1
     },
     "earnsMillions": {
       "perPerson": 0.4,
@@ -68,7 +69,8 @@
         "legs"
       ],
       "firstShipAlwaysLands": true,
-      "carriesTimes": 1
+      "carriesTimes": 1,
+      "seatsTimes": 1
     },
     "map": {
       "wide": 6,
@@ -108,7 +110,12 @@
       "parts": 20
     },
     "eachPersonBrings": {},
-    "localEffects": [],
+    "localEffects": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.6
+      }
+    ],
     "independence": null,
     "incomeName": "Moon hotels",
     "upkeepMillions": {
@@ -128,9 +135,9 @@
     },
     "supplyLine": {
       "priceMillions": {
-        "air": 0.12,
-        "food": 0.1,
-        "parts": 2
+        "air": 0.05,
+        "food": 0.05,
+        "parts": 1
       },
       "monthsKept": 3,
       "keeps": {

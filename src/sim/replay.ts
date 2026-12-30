@@ -1,6 +1,7 @@
 // A run is its luck number plus the list of decisions, so any game can be played again exactly.
 import { apply } from './actions';
 import { newGame } from './game';
+import { atLevel, levelNamed } from './levels';
 import { advance } from './month';
 import type { Action, GameData, GameState, Move } from './types';
 
@@ -19,7 +20,7 @@ export function replay(data: GameData, luck: string, moves: Move[], untilMonth: 
  * Raise this by one whenever a change to the code (not the data files) makes the same decisions
  * play out differently. 2: workers, power and repairs go where they are needed. 3 and 4: the redesign.
  */
-const RULES = 14;
+const RULES = 15;
 
 /** A short number that changes whenever the data files or the rules change. Older saves and codes are then refused. */
 export function fingerprint(data: GameData): string {
@@ -29,21 +30,22 @@ export function fingerprint(data: GameData): string {
   return String(n);
 }
 
-// A game code is plain text: a version, the data fingerprint, the luck number, the month reached,
+// A game code is plain text: a version, the data fingerprint, the level, the luck number, the month reached,
 // and then every decision in the order it was made.
 
-const MARK = 'MW2';
+const MARK = 'MW3';
 
 export function toCode(data: GameData, s: GameState, moves: Move[]): string {
   // A finished game stopped partway through its last month, so the code has to run past it.
   const until = s.outcome ? s.month + 1 : s.month;
-  return [MARK, fingerprint(data), encodeURIComponent(s.luck), until, encodeURIComponent(JSON.stringify(moves.map(m => [m.month, m.action])))].join('/');
+  return [MARK, fingerprint(atLevel(data, s.level)), s.level, encodeURIComponent(s.luck), until, encodeURIComponent(JSON.stringify(moves.map(m => [m.month, m.action])))].join('/');
 }
 
 /** Turns a code back into a game, or says in plain English what is wrong with it. */
-export function fromCode(data: GameData, code: string): { game: GameState; moves: Move[] } | { problem: string } {
-  const [mark, print, luck, month, decisions] = code.trim().split('/');
+export function fromCode(files: GameData, code: string): { game: GameState; moves: Move[] } | { problem: string } {
+  const [mark, print, level, luck, month, decisions] = code.trim().split('/');
   if (mark !== MARK || !month || !decisions) return { problem: `That is not a game code. A code starts with ${MARK}.` };
+  const data = levelNamed(files, level) ? atLevel(files, level) : files;
   if (print !== fingerprint(data)) return { problem: 'That code was made with a different version of the game, so it would not play the same way.' };
   try {
     const moves = (JSON.parse(decodeURIComponent(decisions)) as [number, Action][]).map(([m, action]) => ({ month: m, action }));

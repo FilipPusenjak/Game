@@ -44,24 +44,28 @@ The owner found the first version dull to look at and thin on real choices. Thes
 ## More fun (agreed after the second version)
 The owner played it: a good start, but too easy, too much waiting, choices too small, not alive enough. These replace anything above or below that disagrees.
 - **In the end** the game will cover the whole solar system and a big tech tree. Order: Moon and Mars fun first, then the tech tree, then new worlds one at a time.
-- Steps: 1. a living map and fewer stops. 2. the Moon as the road to Mars. 3. happy people and town rules. 4. emergencies on the map. 5. exploring with rovers. 6. Easy, Normal and Hard, and balance.
+- Steps: 1. a living map and fewer stops. 2. the Moon as the road to Mars. 3. happy people and town rules. 4. emergencies on the map. 5. exploring with rovers. 6. Easy, Normal and Hard, and balance. All six are done.
 - **A living map.** People walk, rovers drive, chimneys smoke, rockets are seen landing and leaving. The launch site on Earth is a place to look at, beside the Moon and Mars. Whoever asks their computer for less movement gets a still map.
 - **The clock stops only when the player is needed**, about 40 times a game instead of 100. Small news floats past and stays in the list. A line over the map shows what is coming before the next window.
 - **Sales office.** It picks customer jobs by itself and keeps 4% of the pay. The player says how many pads it must leave free now and at the next window, or sends it to sleep and picks every job.
-- **The Moon gets a small crew** (10 to 30 people) who need air, food and power and can die. That hurts badly but does not end the game. Flying straight from Earth stays possible, but a rocket from Earth carries a fifth less as far as Mars.
-- **How the Moon works.** A supply ship brings the air, food and parts that the crew does not make, every month, for a price. It stops when cash is below zero. A mine digs metal, a fuel works makes fuel, and a factory turns metal into building kits. A rocket yard builds one ship for each window out of 90 t of metal and 120 t of fuel. That ship needs no launch pad, carries 2.5 times as much and has twice the seats. Buildings made from kits cost nothing. What the next ship needs is never used for kits. Hotels, the telescope and the test yard need a crew too. Fuel works no longer help every rocket.
+- **The Moon gets a small crew** (10 to 30 people) who need air, food and power and can die. That hurts badly but does not end the game. Flying straight from Earth stays possible, but on the long way to Mars a rocket from Earth carries a quarter less and can use only six in ten of its seats.
+- **How the Moon works.** A supply ship brings the air, food and parts that the crew does not make, every month, for a price. It stops when cash is below zero. A mine digs metal, a fuel works makes fuel, and a factory turns metal into building kits. A rocket yard builds one ship for each window out of 60 t of metal and 80 t of fuel. That ship needs no launch pad, carries 2.5 times as much and has twice the seats. Buildings made from kits cost nothing. What the next ship needs is never used for kits. Hotels, the telescope and the test yard need a crew too. Fuel works no longer help every rocket.
 - **Taking care of the towns:** emergencies, happy people, rovers that explore, and the town's own rules.
 - **Mood.** Each town has a mood from 0 to 100. Every month it moves a little towards the sum of its reasons, and the player sees every reason with its points: town size, beds, shortages, fresh food, club houses, garden domes, what stands beside the homes, the town rules, and people who died. Four levels: miserable, grumpy, content, happy. They change how much work gets done and how often things break. A miserable Mars town goes on strike, but never during the final test.
 - **Three town rules** for each town: working hours, meals and days off. Each trades work, food or breakdowns against the mood. They can be changed at any time, also during the final test.
 - **Emergencies.** Every year or so something goes wrong in a town of 12 or more people and time stands still: fire, holes in the walls, a short circuit, and moonquakes on the Moon. It is played on the map, hour by hour. The player sends teams (two, one more for every 45 people, one more for a rescue station or a commander). Each team does one thing an hour: make the trouble one step smaller, bring people out, or shut the building off, which ends the trouble there but kills whoever is still inside and leaves a big repair. After every hour the trouble grows and jumps to buildings beside it. All chances are shown, on the map too. A building where a fire grows past its worst is lost for ever. "Let the crew handle it" is always possible, and usually worse. None during the final test.
 - **Exploring.** Around each town lies unknown land (24 places on Mars, 14 on the Moon), drawn from the luck number. A rover, which comes on a ship, takes 3 people out for 3 to 6 months, and they cannot work meanwhile. Teams go only to places beside land that is known. The player sees the kind of land, how long it takes and the chance of trouble: flat land is safe and dull, canyons are dangerous and hide the best things. Dust storms double the danger. Small finds bring something at once. Big finds are a card with two or three answers, mostly a lasting help for money against quick money. A team in trouble is a card too: send another rover, let them walk, or let them dig. A button lets the teams choose for themselves, always the safest place. Everybody comes home for the final test.
+- **Easy, Normal and Hard** are chosen on the opening card. The data files describe Normal. `levels.json` lists the few numbers that Easy and Hard change, and nothing else is different. A game keeps its level, also in its code. Numbers in this file are those of Normal.
+- **Six in ten people on Mars can run machines.** The others cook, heal, teach and mend. On the Moon nearly everybody works. Without this, a town had twice the workers it needed, and mood, robots and working hours changed nothing.
+- **Earth has room for four launch pads** (six on Easy). This makes ships from the Moon, which need no pad, worth having.
+- **A happy town also earns more** (TV), and a grumpy one less.
 - **The final test keeps its rules.** Ships from the Moon are held back too, so that Mars is truly alone.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
 - **"% from Earth"** is the share of this month's full need that was met by something only a ship can replace: packed supplies, reactors with sealed fuel, and life support units that wear out. What Mars made earlier and stored is shown separately. Always rounded up, never averaged across goods. Each row also shows how long it lasts with no more ships.
-- **Workers and power go where they are needed.** First nobody goes short this month, then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
+- **Workers and power go where they are needed.** First nobody goes short this month (if power is short, homes go dark before the machines that make air and food), then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
 - **Repairs** go first to machines whose good Mars cannot make enough of, then to the most important ones.
 - **Spare parts leave Earth last.** Mars workshops can cover at most 75% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
 - **The first 60 people on Mars earn a little** (TV and research). Mars still loses money for years.
@@ -71,8 +75,8 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 - **Lose:** cash below zero at the end of three months in a row, or everyone on Mars dead.
 - The odds of surviving a hold are worked out by playing the next 26 months many times with different luck, company money included. The real luck is never revealed.
 - Helpers do sums and give warnings. The player chooses factories, people, projects and when to hold.
-- **Waiting costs money, and Mars makes you famous** (added while balancing, because without it a company that ignored Mars always won). Customer prices hold for four years, then fall by a fifth of the first price every January, down to a tenth. Every person living on Mars wins back 2.5%, so 36 people keep the full price for ever.
-- **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $8M. They give nothing to a company with $300M or more.
+- **Waiting costs money, and Mars makes you famous** (added while balancing, because without it a company that ignored Mars always won). Customer prices hold for four years, then fall by a fifth of the first price every January, down to a tenth. Every person living on Mars wins back 1.6%, so 57 people keep the full price for ever.
+- **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $2.5M. They give nothing to a company with $300M or more.
 - **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%. The owner decided to keep it that way, as the reward for good planning.
 - **Help for a new player:** an opening card tells the goal and the first four things to do. The loading screen suggests a first load (`firstShip` in `worlds.json`), and packs enough to outlast a lost ship unless the player changes that.
 - **Left out for now:** births, return trips, sound.
@@ -80,9 +84,9 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Worlds, ground, town rules, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
-| `src/ui` | The screens (React). They only show the game and send it the player's decisions. `scene` draws the map, buildings and rockets; `panels` are the cards |
+| `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |
 | `scripts` | `npm run bots` (win rates) and `npm run check-data` (finds mistakes in the data files) |
 | `tests` | Automatic checks, run with `npm test` |
@@ -98,7 +102,13 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 - Build in small playable steps, with one commit per step.
 
 ## Balance targets
-Careful player 75 to 90% wins. Beginner 40 to 60%. A company that ignores Mars until late: under 30%. Stockpiling without factories, or never holding: about 0%. Customers paying 10% less should not cost the beginner more than about 20 points. Every game must end.
+| Player | Easy | Normal | Hard |
+|---|---|---|---|
+| Careful (does everything well) | 90% or more | 70 to 85% | 35 to 55% |
+| Everyday (good work, no plan for the town) | 70 to 90% | 25 to 45% | under 15% |
+| Beginner (picks at random) | 40 to 60% | under 15% | about 0% |
+
+On Normal, a company that ignores Mars until late wins under 30%. Stockpiling without factories, or never holding: about 0%. Every game must end. For the careful player, leaving out one part of the game (the Moon, good squares, own rockets, research, a happy town) should cost about 5 to 25 points. Measured differences below 10 points are often only chance.
 
 ## Build steps
 1. The company. 2. First Mars ship and the key screen. 3. Things go wrong. 4. Made on Mars. 5. Hold the ships, and the bot script.

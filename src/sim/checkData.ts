@@ -201,6 +201,8 @@ export function checkData(data: GameData): string[] {
   const { levels, strike } = data.settings.mood;
   if (levels[0]?.from !== 0) say('settings.json', 'mood', 'the first level must start "from" 0.');
   for (const l of levels) effects('settings.json', l.id, l.effects);
+  for (const l of data.levels) effects('levels.json', l.id, l.effects);
+  if (!data.levels.some(l => l.effects?.length === 0)) say('levels.json', 'effects', 'one level must have no effects, because the other files describe it.');
   mustExist('settings.json', 'mood', strike.world, data.worlds, 'world');
   mustExist('settings.json', 'mood', strike.card, data.choices, 'choice');
   for (const r of data.townRules) {

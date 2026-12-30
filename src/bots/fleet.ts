@@ -1,7 +1,7 @@
 // How the computer players plan a Mars launch: how many people, which buildings, on which rockets.
 // They use the same helpers and the same actions a person has.
 import {
-  asBuilt, bedsIn, bestSpot, cargoOf, crates, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, shipStats, standing, tryTo, worldOf,
+  asBuilt, bedsIn, bestSpot, cargoOf, crates, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, shipStats, standing, tryTo, worldOf, worstLoss,
   type Cover, type Design, type GameData, type GameState, type Load, type RocketStats, type ShipPlan,
 } from '../sim';
 
@@ -23,6 +23,8 @@ export interface FleetPlan {
   coverWhenSmall: number;
   /** false to look only at the ground and never at the neighbours, as a beginner might */
   goodSpots: boolean;
+  /** true to listen to the warnings: a small town never hangs on one ship or one machine */
+  safe: boolean;
   /** true to build things that are there for fun */
   fun: boolean;
 }
@@ -64,7 +66,7 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
     list.push(id);
     t.use += kind(id).powerKw ?? 0;
   };
-  for (let beds = t.beds; beds < people; beds += beds === 0 ? 12 : 14) add('habitat');
+  for (let beds = t.beds; beds < people; beds += kind('habitat').beds!) add('habitat');
   let air = plan.factories && !first ? t.airBig : t.air;
   while (air < people * (first ? 1 : plan.margin)) {
     if (first || !plan.factories || ice === 0) {
@@ -82,7 +84,12 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
   }
   let { power, steady } = t;
   const need = () => people + t.use;
-  while (power < need() * 1.05 || steady < need() * plan.stormPower) {
+  // A small town must never hang on a single machine.
+  const alone = plan.safe && !first && people < 45;
+  let sources = c.machines.filter(m => cargoOf(rules, m.cargo).makes?.power).length;
+  if (alone) for (let n = c.machines.filter(m => cargoOf(rules, m.cargo).makes?.air).length + list.filter(id => kind(id).makes?.air).length; n < 2; n++) add('airMaker');
+  while (power < need() * 1.05 || steady < need() * plan.stormPower || (alone && sources < 2)) {
+    sources++;
     const solar = !first && plan.factories && power < need() * 1.05 && (steady >= need() * plan.stormPower);
     add(solar ? 'solarField' : 'reactor');
     power += solar ? (high-- > 0 ? 60 : 40) : 100;
@@ -153,7 +160,7 @@ export function planFleet(rules: GameData, s: GameState, fromEarth: number, from
     const made = totals(rules, s).food + kits.filter(k => k === 'greenhouse').length * cargoOf(rules, 'greenhouse').makes!.food;
     return Math.ceil((Math.max(0, people - made * 0.8) * (help - s.month)) / 30) + 2;
   };
-  const build = (add: number, margin: number, exact: boolean): ShipPlan[] | null => {
+  const build = (add: number, margin: number, exact: boolean, safe = false): ShipPlan[] | null => {
     const kits = kitsFor(rules, s, here + add, { ...plan, margin }, first);
     const dealt = deal(rules, s, add, kits, slots);
     if (!dealt) return null;
@@ -162,13 +169,21 @@ export function planFleet(rules: GameData, s: GameState, fromEarth: number, from
     if (!exact) return dealt;
     // A small colony never hangs on a single ship.
     if (!first && here < plan.coverWhenSmall && dealt.length === 1 && fromEarth > 0 && ships > 1) dealt.push({ design: dealt[0].design, load: {} });
-    const { ships: full, wanted, packed } = packSupplies(rules, s, world, dealt, !first && here < plan.coverWhenSmall ? 'afterNext' : plan.cover);
-    if (Object.keys(wanted).some(id => (packed[id] ?? 0) < wanted[id]) || planPrice(rules, s, full) > budget) return null;
+    let fleet = packSupplies(rules, s, world, dealt, here < plan.coverWhenSmall ? 'afterNext' : plan.cover);
+    const short = () => Object.keys(fleet.wanted).some(id => (fleet.packed[id] ?? 0) < fleet.wanted[id]) || planPrice(rules, s, fleet.ships) > budget;
+    // The very first ship can not always carry enough to outlast a lost one. A handful of people then take what fits.
+    if (first && short() && !(add <= 5 && planPrice(rules, s, fleet.ships) <= budget)) return null;
+    if (!first && short()) return null;
+    const full = fleet.ships;
+    if (safe && worstLoss(rules, s, world, full)) return null;
     const { runsOut } = outlookAfter(rules, s, world, full);
     return rules.goods.every(g => g.whenShort.rule === 'machinesBreak' || runsOut[g.id] === null || runsOut[g.id]! >= help || runsOut[g.id]! < s.month + world.travelMonths) ? full : null;
   };
   const most = Math.max(0, Math.min(plan.people - here, first ? 10 : 200, fromEarth * 16 + fromMoon * 32));
-  for (const margin of [plan.margin, 1, 0.6]) {
+  // A careful player with a small town first looks for a fleet that may lose any one ship.
+  const tries = [plan.margin, 1, 0.6].map(margin => ({ margin, safe: false }));
+  if (plan.safe && !first && here < 45 && ships > 1) tries.unshift(...tries.map(t => ({ ...t, safe: true })));
+  for (const { margin, safe } of tries) {
     let low = -1;
     let high = most + 1;
     while (high - low > 1) {
@@ -177,7 +192,7 @@ export function planFleet(rules: GameData, s: GameState, fromEarth: number, from
       else high = middle;
     }
     for (let add = low; add >= Math.max(0, low - 12); add -= 3) {
-      const full = build(add, margin, true);
+      const full = build(add, margin, true, safe);
       if (full && full.length && (add > 0 || most === 0 || margin <= 0.6)) return full;
     }
   }

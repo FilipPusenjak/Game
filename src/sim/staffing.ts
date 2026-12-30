@@ -2,7 +2,8 @@
 //
 // Machines used to be filled one kind at a time, so every water plant got its crew before
 // any greenhouse did, even when one water plant was plenty. Now the need decides:
-//   1. Nobody goes short this month. What is in the stores counts.
+//   1. Nobody goes short this month. What is in the stores counts. If power is short, homes go
+//      dark before a machine that keeps people alive does.
 //   2. Every need is met without using up the stores.
 //   3. The good this world makes least of, compared with its need, gets the next machine.
 //   4. Whatever can still run, runs.
@@ -58,7 +59,10 @@ export function shareOutWork(job: Jobs): Staffing {
   /** what one machine adds to the power, less what it uses */
   const gives = kinds.map(k => (power ? outputOf(k, power) * upTime : 0) - (k.powerKw ?? 0));
   let hands = job.hands;
-  let spare = power ? -people * power.eachPersonNeeds : Infinity;
+  const homes = power ? people * power.eachPersonNeeds : 0;
+  let spare = power ? -homes : Infinity;
+  /** power that may be taken from the homes, so that nobody dies in a room with the lights on */
+  let dark = 0;
 
   const allHands = ready.reduce((sum, n, k) => sum + n * workers[k], 0);
   const allPower = ready.reduce((sum, n, k) => sum + n * gives[k], spare);
@@ -87,13 +91,13 @@ export function shareOutWork(job: Jobs): Staffing {
     change(k, 1);
     if (gives[k] >= 0 || spare >= -TINY) return true;
     const started = findPower();
-    if (spare >= -TINY || freePower) return true;
+    if (spare >= -dark - TINY || freePower) return true;
     for (const p of started) change(p, -1);
     change(k, -1);
     return false;
   };
 
-  // Machines that need neither people nor power always run, and homes get power before any machine.
+  // Machines that need neither people nor power always run, and homes get power before most machines.
   kinds.forEach((_, k) => {
     if (workers[k] === 0 && gives[k] >= 0) while (start(k));
   });
@@ -105,6 +109,7 @@ export function shareOutWork(job: Jobs): Staffing {
   // Rounds 1 and 2.
   for (const countStores of [true, false]) {
     for (const good of inOrder) {
+      dark = countStores && good.whenShort.rule === 'peopleDie' ? homes : 0;
       const store = stores[good.id];
       const wouldHelp = (kind: Cargo) => {
         const { need, local, fromEarth, localMost } = madeNow(job, good, on);
@@ -117,6 +122,8 @@ export function shareOutWork(job: Jobs): Staffing {
       });
     }
   }
+
+  dark = 0;
 
   // Round 3. Power cannot be stored, so more of it than the need is worth nothing.
   const stuck = kinds.map(() => false);

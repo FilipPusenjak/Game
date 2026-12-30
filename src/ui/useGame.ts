@@ -1,6 +1,7 @@
 // Holds the game being played, sends decisions to the rules, and saves after every change.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { advance, apply, fingerprint, fromCode, gameData as data, mustStop, newGame, replay, toCode, whyNot, type Action, type GameState, type Move } from '../sim';
+import { advance, apply, fingerprint, fromCode, mustStop, newGame, replay, toCode, whyNot, type Action, type GameState, type Move } from '../sim';
+import { data, playAt } from './data';
 
 export const SAVE = 'missed-window-save-2';
 /** How long each month shows on the screen while time runs on. */
@@ -17,14 +18,17 @@ interface Run {
 }
 
 const randomLuck = () => String(Math.floor(1000 + Math.random() * 9000));
-const fresh = (luck: string): Run => ({ version: VERSION, game: newGame(data, luck), moves: [] });
+const fresh = (luck: string, level = data.level): Run => ({ version: VERSION, game: newGame(playAt(level), luck), moves: [] });
 
 function load(): Run {
   try {
     const saved = localStorage.getItem(SAVE);
     if (saved) {
       const run = JSON.parse(saved) as Run;
-      if (run.version === VERSION) return run;
+      if (run.version === VERSION) {
+        playAt(run.game.level);
+        return run;
+      }
     }
   } catch {
     // No saved game, or the browser does not allow saving. Start afresh.
@@ -76,11 +80,13 @@ export function useGame() {
   };
   const pause = () => setRunning(false);
   const start = (r: Run) => {
+    playAt(r.game.level);
     setRunning(false);
     setRun(r);
     setSince(r.game.month);
   };
-  const restart = (luck?: string) => start(fresh(luck?.trim() || randomLuck()));
+  /** A new game, at the same level unless another one is given. */
+  const restart = (luck?: string, level?: string) => start(fresh(luck?.trim() || randomLuck(), level));
   const goBack = (month: number) => start({ ...run, game: replay(data, run.game.luck, run.moves, month), moves: run.moves.filter(m => m.month < month) });
   const code = () => toCode(data, run.game, run.moves);
   /** Opens a game code. Returns what is wrong with it, or null if it worked. */

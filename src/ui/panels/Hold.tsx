@@ -1,6 +1,7 @@
 // The final test: holding every ship back, the odds, the months alone, and how a game ends.
 import { useEffect, useMemo, useState } from 'react';
-import { crewAt, forecast, gameData as data, goodOf, monthName, rehearseHold, whyNot, type GameState, type Rehearsal, type World } from '../../sim';
+import { crewAt, forecast, goodOf, monthName, rehearseHold, whyNot, type GameState, type Rehearsal, type World } from '../../sim';
+import { data } from '../data';
 import { Panel } from '../parts';
 import { Face } from '../scene/Face';
 import { Picture } from '../scene/Picture';
@@ -126,7 +127,7 @@ export function TheEnd({ play }: { play: Play }) {
     <section className={`card decision end ${end.kind}`} role="dialog" aria-label={end.title}>
       <div className="scenery"><Picture art={end.kind} /></div>
       <h2>{end.title}</h2>
-      <p className="note">{monthName(data, end.month)}</p>
+      <p className="note">{monthName(data, end.month)}, {data.levels.find(l => l.id === s.level)!.name.toLowerCase()} game</p>
       {end.why.map(w => <p key={w}>{w}</p>)}
       <ul className="facts">{facts.map(([n, words]) => <li key={words}><b>{n}</b><span>{words}</span></li>)}</ul>
       {there.length > 0 && <p className="flying">{there.map(p => <Face key={p.id} look={p.look} size={44} />)} {there.map(p => p.name.split(' ')[0]).join(', ')} {there.length === 1 ? 'lives' : 'live'} there.</p>}

@@ -1,5 +1,6 @@
 // How people in a town feel, why, and the rules the player sets for their days.
-import { calmRules, gameData as data, levelOf, moodReasons, moodTarget, planMonth, rulesFor, whyNot, worldOf, type GameState, type Plan, type World } from '../../sim';
+import { calmRules, levelOf, moodReasons, moodTarget, planMonth, rulesFor, whyNot, worldOf, type GameState, type Plan, type World } from '../../sim';
+import { data } from '../data';
 import { Panel } from '../parts';
 import type { Play } from '../useGame';
 
@@ -68,6 +69,7 @@ export function Town({ play, world, close }: { play: Play; world: World; close: 
               <h3>{c.people} {c.people === 1 ? 'person' : 'people'}, {level.name}</h3>
               <MoodBar mood={c.mood} target={target} />
               <p>Mood {Math.round(c.mood)} of 100, going to {target}</p>
+              <p className="note">{plan.hands} of them can run machines, and {plan.jobs} do. The others cook, heal, teach and mend.</p>
             </div>
           </div>
           <ul className="levels">{[...levels].reverse().map(l => <li key={l.id} className={l.id === level.id ? 'now' : ''}><MoodFace level={l.id} size={24} /> <b>{l.name[0].toUpperCase() + l.name.slice(1)}</b> {l.note}</li>)}</ul>

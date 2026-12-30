@@ -1,6 +1,7 @@
 // The key screen: every vital good, how much of it still comes from Earth, and how long it lasts.
 import { useMemo } from 'react';
-import { FAR, forecast, gameData as data, monthName, nextPossibleLanding, percentFromEarth, type GameData, type GameState, type Plan, type World } from '../../sim';
+import { FAR, forecast, monthName, nextPossibleLanding, percentFromEarth, type GameData, type GameState, type Plan, type World } from '../../sim';
+import { data } from '../data';
 
 export function Needs({ game: s, world, rules, plan }: { game: GameState; world: World; rules: GameData; plan: Plan }) {
   const c = s.colonies[world.id];

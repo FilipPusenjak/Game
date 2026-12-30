@@ -7,7 +7,7 @@ const mars = worldOf(data, 'mars');
 const PELICAN = data.settings.rocket.firstDesigns[1].build;
 const at = (month: number, luck = 'a'): GameState => ({ ...newGame(data, luck), month, cash: 5000 });
 const pads = (s: GameState, n = 4): GameState => ({ ...s, pads: Array.from({ length: n }, (_, i) => ({ id: i + 1, readyMonth: 1, job: null })) });
-const FIRST: ShipPlan = { design: 1, load: { settler: 5, habitat: 1, airMaker: 1, reactor: 1, packedFood: 9, spareParts: 4 } };
+const FIRST: ShipPlan = { design: 1, load: { settler: 5, habitat: 1, airMaker: 1, reactor: 1, packedFood: 7, spareParts: 4 } };
 const send = (s: GameState, ships: ShipPlan[], d = data) => apply(d, s, { do: 'launch', world: 'mars', ships });
 
 describe('rockets', () => {

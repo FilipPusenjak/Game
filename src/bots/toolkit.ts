@@ -10,6 +10,9 @@ export interface CompanyPlan {
   satellites: Record<string, string>[];
   /** what each ship brings to the Moon, in order */
   moon: Load[];
+  /** cash that must be left after buying something for the Moon, on top of the usual, and the Mars window it waits for */
+  moonCushion: number;
+  moonAfter: number;
   /** true to draw cheap rockets for customers in the first month */
   drawsRockets: boolean;
   /** cash never to dip below when buying things */
@@ -24,7 +27,6 @@ export interface CompanyPlan {
 }
 
 const CHEAP = [
-  { name: 'Light', build: { nose: 'slimNose', tank: 'shortTank', engines: 'kerosene', shield: 'noShield', legs: 'noLegs' } },
   { name: 'Cabin', build: { nose: 'crewCabin', tank: 'shortTank', engines: 'kerosene', shield: 'noShield', legs: 'noLegs' } },
   { name: 'Wide', build: { nose: 'wideNose', tank: 'mediumTank', engines: 'kerosene', shield: 'noShield', legs: 'noLegs' } },
 ];
@@ -57,7 +59,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
     }
   }
   // The Moon waits until the first ship has left for Mars.
-  if (toWindow > 1 && windowNumber(data, s) > 0) buildOnTheMoon(data, s, plan.moon, canSpend);
+  if (toWindow > 1 && windowNumber(data, s) >= plan.moonAfter) buildOnTheMoon(data, s, plan.moon, price => canSpend(price + plan.moonCushion));
   const coming = s.pads.flatMap(p => (p.job?.kind === 'satellite' ? [p.job.satellite] : []));
   const up = [...s.satellites.map(b => b.build), ...coming].map(b => JSON.stringify(b));
   const lacking = plan.satellites.find(b => {

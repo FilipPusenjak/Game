@@ -1,10 +1,13 @@
-// The first card of a new game: the goal, and what to do first.
-import { gameData as data, monthName } from '../../sim';
+// The first card of a new game: how hard it should be, the goal, and what to do first.
+import { monthName } from '../../sim';
+import { data } from '../data';
 import { Picture } from '../scene/Picture';
+import type { Play } from '../useGame';
 
-export function Welcome({ close }: { close: () => void }) {
+export function Welcome({ play, close }: { play: Play; close: () => void }) {
   const home = data.worlds[0];
   const { aliveToWin } = home.independence!;
+  const { level, luck } = play.game;
   const steps: [string, string][] = [
     ['Crew', 'Hire one of three people. Everybody is great at something.'],
     ['Missions', 'Fly things for customers. That is where your money comes from.'],
@@ -19,6 +22,12 @@ export function Welcome({ close }: { close: () => void }) {
         Build a town on {home.name} that can live without Earth. One day you will hold every ship back for {home.windows.everyMonths} months. If {aliveToWin} people are alive after that, you win.
       </p>
       <p className="note">You lose if the money runs out, or if everybody on {home.name} dies.</p>
+      <div className="howhard" role="group" aria-label="How hard should it be?">
+        {data.levels.map(l => (
+          <button key={l.id} type="button" className={l.id === level ? 'on' : ''} aria-pressed={l.id === level} onClick={() => play.restart(luck, l.id)}>{l.name}</button>
+        ))}
+      </div>
+      <p className="note" role="status">{data.levels.find(l => l.id === level)!.note}</p>
       <ul className="steps">{steps.map(([name, words]) => <li key={name}><b>{name}</b><span>{words}</span></li>)}</ul>
       <button type="button" className="btn big" autoFocus onClick={close}>Start</button>
     </section>

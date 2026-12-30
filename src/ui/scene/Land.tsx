@@ -1,5 +1,6 @@
 // The land around a town: white spots, what has been found, and the rovers on their way.
-import { canReach, findOf, landMap, townSpot, gameData as data, type GameState, type World } from '../../sim';
+import { canReach, findOf, landMap, townSpot, type GameState, type World } from '../../sim';
+import { data } from '../data';
 import { Box, Building } from './Building';
 import { at, points, TILE, type Shades } from './iso';
 import { Rover } from './moving';

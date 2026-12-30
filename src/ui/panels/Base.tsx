@@ -1,5 +1,6 @@
 // Unpacking crates and looking at buildings: the card beside the map.
-import { asBuilt, bestSpot, cargoOf, crates, gameData as data, monthName, perksAt, whyNot, type GameData, type GameState, type Idle, type Machine, type SpotRule, type World } from '../../sim';
+import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, whyNot, type GameData, type GameState, type Idle, type Machine, type SpotRule, type World } from '../../sim';
+import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { whyIdle } from '../scene/WorldMap';
 import type { Play } from '../useGame';

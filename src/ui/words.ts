@@ -1,5 +1,6 @@
 // How numbers from the rules are said on the screen.
-import { asBuilt, gameData as data, type Cargo, type GameData, type Machine } from '../sim';
+import { asBuilt, type Cargo, type GameData, type Machine } from '../sim';
+import { data } from './data';
 
 const round = (x: number) => (Math.abs(x) >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
 
