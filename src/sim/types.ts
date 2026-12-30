@@ -21,6 +21,8 @@ export interface Settings {
   pads: { atStart: number; most: number; priceMillions: number; buildMonths: number; smallJobsMillions: number };
   company: { costMillions: number; riseEachJanuaryMillions: number; bankruptAfterMonthsBelowZero: number };
   missions: {
+    /** the crew and the technology change this */
+    payTimes: number;
     /** how many offers are open at a time, and for how long */
     open: number;
     openMonthsLow: number;
@@ -35,6 +37,7 @@ export interface Settings {
   };
   satellites: { slots: string[]; buildMonths: number; most: number };
   research: { monthsTimes: number };
+  work: { handsTimes: number };
   breakdowns: {
     percentEachMonth: number;
     small: { sharePercent: number; tonnes: number; monthsOutLow: number; monthsOutHigh: number };
@@ -43,6 +46,8 @@ export interface Settings {
   packing: { extraMonths: number; worksShareOfTime: number };
   moving: { monthsOut: number };
   rocket: {
+    /** the crew and the technology change this */
+    riskTimes: number;
     /** from the top of the rocket to the bottom */
     slots: string[];
     /** extra risk from a part that has flown 0, 1, 2... times */
@@ -123,6 +128,34 @@ export interface Mission {
   /** a chance that something about it comes out */
   scandal?: { percent: number; confidence: number; words: string };
   needs: Condition[];
+}
+
+/** A job for somebody with a name. */
+export interface CrewJob {
+  id: string;
+  /** the world it is done on, or null for Earth */
+  on: string | null;
+  name: string;
+  /** what somebody who does it well is good at */
+  skill: string;
+  note: string;
+  effects: Effect[];
+}
+export interface Flaw {
+  id: string;
+  name: string;
+  note: string;
+  staysOnEarth?: boolean;
+  leavesAfterMonths?: number;
+  confidenceEachJanuary?: number;
+  effects: Effect[];
+}
+export interface CrewRules {
+  hiring: { firstRounds: number[]; everyMonths: number; applicants: number; learnMonths: number };
+  jobs: CrewJob[];
+  flaws: Flaw[];
+  names: string[];
+  families: string[];
 }
 
 /** A part of one of the company's own satellites. */
@@ -285,6 +318,7 @@ export interface GameData {
   settings: Settings;
   missions: Mission[];
   satelliteParts: SatellitePart[];
+  crew: CrewRules;
   worlds: World[];
   goods: Good[];
   cargo: Cargo[];
@@ -307,6 +341,24 @@ export interface Painted {
   name: string;
   paint: number;
   build: Record<string, string>;
+}
+
+/** Somebody with a name, a face, a talent and a flaw. */
+export interface Person {
+  id: number;
+  name: string;
+  /** decides the face */
+  look: number;
+  /** by crew job: 2 is great, 1 is fair */
+  skills: Record<string, number>;
+  flaw: string;
+  /** the world they are on, or null for Earth */
+  where: string | null;
+  flying: boolean;
+  job: string | null;
+  /** when they started the job they have now */
+  since: number;
+  joined: number;
 }
 
 /** A job that a customer offers now. */
@@ -350,9 +402,12 @@ export interface Design {
 export interface ShipPlan {
   design: number;
   load: Load;
+  /** those of the people on board who have a name */
+  crew?: number[];
 }
 
 export interface Ship {
+  crew?: number[];
   name: string;
   paint: number;
   build: Record<string, string>;
@@ -449,6 +504,10 @@ export interface GameState {
   cash: number;
   monthsBelowZero: number;
   pads: Pad[];
+  crew: Person[];
+  /** people who want to be hired now */
+  applicants: Person[];
+  fallen: { name: string; look: number; month: number; how: string }[];
   offers: Offer[];
   satellites: Satellite[];
   satellitesEver: number;
@@ -490,6 +549,8 @@ export interface GameState {
 export type Action =
   | { do: 'fly'; offer: string; design: number }
   | { do: 'callOff'; pad: number }
+  | { do: 'hire'; person: number }
+  | { do: 'assign'; person: number; job: string | null }
   | { do: 'buildPad' }
   | { do: 'satellite'; build: Record<string, string>; design: number }
   | { do: 'launch'; world: string; ships: ShipPlan[] }

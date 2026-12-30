@@ -11,6 +11,8 @@ export function checkData(data: GameData): string[] {
     ['technology.json', data.technology],
     ['missions.json', data.missions],
     ['satelliteParts.json', data.satelliteParts],
+    ['crew.json', data.crew.jobs],
+    ['crew.json', data.crew.flaws],
     ['events.json', data.events],
     ['terrain.json', data.terrain],
     ['rocketParts.json', data.rocketParts],
@@ -61,6 +63,12 @@ export function checkData(data: GameData): string[] {
     for (const x of m.fit?.can ?? []) if (!data.rocketParts.some(p => p.can.includes(x))) say('missions.json', m.id, `no rocket part has "${x}" in its "can" list.`);
     needs('missions.json', m.id, m.needs);
   }
+  for (const j of data.crew.jobs) {
+    if (j.on !== null) mustExist('crew.json', j.id, j.on, data.worlds, 'world');
+    effects('crew.json', j.id, j.effects);
+  }
+  for (const f of data.crew.flaws) effects('crew.json', f.id, f.effects);
+  if (data.crew.names.length < data.crew.jobs.length * 2) say('crew.json', 'names', 'there are too few names.');
   for (const p of data.satelliteParts) {
     number('satelliteParts.json', p.id, p, 'priceMillions');
     needs('satelliteParts.json', p.id, p.needs);

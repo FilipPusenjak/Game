@@ -2,6 +2,7 @@
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { runCompany, startOfMonth, usualMonthlyNet } from './company';
 import { payForColony, runColony } from './colony';
+import { crewMonth } from './crew';
 import { worldOf } from './data';
 import { landFlights } from './flights';
 import { runEvents } from './events';
@@ -43,6 +44,7 @@ export function finishMonth(data: GameData, s: GameState): void {
 
   s.month += 1;
   startOfMonth(data, s);
+  crewMonth(data, s);
   finishResearch(data, s);
   landFlights(data, s);
   runEvents(data, s);

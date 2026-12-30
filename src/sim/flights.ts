@@ -2,6 +2,7 @@
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { addToStore } from './colony';
 import { met, stillNeeds } from './conditions';
+import { board, land, lose, whyNotBoard } from './crew';
 import { changeConfidence } from './investors';
 import { rulesFor } from './rules';
 import { happens } from './luck';
@@ -78,6 +79,12 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, shi
     const problem = whyNotShip(data, s, world, ship);
     if (problem) return problem;
   }
+  const named = ships.flatMap(x => x.crew ?? []);
+  if (new Set(named).size !== named.length) return 'Nobody can fly on two ships.';
+  for (const ship of ships) {
+    const problem = whyNotBoard(data, s, ship.crew ?? [], peopleIn(data, ship.load));
+    if (problem) return problem;
+  }
   const pads = freePads(s).length;
   if (ships.length > pads) return `${ships.length} ships need ${ships.length} free launch pads. You have ${pads}.`;
   const { beds, people } = bedsFor(data, s, world, ships);
@@ -96,12 +103,15 @@ export function launch(files: GameData, s: GameState, worldId: string, ships: Sh
   spend(s, `Rockets to ${world.name}`, cents(planPrice(data, s, ships) - loads), world.spendingIs);
   spend(s, `Cargo for ${world.name}`, loads, world.spendingIs);
   c.flightsSent += 1;
-  const leaving = ships.map(({ design, load }, i) => {
+  const leaving = ships.map(({ design, load, crew = [] }, i) => {
     const { name, paint, build } = designOf(s, design)!;
     pads[i].job = { kind: 'launch', what: `${name} to ${world.name}`, rocket: { name, paint, build }, signed: s.month, endsMonth: s.month + 1 };
-    return { name, paint, build, load: { ...load }, risk: rocketStats(data, s, build).landRisk };
+    return { name, paint, build, crew: crew.slice(), load: { ...load }, risk: rocketStats(data, s, build).landRisk };
   });
-  for (const ship of leaving) countFlight(s, ship.build);
+  for (const ship of leaving) {
+    countFlight(s, ship.build);
+    board(s, ship.crew);
+  }
   s.flights.push({ id: `${worldId}/flight${c.flightsSent}`, world: worldId, launched: s.month, lands: s.month + world.travelMonths, ships: leaving });
   tell(s, 'good', `${ships.length === 1 ? `${leaving[0].name} has` : `${ships.length} ships have`} left for ${world.name}`, `Landing in ${monthName(data, s.month + world.travelMonths)}.`, false);
 }
@@ -156,9 +166,11 @@ export function landFlights(files: GameData, s: GameState): void {
       if (!alwaysLands(world, flight.id, i) && happens(ship.risk, s.luck, 'shipLost', s.month, shipName(flight, i))) {
         lost.push(ship.name);
         killed += peopleIn(data, ship.load);
+        lose(data, s, ship.crew ?? [], `${ship.name} was lost on the way to ${world.name}.`);
         return;
       }
       c.parked = { build: ship.build, paint: ship.paint };
+      land(data, s, ship.crew ?? [], world.id);
       for (const [good, n] of Object.entries(unload(data, world, c, ship.load, s.month))) wasted[good] = (wasted[good] ?? 0) + n;
     });
     c.deaths += killed;

@@ -28,6 +28,8 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **Missions.** Three customers are always waiting. Each job asks for something: tonnes, seats, a wide nose, legs, a heat shield, low risk or well-tried parts. The player picks the job and the rocket. Half is paid at once and half when it flies. A lost rocket loses the second half, and 15 points of confidence if people were on board. A cheap rocket that just fits leaves the most money, so drawing rockets pays.
 - **Empty pads** earn $1M a month from small jobs.
 - **Own satellites** are drawn from a job, a power source and an orbit. Phones earn most but each extra one earns less. Earth pictures please investors. A telescope speeds up research. A Mars weather watch softens dust storms.
+- **Crew.** Three people ask to join in month 1, month 5 and then every 13 months, and the player keeps one. Each is great at one job, fair at another, and has a flaw. There are three jobs on Earth and four on Mars. Great brings the whole effect, fair brings half. Doing a job for three years teaches it.
+- Named crew are some of the people on a ship, not extra. Going to Mars is for ever. They can die with a ship or with the colony, and are remembered.
 - **Food and spare parts pack themselves.** The player chooses people and buildings, and whether to pack enough to outlast a lost ship.
 - **People need beds.** Whoever has no bed cannot work.
 - **Crop disease** starts in one greenhouse and spreads only to greenhouses beside it.

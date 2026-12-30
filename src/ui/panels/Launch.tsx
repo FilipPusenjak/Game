@@ -1,10 +1,12 @@
 // Loading rockets for the open window. Food and spare parts pack themselves.
 import { useMemo } from 'react';
 import {
-  bedsFor, cargoFor, cargoOf, gameData as data, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, planPrice, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
+  bedsFor, cargoFor, crewAt, flawOf, cargoOf, gameData as data, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, planPrice, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
   type Cover, type GameData, type Load, type ShipPlan, type World,
 } from '../../sim';
 import { BuildingIcon } from '../scene/Building';
+import { Face } from '../scene/Face';
+import { talents } from './Crew';
 import { RocketPicture } from '../scene/Rocket';
 import { money, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
@@ -39,7 +41,7 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
       <div className="loading">
       <div className="ships">
         {draft.ships.map((ship, i) => (
-          <ShipCard key={i} play={play} rules={rules} world={world} ship={ship} full={packed.ships[i]} change={x => change(i, x)} remove={draft.ships.length > 1 ? () => setDraft({ ...draft, ships: draft.ships.filter((_, k) => k !== i) }) : undefined} />
+          <ShipCard key={i} play={play} rules={rules} world={world} ship={ship} full={packed.ships[i]} taken={draft.ships.flatMap((x, k) => (k === i ? [] : x.crew ?? []))} change={x => change(i, x)} remove={draft.ships.length > 1 ? () => setDraft({ ...draft, ships: draft.ships.filter((_, k) => k !== i) }) : undefined} />
         ))}
         <button type="button" className="addship" disabled={draft.ships.length >= pads} onClick={() => setDraft({ ...draft, ships: [...draft.ships, { design: s.designs[Math.min(1, s.designs.length - 1)].id, load: {} }] })}>
           <b>+</b> Another ship
@@ -93,14 +95,25 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
 
 const peopleOnBoard = (rules: GameData, ships: ShipPlan[]) => ships.reduce((n, x) => n + peopleIn(rules, x.load), 0);
 
-function ShipCard({ play, rules, world, ship, full, change, remove }: { play: Play; rules: GameData; world: World; ship: ShipPlan; full: ShipPlan; change: (s: ShipPlan) => void; remove?: () => void }) {
+function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { play: Play; rules: GameData; world: World; ship: ShipPlan; full: ShipPlan; taken: number[]; change: (s: ShipPlan) => void; remove?: () => void }) {
   const s = play.game;
   const design = designOf(s, ship.design) ?? s.designs[0];
   const stats = rocketStats(rules, s, design.build);
   const own = loadTonnes(rules, ship.load);
   const total = loadTonnes(rules, full.load);
   const items = cargoFor(rules, s, world).filter(c => c.type !== 'supplies');
-  const set = (id: string, n: number) => change({ ...ship, load: { ...ship.load, [id]: n } });
+  const seats = (load: Load) => peopleIn(rules, load);
+  const set = (id: string, n: number) => {
+    const load = { ...ship.load, [id]: n };
+    change({ ...ship, load, crew: (ship.crew ?? []).slice(0, seats(load)) });
+  };
+  const able = crewAt(s, null).filter(p => !flawOf(data, p.flaw).staysOnEarth && !taken.includes(p.id));
+  const aboard = ship.crew ?? [];
+  const toggle = (id: number) => {
+    if (aboard.includes(id)) change({ ...ship, crew: aboard.filter(x => x !== id) });
+    else if (aboard.length < seats(ship.load)) change({ ...ship, crew: [...aboard, id] });
+    else change({ ...ship, crew: [...aboard, id], load: { ...ship.load, [items.find(c => c.type === 'people')!.id]: seats(ship.load) + 1 } });
+  };
   const why = Object.values(ship.load).some(n => n > 0) ? whyNotShip(rules, s, world, full) : null;
   const usable = s.designs.filter(d => world.ship.mustHave.every(x => rocketStats(rules, s, d.build).can.includes(x)));
   const supplies = Object.entries(full.load).filter(([id]) => cargoOf(rules, id).type === 'supplies');
@@ -111,7 +124,7 @@ function ShipCard({ play, rules, world, ship, full, change, remove }: { play: Pl
         <div>
           <label>
             <span className="sr">Rocket</span>
-            <select value={design.id} onChange={e => change({ design: Number(e.target.value), load: onlyWhatFits(rules, s.designs.find(d => d.id === Number(e.target.value))!.build, ship.load, play) })}>
+            <select value={design.id} onChange={e => change({ design: Number(e.target.value), crew: [], load: onlyWhatFits(rules, s.designs.find(d => d.id === Number(e.target.value))!.build, ship.load, play) })}>
               {usable.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </label>
@@ -143,6 +156,20 @@ function ShipCard({ play, rules, world, ship, full, change, remove }: { play: Pl
         })}
         {supplies.length > 0 && <li className="auto"><span className="pic"><Sack /></span><span><b>Packed for you</b><small>{supplies.map(([id, n]) => `${n} t of ${cargoOf(rules, id).plural.toLowerCase()}`).join(', ')}</small></span></li>}
       </ul>
+      {stats.seats > 0 && able.length > 0 && (
+        <div className="aboard">
+          <b>Crew on board</b>
+          <div className="pick">
+            {able.map(p => (
+              <button key={p.id} type="button" className={aboard.includes(p.id) ? 'on' : ''} aria-pressed={aboard.includes(p.id)} title={`${talents(p).join('. ')}. ${flawOf(data, p.flaw).name}`} disabled={!aboard.includes(p.id) && aboard.length >= stats.seats} onClick={() => toggle(p.id)}>
+                <Face look={p.look} size={38} />
+                <span>{p.name.split(' ')[0]}</span>
+              </button>
+            ))}
+          </div>
+          <small>{aboard.length === 0 ? 'Tap somebody to send them. They take one of the seats, and never come back.' : able.filter(p => aboard.includes(p.id)).map(p => `${p.name.split(' ')[0]}: ${talents(p)[0].toLowerCase()}`).join('. ')}</small>
+        </div>
+      )}
       {why && <p className="problem">{why}</p>}
     </article>
   );

@@ -19,7 +19,7 @@ describe('rockets', () => {
     expect(rocketStats(data, s, { ...PELICAN, legs: 'noLegs' }).can).not.toContain('legs');
   });
   test('parts that have never flown are riskier, and get safer with each flight', () => {
-    const risk = (flown: number) => rocketStats(data, { flown: Object.fromEntries(data.rocketParts.map(p => [p.id, flown])) }, PELICAN).landRisk;
+    const risk = (flown: number) => rocketStats(data, { ...newGame(data, 'a'), flown: Object.fromEntries(data.rocketParts.map(p => [p.id, flown])) }, PELICAN).landRisk;
     expect(risk(0)).toBeGreaterThan(risk(1));
     expect(risk(1)).toBeGreaterThan(risk(2));
     expect(risk(9)).toBeLessThanOrEqual(6);

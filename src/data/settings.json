@@ -27,6 +27,7 @@
   },
   "missions": {
     "note": "Customers pay half when they sign and half when the rocket has flown. Each offer is the base pay times a number between luckLow and luckHigh. Prices hold for fullPayYears, then fall every January.",
+    "payTimes": 1,
     "open": 3,
     "openMonthsLow": 3,
     "openMonthsHigh": 6,
@@ -73,6 +74,7 @@
   },
   "rocket": {
     "note": "A part that has never flown adds the first number to the risk, one that has flown once adds the second, and so on.",
+    "riskTimes": 1,
     "slots": [
       "nose",
       "tank",
@@ -143,5 +145,9 @@
   "moving": {
     "note": "A building that is moved stands still for this long.",
     "monthsOut": 2
+  },
+  "work": {
+    "note": "How much work the people on a world get done, times this number.",
+    "handsTimes": 1
   }
 }

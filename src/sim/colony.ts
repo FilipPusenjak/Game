@@ -1,6 +1,7 @@
 // Life on a world: who works, what gets power, what is made, what is used, who dies.
 import { monthName } from './calendar';
 import { whyColonyDied, whyShort } from './explain';
+import { crewDeaths } from './crew';
 import { cargoOf, eventOf, midSentence } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
@@ -116,7 +117,9 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     // An ordinary month: steady wear, plus the average cost of breakdowns.
     return kinds.reduce((sum, kind, k) => sum + (kind.partsEachMonth ? on[k] * (kind.partsEachMonth + averageRepair * (kind.breaksTimes ?? 1)) : 0), 0);
   };
-  const job = { kinds, ready: working.map(list => list.length), people: c.people, hands: Math.min(c.people, beds), goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
+  // Whoever has no bed cannot work. A good commander gets a little more out of everybody else.
+  const most = Math.floor(Math.min(c.people, beds) * data.settings.work.handsTimes + TINY);
+  const job = { kinds, ready: working.map(list => list.length), people: c.people, hands: most, goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
   const { on, handsLeft } = shareOutWork(job);
 
   // Says why the others stand idle. Power comes last, because it depends on who is left in the dark.
@@ -150,7 +153,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     const { need, local, fromEarth } = madeNow(job, good, on);
     flows[good.id] = share(good, need, local, fromEarth, good === power ? EMPTY : c.stores[good.id]);
   }
-  return { flows, running: working.flat(), idle, jobs: Math.min(c.people, beds) - handsLeft, beds };
+  return { flows, running: working.flat(), idle, jobs: most - handsLeft, beds };
 }
 const EMPTY: Stock = { earth: 0, local: 0 };
 
@@ -361,6 +364,7 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
     const dead = Math.min(c.people, Math.ceil((without * rule.shareDyingPercent) / 100));
     c.people -= dead;
     c.deaths += dead;
+    crewDeaths(data, s, world.id, dead, c.people, `${world.name} ran out of ${good.name.toLowerCase()}.`);
     tell(s, 'bad', `${dead} ${dead === 1 ? 'person has' : 'people have'} died on ${world.name}`, `They ran out of ${good.name.toLowerCase()}. ${c.people === 0 ? 'Nobody is left alive.' : `${c.people} ${c.people === 1 ? 'is' : 'are'} alive.`}`, true);
     if (c.people === 0) {
       s.outcome = {

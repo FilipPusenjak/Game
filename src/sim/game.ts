@@ -1,4 +1,5 @@
 import { newColony } from './colony';
+import { crewMonth } from './crew';
 import { missionOf } from './data';
 import { halves, refreshOffers } from './missions';
 import { rocketStats } from './rockets';
@@ -13,6 +14,9 @@ export function newGame(data: GameData, luck: string): GameState {
     cash: start.cashMillions,
     monthsBelowZero: 0,
     pads: [],
+    crew: [],
+    applicants: [],
+    fallen: [],
     offers: [],
     satellites: [],
     satellitesEver: 0,
@@ -40,6 +44,7 @@ export function newGame(data: GameData, luck: string): GameState {
   const ends = 1 + monthsLeft;
   s.pads[0].job = { kind: 'mission', mission, rocket: { name, paint, build }, risk: 0, paid: first, toCome: rest, cost: rocketStats(data, s, build).price, signed: ends - missionOf(data, mission).months, endsMonth: ends };
   refreshOffers(data, s);
+  crewMonth(data, s);
   return s;
 }
 
@@ -48,6 +53,8 @@ export function copyGame(s: GameState): GameState {
   return {
     ...s,
     pads: s.pads.map(p => ({ ...p, job: p.job ? { ...p.job } : null })),
+    crew: s.crew.map(p => ({ ...p })),
+    applicants: s.applicants.slice(),
     offers: s.offers.slice(),
     satellites: s.satellites.slice(), // neither an offer nor a satellite ever changes
     flights: s.flights.slice(), // a flight never changes once it has left

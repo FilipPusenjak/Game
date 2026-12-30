@@ -1,6 +1,7 @@
 // Works out the rules in force right now: the data files, plus every effect that
 // technology, storms and places have on them. Effects are written in the data as
 // { "change": "greenhouse.makes.food", "to": 15 }, with "to", "times" or "plus".
+import { crewEffects, crewKey } from './crew';
 import { eventOf, techOf } from './data';
 import { satellitePart, watchedBy, working } from './satellites';
 import type { Effect, GameData, GameState } from './types';
@@ -16,12 +17,13 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     const kind = eventOf(base, e.id);
     return { kind, seen: !!kind.ifWatched && watchedBy(base, s, kind.ifWatched.by) };
   });
-  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join()].join('|');
+  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s)].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
   if (!rules) {
-    const effects = s.tech.done.flatMap(id => techOf(base, id).effects);
+    const effects = s.tech.done.flatMap(id => [...techOf(base, id).effects]);
+    effects.push(...crewEffects(base, s, worldId));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);
     for (const w of base.worlds) if (w.id === worldId) effects.push(...w.localEffects);
     for (const { kind, seen } of now) if (kind.world === worldId) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));

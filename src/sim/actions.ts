@@ -3,6 +3,7 @@
 import { launch, whyNotLaunch } from './flights';
 import { monthName, nextWindow } from './calendar';
 import { goodOf, missionOf, worldOf } from './data';
+import { assign, hire, whyNotAssign, whyNotHire } from './crew';
 import { copyGame } from './game';
 import { settle, whyNotPlace } from './map';
 import { fly, whyNotFly } from './missions';
@@ -28,6 +29,10 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       if (pad?.job?.kind !== 'mission') return 'There is no customer on that pad.';
       return cannotPay(pad.job.paid);
     }
+    case 'hire':
+      return whyNotHire(s, a.person);
+    case 'assign':
+      return whyNotAssign(data, s, a.person, a.job);
     case 'buildPad':
       if (s.pads.length >= data.settings.pads.most) return `You already have the most pads allowed (${data.settings.pads.most}).`;
       return cannotPay(data.settings.pads.priceMillions);
@@ -87,6 +92,12 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       pad.job = null;
       break;
     }
+    case 'hire':
+      hire(data, s, a.person);
+      break;
+    case 'assign':
+      assign(s, a.person, a.job);
+      break;
     case 'buildPad':
       spend(s, 'New launch pads', data.settings.pads.priceMillions, 'investment');
       s.pads.push({ id: s.pads.length + 1, readyMonth: s.month + data.settings.pads.buildMonths, job: null });

@@ -1,5 +1,6 @@
 // Seven ways of playing, used to check that the game is fair.
 import { calmRules, finishMonth, freePads, newGame, planPrice, rehearseHold, tryTo, worldOf, type GameData, type GameState } from '../sim';
+import { boardCrew, hireSomebody } from './crew';
 import { MARS, planFleet, unpack, type FleetPlan } from './fleet';
 import { runTheCompany, windowIsOpen, windowNumber, type CompanyPlan } from './toolkit';
 
@@ -87,7 +88,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
           const plan = planFleet(rules, s, ships, budget, bot.load);
           if (!plan) continue;
           const price = planPrice(rules, s, plan);
-          if (tryTo(data, s, { do: 'launch', world: MARS, ships: plan })) {
+          if (tryTo(data, s, { do: 'launch', world: MARS, ships: boardCrew(data, s, plan) })) {
             diary?.push(`window ${window}, month ${s.month}: ${here} people, $${Math.round(price)}M spent, $${Math.round(s.cash)}M left, ${plan.map(p => `[${p.design}: ${Object.entries(p.load).map(([id, n]) => `${n} ${id}`).join(', ')}]`).join(' ')}`);
             break;
           }
@@ -95,6 +96,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
       }
     }
     const ships = window + 1 < bot.firstWindow ? 0 : Math.min(bot.mostShips, window + 1);
+    hireSomebody(data, s, !!bot.company.careless);
     runTheCompany(data, s, bot.company, ships, pick);
     const told = s.news.length;
     finishMonth(data, s);

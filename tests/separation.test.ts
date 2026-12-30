@@ -17,7 +17,8 @@ test('the rules use no React, browser, clock or unseeded luck', () => {
 test('no name from the data files appears in the rules', () => {
   const ids = read('src/data').flatMap(f => {
     const json = JSON.parse(f.text);
-    return Array.isArray(json) ? json.map((x: { id: string }) => x.id) : [];
+    const lists = Array.isArray(json) ? [json] : Object.values(json).filter(x => Array.isArray(x) && typeof x[0]?.id === 'string');
+    return (lists as { id: string }[][]).flat().map(x => x.id);
   });
   expect(ids.length).toBeGreaterThan(3);
   for (const file of read('src/sim')) {

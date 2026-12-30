@@ -16,7 +16,7 @@ export interface Need {
   urgent: boolean;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'missions' | 'world' | 'load' | 'research';
+  where: 'company' | 'crew' | 'missions' | 'world' | 'load' | 'research';
 }
 
 export function needsYou(data: GameData, s: GameState): Need[] {
@@ -66,6 +66,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
 
   const free = freePads(s);
   if (free.length > 0) add('pads', false, 'missions', `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty. Small jobs earn very little.`);
+  if (s.applicants.length > 0) add('hire', false, 'crew', `${s.applicants.length} people want to work for you.`);
   if (!s.tech.current && data.technology.some(t => !s.tech.done.includes(t.id) && t.priceMillions <= s.cash)) add('research', false, 'research', 'Your researchers have nothing to do.');
   return list;
 }

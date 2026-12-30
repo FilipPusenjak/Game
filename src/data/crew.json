@@ -1,0 +1,255 @@
+{
+  "note": "People with a name. Every job makes something better. Somebody who is great at it brings the whole effect, somebody who is fair at it half, and anybody else nothing until they have learned it.",
+  "hiring": {
+    "firstRounds": [
+      1,
+      5
+    ],
+    "everyMonths": 13,
+    "applicants": 3,
+    "learnMonths": 36
+  },
+  "jobs": [
+    {
+      "id": "engineer",
+      "on": null,
+      "name": "Chief engineer",
+      "skill": "rockets",
+      "note": "Rockets are lost a third less often.",
+      "effects": [
+        {
+          "change": "settings.rocket.riskTimes",
+          "times": 0.67
+        }
+      ]
+    },
+    {
+      "id": "seller",
+      "on": null,
+      "name": "Head of sales",
+      "skill": "selling",
+      "note": "New customers pay 7% more.",
+      "effects": [
+        {
+          "change": "settings.missions.payTimes",
+          "times": 1.07
+        }
+      ]
+    },
+    {
+      "id": "scientist",
+      "on": null,
+      "name": "Head of science",
+      "skill": "science",
+      "note": "Research takes a quarter less time.",
+      "effects": [
+        {
+          "change": "settings.research.monthsTimes",
+          "times": 0.75
+        }
+      ]
+    },
+    {
+      "id": "commander",
+      "on": "mars",
+      "name": "Commander",
+      "skill": "leading",
+      "note": "People on Mars get 12% more work done.",
+      "effects": [
+        {
+          "change": "settings.work.handsTimes",
+          "times": 1.12
+        }
+      ]
+    },
+    {
+      "id": "farmer",
+      "on": "mars",
+      "name": "Head farmer",
+      "skill": "growing food",
+      "note": "Greenhouses grow 15% more.",
+      "effects": [
+        {
+          "change": "greenhouse.makes.food",
+          "times": 1.15
+        }
+      ]
+    },
+    {
+      "id": "mechanic",
+      "on": "mars",
+      "name": "Chief mechanic",
+      "skill": "mending",
+      "note": "Buildings break down a third less often.",
+      "effects": [
+        {
+          "change": "settings.breakdowns.percentEachMonth",
+          "times": 0.67
+        }
+      ]
+    },
+    {
+      "id": "doctor",
+      "on": "mars",
+      "name": "Doctor",
+      "skill": "medicine",
+      "note": "People survive two months longer without food and one month without air. After that, half as many die.",
+      "effects": [
+        {
+          "change": "food.whenShort.graceMonths",
+          "plus": 2
+        },
+        {
+          "change": "air.whenShort.graceMonths",
+          "plus": 1
+        },
+        {
+          "change": "food.whenShort.shareDyingPercent",
+          "times": 0.5
+        },
+        {
+          "change": "air.whenShort.shareDyingPercent",
+          "times": 0.5
+        }
+      ]
+    }
+  ],
+  "flaws": [
+    {
+      "id": "homesick",
+      "name": "Homesick",
+      "note": "Will never get on a rocket.",
+      "staysOnEarth": true,
+      "effects": []
+    },
+    {
+      "id": "bigMouth",
+      "name": "Big mouth",
+      "note": "Tells the newspapers everything. Costs 2 points of confidence each January.",
+      "confidenceEachJanuary": -2,
+      "effects": []
+    },
+    {
+      "id": "bigSpender",
+      "name": "Big spender",
+      "note": "Only the best will do. Costs $0.5M a month.",
+      "effects": [
+        {
+          "change": "settings.company.costMillions",
+          "plus": 0.5
+        }
+      ]
+    },
+    {
+      "id": "clumsy",
+      "name": "Clumsy",
+      "note": "Buildings break down a tenth more often.",
+      "effects": [
+        {
+          "change": "settings.breakdowns.percentEachMonth",
+          "times": 1.1
+        }
+      ]
+    },
+    {
+      "id": "bossy",
+      "name": "Bossy",
+      "note": "Slows everybody else down a little.",
+      "effects": [
+        {
+          "change": "settings.work.handsTimes",
+          "times": 0.97
+        },
+        {
+          "change": "settings.research.monthsTimes",
+          "times": 1.06
+        }
+      ]
+    },
+    {
+      "id": "rude",
+      "name": "Rude",
+      "note": "New customers pay 3% less.",
+      "effects": [
+        {
+          "change": "settings.missions.payTimes",
+          "times": 0.97
+        }
+      ]
+    },
+    {
+      "id": "dreamer",
+      "name": "Dreams of Mars",
+      "note": "Leaves the company after five years if you have not sent them.",
+      "leavesAfterMonths": 60,
+      "effects": []
+    },
+    {
+      "id": "snores",
+      "name": "Snores",
+      "note": "Loudly. It does no harm.",
+      "effects": []
+    },
+    {
+      "id": "luckySocks",
+      "name": "Lucky socks",
+      "note": "Never washes them. It does no harm, except to noses.",
+      "effects": []
+    }
+  ],
+  "names": [
+    "Ada",
+    "Bruno",
+    "Chidi",
+    "Dilara",
+    "Emeka",
+    "Freya",
+    "Goran",
+    "Hana",
+    "Ines",
+    "Jonas",
+    "Kaya",
+    "Luca",
+    "Mirela",
+    "Nadia",
+    "Oskar",
+    "Priya",
+    "Quinn",
+    "Rosa",
+    "Sven",
+    "Tomoko",
+    "Uma",
+    "Viktor",
+    "Wanda",
+    "Xavi",
+    "Yusuf",
+    "Zofia"
+  ],
+  "families": [
+    "Abara",
+    "Berg",
+    "Castillo",
+    "Dvorak",
+    "Eriksen",
+    "Fontaine",
+    "Grimaldi",
+    "Hoshino",
+    "Ivanova",
+    "Jensen",
+    "Kovac",
+    "Lindqvist",
+    "Moreau",
+    "Nakamura",
+    "Okafor",
+    "Petrov",
+    "Quispe",
+    "Ramirez",
+    "Schulz",
+    "Tanaka",
+    "Ueda",
+    "Varga",
+    "Weiss",
+    "Yilmaz",
+    "Zhang"
+  ]
+}

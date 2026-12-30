@@ -14,6 +14,7 @@ export { freePads, padIsBuilt, padsFreeBy } from './pads';
 export { bestRocket, checkFit, endsIfSigned, fits, freeForWindow, halves, likelyEachMonth, payPercent } from './missions';
 export { satelliteEarnings, satelliteIncome, satellitePartsFor, satelliteStats, working, type SatelliteStats } from './satellites';
 export { researchMonths } from './research';
+export { crewAt, flawOf, holderOf, jobOf, levelAt } from './crew';
 export * from './calendar';
 export { planMonth, percentFromEarth, colonyMoney, type Flow, type Idle, type Plan } from './colony';
 export { bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, nextPossibleLanding, peopleIn, planPrice, whyNotShip } from './flights';

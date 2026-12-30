@@ -10,6 +10,7 @@ import { freshDraft, Launch, type Draft } from './panels/Launch';
 import { EarlierWindows, Menu } from './panels/Menu';
 import { Needs } from './panels/Needs';
 import { Research } from './panels/Research';
+import { Crew } from './panels/Crew';
 import { Missions } from './panels/Missions';
 import { Workshop, type Tab } from './panels/Workshop';
 import { money, signed } from './parts';
@@ -20,7 +21,7 @@ const data = gameData;
 const HOME = data.worlds[0].id;
 const mistakes = checkData(data);
 
-export type Screen = 'missions' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -72,7 +73,7 @@ function Game() {
   return (
     <div className={`app ${screen ? 'covered' : ''}`}>
       <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} />
-      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} home={() => { shut(); clear(); }} idleLab={!s.tech.current && data.technology.length > s.tech.done.length} />
+      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} home={() => { shut(); clear(); }} idleLab={!s.tech.current && data.technology.length > s.tech.done.length} />
       <main>
         <WorldMap game={s} world={world} idle={idle} placing={active} chosen={active || looking ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />
         <CrateTray game={s} world={world} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />
@@ -91,6 +92,7 @@ function Game() {
       {screen === 'company' && <Company play={play} close={shut} />}
       {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} />}
       {screen === 'workshop' && <Workshop play={play} close={shut} tab={bench} setTab={setBench} />}
+      {screen === 'crew' && <Crew play={play} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}
       {screen === 'hold' && <HoldPanel play={play} world={world} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
@@ -161,12 +163,13 @@ const ICONS: Record<string, string> = {
   company: 'M4 25V9h9v16M13 25V3h11v22M17 8h3M17 13h3M17 18h3M7 14h3M7 19h3M2 25h24',
   missions: 'M14 3v15M9 8l5 -5 5 5M4 25h20M8 25l3 -7h6l3 7',
   workshop: 'M17 4l7 7 -4 1 -9 9 -4 1 1 -4 9 -9zM4 24l4 -4M15 9l4 4',
+  crew: 'M14 4a5.5 5.5 0 1 0 .01 0M4 25a10 9 0 0 1 20 0z',
   research: 'M10 3h8M12 3v8L5 23a2 2 0 0 0 2 3h14a2 2 0 0 0 2 -3L16 11V3M8 18h12',
   hold: 'M14 3l10 4v7c0 6 -4 10 -10 12C8 24 4 20 4 14V7zM9 14l4 4 7 -8',
   menu: 'M4 7h20M4 14h20M4 21h20',
 };
 
-function Rail({ screen, open, home, canLoad, free, idleLab }: { screen: Screen | null; open: (s: Screen) => void; home: () => void; canLoad: boolean; free: number; idleLab: boolean }) {
+function Rail({ screen, open, home, canLoad, free, hiring, idleLab }: { screen: Screen | null; open: (s: Screen) => void; home: () => void; canLoad: boolean; free: number; hiring: boolean; idleLab: boolean }) {
   const item = (id: Screen | 'home', name: string, dot = false, disabled = false) => (
     <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id) ? 'on' : ''} disabled={disabled} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
       <svg width={28} height={28} viewBox="0 0 28 28" aria-hidden="true"><path d={ICONS[id]} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" /></svg>
@@ -180,6 +183,7 @@ function Rail({ screen, open, home, canLoad, free, idleLab }: { screen: Screen |
       {item('load', 'Load', canLoad, !canLoad)}
       {item('missions', 'Missions', free > 0)}
       {item('workshop', 'Workshop')}
+      {item('crew', 'Crew', hiring)}
       {item('research', 'Research', idleLab)}
       {item('company', 'Company')}
       {item('hold', 'Final test')}
@@ -201,7 +205,7 @@ function News({ play }: { play: Play }) {
         </>
       )}
       <h2>What happened</h2>
-      {list.length === 0 ? <p>{s.month === 1 ? `Welcome. ${data.worlds[0].name} is empty, and its first window opens in ${monthName(data, data.worlds[0].windows.firstMonth)}. Put your launch pads to work, then press Go on.` : 'A quiet time.'}</p> : (
+      {list.length === 0 ? <p>{s.month === 1 ? `Welcome. ${data.worlds[0].name} is empty, and its first window opens in ${monthName(data, data.worlds[0].windows.firstMonth)}. Hire somebody, put your launch pads to work, then press Go on.` : 'A quiet time.'}</p> : (
         <ul>{list.map((n, i) => <li key={`${n.month}${n.title}${i}`} className={n.tone}><b>{n.title}</b> {n.text}</li>)}</ul>
       )}
     </section>

@@ -24,7 +24,7 @@ export interface Packed {
 export function packSupplies(data: GameData, s: GameState, world: World, plans: ShipPlan[], cover: Cover = 'next'): Packed {
   const { extraMonths, worksShareOfTime } = data.settings.packing;
   const kinds = data.goods.filter(g => g.packWith).map(g => ({ good: g, item: cargoOf(data, g.packWith!) }));
-  const own = plans.map(p => ({ design: p.design, load: Object.fromEntries(Object.entries(p.load).filter(([id, n]) => n > 0 && cargoOf(data, id).type !== 'supplies')) as Load }));
+  const own: ShipPlan[] = plans.map(p => ({ design: p.design, ...(p.crew?.length ? { crew: p.crew } : {}), load: Object.fromEntries(Object.entries(p.load).filter(([id, n]) => n > 0 && cargoOf(data, id).type !== 'supplies')) as Load }));
   const landing = s.month + world.travelMonths;
   const onArrival = forecast(data, s, world, { months: world.travelMonths, flights: s.flights, upTime: worksShareOfTime }).end;
   for (const p of own) unload(data, world, onArrival, p.load, landing);

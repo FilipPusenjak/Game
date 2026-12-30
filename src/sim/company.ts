@@ -7,16 +7,17 @@ import { cents, moveMoney } from './money';
 import { tell } from './news';
 import { freePads, padIsBuilt } from './pads';
 import { finishSatellite, satelliteIncome, wearSatellites } from './satellites';
+import { rulesFor } from './rules';
 import type { GameData, GameState } from './types';
 
-export function companyCost(data: GameData, month: number): number {
-  const { costMillions, riseEachJanuaryMillions } = data.settings.company;
-  return cents(costMillions + riseEachJanuaryMillions * januariesSoFar(data, month));
+export function companyCost(data: GameData, s: GameState): number {
+  const { costMillions, riseEachJanuaryMillions } = rulesFor(data, s).settings.company;
+  return cents(costMillions + riseEachJanuaryMillions * januariesSoFar(data, s.month));
 }
 
 /** What comes in and goes out every month whatever the pads are doing. */
 function steadyNet(data: GameData, s: GameState): number {
-  let net = satelliteIncome(data, s) - companyCost(data, s.month);
+  let net = satelliteIncome(data, s) - companyCost(data, s);
   for (const world of data.worlds) {
     const { cost, income } = colonyMoney(data, world, s.colonies[world.id]);
     net += income - cost;
@@ -54,7 +55,7 @@ export function expectedCash(data: GameData, s: GameState, month: number): numbe
 export function runCompany(data: GameData, s: GameState): void {
   moveMoney(s, 'Small jobs on empty pads', cents(freePads(s).length * data.settings.pads.smallJobsMillions), 'income');
   moveMoney(s, 'Satellites', satelliteIncome(data, s), 'income');
-  moveMoney(s, 'Company bills', -companyCost(data, s.month), 'cost');
+  moveMoney(s, 'Company bills', -companyCost(data, s), 'cost');
 }
 
 /** At the start of a new month: rockets fly, pads come free, satellites wear out, customers come and go. */
