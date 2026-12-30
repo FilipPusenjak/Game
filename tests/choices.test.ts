@@ -38,12 +38,13 @@ describe('decisions', () => {
     for (const card of data.choices) expect(card.art === 'person' || hasPicture(card.art), card.art).toBe(true);
   });
   test('a change lasts as long as it says, and then the rules are as before', () => {
-    const hands = (s: GameState) => rulesFor(full, s, 'mars').settings.work.handsTimes;
+    const work = (s: GameState) => rulesFor(full, s, 'mars').settings.work.handsTimes;
+    const hands = (s: GameState) => work(s) / work({ ...s, changes: [] });
     const s = pick('dustyPanels', 0);
     expect(hands(s)).toBeCloseTo(0.9);
     expect(hands(go(full, s, 2))).toBeCloseTo(0.9);
     expect(hands(go(full, s, 3))).toBe(1);
-    expect(hands(go(full, pick('sundays', 0), 40))).toBeCloseTo(0.94);
+    expect(go(full, pick('school', 0), 40).changes.map(x => x.name)).toContain('Swings');
   });
   test('an old decision comes back, and can be put right', () => {
     let s = pick('cave', 0);

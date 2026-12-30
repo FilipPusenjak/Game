@@ -6,6 +6,7 @@
 export type Condition =
   | { tech: string }
   | { people: number; on: string }
+  | { mood: number; on: string }
   | { running: string }
   | { crew: string }
   | { after: number };
@@ -56,6 +57,7 @@ export interface Settings {
   };
   packing: { extraMonths: number; worksShareOfTime: number };
   moving: { monthsOut: number };
+  mood: MoodRules;
   rocket: {
     /** the crew and the technology change this */
     riskTimes: number;
@@ -122,6 +124,10 @@ export interface SpotRule {
   earnsTimes?: number;
   /** what the building gives here, instead of its usual "whileRunning" */
   gives?: Effect[];
+  /** how much more or less the people who live here like it, in points of mood */
+  cheers?: number;
+  /** for buildings that are there for fun */
+  cheersTimes?: number;
   bad?: boolean;
   /** how much this matters to the "best spot" helper, when it changes no number above */
   worth?: number;
@@ -156,6 +162,8 @@ export interface Result {
   /** goods put into the stores of the world where people live, or taken out of them */
   goods?: Record<string, number>;
   goodsTimes?: Record<string, number>;
+  /** people there feel this much better at once, or worse if it is below zero */
+  mood?: number;
   /** changes to the rules, for so many months or for ever. The name is how it can be ended later */
   effects?: Effect[];
   months?: number;
@@ -239,6 +247,43 @@ export interface SatellitePart {
   needs: Condition[];
 }
 
+/** How people feel, from 0 to 100, and what that does. */
+export interface MoodRules {
+  start: number;
+  /** what an ordinary small town feels like */
+  base: number;
+  moveEachMonth: number;
+  /** a big town wants more: so many points off when it has so many people */
+  bigTown: { points: number; people: number };
+  /** points off if nobody had a bed */
+  noBeds: number;
+  shortOfAGood: number;
+  /** deaths make people sad, and the sadness fades: this much of it is left every month */
+  grief: { fixed: number; ifAllDied: number; most: number; keepsTimes: number };
+  /** the worst first */
+  levels: MoodLevel[];
+  /** the card that comes when people on this world are at the worst level */
+  strike: { world: string; card: string; gapMonths: number };
+}
+export interface MoodLevel {
+  id: string;
+  name: string;
+  from: number;
+  note: string;
+  /** what investors think when a town sinks to this level */
+  confidence: number;
+  effects: Effect[];
+}
+
+/** Something the player decides about daily life in a town. */
+export interface TownRule {
+  id: string;
+  name: string;
+  /** the option that every town starts with */
+  usual: string;
+  options: { id: string; name: string; note: string; mood: number; effects: Effect[] }[];
+}
+
 export interface World {
   id: string;
   name: string;
@@ -262,6 +307,8 @@ export interface World {
   /** "ground" says how many patches of each kind of ground there are, if they are not the usual ones in terrain.json */
   map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }> };
   peopleLiveHere: boolean;
+  /** points of mood that people here have for ever, because of things that happened */
+  moodPlus: number;
   /** the most of each good that can be stored */
   stores: Record<string, number>;
   eachPersonBrings: Record<string, number>;
@@ -292,6 +339,8 @@ export interface Good {
   whenShort: WhenShort;
   /** the most of any use that goods made on this world can cover */
   localAtMostPercent: number;
+  /** how much people like it when all of it is made where they live, in points of mood */
+  homeMadeCheers?: number;
   /** the supplies that pack themselves to cover it, if any */
   packWith: string | null;
   /** packs this many times what an average run of luck needs */
@@ -345,6 +394,10 @@ export interface Cargo {
   atMost?: number;
   /** 0.5 means it breaks half as often */
   breaksTimes?: number;
+  /** how much it lifts the mood, and of how many people */
+  cheers?: { points: number; people: number };
+  /** worked out from where it stands: how much the people who live in it like the place */
+  homeCheers?: number;
 }
 
 /** What a yard needs to build one ship, and what that ship can do. */
@@ -471,6 +524,7 @@ export interface GameData {
   events: Trouble[];
   terrain: Terrain[];
   rocketParts: RocketPart[];
+  townRules: TownRule[];
 }
 
 // ---------- the state of one game ----------
@@ -614,6 +668,16 @@ export interface Colony {
   /** the machines that stood idle last month */
   idleNow: string[];
   flightsSent: number;
+  /** how people feel, from 0 to 100, and the level that goes with it */
+  mood: number;
+  level: string;
+  /** points of mood lost to sadness, and the deaths that people have already mourned */
+  grief: number;
+  mourned: number;
+  /** the option chosen for each town rule */
+  rules: Record<string, string>;
+  /** the next month in which unhappy people may stop working */
+  nextStrike: number;
 }
 
 /** "investment" is money spent on things that last, and "raised" comes from investors. Neither counts as profit or loss. */
@@ -733,6 +797,7 @@ export type Action =
   | { do: 'pack'; world: string; machine: string }
   | { do: 'design'; id: number; name: string; paint: number; build: Record<string, string> }
   | { do: 'research'; tech: string }
+  | { do: 'townRule'; world: string; rule: string; option: string }
   | { do: 'hold'; world: string }
   | { do: 'askInvestors' };
 

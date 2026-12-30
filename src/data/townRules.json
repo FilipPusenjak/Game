@@ -1,0 +1,124 @@
+[
+  {
+    "id": "hours",
+    "name": "Working hours",
+    "usual": "normal",
+    "options": [
+      {
+        "id": "short",
+        "name": "Short",
+        "note": "15% less work gets done",
+        "mood": 10,
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 0.85
+          }
+        ]
+      },
+      {
+        "id": "normal",
+        "name": "Normal",
+        "note": "Eight hours a day",
+        "mood": 0,
+        "effects": []
+      },
+      {
+        "id": "long",
+        "name": "Long",
+        "note": "20% more work gets done",
+        "mood": -14,
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 1.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "meals",
+    "name": "Meals",
+    "usual": "normal",
+    "options": [
+      {
+        "id": "small",
+        "name": "Small",
+        "note": "Food lasts a quarter longer",
+        "mood": -13,
+        "effects": [
+          {
+            "change": "food.eachPersonNeeds",
+            "times": 0.8
+          }
+        ]
+      },
+      {
+        "id": "normal",
+        "name": "Normal",
+        "note": "Enough for everybody",
+        "mood": 0,
+        "effects": []
+      },
+      {
+        "id": "feasts",
+        "name": "Feasts",
+        "note": "People eat a quarter more",
+        "mood": 9,
+        "effects": [
+          {
+            "change": "food.eachPersonNeeds",
+            "times": 1.25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daysOff",
+    "name": "Days off",
+    "usual": "one",
+    "options": [
+      {
+        "id": "none",
+        "name": "None",
+        "note": "10% more work, but tired people break things: 25% more breakdowns",
+        "mood": -11,
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 1.1
+          },
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 1.25
+          }
+        ]
+      },
+      {
+        "id": "one",
+        "name": "Sundays",
+        "note": "One day a week",
+        "mood": 0,
+        "effects": []
+      },
+      {
+        "id": "two",
+        "name": "Weekends",
+        "note": "10% less work, but rested people take care: 20% fewer breakdowns",
+        "mood": 8,
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 0.9
+          },
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 0.8
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -3,6 +3,7 @@
 import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
 import { usualMonthlyNet } from './company';
 import { eventOf, goodOf } from './data';
+import { levelOf } from './mood';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
 import { investorOffer, payoutOn, whyNotAsk } from './investors';
@@ -17,7 +18,7 @@ export interface Need {
   urgent: boolean;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'world' | 'load' | 'research';
+  where: 'company' | 'crew' | 'missions' | 'world' | 'load' | 'research' | 'town';
 }
 
 export function needsYou(data: GameData, s: GameState): Need[] {
@@ -27,6 +28,9 @@ export function needsYou(data: GameData, s: GameState): Need[] {
 
   for (const world of data.worlds) {
     const c = s.colonies[world.id];
+    const { levels } = data.settings.mood;
+    const level = levels.indexOf(levelOf(data, c));
+    if (c.people > 0 && level < 2) add(`mood/${world.id}`, level === 0, 'town', `People on ${world.name} are ${levels[level].name}. ${levels[level].note}.`);
     if (world.windows.everyMonths === 1) {
       if (c.people > 0 && c.shortNow.length > 0) add('short', false, 'world', `${goodOf(data, c.shortNow[0]).name} on ${world.name} is running short, so some machines stand still.`);
       continue;

@@ -117,87 +117,36 @@
     ]
   },
   {
-    "id": "sundays",
-    "title": "People on Mars want Sundays off",
-    "text": "They work seven days a week. Somebody has painted \"SUNDAY\" on the airlock.",
-    "art": "sign",
-    "often": 2,
-    "needs": [
-      {
-        "people": 12,
-        "on": "mars"
-      }
-    ],
-    "options": [
-      {
-        "label": "Give them Sundays",
-        "note": "A bit less work gets done, for ever. Investors like happy people.",
-        "now": {
-          "says": "The first Sunday was very quiet. Then somebody found a guitar.",
-          "name": "Sundays off",
-          "effects": [
-            {
-              "change": "settings.work.handsTimes",
-              "times": 0.94
-            }
-          ],
-          "confidence": 4
-        }
-      },
-      {
-        "label": "Throw a party instead",
-        "note": "Cake for everybody.",
-        "now": {
-          "says": "It was a good party. Nobody mentioned Sundays for a while.",
-          "cash": -10,
-          "goods": {
-            "food": -30
-          }
-        }
-      },
-      {
-        "label": "Say no",
-        "note": "They might stop working altogether.",
-        "now": {
-          "says": "They went back to work, and nobody said a word.",
-          "later": {
-            "card": "strike",
-            "percent": 60,
-            "low": 3,
-            "high": 9
-          }
-        }
-      }
-    ]
-  },
-  {
     "id": "strike",
     "title": "Nobody came to work today",
-    "text": "Everyone on Mars is sitting in the greenhouse with their arms folded.",
+    "text": "Everyone on Mars is sitting in a greenhouse with their arms folded. They have been unhappy for a long time.",
     "art": "sign",
     "often": 0,
     "needs": [],
     "options": [
       {
-        "label": "Give them Sundays after all",
-        "note": "A bit less work gets done, for ever.",
+        "label": "Go through their list",
+        "note": "Hot showers, a cinema, new socks. It works.",
         "now": {
-          "says": "They are back at work. They sing now.",
-          "name": "Sundays off",
-          "effects": [
-            {
-              "change": "settings.work.handsTimes",
-              "times": 0.94
-            }
-          ]
+          "says": "The socks were number one on the list.",
+          "cash": -35,
+          "mood": 24
         }
       },
       {
-        "label": "Pay everybody more",
-        "note": "It is expensive, but it works.",
+        "label": "Talk with them all night",
+        "note": "Nothing gets done for two weeks, and then a lot does.",
         "now": {
-          "says": "Money is not much use on Mars, but they liked the idea.",
-          "cash": -30
+          "says": "They only wanted somebody to listen.",
+          "name": "After the long talk",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.6
+            }
+          ],
+          "months": 1,
+          "mood": 13
         }
       },
       {
@@ -213,7 +162,8 @@
             }
           ],
           "months": 4,
-          "confidence": -4
+          "confidence": -4,
+          "mood": -5
         }
       }
     ]
@@ -402,7 +352,8 @@
             "percent": 60,
             "low": 5,
             "high": 14
-          }
+          },
+          "mood": -6
         }
       },
       {
@@ -417,15 +368,8 @@
         "label": "No cameras",
         "note": "People on Mars thank you.",
         "now": {
-          "says": "Everybody on Mars works a little better for a year.",
-          "name": "Grateful people",
-          "effects": [
-            {
-              "change": "settings.work.handsTimes",
-              "times": 1.05
-            }
-          ],
-          "months": 12
+          "says": "Somebody hung up curtains, just because they could.",
+          "mood": 12
         }
       }
     ]
@@ -453,14 +397,7 @@
           "says": "The second season is called \"Two Spoons\".",
           "cash": 40,
           "confidence": -10,
-          "name": "Second season",
-          "effects": [
-            {
-              "change": "settings.work.handsTimes",
-              "times": 0.93
-            }
-          ],
-          "months": 12
+          "mood": -18
         }
       }
     ]
@@ -541,14 +478,14 @@
         "note": "It belongs to them.",
         "now": {
           "says": "People on Mars are proud of their planet. They get 5% more done, for ever.",
-          "name": "Proud of Mars",
+          "confidence": 4,
+          "name": "The stone",
           "effects": [
             {
-              "change": "settings.work.handsTimes",
-              "times": 1.05
+              "change": "mars.moodPlus",
+              "plus": 4
             }
-          ],
-          "confidence": 4
+          ]
         }
       }
     ]
@@ -623,20 +560,13 @@
     "options": [
       {
         "label": "The biggest party on Mars",
-        "note": "Happy people work better for a year.",
+        "note": "It takes a lot of food, and nobody will forget it.",
         "now": {
           "says": "They danced until the air ran low.",
-          "name": "After the wedding",
-          "effects": [
-            {
-              "change": "settings.work.handsTimes",
-              "times": 1.06
-            }
-          ],
-          "months": 12,
           "goods": {
             "food": -40
-          }
+          },
+          "mood": 20
         }
       },
       {
@@ -739,7 +669,7 @@
     "options": [
       {
         "label": "Yes",
-        "note": "Greenhouses feed 5% fewer people. 6% more work gets done. Both for ever.",
+        "note": "Greenhouses feed 5% fewer people. People are happier. Both for ever.",
         "now": {
           "says": "The first strawberry was cut into thirty pieces.",
           "name": "Strawberries",
@@ -749,8 +679,8 @@
               "times": 0.95
             },
             {
-              "change": "settings.work.handsTimes",
-              "times": 1.06
+              "change": "mars.moodPlus",
+              "plus": 6
             }
           ]
         }
@@ -923,17 +853,17 @@
     "options": [
       {
         "label": "Let them choose",
-        "note": "They choose swings.",
+        "note": "They choose swings. People on Mars are happier for ever.",
         "now": {
           "says": "There are swings on Mars now. In low gravity you go very high.",
+          "confidence": 3,
           "name": "Swings",
           "effects": [
             {
-              "change": "settings.work.handsTimes",
-              "times": 1.03
+              "change": "mars.moodPlus",
+              "plus": 4
             }
-          ],
-          "confidence": 3
+          ]
         }
       },
       {
@@ -1314,15 +1244,15 @@
     "options": [
       {
         "label": "Send Admiral to Mars",
-        "note": "A cat on Mars makes everybody happier: 3% more work, for ever.",
+        "note": "A cat on Mars makes everybody happier, for ever.",
         "now": {
           "says": "Admiral sleeps on the warmest machine, and it hums back.",
           "cash": 50,
           "name": "Admiral the cat",
           "effects": [
             {
-              "change": "settings.work.handsTimes",
-              "times": 1.03
+              "change": "mars.moodPlus",
+              "plus": 4
             }
           ]
         }

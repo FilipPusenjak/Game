@@ -123,6 +123,42 @@ const workshop: Draw = (x, y, z) => (
 );
 
 /** Used for any building that has no drawing of its own yet, so new ones added to the data still show up. */
+const clubHouse: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  const [p, q] = at(x + 0.86, y + 0.5, z + 13);
+  return (
+    <>
+      <Shadow p={[a, b]} r={36} />
+      <Box x={x + 0.22} y={y + 0.2} w={0.6} d={0.6} z={z} h={24} c={['#f7c65b', '#a3265f', '#8a1d4f']} />
+      <Box x={x + 0.17} y={y + 0.15} w={0.7} d={0.7} z={z + 24} h={5} c={['#ffdf94', '#e0a433', '#c48a22']} />
+      <path d={`M${p - 11} ${q + 5}v-14l9 -4.500v14z`} fill="#ffd36b" />
+      <path d={`M${a - 26} ${b - 12}l12 6v9l-12 -6zM${a - 9} ${b - 3}l12 6v9l-12 -6z`} fill="#ffd36b" />
+      {[-24, -12, 0, 12, 24].map((d, i) => <circle key={d} cx={a + d} cy={b - 33 - Math.abs(12 - Math.abs(d)) / 4} r={3} fill={['#e4572e', '#fffaf4', '#1f8a9c', '#fffaf4', '#3f8a3a'][i]} />)}
+    </>
+  );
+};
+
+const gardenDome: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  const tree = (dx: number, dy: number, k: number, fill: string) => (
+    <g key={dx} transform={`translate(${a + dx} ${b + dy}) scale(${k})`}>
+      <path d="M-2 0v-12h4v12z" fill="#7a4a2c" />
+      <circle cx={0} cy={-19} r={11} fill={fill} /><circle cx={-4} cy={-23} r={4} fill="#fff" opacity={0.25} />
+    </g>
+  );
+  return (
+    <>
+      <Shadow p={[a, b]} r={44} />
+      <ellipse cx={a} cy={b + 1} rx={41} ry={20.5} fill="#e9ddd0" />
+      <ellipse cx={a} cy={b - 1} rx={37} ry={18} fill="#8fcf6d" />
+      <path d={`M${a - 32} ${b + 5}q24 -12 60 -14`} stroke="#f0dfb8" strokeWidth={5} fill="none" strokeLinecap="round" />
+      {tree(-16, -4, 0.95, '#4f9d46')}{tree(14, -7, 1.1, '#3f8a3a')}{tree(2, 7, 0.75, '#e88fb0')}
+      <path d={`M${a - 41} ${b}a41 40 0 0 1 82 0a41 20.500 0 0 1 -82 0z`} fill="#dff5f7" opacity={0.34} />
+      <path d={`M${a - 41} ${b}a41 40 0 0 1 82 0M${a} ${b - 40}v60M${a} ${b - 40}q-27 18 -26 56M${a} ${b - 40}q27 18 26 56`} fill="none" stroke="#fff" strokeWidth={1.8} opacity={0.75} />
+    </>
+  );
+};
+
 const plain: Draw = (x, y, z) => (
   <>
     <Shadow p={at(x + 0.5, y + 0.5, z)} r={36} />
@@ -239,7 +275,7 @@ const rocketYard: Draw = (x, y, z) => {
   );
 };
 
-const DRAWINGS: Record<string, Draw> = { moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
+const DRAWINGS: Record<string, Draw> = { clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
 
 export const Building = ({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) => <>{(DRAWINGS[kind] ?? plain)(x, y, z)}</>;
 

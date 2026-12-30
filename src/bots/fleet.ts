@@ -23,6 +23,8 @@ export interface FleetPlan {
   coverWhenSmall: number;
   /** false to look only at the ground and never at the neighbours, as a beginner might */
   goodSpots: boolean;
+  /** true to build things that are there for fun */
+  fun: boolean;
 }
 
 interface Totals { beds: number; air: number; food: number; power: number; steady: number; use: number; parts: number; airBig: number }
@@ -85,6 +87,11 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
     add(solar ? 'solarField' : 'reactor');
     power += solar ? (high-- > 0 ? 60 : 40) : 100;
     steady += solar ? 8 : 100;
+  }
+  if (plan.fun && !first && people >= 20) {
+    const count = (id: string) => c.machines.filter(m => m.cargo === id).length;
+    for (let n = count('gardenDome'); n < Math.floor((people + 15) / 50); n++) list.push('gardenDome');
+    for (let n = count('clubHouse'); n < Math.floor((people + 5) / 25); n++) list.push('clubHouse');
   }
   return list;
 }

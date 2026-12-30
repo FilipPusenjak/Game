@@ -19,7 +19,8 @@ function sure(o: CardOption): { text: string; good: boolean }[] {
   const list: { text: string; good: boolean }[] = [];
   const cash = sureCash(o);
   if (cash) list.push({ text: `${cash > 0 ? '+' : ''}${money(cash)}`, good: cash > 0 });
-  const { confidence = 0, goods = {} } = o.now ?? {};
+  const { confidence = 0, goods = {}, mood = 0 } = o.now ?? {};
+  if (mood) list.push({ text: `${mood > 0 ? '+' : '\u2212'}${Math.abs(mood)} mood`, good: mood > 0 });
   if (confidence) list.push({ text: `${confidence > 0 ? '+' : '\u2212'}${Math.abs(confidence)} confidence`, good: confidence > 0 });
   for (const [good, n] of Object.entries(goods)) list.push({ text: `${n > 0 ? '+' : '\u2212'}${Math.abs(n)} ${goodOf(data, good).name.toLowerCase()}`, good: n > 0 });
   if (o.chance) list.push({ text: `goes well ${o.chance.percent} times in 100`, good: o.chance.percent >= 50 });

@@ -19,6 +19,7 @@ export function checkData(data: GameData): string[] {
     ['events.json', data.events],
     ['terrain.json', data.terrain],
     ['rocketParts.json', data.rocketParts],
+    ['townRules.json', data.townRules],
   ];
   const ids = (list: { id: string }[]) => list.map(x => x.id);
   const say = (file: string, thing: string, words: string) => problems.push(`${file}, "${thing}": ${words}`);
@@ -47,9 +48,10 @@ export function checkData(data: GameData): string[] {
     for (const n of list) {
       if ('tech' in n) mustExist(file, thing, n.tech, data.technology, 'technology');
       else if ('people' in n) mustExist(file, thing, n.on, data.worlds, 'world');
+      else if ('mood' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('running' in n) mustExist(file, thing, n.running, data.cargo, 'cargo');
       else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
-      else if (!('after' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" with "on", "running", "crew" or "after".');
+      else if (!('after' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" or "mood" with "on", "running", "crew" or "after".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -172,6 +174,18 @@ export function checkData(data: GameData): string[] {
     if (!['people', 'fromEarth', 'satellites', 'buildings', 'jobs', 'losses'].includes(g.measure)) say('investors.json', g.id, '"measure" must be people, fromEarth, satellites, buildings, jobs or losses.');
     if (['people', 'fromEarth', 'buildings'].includes(g.measure) && !g.world) say('investors.json', g.id, 'it needs a "world".');
     if (g.measure === 'fromEarth' && !g.good) say('investors.json', g.id, 'it needs a "good".');
+  }
+  const { levels, strike } = data.settings.mood;
+  if (levels[0]?.from !== 0) say('settings.json', 'mood', 'the first level must start "from" 0.');
+  for (const l of levels) effects('settings.json', l.id, l.effects);
+  mustExist('settings.json', 'mood', strike.world, data.worlds, 'world');
+  mustExist('settings.json', 'mood', strike.card, data.choices, 'choice');
+  for (const r of data.townRules) {
+    if (!r.options.some(o => o.id === r.usual)) say('townRules.json', r.id, '"usual" must be the id of one of its options.');
+    for (const o of r.options) {
+      number('townRules.json', `${r.id}/${o.id}`, o, 'mood', -100);
+      effects('townRules.json', `${r.id}/${o.id}`, o.effects);
+    }
   }
   mustExist('settings.json', 'start', data.settings.start.firstMission.mission, data.missions, 'job');
   return problems;

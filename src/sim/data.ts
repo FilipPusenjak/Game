@@ -12,10 +12,11 @@ import terrain from '../data/terrain.json';
 import investors from '../data/investors.json';
 import settings from '../data/settings.json';
 import technology from '../data/technology.json';
+import townRules from '../data/townRules.json';
 import worlds from '../data/worlds.json';
 import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './types';
 
-export const gameData = { settings, choices, crew, missions, satelliteParts, worlds, goods, materials, cargo, technology, investors, events, terrain, rocketParts } as unknown as GameData;
+export const gameData = { settings, choices, crew, missions, satelliteParts, worlds, goods, materials, cargo, technology, investors, events, terrain, rocketParts, townRules } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 

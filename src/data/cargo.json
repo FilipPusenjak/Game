@@ -75,13 +75,37 @@
         "beside": "reactor",
         "beds": -4,
         "bad": true,
-        "words": "Beside a reactor: 4 beds fewer, people keep away"
+        "words": "Beside a reactor: 4 beds fewer, and people worry",
+        "cheers": -10
       },
       {
         "beside": "workshop",
         "beds": -3,
         "bad": true,
-        "words": "Beside a workshop: 3 beds fewer, it is noisy"
+        "words": "Beside a workshop: 3 beds fewer, and nobody sleeps well",
+        "cheers": -8
+      },
+      {
+        "beside": "gardenDome",
+        "cheers": 10,
+        "words": "Beside a garden dome: people like living here"
+      },
+      {
+        "beside": "greenhouse",
+        "cheers": 4,
+        "words": "Beside a greenhouse: something green to look at"
+      },
+      {
+        "beside": "moonMine",
+        "cheers": -8,
+        "bad": true,
+        "words": "Beside a mine: dust and noise all day"
+      },
+      {
+        "beside": "moonFactory",
+        "cheers": -8,
+        "bad": true,
+        "words": "Beside a factory: nobody sleeps well"
       }
     ],
     "kit": true
@@ -273,6 +297,78 @@
         "on": "metalGround",
         "makesTimes": 1.75,
         "words": "On metal ground: 75% more spare parts"
+      }
+    ],
+    "kit": true
+  },
+  {
+    "id": "clubHouse",
+    "name": "Club house",
+    "plural": "Club houses",
+    "note": "Music, games and a small stage. Lifts the mood of 25 people.",
+    "type": "machine",
+    "tonnes": 5,
+    "priceMillions": 6,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [],
+    "priority": 7,
+    "workers": 0,
+    "powerKw": 8,
+    "makes": {},
+    "cheers": {
+      "points": 10,
+      "people": 25
+    },
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0,
+    "spots": [
+      {
+        "beside": "habitat",
+        "cheersTimes": 1.4,
+        "worth": 0.4,
+        "words": "Beside homes: 40% more fun, people drop in every evening"
+      }
+    ],
+    "kit": true
+  },
+  {
+    "id": "gardenDome",
+    "name": "Garden dome",
+    "plural": "Garden domes",
+    "note": "Trees, grass and one bench under a glass roof. Lifts the mood of 50 people.",
+    "type": "machine",
+    "tonnes": 10,
+    "priceMillions": 14,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [],
+    "priority": 7,
+    "workers": 1,
+    "powerKw": 15,
+    "makes": {},
+    "cheers": {
+      "points": 15,
+      "people": 50
+    },
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "on": "highGround",
+        "cheersTimes": 1.5,
+        "worth": 0.5,
+        "words": "On high ground: half as much fun again, with a view"
+      },
+      {
+        "beside": "waterPlant",
+        "cheersTimes": 1.3,
+        "worth": 0.3,
+        "words": "Beside a water plant: 30% more fun, there is a pond"
       }
     ],
     "kit": true

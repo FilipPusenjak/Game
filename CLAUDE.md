@@ -51,6 +51,8 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 - **The Moon gets a small crew** (10 to 30 people) who need air, food and power and can die. That hurts badly but does not end the game. Flying straight from Earth stays possible, but a rocket from Earth carries a fifth less as far as Mars.
 - **How the Moon works.** A supply ship brings the air, food and parts that the crew does not make, every month, for a price. It stops when cash is below zero. A mine digs metal, a fuel works makes fuel, and a factory turns metal into building kits. A rocket yard builds one ship for each window out of 90 t of metal and 120 t of fuel. That ship needs no launch pad, carries 2.5 times as much and has twice the seats. Buildings made from kits cost nothing. What the next ship needs is never used for kits. Hotels, the telescope and the test yard need a crew too. Fuel works no longer help every rocket.
 - **Taking care of the towns:** emergencies, happy people, rovers that explore, and the town's own rules.
+- **Mood.** Each town has a mood from 0 to 100. Every month it moves a little towards the sum of its reasons, and the player sees every reason with its points: town size, beds, shortages, fresh food, club houses, garden domes, what stands beside the homes, the town rules, and people who died. Four levels: miserable, grumpy, content, happy. They change how much work gets done and how often things break. A miserable Mars town goes on strike, but never during the final test.
+- **Three town rules** for each town: working hours, meals and days off. Each trades work, food or breakdowns against the mood. They can be changed at any time, also during the final test.
 - **The final test keeps its rules.** Ships from the Moon are held back too, so that Mars is truly alone.
 
 ## Agreed rules
@@ -76,7 +78,7 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Worlds, ground, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, goods, events and settings, as plain JSON files |
+| `src/data` | Worlds, ground, town rules, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |

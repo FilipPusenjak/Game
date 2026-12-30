@@ -62,6 +62,21 @@
       ]
     },
     {
+      "id": "happyTown",
+      "name": "25 happy people on Mars",
+      "points": 6,
+      "needs": [
+        {
+          "people": 25,
+          "on": "mars"
+        },
+        {
+          "mood": 74,
+          "on": "mars"
+        }
+      ]
+    },
+    {
       "id": "people50",
       "name": "50 people on Mars",
       "points": 10,

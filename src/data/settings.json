@@ -39,7 +39,10 @@
     "lowestPayPercent": 10,
     "fameForEachPersonPercent": 2.5,
     "officeFeePercent": 4,
-    "officeAtStart": { "now": 1, "window": 2 },
+    "officeAtStart": {
+      "now": 1,
+      "window": 2
+    },
     "monthsTimes": 1
   },
   "satellites": {
@@ -161,5 +164,89 @@
     "first": 4,
     "gapLow": 8,
     "gapHigh": 13
+  },
+  "mood": {
+    "note": "How people feel, from 0 to 100. Every month it moves towards what their life is like now.",
+    "start": 60,
+    "base": 51,
+    "moveEachMonth": 4,
+    "bigTown": {
+      "points": 15,
+      "people": 120
+    },
+    "noBeds": 45,
+    "shortOfAGood": 18,
+    "grief": {
+      "fixed": 5,
+      "ifAllDied": 130,
+      "most": 40,
+      "keepsTimes": 0.92
+    },
+    "levels": [
+      {
+        "id": "miserable",
+        "name": "miserable",
+        "from": 0,
+        "note": "35% less work, and 80% more breakdowns",
+        "confidence": -5,
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 0.65
+          },
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 1.8
+          }
+        ]
+      },
+      {
+        "id": "grumpy",
+        "name": "grumpy",
+        "from": 30,
+        "note": "12% less work, and 30% more breakdowns",
+        "confidence": 0,
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 0.88
+          },
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 1.3
+          }
+        ]
+      },
+      {
+        "id": "content",
+        "name": "content",
+        "from": 50,
+        "note": "Work goes on as usual",
+        "confidence": 0,
+        "effects": []
+      },
+      {
+        "id": "happy",
+        "name": "happy",
+        "from": 74,
+        "note": "8% more work, and 15% fewer breakdowns",
+        "confidence": 0,
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 1.08
+          },
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 0.85
+          }
+        ]
+      }
+    ],
+    "strike": {
+      "world": "mars",
+      "card": "strike",
+      "gapMonths": 20
+    }
   }
 }

@@ -8,6 +8,7 @@ import { takeGoal, whyNotGoal } from './goals';
 import { assign, hire, whyNotAssign, whyNotHire } from './crew';
 import { copyGame } from './game';
 import { settle, whyNotPlace } from './map';
+import { setTownRule, whyNotTownRule } from './mood';
 import { fly, officeSigns, whyNotFly } from './missions';
 import { designOf, whyNotDesign } from './rockets';
 import { buildSatellite, whyNotSatellite } from './satellites';
@@ -61,6 +62,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       return whyNotDesign(data, s, a);
     case 'research':
       return whyNotResearch(data, s, a.tech);
+    case 'townRule':
+      return whyNotTownRule(data, s, a.world, a.rule, a.option);
     case 'hold':
       return whyNotHold(data, s, a.world);
     case 'askInvestors':
@@ -153,6 +156,9 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
     }
     case 'research':
       startResearch(data, s, a.tech);
+      break;
+    case 'townRule':
+      setTownRule(s, a.world, a.rule, a.option);
       break;
     case 'hold':
       startHold(data, s, a.world);

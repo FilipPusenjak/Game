@@ -4,6 +4,7 @@ import { decide } from './choices';
 import { boardCrew, hireSomebody } from './crew';
 import { MARS, planFleet, unpack, type FleetPlan } from './fleet';
 import { promise, shipsFromTheMoon } from './moon';
+import { careForTowns } from './town';
 import { runTheCompany, windowIsOpen, windowNumber, type CompanyPlan } from './toolkit';
 
 export interface Strategy {
@@ -36,13 +37,13 @@ const ROAD: Load[] = [
   { moonHotel: 1, solarField: 1 },
 ];
 const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, moon: ROAD, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: ['betterCrops', 'boosters', 'smallReactors', 'goldenHandshake', 'robots', 'marsElectronics', 'flatPacks'] };
-const CAREFUL: FleetPlan = { margin: 1.3, people: 118, factories: true, stormPower: 0.55, cover: 'next', coverWhenSmall: 60, goodSpots: true };
+const CAREFUL: FleetPlan = { margin: 1.3, people: 118, factories: true, stormPower: 0.55, cover: 'next', coverWhenSmall: 60, goodSpots: true, fun: true };
 
 export const strategies: Strategy[] = [
   { id: 'careful', name: 'Careful', about: 'Grows people and factories together, holds when the odds are good.', company: COMPANY, firstWindow: 1, load: CAREFUL, mostShips: 5, holdAt: 85 },
   { id: 'peopleFirst', name: 'People first', about: 'Sends people quickly and factories only just in time.', company: { ...COMPANY, cushion: 15 }, firstWindow: 1, load: { ...CAREFUL, margin: 1, people: 112, stormPower: 0.3 }, mostShips: 5, holdAt: 70 },
   { id: 'gambler', name: 'Gambler', about: 'Holds as soon as there are 100 people, whatever the odds.', company: { ...COMPANY, cushion: 5 }, firstWindow: 1, load: { ...CAREFUL, margin: 1, people: 105, stormPower: 0.2 }, mostShips: 6, holdAt: 0 },
-  { id: 'beginner', name: 'Beginner', about: 'Picks work carelessly, builds anywhere, holds at a coin toss.', company: { ...COMPANY, pads: 4, drawsRockets: false, moon: ROAD.slice(0, 4), satellites: [PHONES], cushion: 40, askBelow: 80, careless: true }, firstWindow: 1, load: { ...CAREFUL, margin: 0.9, people: 110, stormPower: 0.3, cover: 'afterNext', coverWhenSmall: 60, goodSpots: false }, mostShips: 4, holdAt: 50 },
+  { id: 'beginner', name: 'Beginner', about: 'Picks work carelessly, builds anywhere, holds at a coin toss.', company: { ...COMPANY, pads: 4, drawsRockets: false, moon: ROAD.slice(0, 4), satellites: [PHONES], cushion: 40, askBelow: 80, careless: true }, firstWindow: 1, load: { ...CAREFUL, margin: 0.9, people: 110, stormPower: 0.3, cover: 'afterNext', coverWhenSmall: 60, goodSpots: false, fun: false }, mostShips: 4, holdAt: 50 },
   { id: 'stockpiler', name: 'Stockpiler', about: 'Never builds a factory. Relies on full stores.', company: { ...COMPANY, research: [] }, firstWindow: 1, load: { ...CAREFUL, margin: 1, people: 110, factories: false, stormPower: 1 }, mostShips: 5, holdAt: 0 },
   { id: 'businessFirst', name: 'Business first', about: 'Ignores Mars until the fifth window.', company: { ...COMPANY, pads: 6, satellites: [PHONES, PHONES, PHONES, CAMERA, CAMERA] }, firstWindow: 5, load: CAREFUL, mostShips: 6, holdAt: 85 },
   { id: 'neverHolds', name: 'Never holds', about: 'Plays carefully but never dares to miss a window.', company: COMPANY, firstWindow: 1, load: CAREFUL, mostShips: 5, holdAt: null },
@@ -114,6 +115,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
     decide(data, s, !!bot.company.careless, pick);
     promise(data, s, !!bot.company.careless, pick);
     hireSomebody(data, s, !!bot.company.careless);
+    if (bot.load.fun) careForTowns(data, s);
     runTheCompany(data, s, bot.company, ships, pick);
     const told = s.news.length;
     finishMonth(data, s);

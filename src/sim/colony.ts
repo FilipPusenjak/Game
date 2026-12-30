@@ -7,6 +7,7 @@ import { cargoOf, eventOf, midSentence } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
 import { tell } from './news';
+import { freshMood, moodMonth } from './mood';
 import { asBuilt, beside, drawMap, settle } from './map';
 import { madeNow, outputOf, shareOutWork } from './staffing';
 import type { Cargo, Colony, GameData, GameState, Good, Machine, Stock, World } from './types';
@@ -19,7 +20,7 @@ export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), flightsSent: 0, parked: null };
+  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), flightsSent: 0, parked: null, ...freshMood(data) };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -224,6 +225,7 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   }
   wearAndBreak(data, s, world, c, plan);
   peopleGoShort(data, s, world, c, plan);
+  moodMonth(data, s, world, c, plan);
 }
 
 /** A world close to Earth gets what it lacks every month, for money. If the company has none, nothing comes. */

@@ -10,6 +10,7 @@ export function whatItMakes(kind: Cargo): string[] {
   const used = Object.entries(kind.usesUp ?? {}).map(([id, n]) => `${round(n)} t of ${material(id)}`);
   for (const [id, n] of Object.entries(kind.digs ?? {})) out.push(used.length ? `Turns ${used.join(' and ')} into ${round(n)} t of ${material(id)} a month` : `Brings in ${round(n)} t of ${material(id)} a month`);
   if (kind.port) out.push(`Builds one ship for every window, out of ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
+  if (kind.cheers) out.push(`Lifts the mood of ${kind.cheers.people} people by ${Math.round(kind.cheers.points)}`);
   if (kind.beds) out.push(`Beds for ${kind.beds} people`);
   if (kind.earnsMillions) out.push(`Earns $${kind.earnsMillions}M a month`);
   return out;

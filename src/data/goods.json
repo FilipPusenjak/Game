@@ -27,7 +27,8 @@
     },
     "localAtMostPercent": 100,
     "packWith": "packedFood",
-    "says": "Feeds # people"
+    "says": "Feeds # people",
+    "homeMadeCheers": 8
   },
   {
     "id": "power",

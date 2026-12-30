@@ -50,7 +50,8 @@
       "perPerson": 0.4,
       "firstPeople": 60
     },
-    "spendingIs": "cost"
+    "spendingIs": "cost",
+    "moodPlus": 0
   },
   {
     "id": "moon",
@@ -156,6 +157,7 @@
           "words": "Later, a factory for building kits"
         }
       ]
-    }
+    },
+    "moodPlus": 0
   }
 ]

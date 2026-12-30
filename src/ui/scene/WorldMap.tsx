@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { gameData as data, cargoOf, eventOf, portOf, spotWorth, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
-import { Alive, Flame, GroundCloud, useStill, Walker, walks, type Step } from './moving';
+import { Alive, Feeling, Flame, GroundCloud, useStill, Walker, walks, type Step } from './moving';
 import { Rocket } from './Rocket';
 
 interface Ground { tops: string[]; sides: [string, string]; high: number }
@@ -156,7 +156,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             )}
             {value !== null && value !== undefined && <polygon points={face} className={`spot ${value > 0.05 ? 'good' : value < -0.05 ? 'poor' : 'fine'}`} />}
             {chosen === i && <polygon points={face} className="chosen" />}
-            {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}</g>}
+            {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}{!!cargoOf(data, m.cargo).beds && c.people > 0 && <Feeling level={c.level} x={x} y={y} z={z} n={i} />}</g>}
             {m && yards.includes(m.id) && m.id !== placing?.machine && (
               <g transform={`translate(${a + 4} ${b + 2}) scale(0.42)`} className="nohit">
                 {lifting[yards.indexOf(m.id)] && !still ? (

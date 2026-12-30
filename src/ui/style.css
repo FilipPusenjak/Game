@@ -228,6 +228,33 @@ button:disabled { cursor: not-allowed; }
 .what summary { font: 600 1.1rem Fredoka, sans-serif; min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .what ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.92rem; }
 .what li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; }
+.feeling { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; text-align: left; border: 0; width: 100%; padding: 14px 18px; cursor: pointer; }
+.feeling > span { display: grid; gap: 5px; }
+.feeling b, .feel h3 { font: 600 1.1rem Fredoka, sans-serif; }
+.feeling small { color: var(--soft); font-size: 0.86rem; }
+.moodbar { position: relative; display: flex; height: 10px; margin: 3px 0; }
+.moodbar i { opacity: 0.55; }
+.moodbar i:first-child { border-radius: 5px 0 0 5px; }
+.moodbar i:nth-of-type(4) { border-radius: 0 5px 5px 0; }
+.moodbar b { position: absolute; top: -4px; width: 8px; height: 18px; margin-left: -4px; border-radius: 4px; background: var(--ink); }
+.moodbar em { position: absolute; top: -2px; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top: 9px solid var(--ink); opacity: 0.45; }
+.town { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 26px 34px; }
+.town section { display: grid; gap: 12px; align-content: start; }
+.town h3 { margin: 0; }
+.town .big { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; }
+.town .big p { margin: 2px 0 0; }
+.town ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.levels li { display: grid; grid-template-columns: 24px 84px 1fr; gap: 8px; align-items: start; padding: 6px 8px; border-radius: 10px; font-size: 0.92rem; }
+.levels li.now { background: var(--tint); }
+.reasons li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 38px; align-items: center; gap: 10px; font-size: 0.95rem; }
+.reasons i { height: 9px; border-radius: 5px; background: #5aa552; }
+.reasons .sinks i { background: #d9573d; }
+.reasons b { text-align: right; font: 600 1rem Fredoka, sans-serif; }
+.town fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.town legend { font-weight: 700; padding: 0 0 5px; }
+.town small { font-size: 0.9rem; color: var(--soft); min-height: 2.7em; }
+.town small .ok { color: #24561f; }
+.town small .no { color: var(--bad); }
 .origin { display: flex; gap: 4px; background: var(--tint); border-radius: 12px; padding: 4px; }
 .origin button { flex: 1; border: 0; border-radius: 9px; min-height: 40px; background: none; font: 600 1rem Fredoka, sans-serif; }
 .origin button.on { background: var(--ink); color: #fff; }
@@ -442,6 +469,10 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .glow { animation: glow 5s ease-in-out infinite; }
   .glint { animation: glint 6s ease-in-out infinite; }
   .drill { animation: bob 0.35s ease-in-out infinite alternate; }
+  .note-up { animation: drift-up 3.4s ease-out infinite; }
+  .heart-up { animation: drift-up 6.5s ease-out infinite; }
+  .cloud { animation: bob 2.6s ease-in-out infinite alternate; }
+  .flutter { animation: flutter 7s ease-in-out infinite; }
   .puff { animation: puff 3.6s linear infinite; }
   .clouds { animation: clouds 60s ease-in-out infinite alternate; }
   .lands { animation: lands 2.7s cubic-bezier(0.16, 0.72, 0.3, 1) both; }
@@ -470,3 +501,6 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   @keyframes float { 0% { opacity: 0; transform: translateY(16px); } 9%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-18px); } }
   @keyframes dust { from { opacity: 0.5; transform: translateX(-14px); } to { opacity: 0.75; transform: translateX(14px); } }
 }
+
+@keyframes drift-up { 0% { transform: translateY(8px); opacity: 0; } 20% { opacity: 1; } 60%, 100% { transform: translateY(-22px); opacity: 0; } }
+@keyframes flutter { 0%, 100% { transform: translate(-16px, 4px); } 25% { transform: translate(-2px, -9px); } 50% { transform: translate(18px, 2px); } 75% { transform: translate(6px, -6px); } }

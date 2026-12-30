@@ -133,6 +133,10 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
       return <circle cx={a} cy={b - 41} r={2.6} fill="#ff6a4d" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     case 'greenhouse':
       return <ellipse cx={a} cy={b - 18} rx={30} ry={13} fill="#f7ffd9" className="glow" style={{ animationDelay: `${-seed * 0.7}s` }} />;
+    case 'clubHouse':
+      return <>{[0, 1].map(i => <path key={i} className="note-up" d={`M${a - 10 + i * 22} ${b - 38}v-13l8 -2.500v12`} fill="none" stroke="#ffe9b8" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{ animationDelay: `${-seed * 0.5 - i * 1.7}s` }} />)}</>;
+    case 'gardenDome':
+      return <path className="flutter" d={`M${a - 6} ${b - 16}q-5 -6 -7 0q2 5 7 0q5 -6 7 0q-2 5 -7 0`} fill="#fff3b0" style={{ animationDelay: `${-seed * 0.6}s` }} />;
     case 'moonMine':
       return <><circle cx={a - 20} cy={b - 50} r={3} fill="#e4572e" className="blink" /><g className="drill"><path d={`M${a - 25} ${b - 14}h10l-5 16z`} fill="#6b6478" /></g></>;
     case 'moonFactory':
@@ -146,6 +150,20 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
     default:
       return null;
   }
+}
+
+/** What people at home let the neighbours see: hearts when they are happy, a small cloud when they are not. */
+export function Feeling({ level, x, y, z, n }: { level: string; x: number; y: number; z: number; n: number }) {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  const style = { animationDelay: `${-(n % 5) * 1.3}s` };
+  if (level === 'happy') return <path className="heart-up" style={style} d={`M${a + 8} ${b - 44}c-9 -7 -6 -13 -2 -13q2 0 2 3q0 -3 2 -3c4 0 7 6 -2 13z`} fill="#ff7a8a" />;
+  if (level === 'content') return null;
+  return (
+    <g className="cloud" style={style}>
+      <path d={`M${a - 17} ${b - 46}a7 7 0 0 1 4 -13a10 10 0 0 1 19 -1a8 8 0 0 1 5 14z`} fill={level === 'miserable' ? '#6b6478' : '#b5aebb'} />
+      {level === 'miserable' && <path d={`M${a - 9} ${b - 42}l-2 7M${a} ${b - 42}l-2 7M${a + 8} ${b - 42}l-2 7`} stroke="#9fd0e6" strokeWidth={2.4} strokeLinecap="round" />}
+    </g>
+  );
 }
 
 /** The fire under a rocket that is flying. */
