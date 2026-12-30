@@ -6,6 +6,7 @@ import {
 } from '../sim';
 
 export const MARS = 'mars';
+export const MOON = 'moon';
 
 export interface CompanyPlan {
   /** pads to work towards */
@@ -15,6 +16,8 @@ export interface CompanyPlan {
   /** cash never to dip below when buying things */
   cushion: number;
   research: string[];
+  /** loads to send to the Moon, in this order, one flight each */
+  moon: Load[];
   /** cash below which it asks investors for more; Infinity means as often as they allow */
   askBelow: number;
   /** true to pick offers at random instead of comparing them */
@@ -46,6 +49,10 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
     }
   }
   if (s.satellites.length < plan.satellites && freePads(s).length > 0 && canSpend(data.settings.satellites.priceMillions)) tryTo(data, s, { do: 'launchSatellites' });
+
+  // The Moon, whenever two pads happen to be free.
+  const load = plan.moon[s.colonies[MOON].flightsSent];
+  if (load && toWindow > 1 && canSpend(flightPrice(data, worldOf(data, MOON), load))) tryTo(data, s, { do: 'launch', world: MOON, load });
 
   // Fill empty pads, but keep enough free for the ships at the next window.
   const offers = offersThisMonth(data, s);

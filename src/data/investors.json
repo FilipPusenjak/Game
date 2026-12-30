@@ -5,14 +5,99 @@
   "millionsForEachPoint": 2,
   "monthsBetweenAsks": 12,
   "askingCosts": 15,
-  "yearlyLetter": { "millionsForEachPoint": 10, "mostUp": 8, "mostDown": 10 },
-  "bad": { "shipLost": 10, "eachDeath": 2, "mostForDeathsInAMonth": 20, "launchFailure": 5, "emptyWindow": 10, "brokenContract": 3 },
+  "yearlyLetter": {
+    "millionsForEachPoint": 10,
+    "mostUp": 8,
+    "mostDown": 10
+  },
+  "bad": {
+    "shipLost": 10,
+    "eachDeath": 2,
+    "mostForDeathsInAMonth": 20,
+    "launchFailure": 5,
+    "emptyWindow": 10,
+    "brokenContract": 3
+  },
   "milestones": [
-    { "id": "firstPeople", "name": "First people on Mars", "points": 15, "needs": [{ "people": 1, "on": "mars" }] },
-    { "id": "people25", "name": "25 people on Mars", "points": 5, "needs": [{ "people": 25, "on": "mars" }] },
-    { "id": "people50", "name": "50 people on Mars", "points": 10, "needs": [{ "people": 50, "on": "mars" }] },
-    { "id": "people100", "name": "100 people on Mars", "points": 10, "needs": [{ "people": 100, "on": "mars" }] },
-    { "id": "halfMade", "name": "Mars makes half of its own", "points": 5, "needs": [{ "people": 20, "on": "mars" }], "eachGoodFromEarthAtMost": 50, "world": "mars" },
-    { "id": "allMade", "name": "Mars makes all of its own", "points": 5, "needs": [{ "people": 50, "on": "mars" }], "eachGoodFromEarthAtMost": 0, "world": "mars" }
+    {
+      "id": "moonBaseBuilt",
+      "name": "A base on the Moon",
+      "points": 5,
+      "needs": [
+        {
+          "running": "moonBase"
+        }
+      ]
+    },
+    {
+      "id": "firstPeople",
+      "name": "First people on Mars",
+      "points": 15,
+      "needs": [
+        {
+          "people": 1,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "people25",
+      "name": "25 people on Mars",
+      "points": 5,
+      "needs": [
+        {
+          "people": 25,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "people50",
+      "name": "50 people on Mars",
+      "points": 10,
+      "needs": [
+        {
+          "people": 50,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "people100",
+      "name": "100 people on Mars",
+      "points": 10,
+      "needs": [
+        {
+          "people": 100,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "halfMade",
+      "name": "Mars makes half of its own",
+      "points": 5,
+      "needs": [
+        {
+          "people": 20,
+          "on": "mars"
+        }
+      ],
+      "eachGoodFromEarthAtMost": 50,
+      "world": "mars"
+    },
+    {
+      "id": "allMade",
+      "name": "Mars makes all of its own",
+      "points": 5,
+      "needs": [
+        {
+          "people": 50,
+          "on": "mars"
+        }
+      ],
+      "eachGoodFromEarthAtMost": 0,
+      "world": "mars"
+    }
   ]
 }

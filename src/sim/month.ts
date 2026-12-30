@@ -1,7 +1,7 @@
 // Moves the whole game forward by one month.
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { runCompany, startOfMonth, usualMonthlyNet } from './company';
-import { payForColony, runColony } from './colony';
+import { payForColony, proveMachines, runColony } from './colony';
 import { worldOf } from './data';
 import { landFlights } from './flights';
 import { copyGame } from './game';
@@ -26,7 +26,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   runCompany(rulesFor(data, s), s);
   for (const { id } of data.worlds) {
     const rules = rulesFor(data, s, id);
-    payForColony(s, worldOf(rules, id));
+    payForColony(rules, s, worldOf(rules, id));
     runColony(rules, s, worldOf(rules, id));
   }
   investorsWatch(data, s);
@@ -42,6 +42,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   startOfMonth(data, s);
   finishResearch(data, s);
   landFlights(data, s);
+  proveMachines(data, s);
   finishHold(data, s);
   if (s.outcome) return;
   investorsJudge(data, s);

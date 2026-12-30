@@ -181,3 +181,9 @@ caption { text-align: left; color: var(--soft); font-size: 15px; padding-bottom:
 .months .done { background: var(--mars); color: light-dark(#fff, #2a120a); }
 .months .now { outline: 3px solid var(--ink); }
 @media (max-width: 860px) { .months li { font-size: 0; height: 26px; } }
+
+.moon .sky { fill: light-dark(#2b2523, #14100f); }
+.moon .planet { fill: light-dark(#6ea2ff, #6ea2ff); }
+.moon .near { fill: light-dark(#a59c96, #6f6762); }
+.moon .crater { fill: light-dark(#8d847e, #5b544f); }
+.cargo article .tag { margin: 4px 0; }

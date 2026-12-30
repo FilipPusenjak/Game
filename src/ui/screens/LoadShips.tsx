@@ -3,6 +3,7 @@ import {
   cargoFor, checkLosses, flightPrice, freePads, gameData, goodOf, loadPrice, loadTonnes, lookAhead, monthName, mostShips, nextWindow, outlookAfter, packEssentials, percentFromEarth,
   planMonth, rulesFor, shipsNeeded, stillNeeds, usualMonthlyNet, whyNot, type Cargo, type GameData, type Load, type World,
 } from '../../sim';
+import { CargoRow } from '../CargoRow';
 import { money } from '../parts';
 import type { Play } from '../useGame';
 
@@ -29,7 +30,6 @@ export function LoadShips({ play, world, load, setLoad, onLaunched }: Props) {
   const problem = whyNot(data, s, action);
   const monthly = usualMonthlyNet(data, s);
   const firstEver = s.colonies[world.id].flightsSent === 0;
-  const set = (id: string, n: number) => setLoad({ ...load, [id]: Math.max(0, Math.min(999, Math.floor(n) || 0)) });
   const groups: [string, Cargo[]][] = [
     ['People', items.filter(c => c.type === 'people')],
     ['Things that keep working on their own', items.filter(c => c.type === 'machine' && !c.wearsOutAfterMonths)],
@@ -56,22 +56,7 @@ export function LoadShips({ play, world, load, setLoad, onLaunched }: Props) {
           <div key={title}>
             <h2>{title}</h2>
             {list.map(item => (
-              <article key={item.id}>
-                <div>
-                  <h3>{item.plural}</h3>
-                  <p>{item.note}</p>
-                  <small>{facts(data, item)}</small>
-                </div>
-                <div className="stepper">
-                  <button type="button" className="quiet" aria-label={`Fewer ${item.plural.toLowerCase()}`} onClick={() => set(item.id, (load[item.id] ?? 0) - 1)}>
-                    −
-                  </button>
-                  <input inputMode="numeric" aria-label={`Number of ${item.plural.toLowerCase()}`} id={`load-${item.id}`} value={load[item.id] ?? 0} onChange={e => set(item.id, Number(e.target.value))} />
-                  <button type="button" className="quiet" aria-label={`More ${item.plural.toLowerCase()}`} onClick={() => set(item.id, (load[item.id] ?? 0) + 1)}>
-                    +
-                  </button>
-                </div>
-              </article>
+              <CargoRow key={item.id} data={data} item={item} load={load} setLoad={setLoad} />
             ))}
           </div>
         ))}
@@ -112,17 +97,6 @@ export function LoadShips({ play, world, load, setLoad, onLaunched }: Props) {
       </section>
     </>
   );
-}
-
-function facts(data: GameData, item: Cargo): string {
-  const list = [`${item.tonnes} t`, `${money(item.priceMillions)}`];
-  for (const [id, n] of Object.entries(item.makes ?? {})) {
-    const good = goodOf(data, id);
-    list.push(good.unit === 'person-months' ? `${good.name.toLowerCase()} for ${n} people` : `makes ${n} ${good.unit} of ${good.name.toLowerCase()}`);
-  }
-  if (item.powerKw) list.push(`uses ${item.powerKw} kW`);
-  if (item.workers) list.push(`needs ${item.workers} workers`);
-  return list.join(' · ');
 }
 
 /** What this load would do to the key screen, and what happens if a ship is lost. */

@@ -26,3 +26,9 @@ export const worldOf = (data: GameData, id: string): World => find(data.worlds, 
 export const cargoOf = (data: GameData, id: string): Cargo => find(data.cargo, id, 'cargo');
 export const goodOf = (data: GameData, id: string): Good => find(data.goods, id, 'good');
 export const techOf = (data: GameData, id: string): Tech => find(data.technology, id, 'technology');
+
+/** A name for the middle of a sentence: "Reactor" becomes "reactor", but "Moon base" keeps its capital. */
+export function midSentence(data: GameData, name: string): string {
+  const first = name.split(' ')[0];
+  return data.worlds.some(w => w.name.split(' ').includes(first)) ? name : name[0].toLowerCase() + name.slice(1);
+}

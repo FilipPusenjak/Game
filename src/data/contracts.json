@@ -25,5 +25,18 @@
     "months": 12,
     "failPercent": 2,
     "needs": []
+  },
+  {
+    "id": "moonDeliveries",
+    "name": "Moon deliveries",
+    "note": "Only for companies with a Moon base. Fits between two Mars windows.",
+    "payMillions": 5.5,
+    "months": 24,
+    "failPercent": 0.5,
+    "needs": [
+      {
+        "running": "moonBase"
+      }
+    ]
   }
 ]

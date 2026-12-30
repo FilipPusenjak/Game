@@ -1,6 +1,6 @@
 // The only door into the rules. The screens and the bots import from here and nowhere deeper.
 export * from './types';
-export { gameData, worldOf, cargoOf, goodOf, techOf } from './data';
+export { gameData, worldOf, cargoOf, goodOf, midSentence, techOf } from './data';
 export { rulesFor, withEffects } from './rules';
 export { met, stillNeeds } from './conditions';
 export { checkData } from './checkData';

@@ -6,7 +6,7 @@ import { met, stillNeeds } from './conditions';
 import { changeConfidence } from './investors';
 import { rulesFor } from './rules';
 import { happens } from './luck';
-import { cargoOf, goodOf, worldOf } from './data';
+import { cargoOf, goodOf, midSentence, worldOf } from './data';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
 import type { Cargo, Colony, Flight, GameData, GameState, Load, World } from './types';
@@ -41,11 +41,17 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, loa
   const allowed = cargoFor(data, s, world);
   for (const [id, n] of items) {
     const item = cargoOf(data, id);
-    if (n < 0 || !Number.isInteger(n)) return `You cannot send ${n} of ${item.plural.toLowerCase()}.`;
+    if (n < 0 || !Number.isInteger(n)) return `You cannot send ${n} of ${midSentence(data, item.plural)}.`;
     if (!allowed.includes(item)) {
       const missing = stillNeeds(data, s, item.needs);
       return missing ? `${item.plural} need ${missing} first.` : `${item.plural} cannot go to ${world.name}.`;
     }
+  }
+  for (const [id, n] of items) {
+    const { atMost, name, plural } = cargoOf(data, id);
+    if (atMost === undefined) continue;
+    const already = c.machines.filter(m => m.cargo === id).length + s.flights.reduce((t, f) => t + (f.world === worldId ? f.ships.reduce((x, l) => x + (l[id] ?? 0), 0) : 0), 0);
+    if (already + n > atMost) return atMost === 1 ? `You can only have one ${name}.` : `You can have at most ${atMost} ${midSentence(data, plural)}.`;
   }
   const ships = shipsNeeded(data, world, load);
   const most = mostShips(world, c);
@@ -80,8 +86,8 @@ export function launch(files: GameData, s: GameState, worldId: string, load: Loa
   const data = rulesFor(files, s, worldId);
   const world = worldOf(data, worldId);
   const ships = shipsNeeded(data, world, load);
-  moveMoney(s, `Ships to ${world.name}`, -cents(ships * world.ship.priceMillions), 'cost');
-  moveMoney(s, `Cargo for ${world.name}`, -loadPrice(data, load), 'cost');
+  moveMoney(s, `Ships to ${world.name}`, -cents(ships * world.ship.priceMillions), world.spendingIs);
+  moveMoney(s, `Cargo for ${world.name}`, -loadPrice(data, load), world.spendingIs);
   freePads(s).slice(0, ships).forEach(pad => {
     pad.job = { kind: 'launch', what: `Ship to ${world.name}`, endsMonth: s.month + 1 };
   });
@@ -154,7 +160,11 @@ export function landFlights(files: GameData, s: GameState): void {
         s,
         'good',
         first ? `Touchdown. ${arrived} people are living on ${world.name}` : `${landed === 1 ? 'A ship has' : `${landed} ships have`} landed on ${world.name}`,
-        first ? 'For now everything they need came from Earth. Watch how long each supply lasts.' : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${c.people} people live there now.`,
+        first
+          ? 'For now everything they need came from Earth. Watch how long each supply lasts.'
+          : !world.peopleLiveHere
+            ? `It brought ${cargoList(data, flight.ships)}.`
+            : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${c.people} people live there now.`,
         true,
       );
     }
@@ -164,6 +174,13 @@ export function landFlights(files: GameData, s: GameState): void {
   }
   s.flights = s.flights.filter(f => f.lands > s.month);
 }
+
+const cargoList = (data: GameData, ships: Load[]) =>
+  data.cargo
+    .map(c => ({ c, n: ships.reduce((t, l) => t + (l[c.id] ?? 0), 0) }))
+    .filter(x => x.n > 0)
+    .map(({ c, n }) => `${n} ${midSentence(data, n === 1 ? c.name : c.plural)}`)
+    .join(', ');
 
 /** The earliest month that a ship not yet launched could land. */
 export function nextPossibleLanding(world: World, s: GameState): number {

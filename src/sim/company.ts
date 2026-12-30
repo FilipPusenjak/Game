@@ -78,7 +78,7 @@ export function usualMonthlyNet(data: GameData, s: GameState): number {
   let net = satelliteIncome(data, s) - companyCost(data, s.month);
   for (const pad of s.pads) if (pad.job?.kind === 'contract') net += pad.job.pay;
   for (const world of data.worlds) {
-    const { cost, income } = colonyMoney(world, s.colonies[world.id]);
+    const { cost, income } = colonyMoney(data, world, s.colonies[world.id]);
     net += income - cost;
   }
   return cents(net);

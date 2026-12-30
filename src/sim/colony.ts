@@ -1,6 +1,7 @@
 // Life on a world: who works, what gets power, what is made, what is used, who dies.
 import { monthName } from './calendar';
-import { cargoOf } from './data';
+import { met } from './conditions';
+import { cargoOf, midSentence } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
 import { tell } from './news';
@@ -123,7 +124,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
       if (kind.wearsOutAfterMonths) earthMade += made;
       else local += made;
       // An ordinary month: steady wear, plus the average cost of breakdowns.
-      if (kind.partsEachMonth) partsNeed += n * (kind.partsEachMonth + averageRepair);
+      if (kind.partsEachMonth) partsNeed += n * (kind.partsEachMonth + averageRepair * (kind.breaksTimes ?? 1));
     });
     const need = good === power ? powerNeed : good.whenShort.rule === 'machinesBreak' ? partsNeed : c.people * good.eachPersonNeeds;
     flows[good.id] = share(good, need, local, earthMade, good === power ? EMPTY : c.stores[good.id]);
@@ -234,7 +235,7 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
   const risk = percentEachMonth * (1 + (good.whenShort.breakTimes - 1) * (flow.need > 0 ? flow.missing / flow.need : 0));
   for (const m of plan.running) {
     const kind = cargoOf(data, m.cargo);
-    if (!kind.partsEachMonth || !happens(risk, s.luck, 'breaks', s.month, m.id)) continue;
+    if (!kind.partsEachMonth || !happens(risk * (kind.breaksTimes ?? 1), s.luck, 'breaks', s.month, m.id)) continue;
     const isSmall = roll(s.luck, 'breakSize', s.month, m.id) * 100 < small.sharePercent;
     const size = isSmall ? small : serious;
     const months = wholeNumber(size.monthsOutLow, size.monthsOutHigh, s.luck, 'breakMonths', s.month, m.id);
@@ -249,7 +250,7 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
   for (const m of waiting) {
     const { tonnes, months } = m.repair!;
     const mended = startRepair(good, c, m);
-    const name = cargoOf(data, m.cargo).name.toLowerCase();
+    const name = midSentence(data, cargoOf(data, m.cargo).name);
     if (!mended) stuck.push(m);
     else if (!justBroke.has(m)) continue;
     else if (tonnes > small.tonnes) tell(s, 'bad', `Serious breakdown on ${world.name}`, `A ${name} is out for ${months} months. The repair used ${tonnes} t of ${good.name.toLowerCase()}.`, true);
@@ -257,7 +258,7 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
   }
   const newlyStuck = stuck.filter(m => justBroke.has(m)).length;
   if (newlyStuck > 0) {
-    const names = [...new Set(stuck.map(m => cargoOf(data, m.cargo).name.toLowerCase()))].join(', ');
+    const names = [...new Set(stuck.map(m => midSentence(data, cargoOf(data, m.cargo).name)))].join(', ');
     tell(s, 'bad', `No ${good.name.toLowerCase()} on ${world.name}`, `${stuck.length} broken ${stuck.length === 1 ? 'machine' : 'machines'} cannot be mended (${names}). They stay broken until more parts arrive or are made.`, stuck.length === newlyStuck);
   }
 }
@@ -305,16 +306,32 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
 }
 
 /** What a world costs and earns each month. */
-export function colonyMoney(world: World, c: Colony): { cost: number; income: number } {
-  if (!world.peopleLiveHere || c.people === 0) return { cost: 0, income: 0 };
+export function colonyMoney(data: GameData, world: World, c: Colony): { cost: number; income: number } {
+  let income = 0;
+  for (const m of c.machines) income += cargoOf(data, m.cargo).earnsMillions ?? 0;
+  if (c.people === 0) return { cost: 0, income: cents(income) };
   return {
     cost: cents(world.upkeepMillions.fixed + world.upkeepMillions.perPerson * c.people),
-    income: cents(world.earnsMillions.perPerson * Math.min(c.people, world.earnsMillions.firstPeople)),
+    income: cents(income + world.earnsMillions.perPerson * Math.min(c.people, world.earnsMillions.firstPeople)),
   };
 }
 
-export function payForColony(s: GameState, world: World): void {
-  const { cost, income } = colonyMoney(world, s.colonies[world.id]);
-  moveMoney(s, `${world.name} TV and research`, income, 'income');
+export function payForColony(data: GameData, s: GameState, world: World): void {
+  const { cost, income } = colonyMoney(data, world, s.colonies[world.id]);
+  moveMoney(s, world.incomeName, income, 'income');
   moveMoney(s, `Supporting ${world.name}`, -cost, 'cost');
+}
+
+/** Machines that have run long enough on a testing world prove their whole group. */
+export function proveMachines(data: GameData, s: GameState): void {
+  for (const world of data.worlds) {
+    const test = world.provesMachines;
+    if (!test || !met(s, test.needs)) continue;
+    for (const m of s.colonies[world.id].machines) {
+      const { group } = cargoOf(data, m.cargo);
+      if (!group || s.proven.includes(group) || s.month - m.arrived < test.afterMonths || !cargoOf(data, m.cargo).partsEachMonth) continue;
+      s.proven = [...s.proven, group];
+      tell(s, 'good', `Proven on ${world.name}: ${group}`, `They ran there for ${test.afterMonths} months. From now on, all your ${group} break down less often.`, true);
+    }
+  }
 }

@@ -3,13 +3,16 @@ import { checkData, gameData, rulesFor, worldOf, monthName, monthsOfCash, nextWi
 import { money, signed } from './parts';
 import { Company } from './screens/Company';
 import { LoadShips } from './screens/LoadShips';
+import { MoonScreen } from './screens/Moon';
 import { Research } from './screens/Research';
 import { WorldScreen } from './screens/World';
 import { useGame, type Play } from './useGame';
 
-type Tab = 'world' | 'company' | 'research' | 'load';
+type Tab = 'world' | 'company' | 'moon' | 'research' | 'load';
 const data = gameData;
 const HOME = data.worlds[0].id;
+/** The other world in this prototype. */
+const STEPPING_STONE = data.worlds.find(w => !w.peopleLiveHere)?.id;
 const mistakes = checkData(data);
 
 export function App() {
@@ -20,7 +23,9 @@ export function App() {
   const [load, setLoad] = useState<{ month: number; load: Load }>({ month: 0, load: {} });
   const canLoad = !s.outcome && s.hold?.world !== world.id && windowOpen(world, s.month) && !s.flights.some(f => f.world === world.id && f.launched === s.month);
   const showing: Tab = tab === 'load' && !canLoad ? 'world' : tab;
-  const tabs: [Tab, string][] = [['world', world.name], ['company', 'Company'], ['research', 'Research']];
+  const tabs: [Tab, string][] = [['world', world.name], ['company', 'Company']];
+  if (STEPPING_STONE) tabs.push(['moon', worldOf(data, STEPPING_STONE).name.replace('the ', '')]);
+  tabs.push(['research', 'Research']);
   if (canLoad) tabs.push(['load', 'Load the ships']);
 
   if (mistakes.length > 0) {
@@ -54,6 +59,8 @@ export function App() {
             <TheEnd play={play} />
           ) : showing === 'company' ? (
             <Company play={play} />
+          ) : showing === 'moon' && STEPPING_STONE ? (
+            <MoonScreen play={play} world={worldOf(rulesFor(data, s, STEPPING_STONE), STEPPING_STONE)} />
           ) : showing === 'research' ? (
             <Research play={play} />
           ) : showing === 'load' ? (

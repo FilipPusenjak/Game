@@ -65,6 +65,7 @@ export function checkData(data: GameData): string[] {
     number('cargo.json', c.id, c, 'priceMillions');
     needs('cargo.json', c.id, c.needs);
     for (const w of c.onlyTo ?? []) mustExist('cargo.json', c.id, w, data.worlds, 'world');
+    if (c.whileRunning) effects('cargo.json', c.id, c.whileRunning);
     if (!['people', 'supplies', 'machine'].includes(c.type)) say('cargo.json', c.id, '"type" must be "people", "supplies" or "machine".');
     for (const good of Object.keys({ ...c.brings, ...c.makes })) mustExist('cargo.json', c.id, good, data.goods, 'good');
     if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
@@ -76,6 +77,8 @@ export function checkData(data: GameData): string[] {
     number('worlds.json', w.id, w.ship ?? {}, 'priceMillions');
     for (const good of Object.keys({ ...w.stores, ...w.eachPersonBrings })) mustExist('worlds.json', w.id, good, data.goods, 'good');
     effects('worlds.json', w.id, w.localEffects);
+    if (w.provesMachines) needs('worlds.json', w.id, w.provesMachines.needs);
+    if (!['cost', 'investment'].includes(w.spendingIs)) say('worlds.json', w.id, '"spendingIs" must be "cost" or "investment".');
   }
   for (const t of data.technology) {
     number('technology.json', t.id, t, 'priceMillions');

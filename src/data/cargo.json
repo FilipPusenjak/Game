@@ -175,5 +175,58 @@
     },
     "wearsOutAfterMonths": null,
     "partsEachMonth": 0.06
+  },
+  {
+    "id": "moonBase",
+    "name": "Moon base",
+    "plural": "Moon bases",
+    "note": "Earns money every month, brings Moon delivery customers, and lets you test machines on the Moon.",
+    "type": "machine",
+    "group": "Moon",
+    "tonnes": 60,
+    "priceMillions": 70,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [],
+    "atMost": 1,
+    "priority": 0,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {},
+    "earnsMillions": 2,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0
+  },
+  {
+    "id": "moonFuelPlant",
+    "name": "Moon fuel plant",
+    "plural": "Moon fuel plants",
+    "note": "Makes rocket fuel from Moon ice. Every Mars ship then carries 70 tonnes instead of 50.",
+    "type": "machine",
+    "group": "Moon",
+    "tonnes": 60,
+    "priceMillions": 75,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [
+      {
+        "running": "moonBase"
+      }
+    ],
+    "atMost": 1,
+    "priority": 0,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {},
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0,
+    "whileRunning": [
+      {
+        "change": "mars.ship.carriesTonnes",
+        "to": 70
+      }
+    ]
   }
 ]

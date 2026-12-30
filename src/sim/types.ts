@@ -76,6 +76,11 @@ export interface World {
   /** the final test: hold back every ship for one whole gap between windows. Null where it does not apply. */
   independence: { peopleToHold: number; aliveToWin: number } | null;
   localEffects: Effect[];
+  incomeName: string;
+  /** whether flights there count as a cost or as an investment for the yearly letter */
+  spendingIs: 'cost' | 'investment';
+  /** a machine that has run here this long proves its whole group, which then breaks down less elsewhere */
+  provesMachines: { afterMonths: number; needs: Condition[]; breakdownsTimes: number } | null;
 }
 
 /** What running short of a good does. These are the only behaviours the rules know. */
@@ -120,6 +125,13 @@ export interface Cargo {
   /** machines that wear out count as coming from Earth, since only a ship can replace them */
   wearsOutAfterMonths?: number | null;
   partsEachMonth?: number;
+  /** the most that may stand on one world */
+  atMost?: number;
+  earnsMillions?: number;
+  /** effects on the rules for as long as one of these is standing somewhere */
+  whileRunning?: Effect[];
+  /** set by the rules: 0.5 means it breaks half as often */
+  breaksTimes?: number;
 }
 
 export interface Tech {
@@ -277,6 +289,8 @@ export interface GameState {
   /** set while the player is holding every ship back from a world */
   hold: { world: string; started: number; ends: number; peopleAtStart: number } | null;
   tech: { done: string[]; current: { id: string; endsMonth: number } | null };
+  /** groups of machines that have been proven on another world */
+  proven: string[];
   /** money moved so far this month, line by line */
   money: MoneyLine[];
   /** the whole of last month, kept for the screens */

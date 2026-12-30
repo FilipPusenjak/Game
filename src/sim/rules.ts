@@ -1,7 +1,7 @@
 // Works out the rules in force right now: the data files, plus every effect that
-// technology and places have on them. Effects are written in the data as
+// technology, special buildings, proven machines and places have on them. Effects are written in the data as
 // { "change": "greenhouse.makes.food", "to": 15 }, with "to", "times" or "plus".
-import { techOf } from './data';
+import { cargoOf, techOf } from './data';
 import type { Effect, GameData, GameState } from './types';
 
 const original = new WeakMap<GameData, GameData>();
@@ -10,19 +10,31 @@ const known = new WeakMap<GameData, Map<string, GameData>>();
 /** The data files as they apply in this game now. Give a world to include what is special about it. */
 export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
   const base = original.get(data) ?? data;
-  const key = worldId + '|' + s.tech.done.join();
+  const special = standingSpecials(base, s);
+  const key = [worldId, s.tech.done.join(), special.join(), s.proven.join()].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
   if (!rules) {
-    const effects = s.tech.done.flatMap(id => techOf(base, id).effects);
+    const effects = [...s.tech.done.flatMap(id => techOf(base, id).effects), ...special.flatMap(id => cargoOf(base, id).whileRunning!)];
     for (const w of base.worlds) if (w.id === worldId) effects.push(...w.localEffects);
-    rules = effects.length === 0 ? base : withEffects(base, effects, worldId);
+    rules = effects.length + s.proven.length === 0 ? base : withEffects(base, effects, worldId);
+    const calmer = base.worlds.reduce((x, w) => (w.provesMachines ? w.provesMachines.breakdownsTimes : x), 1);
+    for (const c of rules.cargo) if (c.group && s.proven.includes(c.group)) c.breaksTimes = calmer;
     if (rules !== base) original.set(rules, base);
     sets.set(key, rules);
   }
   return rules;
 }
+
+/** The buildings with effects of their own that are standing somewhere. */
+function standingSpecials(base: GameData, s: GameState): string[] {
+  let ids = specials.get(base);
+  if (!ids) specials.set(base, (ids = base.cargo.filter(c => c.whileRunning).map(c => c.id)));
+  if (ids.length === 0) return ids;
+  return ids.filter(id => Object.values(s.colonies).some(c => c.arrivals[id] && c.machines.some(m => m.cargo === id)));
+}
+const specials = new WeakMap<GameData, string[]>();
 
 /** A copy of the data with the effects applied: every "to" first, then "times", then "plus". */
 export function withEffects(data: GameData, effects: Effect[], worldId = ''): GameData {

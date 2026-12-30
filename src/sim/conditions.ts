@@ -1,5 +1,5 @@
 // Checks the "needs" lists in the data files, and says them in plain English.
-import { cargoOf, techOf, worldOf } from './data';
+import { cargoOf, midSentence, techOf, worldOf } from './data';
 import type { Condition, GameData, GameState } from './types';
 
 function isMet(s: GameState, n: Condition): boolean {
@@ -16,7 +16,7 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
   const missing = needs.filter(n => !isMet(s, n)).map(n => {
     if ('tech' in n) return `${techOf(data, n.tech).name} research`;
     if ('people' in n) return `${n.people} ${n.people === 1 ? 'person' : 'people'} on ${worldOf(data, n.on).name}`;
-    return `a working ${cargoOf(data, n.running).name.toLowerCase()}`;
+    return `a working ${midSentence(data, cargoOf(data, n.running).name)}`;
   });
   return missing.length ? missing.join(' and ') : null;
 }
