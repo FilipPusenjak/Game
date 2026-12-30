@@ -27,6 +27,13 @@ describe('needs you now', () => {
     const short = needsYou(data, s).find(n => n.id === 'short')!;
     expect(short.text).toMatch(/^Food on Mars should last until .* The next ship you could send lands in /);
   });
+  test('says early when no pad will be free for the window', () => {
+    let s = newGame(data, 'a');
+    expect(ids(s)).not.toContain('padsBusy');
+    s = go(s, 8);
+    for (const pad of [1, 2]) s = apply(data, s, { do: 'sign', pad, contract: 'governmentCargo' });
+    expect(needsYou(data, s).find(n => n.id === 'padsBusy')!.text).toMatch(/Every launch pad will be busy when the Mars window opens in February 2031/);
+  });
   test('warns about money before it is gone, and mentions what investors would give', () => {
     const s = { ...newGame(data, 'a'), cash: 10, pads: [] };
     expect(needsYou(data, s).find(n => n.id === 'money')!.text).toMatch(/Your cash runs out in .* Investors would give you \$120M today\./);

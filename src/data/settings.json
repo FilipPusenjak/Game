@@ -23,9 +23,12 @@
     "bankruptAfterMonthsBelowZero": 3
   },
   "contracts": {
-    "note": "Each month's offers are the base pay times a number between luckLow and luckHigh.",
+    "note": "Each month's offers are the base pay times a number between luckLow and luckHigh. Prices hold for fullPayYears. After that customers pay a little less every January, because rockets get cheaper.",
     "luckLow": 0.85,
     "luckHigh": 1.15,
+    "fullPayYears": 10,
+    "payFallsEachJanuaryPercent": 10,
+    "lowestPayPercent": 20,
     "failureCostMillions": 15,
     "safeMonthsAtStart": 6,
     "breakCostMonthsOfPay": 6
@@ -36,10 +39,10 @@
     "lastMonths": 60,
     "earnMillions": [
       2,
-      1.8,
       1.5,
-      1.3,
-      1
+      1.1,
+      0.8,
+      0.6
     ]
   },
   "packing": {
@@ -51,7 +54,7 @@
   },
   "breakdowns": {
     "note": "Chance each month that a running machine breaks. Most breaks are small.",
-    "percentEachMonth": 3,
+    "percentEachMonth": 2.5,
     "small": {
       "sharePercent": 80,
       "tonnes": 1,

@@ -5,6 +5,10 @@
   "millionsForEachPoint": 2,
   "monthsBetweenAsks": 12,
   "askingCosts": 15,
+  "payout": {
+    "cashAboveMillions": 300,
+    "sharePercent": 50
+  },
   "yearlyLetter": {
     "millionsForEachPoint": 10,
     "mostUp": 8,
@@ -15,7 +19,7 @@
     "eachDeath": 2,
     "mostForDeathsInAMonth": 20,
     "launchFailure": 5,
-    "emptyWindow": 10,
+    "emptyWindow": 20,
     "brokenContract": 3
   },
   "milestones": [

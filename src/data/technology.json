@@ -40,8 +40,8 @@
     "name": "Mars electronics",
     "note": "Workshops can make every kind of part, so repairs no longer need anything from Earth.",
     "priceMillions": 90,
-    "months": 18,
-    "needs": [{ "people": 50, "on": "mars" }, { "tech": "metalFromRock" }],
+    "months": 24,
+    "needs": [{ "people": 100, "on": "mars" }, { "tech": "metalFromRock" }],
     "effects": [{ "change": "parts.localAtMostPercent", "to": 100 }]
   }
 ]

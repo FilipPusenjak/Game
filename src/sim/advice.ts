@@ -1,11 +1,11 @@
 // "Needs you now": facts that a player might miss. It says what is happening,
 // and never what to buy.
-import { monthName, nextWindow, windowOpen } from './calendar';
-import { freePads, usualMonthlyNet } from './company';
+import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
+import { freePads, padsFreeBy, usualMonthlyNet } from './company';
 import { eventOf, goodOf } from './data';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
-import { investorOffer, whyNotAsk } from './investors';
+import { investorOffer, payoutOn, whyNotAsk } from './investors';
 import { monthsOfCash } from './month';
 import { forecast } from './outlook';
 import type { GameData, GameState } from './types';
@@ -49,7 +49,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
         add('short', true, open && !holding && free > 0 ? 'load' : 'world', `${when} The next ship you could send lands in ${monthName(data, help)}.${more}`);
       }
     }
-    if (!open && !holding && next - s.month <= 3 && !s.pads.some(p => !p.job || p.job.endsMonth <= next)) add('padsBusy', true, 'company', `Every launch pad is busy when the ${world.name} window opens in ${monthName(data, next)}.`);
+    if (!open && !holding && padsFreeBy(s, next) === 0) add('padsBusy', next - s.month <= 6, 'company', `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
     for (const e of s.events) if (eventOf(data, e.id).world === world.id && c.people > 0) add(e.id, false, 'world', `${eventOf(data, e.id).name} on ${world.name} until ${monthName(data, e.ends)}.`);
   }
 
@@ -59,6 +59,9 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   const limit = data.settings.company.bankruptAfterMonthsBelowZero;
   if (s.cash < 0) add('money', true, 'company', `You are overdrawn. After ${limit} months below zero in a row the company is bankrupt.${ask}`);
   else if (left !== null && left <= 12) add('money', true, 'company', `You lose about $${Math.round(-usualMonthlyNet(data, s))}M a month. Your cash runs out in ${monthName(data, s.month + left)}.${ask}`);
+
+  const payout = payoutOn(data, s.cash);
+  if (payout >= 1 && calendarMonth(data, s.month) >= 10) add('payout', false, 'company', `In January investors take a share of unused cash. With what you have now, that is $${Math.round(payout)}M.`);
 
   const free = freePads(s);
   if (free.length > 0) add('pads', false, 'company', `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty and earning nothing.`);

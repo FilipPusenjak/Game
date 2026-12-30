@@ -26,13 +26,13 @@ describe('the Moon', () => {
     expect(colonyMoney(data, worldOf(data, 'moon'), s.colonies.moon)).toEqual({ cost: 0, income: 2 });
     expect(whyNot(data, s, { do: 'launch', world: 'moon', load: { moonBase: 1 } })).toBe('You can only have one Moon base.');
   });
-  test('Moon fuel lets Mars ships carry 70 tonnes', () => {
+  test('Moon fuel lets Mars ships carry 60 tonnes', () => {
     let s = start();
     expect(whyNot(data, s, { do: 'launch', world: 'moon', load: { moonFuelPlant: 1 } })).toMatch(/need a working Moon base first/);
     s = go(send(go(send(s, { moonBase: 1 }), 1), { moonFuelPlant: 1 }), 1);
     const mars = worldOf(rulesFor(data, s, 'mars'), 'mars');
-    expect(mars.ship.carriesTonnes).toBe(70);
-    expect(shipsNeeded(data, mars, { spareParts: 70 })).toBe(1);
+    expect(mars.ship.carriesTonnes).toBe(60);
+    expect(shipsNeeded(data, mars, { spareParts: 60 })).toBe(1);
     expect(worldOf(rulesFor(data, start(), 'mars'), 'mars').ship.carriesTonnes).toBe(50);
   });
   test('a machine that runs there for a year proves its group, so it breaks half as often', () => {

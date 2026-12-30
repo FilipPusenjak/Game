@@ -46,6 +46,6 @@ describe('investors', () => {
 
     let empty: GameState = { ...newGame(data, 'a'), month: 10 };
     empty = advance(data, empty);
-    expect(empty.investors.log.at(-1)).toMatchObject({ points: -10, why: 'No ship used the Mars window' });
+    expect(empty.investors.log.at(-1)).toMatchObject({ points: -20, why: 'No ship used the Mars window' });
   });
 });

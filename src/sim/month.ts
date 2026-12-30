@@ -1,6 +1,6 @@
 // Moves the whole game forward by one month.
 import { monthName, nextWindow, windowOpen } from './calendar';
-import { runCompany, startOfMonth, usualMonthlyNet } from './company';
+import { runCompany, startOfMonth, usualMonthlyNet, watchPrices } from './company';
 import { payForColony, proveMachines, runColony } from './colony';
 import { worldOf } from './data';
 import { landFlights } from './flights';
@@ -48,6 +48,7 @@ export function finishMonth(data: GameData, s: GameState): void {
   proveMachines(data, s);
   finishHold(data, s);
   if (s.outcome) return;
+  watchPrices(data, s);
   investorsJudge(data, s);
   remindAboutWindows(data, s);
 }

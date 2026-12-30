@@ -202,7 +202,7 @@
     "id": "moonFuelPlant",
     "name": "Moon fuel plant",
     "plural": "Moon fuel plants",
-    "note": "Makes rocket fuel from Moon ice. Every Mars ship then carries 70 tonnes instead of 50.",
+    "note": "Makes rocket fuel from Moon ice. Every Mars ship then carries 60 tonnes instead of 50.",
     "type": "machine",
     "group": "Moon",
     "tonnes": 60,
@@ -225,7 +225,7 @@
     "whileRunning": [
       {
         "change": "mars.ship.carriesTonnes",
-        "to": 70
+        "to": 60
       }
     ]
   }

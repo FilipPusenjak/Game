@@ -1,8 +1,8 @@
 // The Earth side of the game: launch pads, customer contracts, satellites and bills.
-import { januariesSoFar, nextWindow } from './calendar';
+import { isJanuary, januariesSoFar, nextWindow } from './calendar';
 import { colonyMoney } from './colony';
 import { met } from './conditions';
-import { changeConfidence } from './investors';
+import { changeConfidence, payoutOn } from './investors';
 import { happens, roll } from './luck';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
@@ -38,13 +38,19 @@ function likelyMonthlyPay(data: GameData, pay: number, months: number, failPerce
   return cents(earned / monthsUsed);
 }
 
+/** What customers pay now, as a percent of what they paid in the first year. */
+export function payPercent(data: GameData, month: number): number {
+  const { fullPayYears, payFallsEachJanuaryPercent, lowestPayPercent } = data.settings.contracts;
+  return Math.max(lowestPayPercent, 100 - payFallsEachJanuaryPercent * Math.max(0, januariesSoFar(data, month) - fullPayYears));
+}
+
 /** This month's offers. They depend only on the luck number and the month. */
 export function offersThisMonth(data: GameData, s: GameState): Offer[] {
   const { luckLow, luckHigh } = data.settings.contracts;
   const window = nextWindow(data.worlds[0], s.month + 1);
   return data.contracts.filter(kind => met(s, kind.needs)).map(kind => {
     const luck = luckLow + (luckHigh - luckLow) * roll(s.luck, 'offer', s.month, kind.id);
-    const pay = Math.round(kind.payMillions * luck * 10) / 10;
+    const pay = Math.round(((kind.payMillions * luck * payPercent(data, s.month)) / 100) * 10) / 10;
     const endsMonth = s.month + kind.months;
     return {
       kind,
@@ -56,8 +62,22 @@ export function offersThisMonth(data: GameData, s: GameState): Offer[] {
   });
 }
 
+/** The first January that customers pay less than full price. */
+export const pricesFallFrom = (data: GameData) => data.settings.start.year + data.settings.contracts.fullPayYears + 1;
+
+/** Each January: tells the player when customers pay less than last year. */
+export function watchPrices(data: GameData, s: GameState): void {
+  if (!isJanuary(data, s.month)) return;
+  const now = payPercent(data, s.month);
+  if (now === payPercent(data, s.month - 1)) return;
+  tell(s, 'bad', 'Customers pay less from now on', `Rockets are getting cheaper. New contracts pay ${now}% of what they paid at the start. Contracts you have already signed keep their price.`, true);
+}
+
 export const padIsBuilt = (s: GameState, pad: Pad) => pad.readyMonth <= s.month;
 export const freePads = (s: GameState) => s.pads.filter(p => padIsBuilt(s, p) && p.job === null);
+
+/** How many pads will be free when the window opens, if nothing more is signed. */
+export const padsFreeBy = (s: GameState, month: number) => s.pads.filter(p => p.readyMonth <= month && (!p.job || p.job.endsMonth <= month)).length;
 
 /** What the satellites earn each month, best-paid batch first. */
 export function satelliteIncome(data: GameData, s: GameState): number {
@@ -84,10 +104,22 @@ export function usualMonthlyNet(data: GameData, s: GameState): number {
   return cents(net);
 }
 
-/** Cash at the start of a later month if nothing new is signed or bought. Contracts that end stop paying. */
-export function expectedCash(data: GameData, s: GameState, month: number): number {
-  let cash = s.cash + usualMonthlyNet(data, s) * (month - s.month);
-  for (const { job } of s.pads) if (job?.kind === 'contract' && job.endsMonth < month) cash -= job.pay * (month - job.endsMonth);
+/**
+ * Cash at the start of a later month if nothing more is bought. "busy" means that every
+ * pad is put back to work at once, at what the best customer pays this month.
+ */
+export function expectedCash(data: GameData, s: GameState, month: number, busy = false): number {
+  const others = usualMonthlyNet(data, s) - s.pads.reduce((sum, { job }) => sum + (job?.kind === 'contract' ? job.pay : 0), 0);
+  const best = busy ? Math.max(0, ...offersThisMonth(data, s).map(o => o.likelyPay)) : 0;
+  let cash = s.cash;
+  for (let m = s.month; m < month; m++) {
+    cash += others;
+    for (const { job, readyMonth } of s.pads) {
+      if (job && job.endsMonth > m) cash += job.kind === 'contract' ? job.pay : 0;
+      else if (readyMonth <= m) cash += best;
+    }
+    if (isJanuary(data, m + 1)) cash -= payoutOn(data, cash);
+  }
   return cents(cash);
 }
 

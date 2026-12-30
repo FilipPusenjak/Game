@@ -99,7 +99,7 @@ function TopBar({ play }: { play: Play }) {
             <dd>{money(s.cash)}</dd>
             <small>
               {signed(net)} a month
-              {left !== null && (
+              {left !== null && left <= 60 && (
                 <>
                   <br />
                   gone in {left} months

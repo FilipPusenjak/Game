@@ -1,9 +1,12 @@
 // "Pack the essentials": adds the supplies that the people and factories in a
 // load will need until the next ship can land. It does the sums, not the choosing.
 import { nextWindow } from './calendar';
-import { copyColony } from './game';
+import { colonyMoney } from './colony';
+import { expectedCash } from './company';
+import { copyColony, copyGame } from './game';
 import { forecast } from './outlook';
-import { alwaysLands, cargoFor, dealToShips, shipsNeeded, unload } from './flights';
+import { alwaysLands, cargoFor, dealToShips, launch, peopleIn, shipsNeeded, unload } from './flights';
+import { cents } from './money';
 import type { GameData, GameState, Load, World } from './types';
 
 /** Careful about luck: assumes machines work only this share of the time. */
@@ -94,4 +97,17 @@ export function checkLosses(data: GameData, s: GameState, world: World, load: Lo
     }
   }
   return worst;
+}
+
+/** The money at the next window after launching this load: with every pad kept busy, and with nothing new signed. */
+export function moneyAfter(files: GameData, s: GameState, world: World, load: Load): { busy: number; quiet: number } {
+  const t = copyGame({ ...s, quiet: true });
+  launch(files, t, world.id, load);
+  const next = nextWindow(world, s.month + 1);
+  // The people on board cost and earn money once they land.
+  const c = t.colonies[world.id];
+  const before = colonyMoney(files, world, c);
+  const after = colonyMoney(files, world, { ...c, people: c.people + peopleIn(files, load) });
+  const change = (after.income - after.cost - before.income + before.cost) * Math.max(0, next - s.month - world.travelMonths);
+  return { busy: cents(expectedCash(files, t, next, true) + change), quiet: cents(expectedCash(files, t, next) + change) };
 }

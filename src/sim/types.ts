@@ -22,6 +22,10 @@ export interface Settings {
   contracts: {
     luckLow: number;
     luckHigh: number;
+    /** prices hold for this many years, then fall each January by a percent of the first year's price */
+    fullPayYears: number;
+    payFallsEachJanuaryPercent: number;
+    lowestPayPercent: number;
     failureCostMillions: number;
     safeMonthsAtStart: number;
     breakCostMonthsOfPay: number;
@@ -175,6 +179,8 @@ export interface InvestorRules {
   millionsForEachPoint: number;
   monthsBetweenAsks: number;
   askingCosts: number;
+  /** every January they take this share of any cash above the limit */
+  payout: { cashAboveMillions: number; sharePercent: number };
   yearlyLetter: { millionsForEachPoint: number; mostUp: number; mostDown: number };
   bad: { shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; emptyWindow: number; brokenContract: number };
   milestones: Milestone[];

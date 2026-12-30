@@ -14,14 +14,14 @@
       "carriesTonnes": 50,
       "mostShipsFirstFlight": 1,
       "moreShipsEachFlight": 1,
-      "lostPercent": 5,
+      "lostPercent": 4,
       "firstShipAlwaysLands": true
     },
     "peopleLiveHere": true,
     "stores": {
       "air": 400,
       "food": 1200,
-      "parts": 40
+      "parts": 60
     },
     "eachPersonBrings": {
       "air": 6
@@ -37,7 +37,7 @@
       "perPerson": 0.08
     },
     "earnsMillions": {
-      "perPerson": 0.3,
+      "perPerson": 0.4,
       "firstPeople": 20
     },
     "spendingIs": "cost",

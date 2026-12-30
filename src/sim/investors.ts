@@ -30,6 +30,12 @@ export function askInvestors(data: GameData, s: GameState): void {
   changeConfidence(s, -data.investors.askingCosts, 'You asked for money');
 }
 
+/** What investors take next January if you still have this much cash. Unused money belongs to them. */
+export function payoutOn(data: GameData, cash: number): number {
+  const { cashAboveMillions, sharePercent } = data.investors.payout;
+  return cents((Math.max(0, cash - cashAboveMillions) * sharePercent) / 100);
+}
+
 /** At the end of a month: profit is added up, deaths and wasted windows are noticed. */
 export function investorsWatch(data: GameData, s: GameState): void {
   const v = s.investors;
@@ -83,6 +89,9 @@ export function investorsJudge(data: GameData, s: GameState): void {
     const low = data.investors.giveMoneyAt;
     const words = profit >= 0 ? `You made $${Math.round(profit)}M last year.` : `You lost $${Math.round(-profit)}M last year.`;
     const stopped = before >= low && v.confidence < low;
-    tell(s, points >= 0 ? 'plain' : 'bad', 'Letter from your investors', `${words} Confidence went from ${before} to ${v.confidence}.${stopped ? ` Below ${low} they give no more money.` : ''}`, stopped);
+    const payout = payoutOn(data, s.cash);
+    moveMoney(s, 'Paid out to investors', -payout, 'raised');
+    const taken = payout > 0 ? ` They took $${Math.round(payout)}M of the cash you had not used.` : '';
+    tell(s, points >= 0 ? 'plain' : 'bad', 'Letter from your investors', `${words}${taken} Confidence went from ${before} to ${v.confidence}.${stopped ? ` Below ${low} they give no more money.` : ''}`, stopped);
   }
 }

@@ -3,7 +3,7 @@
     "id": "companySatellites",
     "name": "Company satellites",
     "note": "Fits between two Mars windows if you sign soon after one closes.",
-    "payMillions": 5,
+    "payMillions": 6.4,
     "months": 24,
     "failPercent": 0.5,
     "needs": []
@@ -12,7 +12,7 @@
     "id": "governmentCargo",
     "name": "Government cargo",
     "note": "Pays well and rarely fails, but always ties up the pad past the next Mars window.",
-    "payMillions": 6,
+    "payMillions": 7.7,
     "months": 36,
     "failPercent": 0.3,
     "needs": []
@@ -21,7 +21,7 @@
     "id": "spaceTourists",
     "name": "Space tourists",
     "note": "Short and well paid, but the likeliest to end in a failure.",
-    "payMillions": 6,
+    "payMillions": 7.7,
     "months": 12,
     "failPercent": 2,
     "needs": []
@@ -30,7 +30,7 @@
     "id": "moonDeliveries",
     "name": "Moon deliveries",
     "note": "Only for companies with a Moon base. Fits between two Mars windows.",
-    "payMillions": 5.5,
+    "payMillions": 7,
     "months": 24,
     "failPercent": 0.5,
     "needs": [

@@ -26,11 +26,13 @@ explain every decision in plain English, in chat and in commit messages.
 - **Spare parts leave Earth last.** Mars workshops can cover at most 60% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
 - **The first 20 people on Mars earn a little** (TV and research). Mars still loses money for years.
 - **Moon flights use the same code and cargo as Mars**, with different numbers. A machine that has run on the Moon for a year breaks down half as often on Mars.
-- **Luck:** customer launches fail, Mars ships are lost, machines break, crops get diseased, great dust storms hit. The first Mars ship always lands.
+- **Luck:** customer launches fail, Mars ships are lost, machines break, crops get diseased, great dust storms hit. The first Mars ship always lands. Storms and disease are in `events.json`.
 - **Win:** hold every ship back with 100 or more people on Mars, and have 75 or more alive when the next window opens. Fewer than 75 but more than none: the game continues.
 - **Lose:** cash below zero at the end of three months in a row, or everyone on Mars dead.
 - The odds of surviving a hold are worked out by playing the next 26 months many times with different luck, company money included. The real luck is never revealed.
 - Helpers do sums and give warnings. The player chooses factories, people, projects and when to hold.
+- **Waiting costs money** (added while balancing, because without it a company that ignored Mars always won). Customer prices hold for ten years, then fall every January. Each January investors take half of any cash above $300M.
+- **Mars electronics** needs 100 people first, so the first hold is still a gamble.
 - **Left out for now:** births, return trips, difficulty levels, sound, animation.
 
 ## How the code is organised
@@ -57,4 +59,4 @@ Careful player 75 to 90% wins. Beginner 40 to 60%. A company that ignores Mars u
 
 ## Build steps
 1. The company. 2. First Mars ship and the key screen. 3. Things go wrong. 4. Made on Mars. 5. Hold the ships, and the bot script.
-6. Investors. 7. The Moon. 8. Storms and crop disease. 9. Help for beginners. 10. Balance, then the owner adds a technology by copying a block.
+6. Investors. 7. The Moon. 8. Storms and crop disease. 9. Help for beginners. 10. Balance, then the owner adds a technology by copying a block (guide in README.md).

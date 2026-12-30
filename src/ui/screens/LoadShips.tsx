@@ -1,7 +1,7 @@
 // Choosing cargo within the weight limit. Only used while a window is open.
 import {
-  calmRules, cargoFor, checkLosses, expectedCash, flightPrice, forecast, freePads, gameData, goodOf, loadPrice, loadTonnes, monthName, mostShips, nextWindow, outlookAfter, packEssentials, percentFromEarth,
-  planMonth, shipsNeeded, stillNeeds, usualMonthlyNet, whyNot, type Cargo, type GameData, type Load, type World,
+  calmRules, cargoFor, checkLosses, flightPrice, forecast, freePads, gameData, goodOf, loadPrice, loadTonnes, moneyAfter, monthName, mostShips, nextWindow, outlookAfter, packEssentials, percentFromEarth,
+  planMonth, shipsNeeded, stillNeeds, whyNot, type Cargo, type GameData, type Load, type World,
 } from '../../sim';
 import { CargoRow } from '../CargoRow';
 import { money } from '../parts';
@@ -28,10 +28,8 @@ export function LoadShips({ play, world, load, setLoad, onLaunched }: Props) {
   const price = flightPrice(data, world, load);
   const action = { do: 'launch' as const, world: world.id, load };
   const problem = whyNot(data, s, action);
-  const monthly = usualMonthlyNet(data, s);
   const next = nextWindow(world, s.month + 1);
-  const ending = s.pads.filter(p => p.job?.kind === 'contract' && p.job.endsMonth < next).length;
-  const cashThen = expectedCash(data, s, next) - price;
+  const then = moneyAfter(data, s, world, load);
   const firstEver = s.colonies[world.id].flightsSent === 0;
   const groups: [string, Cargo[]][] = [
     ['People', items.filter(c => c.type === 'people')],
@@ -84,9 +82,8 @@ export function LoadShips({ play, world, load, setLoad, onLaunched }: Props) {
         <p>
           Ships {money(ships * world.ship.priceMillions)} + cargo {money(loadPrice(data, load))} = <strong>{money(price)}</strong>. That leaves {money(s.cash - price)}.
         </p>
-        <p className={cashThen < 0 ? 'no' : ''}>
-          If nothing else changes, you will have about {money(cashThen)} when the next window opens in {monthName(data, next)}. Your company is {monthly < 0 ? 'losing' : 'making'} about {money(Math.abs(monthly))} a month
-          {ending > 0 && `, and ${ending} ${ending === 1 ? 'contract ends' : 'contracts end'} before then`}.
+        <p className={then.busy < 0 ? 'no' : ''}>
+          When the next window opens in {monthName(data, next)}, you would have about <strong>{money(then.busy)}</strong> if every pad is kept busy, or {money(then.quiet)} if you sign nothing new.
         </p>
         <After play={play} data={data} world={world} load={load} />
         <button

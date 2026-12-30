@@ -7,7 +7,7 @@ import type { Plan } from './colony';
 const REASONS = { broken: 'were broken', noWorkers: 'had nobody to run them', noPower: 'had no power' };
 /** How far back to look for the payments or the warning that began it. */
 const LOOK_BACK = 60;
-const TWO_YEARS = 24;
+const THREE_YEARS = 36;
 
 /** One or two sentences on why a colony is short of something this month. */
 export function whyShort(data: GameData, s: GameState, world: World, c: Colony, plan: Plan, good: Good): string {
@@ -46,14 +46,14 @@ export function whyColonyDied(data: GameData, s: GameState, world: World, c: Col
 /** Where the money went. "offer" is what investors would still have given. */
 export function whyBankrupt(data: GameData, s: GameState, months: number, offer: number): string[] {
   const recent = new Map<string, number>();
-  for (const b of s.bigSpends) if (b.month > s.month - TWO_YEARS) recent.set(b.label, (recent.get(b.label) ?? 0) + b.amount);
+  for (const b of s.bigSpends) if (b.month > s.month - THREE_YEARS) recent.set(b.label, (recent.get(b.label) ?? 0) + b.amount);
   const biggest = [...recent].sort((a, b) => b[1] - a[1]).slice(0, 3);
   const costs = s.money.filter(l => l.amount < 0 && !recent.has(l.label)).sort((a, b) => a.amount - b.amount).slice(0, 2);
   const income = s.money.filter(l => l.kind === 'income').reduce((n, l) => n + l.amount, 0);
   const say = (x: number) => `$${Math.round(x)}M`;
   return [
     `Cash was below zero for ${months} months in a row.`,
-    ...(biggest.length ? [`The biggest payments of the last two years were ${biggest.map(([label, n]) => `${label} (${say(n)})`).join(', ')}.`] : []),
+    ...(biggest.length ? [`The biggest payments of the last three years were ${biggest.map(([label, n]) => `${label} (${say(n)})`).join(', ')}.`] : []),
     `In the last month you earned ${say(income)}${costs.length ? `, and the biggest bills were ${costs.map(l => `${l.label} (${say(-l.amount)})`).join(' and ')}` : ''}.`,
     ...(offer > 0 ? [`Investors would still have given you ${say(offer)} if you had asked.`] : []),
   ];

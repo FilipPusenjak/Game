@@ -270,7 +270,7 @@ function RoadTo({ play, world, go }: { play: Play; world: World; go: (tab: 'comp
   const people = data.cargo.find(c => c.type === 'people' && c.onlyTo.includes(world.id));
   const firstLoad = people ? packEssentials(data, s, world, { [people.id]: data.settings.packing.firstFlightPeople }) : {};
   const price = flightPrice(data, world, firstLoad);
-  const cashThen = expectedCash(data, s, window);
+  const cashThen = expectedCash(data, s, window, true);
   const open = window === s.month;
   const four = data.settings.packing.firstFlightPeople;
   const steps = [
@@ -278,7 +278,7 @@ function RoadTo({ play, world, go }: { play: Play; world: World; go: (tab: 'comp
     {
       done: s.cash >= price,
       text: `Save ${money(price)}.`,
-      more: s.cash >= price ? 'You have enough.' : open ? `You have ${money(s.cash)}.` : `If you sign nothing new, you will have about ${money(cashThen)} when the window opens.`,
+      more: s.cash >= price ? 'You have enough.' : open ? `You have ${money(s.cash)}.` : `Keep every pad busy and you will have about ${money(cashThen)} when the window opens.`,
       where: 'company' as const,
     },
     { done: s.pads.some(p => !p.job || p.job.endsMonth <= window), text: `Have a pad free in ${monthName(data, window)}.`, more: 'Mars ships can only leave in that month.', where: 'company' as const },

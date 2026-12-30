@@ -6,9 +6,9 @@
     "over": "The dust storm has cleared.",
     "world": "mars",
     "needs": [{ "people": 1, "on": "mars" }],
-    "percentEachGap": 40,
-    "monthsLow": 3,
-    "monthsHigh": 8,
+    "percentEachGap": 50,
+    "monthsLow": 4,
+    "monthsHigh": 10,
     "effects": [
       { "change": "solarField.makes.power", "times": 0.2 },
       { "change": "settings.breakdowns.percentEachMonth", "times": 2 }

@@ -22,5 +22,53 @@ Open the address it prints. To make a single file you can open or share, run `np
 | `npm run check-data` | Finds mistakes in the data files and says how to fix them |
 | `npm run bots` | Seven computer players play 1,000 games each and report how often they win |
 | `npm run bots -- 100 careful beginner` | The same with 100 games, for only the players you name |
+| `npm run bots -- 1000 --pay=0.9` | The same with customers paying 10% less |
+
+## Add a technology yourself
+You only need to copy a block of text. No programming.
+
+1. Open `src/data/technology.json`. On GitHub, click the pencil to edit it.
+2. Find the very first line, which is just `[`. Paste this block straight after it, including the last comma:
+
+```json
+  {
+    "id": "saferLandings",
+    "name": "Safer landings",
+    "note": "Only 2 ships in 100 are lost landing on Mars, instead of 4.",
+    "priceMillions": 70,
+    "months": 12,
+    "needs": [{ "people": 1, "on": "mars" }],
+    "effects": [{ "change": "mars.ship.lostPercent", "to": 2 }]
+  },
+```
+
+3. Save. The new project appears on the Research screen by itself.
+4. Run `npm run check-data`, or ask Claude to. If something is misspelt, it says what and where.
+
+What each line means:
+
+| Line | Meaning |
+|---|---|
+| `id` | A short name the game uses inside. Letters and numbers only, and different from every other id |
+| `name`, `note` | What the player reads |
+| `priceMillions`, `months` | The cost, and how long it takes |
+| `needs` | What must be true first: people on a world, another technology `{ "tech": "betterCrops" }`, or a working machine `{ "running": "greenhouse" }`. Write `[]` for nothing |
+| `effects` | Which number changes. `to` sets it, `times` multiplies it, `plus` adds to it |
+
+Some numbers you can change with `effects`:
+
+| Write this | It changes |
+|---|---|
+| `greenhouse.makes.food` | People fed by one greenhouse |
+| `reactor.wearsOutAfterMonths` | How long a reactor lasts |
+| `settler.tonnes` | The weight of one person and their things |
+| `mars.ship.priceMillions` | The price of a Mars ship |
+| `mars.stores.parts` | Room for spare parts on Mars |
+| `settings.breakdowns.percentEachMonth` | How often machines break |
+
+After a change like this, run `npm run bots` to see whether the game became too easy or too hard.
+
+## Where the numbers are
+All in `src/data`: `worlds.json`, `goods.json`, `cargo.json`, `technology.json`, `contracts.json`, `investors.json`, `events.json` (storms and disease) and `settings.json`.
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).

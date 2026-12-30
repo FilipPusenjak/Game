@@ -25,8 +25,8 @@ describe('storms and disease', () => {
     const d = always('dustStorm');
     let s = untilEvent(d, town(d));
     const { ends } = s.events[0];
-    expect(ends - s.month).toBeGreaterThanOrEqual(3);
-    expect(ends - s.month).toBeLessThanOrEqual(8);
+    expect(ends - s.month).toBeGreaterThanOrEqual(4);
+    expect(ends - s.month).toBeLessThanOrEqual(10);
     expect(rulesFor(d, s, 'mars').cargo.find(c => c.id === 'solarField')!.makes!.power).toBe(20);
     expect(rulesFor(d, s, 'moon').cargo.find(c => c.id === 'solarField')!.makes!.power).toBe(100);
     expect(calmRules(d, s, 'mars').cargo.find(c => c.id === 'solarField')!.makes!.power).toBe(100);
@@ -40,7 +40,7 @@ describe('storms and disease', () => {
     for (let i = 0; i < 26 * 4; i++) s = advance(d, { ...s, colonies: { ...s.colonies, mars: { ...s.colonies.mars, people: 110 } } });
     expect(s.news.filter(n => n.title === 'Great dust storm on Mars')).toHaveLength(4);
   });
-  test('about four gaps in ten have a storm', () => {
+  test('about half of the gaps have a storm', () => {
     let storms = 0;
     for (let i = 0; i < 300; i++) {
       let s = town(data, `s${i}`);
@@ -52,8 +52,8 @@ describe('storms and disease', () => {
         }
       }
     }
-    expect(storms / 300).toBeGreaterThan(0.31);
-    expect(storms / 300).toBeLessThan(0.49);
+    expect(storms / 300).toBeGreaterThan(0.41);
+    expect(storms / 300).toBeLessThan(0.59);
   }, 20000);
   test('crop disease stops greenhouses, and the outlook knows that it will pass', () => {
     const d = always('cropDisease');

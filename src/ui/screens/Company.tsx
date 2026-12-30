@@ -1,4 +1,4 @@
-import { breakCost, contractKind, freePads, gameData as data, investorOffer, monthName, nextWindow, offersThisMonth, padIsBuilt, satelliteIncome, shortMonth, type Pad } from '../../sim';
+import { breakCost, contractKind, freePads, gameData as data, investorOffer, monthName, nextWindow, offersThisMonth, padIsBuilt, padsFreeBy, payoutOn, payPercent, pricesFallFrom, satelliteIncome, shortMonth, type Pad } from '../../sim';
 import { Do, money, signed, Tag } from '../parts';
 import type { Play } from '../useGame';
 
@@ -8,8 +8,11 @@ export function Company({ play }: { play: Play }) {
   const world = data.worlds[0];
   const window = nextWindow(world, s.month + 1);
   const offers = offersThisMonth(data, s);
-  const best = Math.max(...offers.map(o => o.likelyPay));
   const free = freePads(s);
+  const percent = payPercent(data, s.month);
+  // If this is the only pad that would be free for the window, a long contract closes the door to Mars.
+  const lastPad = free.length > 0 && padsFreeBy(s, window) <= 1;
+  const best = Math.max(...offers.filter(o => !lastPad || o.freeForWindow).map(o => o.likelyPay));
   const working = s.satellites.filter(b => b.worksFrom <= s.month).length;
   const nextBatch = settings.satellites.earnMillions[s.satellites.length];
 
@@ -40,6 +43,11 @@ export function Company({ play }: { play: Play }) {
       <section>
         <h2>Customers this month</h2>
         <p className="lead">The price is fixed when you sign, and offers change every month. A failed launch costs {money(settings.contracts.failureCostMillions)} and ends the contract.</p>
+        <p className="lead">
+          {percent === 100
+            ? `Prices hold until the end of ${pricesFallFrom(data) - 1}. After that rockets get cheaper, and new contracts pay less every January.`
+            : `Rockets keep getting cheaper, so new contracts now pay ${percent}% of what they paid at the start.`}
+        </p>
         <div className="offers">
           {offers.map(o => (
             <article key={o.kind.id} className="offer">
@@ -47,7 +55,11 @@ export function Company({ play }: { play: Play }) {
               <p className="big">
                 {money(o.pay)} <small>a month</small>
               </p>
-              {o.likelyPay === best && <Tag tone="good">Pays best after failures</Tag>}
+              {lastPad && !o.freeForWindow ? (
+                <Tag tone="bad">Leaves no pad free for {world.name}</Tag>
+              ) : (
+                o.likelyPay === best && <Tag tone="good">Pays best after failures</Tag>
+              )}
               <ul>
                 <li>{o.kind.months} months, until {monthName(data, o.endsMonth)}</li>
                 <li>Fails in {o.kind.failPercent}% of months. Likely pay {money(o.likelyPay)}</li>
@@ -110,7 +122,8 @@ export function Company({ play }: { play: Play }) {
 
 function Investors({ play }: { play: Play }) {
   const { confidence, log, profit } = play.game.investors;
-  const { giveMoneyAt, askingCosts, yearlyLetter } = data.investors;
+  const { giveMoneyAt, askingCosts, yearlyLetter, payout } = data.investors;
+  const owed = payoutOn(data, play.game.cash);
   return (
     <section className="investors">
       <h2>Investors</h2>
@@ -151,6 +164,10 @@ function Investors({ play }: { play: Play }) {
           <p className="note">
             So far this year you have {profit >= 0 ? 'made' : 'lost'} {money(Math.abs(profit))}. Every January, each {money(yearlyLetter.millionsForEachPoint)} moves them one point. Launch pads and satellites do not count as losses. Mars ships
             and research do.
+          </p>
+          <p className="note">
+            Every January they also take {payout.sharePercent}% of any cash above {money(payout.cashAboveMillions)}, because money you do not use belongs to them.
+            {owed > 0 && <strong> With today’s cash that would be {money(owed)}.</strong>}
           </p>
         </div>
       </div>
