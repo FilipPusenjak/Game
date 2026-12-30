@@ -1,0 +1,88 @@
+// Moves the whole game forward by one month.
+import { monthName, nextWindow, windowOpen } from './calendar';
+import { runCompany, startOfMonth, usualMonthlyNet } from './company';
+import { copyGame } from './game';
+import { cents } from './money';
+import { tell } from './news';
+import type { GameData, GameState } from './types';
+
+/** Finishes this month and starts the next. Returns a new game; the old one is untouched. */
+export function advance(data: GameData, before: GameState): GameState {
+  if (before.outcome) return before;
+  const s = copyGame(before);
+  finishMonth(data, s);
+  return s;
+}
+
+/** The same, but changes the game it is given. Used for trial runs, where speed matters. */
+export function finishMonth(data: GameData, s: GameState): void {
+  runCompany(data, s);
+  checkBankruptcy(data, s);
+
+  const net = cents(s.money.reduce((sum, l) => sum + l.amount, 0));
+  s.history.push({ month: s.month, cash: s.cash, net });
+  s.lastMoney = s.money;
+  s.money = [];
+  if (s.outcome) return;
+
+  s.month += 1;
+  startOfMonth(data, s);
+  remindAboutWindows(data, s);
+}
+
+function checkBankruptcy(data: GameData, s: GameState): void {
+  if (s.cash >= 0) {
+    s.monthsBelowZero = 0;
+    return;
+  }
+  s.monthsBelowZero += 1;
+  const limit = data.settings.company.bankruptAfterMonthsBelowZero;
+  if (s.monthsBelowZero >= limit) {
+    s.outcome = {
+      kind: 'bankrupt',
+      month: s.month,
+      title: 'Your company is bankrupt',
+      why: [`Cash was below zero for ${limit} months in a row.`],
+    };
+  } else {
+    const left = limit - s.monthsBelowZero;
+    tell(s, 'bad', `Overdrawn, month ${s.monthsBelowZero} of ${limit}`, `If cash is still below zero in ${left} more month${left === 1 ? '' : 's'}, the company is bankrupt.`, true);
+  }
+}
+
+function remindAboutWindows(data: GameData, s: GameState): void {
+  for (const world of data.worlds) {
+    if (world.windows.everyMonths === 1) continue;
+    if (windowOpen(world, s.month)) {
+      const next = nextWindow(world, s.month + 1);
+      tell(s, 'plain', `The ${world.name} window is open`, `It closes at the end of this month. The next one opens in ${monthName(data, next)}.`, true);
+    } else if (windowOpen(world, s.month + 3)) {
+      tell(s, 'plain', `${world.name} window in 3 months`, `It opens in ${monthName(data, s.month + 3)}. Each ship needs a free launch pad that month.`, true);
+    }
+  }
+}
+
+/** Months until cash runs out at the present rate, or null if it will not. */
+export function monthsOfCash(data: GameData, s: GameState): number | null {
+  const net = usualMonthlyNet(data, s);
+  if (net >= 0) return null;
+  return Math.max(0, Math.floor(s.cash / -net));
+}
+
+/** Presses "next month" until something needs the player. */
+export function skip(data: GameData, before: GameState): GameState {
+  let s = before;
+  const wasShort = shortOfCash(data, before);
+  for (let i = 0; i < 60; i++) {
+    s = advance(data, s);
+    if (s.outcome) return s;
+    if (s.news.some(n => n.stop && n.month >= s.month - 1 && !before.news.includes(n))) return s;
+    if (!wasShort && shortOfCash(data, s)) return s;
+  }
+  return s;
+}
+
+function shortOfCash(data: GameData, s: GameState): boolean {
+  const left = monthsOfCash(data, s);
+  return left !== null && left <= 6;
+}

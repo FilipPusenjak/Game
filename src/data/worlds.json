@@ -1,0 +1,10 @@
+[
+  {
+    "id": "mars",
+    "name": "Mars",
+    "note": "Help is always more than two years away.",
+    "colour": "#d1512d",
+    "travelMonths": 7,
+    "windows": { "firstMonth": 10, "everyMonths": 26 }
+  }
+]

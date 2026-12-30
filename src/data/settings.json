@@ -1,0 +1,30 @@
+{
+  "start": {
+    "note": "Month 1 of the game, and the money you begin with.",
+    "year": 2030,
+    "calendarMonth": 5,
+    "cashMillions": 250,
+    "firstContract": { "contract": "companySatellites", "payMillions": 5, "monthsLeft": 8 }
+  },
+  "pads": { "atStart": 2, "most": 6, "priceMillions": 60, "buildMonths": 1 },
+  "company": {
+    "note": "Offices, engineers and insurance. The bill goes up every January.",
+    "costMillions": 8,
+    "riseEachJanuaryMillions": 0.4,
+    "bankruptAfterMonthsBelowZero": 3
+  },
+  "contracts": {
+    "note": "Each month's offers are the base pay times a number between luckLow and luckHigh.",
+    "luckLow": 0.85,
+    "luckHigh": 1.15,
+    "failureCostMillions": 15,
+    "safeMonthsAtStart": 6,
+    "breakCostMonthsOfPay": 6
+  },
+  "satellites": {
+    "note": "Each batch earns less than the one before, because the market fills up.",
+    "priceMillions": 50,
+    "lastMonths": 60,
+    "earnMillions": [2, 1.8, 1.5, 1.3, 1]
+  }
+}
