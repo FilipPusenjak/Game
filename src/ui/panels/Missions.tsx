@@ -5,7 +5,7 @@ import {
   type Offer, type Pad,
 } from '../../sim';
 import { data } from '../data';
-import { Do, money, Panel } from '../parts';
+import { After, Do, money, Panel } from '../parts';
 import { RocketPicture } from '../scene/Rocket';
 import { Office } from './Earth';
 import type { Play } from '../useGame';
@@ -41,6 +41,7 @@ export function Missions({ play, close, draw }: { play: Play; close: () => void;
         {s.pads.length < pads.most && (
           <li className="pad new">
             <Do play={play} action={{ do: 'buildPad' }} quiet>New pad, {money(pads.priceMillions)}</Do>
+            <After play={play} action={{ do: 'buildPad' }} />
           </li>
         )}
       </ul>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  bedsIn, checkData, crates, freePads, monthName, monthsOfCash, needsYou, nextWindow, openIdeas, planMonth, rulesFor, usualMonthlyNet, windowOpen, worldOf,
+  bedsIn, checkData, crates, freePads, monthName, cashAhead, needsYou, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
   type Idle,
 } from '../sim';
 import { data } from './data';
@@ -171,8 +171,7 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, busy, calls, decide }
   const s = play.game;
   const world = data.worlds[0];
   const c = s.colonies[HOME];
-  const net = usualMonthlyNet(data, s);
-  const left = monthsOfCash(data, s);
+  const { eachMonth, nextPay, runsOut } = useMemo(() => cashAhead(data, s), [s]);
   const open = windowOpen(world, s.month);
   const wait = nextWindow(world, s.month) - s.month;
   const beds = bedsIn(rules, c);
@@ -189,9 +188,10 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, busy, calls, decide }
     <header className="top">
       <div className="card facts">
         <h1>{monthName(data, s.month)}</h1>
-        <div className={s.cash < 0 || (left !== null && left <= 12) ? 'worry' : ''}>
+        <div className={s.cash < 0 || runsOut !== null ? 'worry' : ''}>
           <b>{money(s.cash)}</b>
-          <span>{signed(net)} a month</span>
+          <span>{signed(eachMonth)} a month</span>
+          {runsOut !== null && s.cash >= 0 ? <span className="pay worry">Runs out in {shortMonth(data, runsOut)}</span> : nextPay && <span className="pay">+{money(nextPay.millions)} in {shortMonth(data, nextPay.month)}</span>}
         </div>
         <div>
           <b>{open ? 'Open now' : `${wait} ${wait === 1 ? 'month' : 'months'}`}</b>

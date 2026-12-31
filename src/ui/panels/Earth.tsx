@@ -1,7 +1,7 @@
 // Beside the launch site: who fills the pads, and what each one is doing.
 import { freePads, padIsBuilt, satelliteIncome, shortMonth } from '../../sim';
 import { data } from '../data';
-import { Do, money, Stepper } from '../parts';
+import { After, Do, money, Stepper } from '../parts';
 import { padWork } from '../scene/Spaceport';
 import type { Play } from '../useGame';
 
@@ -48,7 +48,7 @@ export function EarthCard({ play, jobs, satellite }: { play: Play; jobs: () => v
       </div>
       {s.satellites.length > 0 && <p className="note">Your {s.satellites.length} {s.satellites.length === 1 ? 'satellite earns' : 'satellites earn'} {money(sky)} a month.</p>}
       <Office play={play} />
-      {s.pads.length < data.settings.pads.most && <Do play={play} action={{ do: 'buildPad' }} quiet>Build a new pad, {money(data.settings.pads.priceMillions)}</Do>}
+      {s.pads.length < data.settings.pads.most && <><Do play={play} action={{ do: 'buildPad' }} quiet>Build a new pad, {money(data.settings.pads.priceMillions)}</Do><After play={play} action={{ do: 'buildPad' }} /></>}
     </section>
   );
 }

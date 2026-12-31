@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { rocketStats, satelliteEarnings, satellitePartsFor, satelliteStats, shortMonth, working, type GameState, type SatellitePart } from '../../sim';
 import { data } from '../data';
-import { Do, money } from '../parts';
+import { After, Do, money } from '../parts';
 import { RocketPicture } from '../scene/Rocket';
 import { SatellitePicture } from '../scene/Satellite';
 import type { Play } from '../useGame';
@@ -74,6 +74,7 @@ export function Satellites({ play }: { play: Play }) {
         </div>
         <p className="note">{money(stats.price)} for the satellite and {money(pick.rocket.price)} for {pick.d.name}. It takes a pad for {data.settings.satellites.buildMonths} months, and {pick.rocket.risk} in 100 are lost.</p>
         <Do play={play} action={{ do: 'satellite', build, design: pick.d.id }}>Build it for {money(total)}</Do>
+        <After play={play} action={{ do: 'satellite', build, design: pick.d.id }} />
       </div>
     </div>
   );

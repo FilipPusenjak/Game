@@ -1,6 +1,6 @@
 // Small pieces used on every screen.
-import type { ReactNode } from 'react';
-import { whyNot, type Action } from '../sim';
+import { useMemo, type ReactNode } from 'react';
+import { apply, cashAhead, freePads, monthName, whyNot, type Action } from '../sim';
 import { data } from './data';
 import type { Play } from './useGame';
 
@@ -11,6 +11,23 @@ export function money(x: number): string {
   return `${x < 0 ? '\u2212' : ''}$${text}M`;
 }
 export const signed = (x: number) => (x > 0 ? '+' : '') + money(x);
+
+/** What a big purchase leaves behind: the least cash in the year that follows, or the month in which it runs out. */
+export function After({ play, action }: { play: Play; action: Action }) {
+  const s = play.game;
+  // The words of the action say everything about it. The object itself is a new one with every drawing.
+  const words = JSON.stringify(action);
+  const then = useMemo(() => {
+    const what: Action = JSON.parse(words);
+    if (whyNot(data, s, what)) return null;
+    const next = apply(data, s, what);
+    return { cash: next.cash, idle: freePads(next).length > 0, ...cashAhead(data, next) };
+  }, [s, words]);
+  if (!then) return null;
+  const { cash, idle, runsOut, least, nextPay } = then;
+  if (runsOut !== null) return <small className="problem after">This leaves {money(cash)}, and your cash runs out in {monthName(data, runsOut)}{nextPay && nextPay.month > runsOut ? `, before the next rocket pays in ${monthName(data, nextPay.month)}` : ''}{idle ? ', unless you sign more jobs' : ''}.</small>;
+  return <small className="after">This leaves {money(cash)}. The least you will have in the next year is {money(least.cash)}, in {monthName(data, least.month)}.</small>;
+}
 
 /** A button that does one thing in the game, and says why if it cannot. */
 export function Do({ play, action, children, quiet, then }: { play: Play; action: Action; children: ReactNode; quiet?: boolean; then?: () => void }) {

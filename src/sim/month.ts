@@ -1,6 +1,7 @@
 // Moves the whole game forward by one month.
 import { monthName, nextWindow, windowOpen } from './calendar';
-import { runCompany, startOfMonth, usualMonthlyNet } from './company';
+import { cashAhead } from './cash';
+import { runCompany, startOfMonth } from './company';
 import { payForColony, runColony } from './colony';
 import { answerForThem, drawCard } from './choices';
 import { onTheirOwn, startAlarm } from './alarms';
@@ -102,13 +103,6 @@ function remindAboutWindows(data: GameData, s: GameState): void {
   }
 }
 
-/** Months until cash runs out at the present rate, or null if it will not. */
-export function monthsOfCash(data: GameData, s: GameState): number | null {
-  const net = usualMonthlyNet(data, s);
-  if (net >= 0) return null;
-  return Math.max(0, Math.floor(s.cash / -net));
-}
-
 /** True if something happened between these two months that the player should see before going on. */
 export function mustStop(data: GameData, before: GameState, s: GameState): boolean {
   if (s.outcome) return true;
@@ -130,6 +124,6 @@ export function skip(data: GameData, before: GameState): GameState {
 }
 
 function shortOfCash(data: GameData, s: GameState): boolean {
-  const left = monthsOfCash(data, s);
-  return left !== null && left <= 6;
+  const { runsOut } = cashAhead(data, s);
+  return runsOut !== null && runsOut - s.month <= 6;
 }

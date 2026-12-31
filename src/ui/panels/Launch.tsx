@@ -13,7 +13,7 @@ import { talents } from './Crew';
 import { ProjectPicture } from '../scene/Projects';
 import { RocketPicture } from '../scene/Rocket';
 import { ownShips } from './Projects';
-import { money, Panel, Stepper } from '../parts';
+import { After, money, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
 import { whatItNeeds } from '../words';
 
@@ -112,7 +112,7 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
 
       <footer>
         <button type="button" className="btn" disabled={!!problem} onClick={() => { play.act(action); setDraft(freshDraft(0, world.id)); close(); }}>Launch for {money(price)}</button>
-        {problem && <small>{problem}</small>}
+        {problem ? <small>{problem}</small> : <After play={play} action={action} />}
       </footer>
     </Panel>
   );

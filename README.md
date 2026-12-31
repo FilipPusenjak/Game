@@ -21,6 +21,8 @@ Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 11. **Emergencies.** Now and then there is a fire or a leak. Time stands still, and you send teams, hour by hour.
 12. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
 
+**Watch your cash.** Customers pay half when you sign and half when the rocket has flown, but the bills come every month. The number under your cash is what really comes in or goes out each month, and beside it stands the next payment. Every big purchase says how much it leaves you. If cash is short, ask your investors on the Company screen before it is gone.
+
 Do not leave Mars empty for long. Customers pay less every year after the fourth, unless people live on Mars. From the fourth January, investors take the cash you do not use.
 
 ## Playing it on your own computer

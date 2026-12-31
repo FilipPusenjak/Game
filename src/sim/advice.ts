@@ -1,13 +1,12 @@
 // "Needs you now": facts that a player might miss. It says what is happening,
 // and never what to buy.
 import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
-import { usualMonthlyNet } from './company';
+import { cashAhead } from './cash';
 import { eventOf, goodOf } from './data';
 import { levelOf } from './mood';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
 import { investorOffer, payoutOn, whyNotAsk } from './investors';
-import { monthsOfCash } from './month';
 import { forecast } from './outlook';
 import { freePads, padsFreeBy } from './pads';
 import { openIdeas } from './science';
@@ -62,12 +61,12 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     for (const e of s.events) if (eventOf(data, e.id).world === world.id && c.people > 0) add(e.id, false, 'world', `${eventOf(data, e.id).name} on ${world.name} until ${monthName(data, e.ends)}.`);
   }
 
-  const left = monthsOfCash(data, s);
+  const { eachMonth, nextPay, runsOut } = cashAhead(data, s);
   const offer = whyNotAsk(data, s) === null ? investorOffer(data, s) : 0;
   const ask = offer > 0 ? ` Investors would give you $${Math.round(offer)}M today.` : '';
   const limit = data.settings.company.bankruptAfterMonthsBelowZero;
   if (s.cash < 0) add('money', true, 'company', `You are overdrawn. After ${limit} months below zero in a row the company is bankrupt.${ask}`);
-  else if (left !== null && left <= 12) add('money', true, 'company', `You lose about $${Math.round(-usualMonthlyNet(data, s))}M a month. Your cash runs out in ${monthName(data, s.month + left)}.${ask}`);
+  else if (runsOut !== null) add('money', true, 'company', `Your cash runs out in ${monthName(data, runsOut)}.${eachMonth < 0 ? ` Bills take $${Math.round(-eachMonth)}M a month.` : ''}${nextPay ? ` The next rocket brings $${Math.round(nextPay.millions)}M in ${monthName(data, nextPay.month)}.` : ''}${ask}`);
 
   const payout = payoutOn(data, s);
   if (payout >= 1 && calendarMonth(data, s.month) >= 10) add('payout', false, 'company', `In January investors take the cash you do not use. With what you have now, that is $${Math.round(payout)}M.`);

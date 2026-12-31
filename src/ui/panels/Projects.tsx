@@ -1,7 +1,7 @@
 // The card beside the map for big projects: what one costs and brings, how far it is, and what is finished.
 import { isFinished, monthsBuilt, projectsOn, rulesFor, whyNot, whyStill, type GameState, type Project, type World } from '../../sim';
 import { data } from '../data';
-import { money } from '../parts';
+import { After, money } from '../parts';
 import { ProjectPicture } from '../scene/Projects';
 import type { Play } from '../useGame';
 import { MakeList } from './Base';
@@ -55,6 +55,7 @@ function Open({ play, project: p }: { play: Play; project: Project }) {
       ) : (
         <button type="button" className="btn" disabled={!!whyNot(data, s, { do: 'project', project: p.id })} onClick={() => play.act({ do: 'project', project: p.id })}>{built > 0 ? 'Go on building' : 'Begin'}</button>
       )}
+      {!now && <After play={play} action={{ do: 'project', project: p.id }} />}
       {other && <small className="note">{other.name} rests meanwhile. Only one is built at a time.</small>}
     </article>
   );
