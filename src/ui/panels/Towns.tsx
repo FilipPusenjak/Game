@@ -1,10 +1,12 @@
 // After the final test: all towns of one world, what each is for, how they help each other, and the lorries between them.
 import { useState } from 'react';
-import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, peopleOn, priceOfTown, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
+import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, styleOf, peopleOn, priceOfTown, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
 import { data } from '../data';
 import { After, Do, money, Panel, Stepper } from '../parts';
+import { Face } from '../scene/Face';
 import { Picture } from '../scene/Picture';
 import type { Play } from '../useGame';
+import { firstName, MayorsPads, NoFace } from './Mayor';
 import { Shared } from './Needs';
 import { MoodFace } from './Town';
 
@@ -22,16 +24,19 @@ export function JobChoice({ chosen, choose, disabled }: { chosen: string | null;
 }
 const sayJob = (j: TownJob) => `${j.note}${j.mood ? ` Mood ${j.mood.points > 0 ? '+' : '\u2212'}${Math.abs(j.mood.points)}.` : ''}`;
 
-export function Towns({ play, home, visit, explore, close }: { play: Play; home: World; visit: (id: string) => void; explore: () => void; close: () => void }) {
+export function Towns({ play, home, visit, mayor, explore, close }: { play: Play; home: World; visit: (id: string) => void; mayor: (id: string) => void; explore: () => void; close: () => void }) {
   const s = play.game;
   const towns = townsOn(data, s, home.id);
   const { most, people, stay } = home.towns!;
   const good = s.colonies[home.id].land.filter((_, i) => !whyNotHere(data, s, home.id, i)).length;
   const more = towns.length < most;
+  /** places on other worlds where a crew lives */
+  const elsewhere = data.worlds.filter(w => !w.of && w.id !== home.id && w.peopleLiveHere && s.colonies[w.id].people > 0);
   return (
     <Panel wide title={`Towns on ${home.name}`} note={`${peopleOn(s, home.id)} people live on ${home.name}. ${towns.length > 1 ? 'Towns share food, air and spare parts by themselves, every month.' : 'A second town would share food, air and spare parts with the first one, every month.'}`} onClose={close}>
+      <MayorsPads game={s} home={home} />
       <div className="townlist">
-        {towns.map(w => <TownCard key={w.id} play={play} world={w} visit={() => visit(w.id)} />)}
+        {[...towns, ...elsewhere].map(w => <TownCard key={w.id} play={play} world={w} visit={() => visit(w.id)} mayor={() => mayor(w.id)} />)}
         {more && (
           <article className="job newtown">
             <h4>A new town</h4>
@@ -46,12 +51,14 @@ export function Towns({ play, home, visit, explore, close }: { play: Play; home:
   );
 }
 
-function TownCard({ play, world, visit }: { play: Play; world: World; visit: () => void }) {
+function TownCard({ play, world, visit, mayor }: { play: Play; world: World; visit: () => void; mayor: () => void }) {
   const s = play.game;
   const c = s.colonies[world.id];
   const rules = rulesFor(data, s, world.id);
   const beds = bedsIn(rules, c);
   const job = townJobOf(data, s, world.id);
+  const m = s.mayors[world.id];
+  const jobs = canHaveTowns(data, s, world.of ?? world.id);
   const [want, setWant] = useState<string | null>(null);
   const coming = s.flights.find(f => f.world === world.id && f.road);
   const packed = crates(c).length;
@@ -62,14 +69,21 @@ function TownCard({ play, world, visit }: { play: Play; world: World; visit: () 
       <header>
         <MoodFace level={levelOf(data, c).id} size={44} />
         <div>
-          <h4>{world.of || world.town ? townName(world) : 'Your first town'}</h4>
+          <h4>{world.of || world.town ? townName(world) : jobs ? 'Your first town' : world.name[0].toUpperCase() + world.name.slice(1)}</h4>
           <p className="note">{c.people === 0 ? (coming ? `The first people arrive in ${monthName(data, coming.lands)}` : 'Nobody lives here') : `${c.people} people, ${beds} beds, ${levelOf(data, c).name}`}</p>
         </div>
       </header>
       {short.length > 0 && c.people > 0 && <p className="problem">Short of {short.join(' and ')}</p>}
-      {packed > 0 && c.people > 0 && <p className="problem">{packed} {packed === 1 ? 'crate waits' : 'crates wait'} for a square</p>}
+      {packed > 0 && c.people > 0 && !m && <p className="problem">{packed} {packed === 1 ? 'crate waits' : 'crates wait'} for a square</p>}
       <Shared shared={c.shared} />
-      <div>
+      {c.people > 0 && (
+        <button type="button" className="themayor" onClick={mayor}>
+          {m ? <Face look={m.look} size={40} /> : <NoFace size={40} />}
+          <span><b>{m ? `Mayor ${m.name}` : 'No mayor'}</b><small>{m ? `${styleOf(data, m.style).name}, ${m.budget === 0 ? 'no money for ships' : `up to ${money(m.budget)} for ships`}` : 'Choose somebody to look after it'}</small></span>
+          <u>{m ? `Talk to ${firstName(m)}` : 'Choose'}</u>
+        </button>
+      )}
+      {jobs && <div>
         <JobChoice chosen={want ?? job?.id ?? null} choose={id => setWant(id === job?.id ? null : id)} />
         {want ? (
           <div className="row">
@@ -77,7 +91,7 @@ function TownCard({ play, world, visit }: { play: Play; world: World; visit: () 
             <small>It takes {months} months to learn.{job ? ` Until then the town has no main job.` : ''}</small>
           </div>
         ) : job && job.from > s.month && <small className="note">They learn it until {monthName(data, job.from)}.</small>}
-      </div>
+      </div>}
       <button type="button" className="btn quiet" onClick={visit}>Go there</button>
     </article>
   );
@@ -171,6 +185,7 @@ export function Celebration({ game: s, towns, close }: { game: GameState; towns:
       <ul className="perks">
         {canHaveTowns(data, s, world.id) && <li><b>More towns.</b> Begin up to {world.towns!.most - 1} new ones on places that your rovers have seen. Every kind of land gives another map.</li>}
         <li><b>Main jobs.</b> Every town can be best at one thing: {data.townJobs.map(j => j.name.toLowerCase()).join(', ')}.</li>
+        <li><b>Mayors.</b> Every town can get one, who builds, orders ships and handles small emergencies, so that you have time for the rest.</li>
         <li><b>Less to fear.</b> Investors no longer mind a window without ships to {world.name}. The game ends only if you go bankrupt, or if nobody is left alive away from Earth.</li>
       </ul>
       <div className="row">

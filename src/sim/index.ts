@@ -3,7 +3,7 @@ export * from './types';
 export { gameData, bodyName, bodyOf, goesTo, onOrIn, townName, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
 export { calmRules, rulesFor, withEffects } from './rules';
 export { atLevel, levelNamed } from './levels';
-export { met, peopleOn, placesOn, settlers, stillNeeds } from './conditions';
+export { buysForTown, met, peopleOn, placesOn, settlers, stillNeeds } from './conditions';
 export { canHaveTowns, priceOfTown, townJobOf, townsOn, whyNotHere, withoutTowns, withTowns } from './towns';
 export { openOld } from './oldSaves';
 export { checkData } from './checkData';
@@ -32,7 +32,8 @@ export { billFor, portOf, shipStats, withYards, yardsOn, yardsThen, type Bill } 
 export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, whyStill } from './projects';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
 export { levelOf, moodReasons, moodTarget, type Reason } from './mood';
-export { builtOn, dangerOf, emergencyOf, teamsIn, threatened, troubled } from './alarms';
+export { bestOrder, builtOn, dangerOf, emergencyOf, mayorLeads, teamsIn, threatened, troubled } from './alarms';
+export { candidate, loadInWords, mayorsPlan, ofTown, styleOf, type Order as MayorsOrder } from './mayors';
 export { atHome, canReach, easiest, findOf, landformOf, landMap, peopleOut, stepsBetween, stepsTo, townSpot, tripMonths, tripRisk, vehicles } from './exploring';
 export { rehearseHold, type Rehearsal } from './hold';
 export { investorOffer, mayKeep, payoutOn, whyNotAsk } from './investors';

@@ -316,6 +316,24 @@ footer .after { margin-top: 0; }
 .feeling > span { display: grid; gap: 5px; }
 .feeling b, .feel h3 { font: 600 1.1rem Fredoka, sans-serif; }
 .feeling small { color: var(--soft); font-size: 0.86rem; }
+.feeling u, .themayor u { text-underline-offset: 2px; }
+.themayor { display: grid; grid-template-columns: 40px 1fr auto; gap: 11px; align-items: center; text-align: left; width: 100%; border: 2px solid var(--line); border-radius: 14px; background: #fff; padding: 7px 12px; cursor: pointer; }
+.themayor span { display: grid; }
+.themayor b { font: 600 1rem Fredoka, sans-serif; }
+.themayor small { color: var(--soft); font-size: 0.86rem; }
+.themayor u { font-size: 0.9rem; }
+.mayorset { display: grid; grid-template-columns: 170px repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px 34px; }
+.mayorset section { display: grid; gap: 9px; align-content: start; }
+.mayorset .whois { justify-items: start; }
+.mayorset h3 { margin: 12px 0 0; }
+.mayorset h3:first-child { margin: 0; }
+.mayorset p { margin: 0; }
+.mayorset small { color: var(--soft); font-size: 0.9rem; }
+.diary { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.diary li { border-left: 4px solid var(--line); padding-left: 12px; }
+.diary b { display: block; font: 600 0.95rem Fredoka, sans-serif; }
+.mayorsays { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; margin-bottom: 14px; }
+.mayorsays p { margin: 0; }
 .moodbar { position: relative; display: flex; height: 10px; margin: 3px 0; }
 .moodbar i { opacity: 0.55; }
 .moodbar i:first-child { border-radius: 5px 0 0 5px; }
@@ -609,6 +627,13 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .panel > * { padding-inline: 16px; }
   .panel footer { margin-inline: -16px; padding-inline: 16px; }
   .loading { display: block; }
+  .mayorset { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .mayorset .whois { grid-template-columns: 72px 1fr; column-gap: 14px; align-items: center; }
+  .mayorset .whois > .icon { width: 72px; height: 72px; }
+  .mayorset .whois .row { grid-column: 1 / -1; }
+  .mayorsays { grid-template-columns: 44px 1fr; }
+  .mayorsays .icon { width: 44px; height: 44px; }
+  .mayorsays .btn { grid-column: 1 / -1; }
   .workshop { grid-template-columns: 1fr; gap: 16px; }
   .outside { grid-template-columns: 1fr; }
   .stand, .verdict { position: static; }

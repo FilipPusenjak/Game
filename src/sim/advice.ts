@@ -2,13 +2,15 @@
 // and never what to buy.
 import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
-import { eventOf, goodOf, onOrIn } from './data';
+import { buysForTown } from './conditions';
+import { bodyOf, eventOf, goodOf, onOrIn } from './data';
 import { levelOf } from './mood';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
 import { investorOffer, payoutOn, whyNotAsk } from './investors';
 import { forecast } from './outlook';
 import { freePads, padsFreeBy } from './pads';
+import { withYards, yardsOn } from './ports';
 import { openIdeas } from './science';
 import { sistersCanHelp } from './towns';
 import type { GameData, GameState } from './types';
@@ -61,6 +63,11 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     }
     if (world.of) continue;
     if (!open && !holding && !passed && padsFreeBy(s, next) === 0) add('padsBusy', next - s.month <= 6, 'missions', `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
+    const shoppers = passed ? data.worlds.filter(w => bodyOf(w) === world.id && buysForTown(s, w.id) && s.colonies[w.id].people > 0).length : 0;
+    if (shoppers > 0 && !open && !holding && next - s.month <= 6) {
+      const ships = padsFreeBy(s, next) + withYards(data, s).filter(w => bodyOf(w) !== world.id).reduce((n, w) => n + yardsOn(data, s, w.id).length, 0);
+      if (ships < shoppers) add('mayorsPads', true, 'missions', `${shoppers} ${shoppers === 1 ? 'mayor wants a ship' : 'mayors want a ship each'} when the ${world.name} window opens in ${monthName(data, next)}, but ${ships === 0 ? 'no ship' : `only ${ships} ${ships === 1 ? 'ship' : 'ships'}`} could leave then. Your sales office can keep more pads free.`);
+    }
     for (const e of s.events) if (eventOf(data, e.id).world === world.id && c.people > 0) add(e.id, false, 'world', `${eventOf(data, e.id).name} on ${world.name} until ${monthName(data, e.ends)}.`);
   }
 

@@ -3,6 +3,7 @@ import { calmRules, levelOf, moodReasons, moodTarget, onOrIn, planMonth, rulesFo
 import { data } from '../data';
 import { Panel } from '../parts';
 import type { Play } from '../useGame';
+import { firstName } from './Mayor';
 
 const MOUTH: Record<string, string> = { miserable: 'M33 70q17 -15 34 0', grumpy: 'M35 67q15 -6 30 0', content: 'M35 63q15 8 30 0', happy: 'M30 58q20 24 40 0z' };
 const SKIN: Record<string, string> = { miserable: '#8fa6c9', grumpy: '#e9a15f', content: '#ffcf5c', happy: '#ffc22e' };
@@ -58,6 +59,7 @@ export function Town({ play, world, close }: { play: Play; world: World; close: 
   const plan = planMonth(calmRules(data, s, world.id), s.colonies[world.id], s.month);
   const { c, level, reasons, target } = feel(s, world, plan);
   const { levels } = data.settings.mood;
+  const mayor = s.mayors[world.id];
   const most = Math.max(...reasons.map(r => Math.abs(r.points)));
   return (
     <Panel title={`Life ${onOrIn(world)}`} note="Every month the mood moves a little towards what life is like now." onClose={close} wide>
@@ -89,6 +91,7 @@ export function Town({ play, world, close }: { play: Play; world: World; close: 
         </section>
         <section>
           <h3>Town rules</h3>
+          {mayor && (mayor.rules ? <p className="note">{firstName(mayor)} chooses these. If you change one, you set all of them from then on.</p> : <p className="note">You set these yourself. <button type="button" className="link" onClick={() => play.act({ do: 'mayor', world: world.id, style: mayor.style, budget: mayor.budget, calls: mayor.calls, rules: true })}>Let {firstName(mayor)} choose again</button></p>)}
           {data.townRules.map(r => {
             const now = r.options.find(o => o.id === c.rules[r.id])!;
             return (

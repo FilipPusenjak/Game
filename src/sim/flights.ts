@@ -192,13 +192,13 @@ export function landFlights(files: GameData, s: GameState): void {
       const arrived = c.people - before;
       const boxes = crates(c).length - cratesBefore;
       const first = before === 0 && arrived > 0 && c.deaths === killed;
-      const unpack = boxes > 0 ? ` Unpack ${boxes === 1 ? 'the crate' : `the ${boxes} crates`} and choose where to build.` : '';
+      const unpack = boxes > 0 && !s.mayors[world.id] ? ` Unpack ${boxes === 1 ? 'the crate' : `the ${boxes} crates`} and choose where to build.` : '';
       tell(
         s,
         'good',
         flight.road ? (first ? `${townName(world)} has its first ${arrived} people` : `Lorries have arrived ${onOrIn(world)}`) : first ? `Touchdown. ${arrived} people are living ${onOrIn(world)}` : `${landed === 1 ? 'A ship has' : `${landed} ships have`} landed ${onOrIn(world)}`,
         first ? `For now everything they need came from Earth.${unpack}` : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${!world.peopleLiveHere ? '' : c.people > 0 ? `${c.people} people live there now.` : 'Nobody lives there yet.'}${unpack}`.trim(),
-        true,
+        !s.mayors[world.id],
       );
     }
     for (const [good, n] of Object.entries(wasted)) {

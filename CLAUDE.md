@@ -103,7 +103,8 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Step 1 is done.
+- Steps 1 and 2 are done.
+- **For step 4:** the company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month, and a company with four towns went bankrupt in 2066. The big money of step 4 has to carry that, or the rise has to stop somewhere.
 
 **How several towns work (step 1).**
 - **The test is passed, and the month goes on.** A card celebrates it and says what is new. Investors, people and researchers enjoy it (`prize` in `worlds.json`). An unused window costs no confidence any more. If everybody in a town dies it costs confidence, and the game ends only when nobody lives away from Earth and nobody is on the way.
@@ -116,6 +117,17 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Ships** can go to any town, one load for each town in every window. Named crew count for all of Mars, wherever they live.
 - Only the first town sends rovers out. The Moon still has one town. The rules allow more there later (`towns` in `worlds.json`).
 - The computer players stop when the test is passed, so the win rates still describe the first hour. The first hour was not changed: games played with the old and the new rules were the same, month by month.
+
+**How mayors work (step 2).**
+- **Any town can get a mayor after the Mars test**, the Moon too. There are four kinds, in `mayors.json`: a builder (grows fast, people work more, things break more often), a careful one (two of everything, fewer breakdowns), a kind one (a high mood, a little less work) and a thrifty one (people cost less and grumble). Each costs $1M a month and changes the rules of that town only. The candidates have a name and a face that belong to the luck number.
+- **What a mayor does:** puts crates on good squares, sends for ships, orders buildings from a steelworks, sets the three town rules and leads the teams in emergencies. The rules are in `src/sim/mayors.ts`. A mayor uses the same helpers and the same rules as the player, so nothing is cheaper or easier.
+- **What the player says:** the main job of the town, how much money the mayor may spend at every window (nothing, $100M, $200M or $350M), whether big emergencies should call the player, and who sets the town rules. If the player changes one town rule, the mayor leaves all of them alone until told otherwise. What the player packs into crates stays packed.
+- **Ships.** The mayor orders at the end of a month with an open window, so the player can always go first. Whoever has sent a ship to a town that month gets no second one from the mayor. The town that lacks the most goes first, and the launch pads are shared fairly. The loading screen says what the mayor is going to send (`mayorsPlan` plays it on a copy). $60M always stay in the company, and the cash of the coming year must never fall below zero. On the Moon a mayor orders about twice a year and keeps the crew as big as it is.
+- **What a mayor buys:** beds, air, food, power and parts first, with a margin, also for a dust storm and for the case that the next ship is lost. Then people, a few at a time and only with everything they need. Then things that lift the mood or help the main job. A rocket has to be worth its price.
+- **Town rules** are thought over every three months. The mayor compares all mixes in the month when the mood has settled. (At first a mayor made people work long hours without days off, because so many machines waited for workers, and the Moon became miserable.)
+- **Emergencies** below a certain size (`smallAlarm`) are over before the player hears of them. `bestOrder` in `alarms.ts` leads the teams, for mayors and computer players alike.
+- **The clock** does not stop for landings and breakdowns in a town with a mayor. It still stops when a ship is lost. A warning comes half a year before a window if there are fewer free pads than mayors who want a ship.
+- **Measured** over ten years, with three towns that the player never touched (two luck numbers for each kind, $200M a window): nobody lost a town or the company. The builder's towns grew to about 110, 70 and 50 people, the others to about 85, 35 and 30. Most of the people who died were on ships that crashed. In an old save where three small towns died within four years, all of them lived with mayors.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -146,7 +158,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |

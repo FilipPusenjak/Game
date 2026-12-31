@@ -11,7 +11,7 @@ import { crates, settle } from './map';
 import { cents, spend } from './money';
 import { tell } from './news';
 import { rulesFor } from './rules';
-import type { GameData, GameState, Good, Load, NewTowns, TownJob, World } from './types';
+import type { Effect, GameData, GameState, Good, Load, NewTowns, TownJob, World } from './types';
 
 const plain = new WeakMap<GameData, GameData>();
 const made = new WeakMap<GameData, Map<string, GameData>>();
@@ -23,25 +23,32 @@ export const keepAsRules = (data: GameData) => void rules.add(data);
 /** The data files without the towns of any game. */
 export const withoutTowns = (data: GameData): GameData => plain.get(data) ?? data;
 
+const styleNow = (s: GameState, id: string) => s.mayors[id]?.style ?? '';
 const jobNow = (s: GameState, id: string) => (s.townJobs[id] && s.townJobs[id].from <= s.month ? s.townJobs[id].job : '');
 
 /** The data files together with the towns of this game. Asking twice gives the same copy, so nothing is worked out again. */
 export function withTowns(data: GameData, s: GameState): GameData {
   if (rules.has(data)) return data;
   const files = withoutTowns(data);
-  if (s.towns.length === 0 && Object.keys(s.townJobs).length === 0) return files;
-  const key = JSON.stringify([s.towns.map(t => [t.id, t.name, t.form]), files.worlds.map(w => jobNow(s, w.id)), s.towns.map(t => jobNow(s, t.id))]);
+  if (s.towns.length === 0 && Object.keys(s.townJobs).length === 0 && Object.keys(s.mayors).length === 0) return files;
+  const key = JSON.stringify([s.towns.map(t => [t.id, t.name, t.form]), [...files.worlds, ...s.towns].map(w => [jobNow(s, w.id), styleNow(s, w.id)])]);
   let sets = made.get(files);
   if (!sets) made.set(files, (sets = new Map()));
   let all = sets.get(key);
   if (!all) {
-    const jobOf = (id: string) => files.townJobs.find(j => j.id === jobNow(s, id));
-    const worlds: World[] = files.worlds.map(w => ({ ...w, localEffects: [...w.localEffects, ...(jobOf(w.id)?.effects ?? [])], feels: [jobOf(w.id)?.mood].filter(x => !!x), ...(w.towns && s.towns.some(t => t.of === w.id) ? { town: w.towns.first } : {}) }));
+    // The main job of a town and the character of its mayor change the rules of that town only.
+    const own = (id: string) => {
+      const job = files.townJobs.find(j => j.id === jobNow(s, id));
+      const mayor = files.mayors.styles.find(m => m.id === styleNow(s, id));
+      const salary: Effect[] = mayor ? [{ change: 'world.upkeepMillions.fixed', plus: files.mayors.salaryMillions }] : [];
+      return { effects: [...(job?.effects ?? []), ...(mayor?.effects ?? []), ...salary], feels: [job?.mood, mayor?.mood].filter(x => !!x) };
+    };
+    const worlds: World[] = files.worlds.map(w => ({ ...w, localEffects: [...w.localEffects, ...own(w.id).effects], feels: own(w.id).feels, ...(w.towns && s.towns.some(t => t.of === w.id) ? { town: w.towns.first } : {}) }));
     for (const t of s.towns) {
       const { towns: _, road: __, firstShip: ___, ...parent } = worldOf(files, t.of);
       const ground = landformOf(files, t.form).town!;
-      const job = jobOf(t.id);
-      worlds.push({ ...parent, id: t.id, of: t.of, name: t.name, note: ground.words, map: ground.map, ship: { ...parent.ship, firstShipAlwaysLands: false }, independence: null, localEffects: [...parent.localEffects, ...(job?.effects ?? [])], feels: [job?.mood, ground.mood].filter(x => !!x) });
+      const { effects, feels } = own(t.id);
+      worlds.push({ ...parent, id: t.id, of: t.of, name: t.name, note: ground.words, map: ground.map, ship: { ...parent.ship, firstShipAlwaysLands: false }, independence: null, localEffects: [...parent.localEffects, ...effects], feels: [...feels, ground.mood].filter(x => !!x) });
     }
     all = { ...files, worlds };
     plain.set(all, files);

@@ -4,7 +4,7 @@ import { cashAhead } from './cash';
 import { runCompany, startOfMonth } from './company';
 import { payForColony, runColony } from './colony';
 import { answerForThem, drawCard } from './choices';
-import { onTheirOwn, startAlarm } from './alarms';
+import { mayorLeads, startAlarm } from './alarms';
 import { exploreMonth } from './exploring';
 import { settlers } from './conditions';
 import { crewMonth } from './crew';
@@ -16,6 +16,7 @@ import { whyBankrupt } from './explain';
 import { goalsMonth } from './goals';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
+import { handOver, leadTeams, mayorsBuy, mayorsMonth } from './mayors';
 import { watchPrices } from './missions';
 import { throwThings } from './outposts';
 import { projectsMonth } from './projects';
@@ -37,8 +38,9 @@ export function advance(data: GameData, before: GameState): GameState {
 /** The same, but changes the game it is given. Used for trial runs, where speed matters. */
 export function finishMonth(files: GameData, s: GameState): void {
   let data = withTowns(files, s);
-  onTheirOwn(data, s);
+  handOver(data, s);
   answerForThem(data, s);
+  mayorsBuy(data, s);
   runCompany(rulesFor(data, s), s);
   for (const { id } of data.worlds) {
     const rules = rulesFor(data, s, id);
@@ -66,6 +68,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   scienceMonth(data, s);
   runEvents(data, s);
   finishHold(data, s);
+  mayorsMonth(data, s);
   restOfMorning(data, s);
 }
 
@@ -74,6 +77,7 @@ export function restOfMorning(data: GameData, s: GameState): void {
   drawCard(data, s);
   exploreMonth(data, s);
   startAlarm(data, s);
+  if (mayorLeads(data, s)) leadTeams(data, s);
   watchPrices(data, s);
   investorsJudge(data, s);
   goalsMonth(data, s);

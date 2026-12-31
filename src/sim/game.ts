@@ -54,6 +54,7 @@ export function newGame(files: GameData, luck: string): GameState {
     passed: [],
     towns: [],
     townJobs: {},
+    mayors: {},
   };
   for (let id = 1; id <= pads.atStart; id++) s.pads.push({ id, readyMonth: 1, job: null });
   // The first pad is already busy with a job that was signed before the game began. It never fails.

@@ -15,6 +15,7 @@ import { RocketPicture } from '../scene/Rocket';
 import { ownShips } from './Projects';
 import { After, money, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
+import { firstName, orderInWords, useMayorsPlan } from './Mayor';
 import { bodyId, noteOf, spotWords, whatItNeeds } from '../words';
 
 export interface Draft {
@@ -50,12 +51,21 @@ export function Launch({ play, world, towns = [], draft, setDraft, close }: { pl
   const missing = Object.keys(packed.wanted).filter(id => (packed.packed[id] ?? 0) < packed.wanted[id]);
   const change = (i: number, ship: ShipPlan) => setDraft({ ...draft, ships: draft.ships.map((x, k) => (k === i ? ship : x)) });
   const alive = s.colonies[world.id].people + peopleOnBoard(rules, packed.ships) > 0;
+  const mayor = s.mayors[world.id];
+  const mayorsWish = useMayorsPlan(s)[world.id];
 
   return (
     <Panel wide title={`Load for ${townName(world)}`} note={near ? `Ships can leave in any month, and take ${world.travelMonths === 1 ? 'a month' : `${world.travelMonths} months`}. Air, food and spare parts follow by themselves, for a price.` : `The window closes at the end of this month. The next ships could land in ${monthName(data, help)}. Food and spare parts pack themselves.`} onClose={close}>
       {towns.length > 1 && (
         <div className="pills towns" role="group" aria-label="Which town?">
-          {towns.map(w => <button key={w.id} type="button" className={w.id === world.id ? 'on' : ''} aria-pressed={w.id === world.id} onClick={() => w.id !== world.id && setDraft(freshDraft(s.month, w.id))}>{townName(w)}<small>{s.flights.some(f => f.world === w.id && !f.road && f.launched === s.month) ? 'sent' : `${s.colonies[w.id].people} people`}</small></button>)}
+          {towns.map(w => <button key={w.id} type="button" className={w.id === world.id ? 'on' : ''} aria-pressed={w.id === world.id} onClick={() => w.id !== world.id && setDraft(freshDraft(s.month, w.id))}>{townName(w)}<small>{s.flights.some(f => f.world === w.id && !f.road && f.launched === s.month) ? 'sent' : s.mayors[w.id]?.budget ? `${firstName(s.mayors[w.id])} sends` : `${s.colonies[w.id].people} people`}</small></button>)}
+        </div>
+      )}
+      {mayor && mayorsWish && (
+        <div className="mayorsays">
+          <Face look={mayor.look} size={56} />
+          <p>{orderInWords(firstName(mayor), mayorsWish)}{'why' in mayorsWish ? '' : ' If you launch something for this town yourself, the mayor sends nothing this time.'}</p>
+          {!('why' in mayorsWish) && <button type="button" className="btn quiet" onClick={close}>Leave it to {firstName(mayor)}</button>}
         </div>
       )}
       <div className="loading">

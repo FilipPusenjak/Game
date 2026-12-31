@@ -59,7 +59,13 @@ export function begin(data: GameData, s: GameState, e: Emergency, worldId: strin
   s.alarm = a;
   for (const spot of troubled(a)) a.at[spot].trapped = trap(s, wholeNumber(e.trapped.low, e.trapped.high, s.luck, 'trapped', s.month, `${spot}`));
   const world = worldOf(data, worldId);
-  tell(s, 'bad', `${e.name} ${onOrIn(world)}`, s.quiet ? '' : e.text, true);
+  tell(s, 'bad', `${e.name} ${onOrIn(world)}`, s.quiet ? '' : e.text, !mayorLeads(data, s));
+}
+
+/** Whether the mayor of the town deals with the emergency that is going on, without calling the player. */
+export function mayorLeads(data: GameData, s: GameState): boolean {
+  const m = s.alarm && s.mayors[s.alarm.world];
+  return !!m && (!m.calls || Object.values(s.alarm!.at).reduce((n, x) => n + x.strength + x.trapped, 0) <= data.mayors.smallAlarm);
 }
 
 /** At most a third of the town can be in danger at the same time. */
@@ -227,6 +233,32 @@ function finish(data: GameData, s: GameState): void {
   const things = [lost.length > 0 && `Gone for ever: ${lost.join(', ')}.`, damaged > 0 && `${damaged} ${damaged === 1 ? 'building needs' : 'buildings need'} repairs.`, drained >= 1 && `${Math.round(drained)} t of ${data.goods.find(g => g.id === e.drains!.good)!.name.toLowerCase()} is lost.`].filter(Boolean).join(' ');
   tell(s, died > 0 || lost.length > 0 ? 'bad' : 'good', e.over, `${people} ${things}`.trim(), false);
   if (died === 0 && saved > 0) changeConfidence(s, data.settings.emergencies.allSafeConfidence, 'Everybody was saved in an emergency');
+}
+
+/**
+ * The best thing the next team can do, for whoever knows the job: get people out while there is time,
+ * then stop what can be stopped at once, and think of the neighbours.
+ */
+export function bestOrder(data: GameData, s: GameState): { spot: number; order: Order } {
+  const a = s.alarm!;
+  const e = emergencyOf(data, a.id);
+  const taken = builtOn(data, s, a.world);
+  let best: { spot: number; order: Order; worth: number } | null = null;
+  const offer = (spot: number, order: Order, worth: number) => {
+    if (!best || worth > best.worth) best = { spot, order, worth };
+  };
+  const danger = (at: Alarm['at']) => [...threatened(data, { ...a, at }, taken).values()].reduce((n, x) => n + x, 0) / 100;
+  const now = danger(a.at);
+  for (const spot of troubled(a)) {
+    const x = a.at[spot];
+    const { [spot]: _, ...others } = a.at;
+    const saves = now - danger(others);
+    const hoursLeft = e.wrecks ? STRONGEST - x.strength : 9;
+    if (x.trapped > 0) offer(spot, 'rescue', x.trapped * (x.strength === 3 ? 12 : x.strength === 2 ? 5 : 1));
+    if (x.trapped === 0 && e.sealNote) offer(spot, 'seal', x.strength === 3 ? 4 + saves * 5 : -1);
+    offer(spot, 'fight', x.strength === 1 ? 5 + saves * 6 : x.strength <= a.teams ? 4.5 + saves * 5 - x.strength : hoursLeft === 0 ? 1 : 2 + saves * 2);
+  }
+  return best!;
 }
 
 /** What the people there do when nobody leads them: they run to the biggest trouble, and think of the rest later. */

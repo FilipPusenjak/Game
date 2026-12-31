@@ -35,7 +35,7 @@ export function fingerprint(data: GameData): string {
  * Versions before this one whose saved games still open, because only small things have changed since.
  * Empty this list when a change would break them: new goods, new kinds of decisions, or other names.
  */
-export const STILL_OPEN = ['614446538', '29801502', '542310616', '726240332'];
+export const STILL_OPEN = ['614446538', '29801502', '542310616', '726240332', '323156960'];
 
 /** Whether playing the decisions back ends in this very game. If not, it cannot go back in time or be shared as a code. */
 export function playsTheSame(data: GameData, game: GameState, moves: Move[]): boolean {

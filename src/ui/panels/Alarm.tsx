@@ -13,6 +13,7 @@ export function AlarmCard({ play, spot, choose }: { play: Play; spot: number | n
   const e = emergencyOf(data, a.id);
   const world = worldOf(data, a.world);
   const [sure, setSure] = useState(false);
+  const mayor = s.mayors[a.world];
   const spots = troubled(a);
   const at = spot !== null && a.at[spot] ? spot : null;
   const on = (i: number) => s.colonies[a.world].machines.find(m => m.spot === i);
@@ -70,7 +71,7 @@ export function AlarmCard({ play, spot, choose }: { play: Play; spot: number | n
       {e.drains && <p className="note">Every hour {spots.reduce((n, i) => n + a.at[i].strength, 0) * e.drains.each} t of {data.goods.find(g => g.id === e.drains!.good)!.name.toLowerCase()} is lost.</p>}
       <footer>
         <button type="button" className={a.teams === 0 ? 'btn big' : 'btn quiet'} onClick={() => { setSure(false); play.act({ do: 'nextHour' }); }}>{a.teams === 0 ? 'An hour passes' : 'Let an hour pass'}</button>
-        {sure ? <button type="button" className="link" onClick={() => play.act({ do: 'handOver' })}>Yes, they decide everything</button> : <button type="button" className="link" onClick={() => setSure(true)}>Let the crew handle it</button>}
+        {mayor ? <button type="button" className="btn quiet" onClick={() => play.act({ do: 'handOver' })}>Let {mayor.name.split(' ')[0]} lead</button> : sure ? <button type="button" className="link" onClick={() => play.act({ do: 'handOver' })}>Yes, they decide everything</button> : <button type="button" className="link" onClick={() => setSure(true)}>Let the crew handle it</button>}
       </footer>
     </section>
   );

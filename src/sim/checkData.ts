@@ -23,6 +23,7 @@ export function checkData(data: GameData): string[] {
     ['rocketParts.json', data.rocketParts],
     ['townRules.json', data.townRules],
     ['townJobs.json', data.townJobs],
+    ['mayors.json', data.mayors.styles],
     ['emergencies.json', data.emergencies],
     ['exploring.json', data.exploring.landforms],
     ['exploring.json', data.exploring.finds],
@@ -141,6 +142,14 @@ export function checkData(data: GameData): string[] {
     if (!j.note) say('townJobs.json', j.id, '"note" must tell the player what it does.');
     effects('townJobs.json', j.id, j.effects);
   }
+  for (const m of data.mayors.styles) {
+    if (!m.note) say('mayors.json', m.id, '"note" must tell the player what this mayor is like.');
+    for (const k of ['margin', 'upTo']) number('mayors.json', m.id, m, k, 1);
+    for (const k of ['grows', 'moodGoal', 'inStorm', 'lasting']) number('mayors.json', m.id, m, k);
+    effects('mayors.json', m.id, m.effects);
+  }
+  if (!data.mayors.budgets.includes(data.mayors.usualBudget)) say('mayors.json', 'usualBudget', 'it must be one of the "budgets".');
+  if (data.crew.names.length < data.mayors.styles.length) say('crew.json', 'names', 'there are too few names for the mayors.');
   for (const w of data.worlds) {
     if (!w.towns) continue;
     for (const k of ['most', 'apart', 'people', 'stay', 'millions', 'months']) number('worlds.json', w.id, w.towns, k);

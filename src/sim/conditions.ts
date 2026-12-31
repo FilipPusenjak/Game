@@ -6,6 +6,9 @@ import type { Condition, GameData, GameState } from './types';
 /** People living on the worlds that must learn to live alone. They are the ones who make the company famous. */
 export const settlers = (data: GameData, s: GameState) => data.worlds.reduce((n, w) => (worldOf(data, bodyOf(w)).independence ? n + s.colonies[w.id].people : n), 0);
 
+/** Whether somebody buys what this town needs, so that the player does not have to. */
+export const buysForTown = (s: GameState, worldId: string): boolean => (s.mayors[worldId]?.budget ?? 0) > 0;
+
 /** The names of all towns on a world, the first one included. */
 export const placesOn = (s: GameState, worldId: string): string[] => [worldId, ...s.towns.filter(t => t.of === worldId).map(t => t.id)];
 export const peopleOn = (s: GameState, worldId: string): number => placesOn(s, worldId).reduce((n, id) => n + (s.colonies[id]?.people ?? 0), 0);

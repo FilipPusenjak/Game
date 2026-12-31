@@ -1,5 +1,6 @@
 // Life on a world: who works, what gets power, what is made, what is used, who dies.
 import { monthName, windowOpen } from './calendar';
+import { buysForTown } from './conditions';
 import { whyColonyDied, whyShort } from './explain';
 import { crewDeaths } from './crew';
 import { changeConfidence } from './investors';
@@ -325,7 +326,7 @@ function removeWornOut(data: GameData, s: GameState, world: World, c: Colony): v
   for (const id of new Set(gone.map(m => m.cargo))) {
     const n = gone.filter(m => m.cargo === id).length;
     const kind = cargoOf(data, id);
-    tell(s, 'bad', `Worn out ${onOrIn(world)}`, `${n} ${n === 1 ? kind.name.toLowerCase() : kind.plural.toLowerCase()} reached the end of ${n === 1 ? 'its' : 'their'} life. Only a new ship can replace ${n === 1 ? 'it' : 'them'}.`, true);
+    tell(s, 'bad', `Worn out ${onOrIn(world)}`, `${n} ${n === 1 ? kind.name.toLowerCase() : kind.plural.toLowerCase()} reached the end of ${n === 1 ? 'its' : 'their'} life. Only a new ship can replace ${n === 1 ? 'it' : 'them'}.`, !buysForTown(s, world.id));
   }
 }
 
@@ -371,7 +372,7 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
     const name = midSentence(data, cargoOf(data, m.cargo).name);
     if (!mended) stuck.push(m);
     else if (!justBroke.has(m)) continue;
-    else if (tonnes > small.tonnes) tell(s, 'bad', `Serious breakdown ${onOrIn(world)}`, `A ${name} is out for ${months} months. The repair used ${tonnes} t of ${good.name.toLowerCase()}.`, true);
+    else if (tonnes > small.tonnes) tell(s, 'bad', `Serious breakdown ${onOrIn(world)}`, `A ${name} is out for ${months} months. The repair used ${tonnes} t of ${good.name.toLowerCase()}.`, !s.mayors[world.id]);
     else tell(s, 'plain', `Breakdown ${onOrIn(world)}`, `A ${name} is out for ${months} ${months === 1 ? 'month' : 'months'}.`, false);
   }
   const newlyStuck = stuck.filter(m => justBroke.has(m)).length;

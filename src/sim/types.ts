@@ -462,6 +462,63 @@ export interface TownJob {
   mood?: { words: string; points: number };
 }
 
+/** What kind of person a mayor is, and so what they spend money on. */
+export interface MayorStyle {
+  id: string;
+  name: string;
+  note: string;
+  /** how much more than the need they want to make, 1.2 is a fifth more */
+  margin: number;
+  /** what share of the need must be left in the worst storm, and if the next ship is lost */
+  inStorm: number;
+  lasting: number;
+  /** the most new people with every window, and the size of town they like */
+  grows: number;
+  upTo: number;
+  /** the mood they aim for */
+  moodGoal: number;
+  cover: 'next' | 'afterNext';
+  /** changes to the rules of that town only */
+  effects: Effect[];
+  mood?: { words: string; points: number };
+}
+
+export interface MayorRules {
+  /** what a mayor costs every month */
+  salaryMillions: number;
+  /** what they may spend at every window, in millions. The player chooses one */
+  budgets: number[];
+  usualBudget: number;
+  /** they never leave the company with less than this, and never spend what the bills of the coming year need */
+  leavesMillions: number;
+  /** an emergency is small if strength and people inside add up to no more than this */
+  smallAlarm: number;
+  rulesEveryMonths: number;
+  /** how often they order for a world where ships can go in any month */
+  nearOrdersEveryMonths: number;
+  /** how many of their latest doings the player can read */
+  diary: number;
+  buying: { months: number; tonneMillions: number; workerMillions: number; kilowattMillions: number; peopleAtATime: number; mostShips: number };
+  styles: MayorStyle[];
+}
+
+/** Somebody who looks after a town. Always replaced, never changed. */
+export interface Mayor {
+  style: string;
+  name: string;
+  /** decides the face */
+  look: number;
+  since: number;
+  budget: number;
+  /** the player is called when an emergency is big */
+  calls: boolean;
+  /** the mayor chooses the town rules */
+  rules: boolean;
+  /** the month of the last order */
+  ordered: number;
+  diary: { month: number; text: string }[];
+}
+
 /** How new towns begin on a world, once people have shown that they can live without Earth. */
 export interface NewTowns {
   /** what the town that was there first is called, as soon as there are others */
@@ -823,6 +880,7 @@ export interface GameData {
   rocketParts: RocketPart[];
   townRules: TownRule[];
   townJobs: TownJob[];
+  mayors: MayorRules;
   emergencies: Emergency[];
   exploring: Exploring;
 }
@@ -1129,6 +1187,8 @@ export interface GameState {
   towns: Town[];
   /** the main job of each town, and the month from which it helps */
   townJobs: Record<string, { job: string; from: number }>;
+  /** the towns that somebody looks after */
+  mayors: Record<string, Mayor>;
 }
 
 // ---------- everything a player can decide ----------
@@ -1165,6 +1225,8 @@ export type Action =
   /** begins a new town on a place that a rover has seen */
   | { do: 'found'; world: string; spot: number; name: string; job: string | null }
   | { do: 'townJob'; world: string; job: string }
+  /** gives a town a mayor, changes what they may do, or sends them home if there is no style */
+  | { do: 'mayor'; world: string; style: string | null; budget: number; calls: boolean; rules: boolean }
   /** sends people and crates by road to another town on the same world */
   | { do: 'convoy'; from: string; to: string; load: Load }
   | { do: 'askInvestors' };

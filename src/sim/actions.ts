@@ -2,7 +2,7 @@
 // replays all come through here, so nobody can do anything the others cannot.
 import { launch, whyNotLaunch } from './flights';
 import { explore, whyNotExplore } from './exploring';
-import { giveOrder, nextHour, onTheirOwn, whyNotOrder } from './alarms';
+import { giveOrder, nextHour, whyNotOrder } from './alarms';
 import { monthName, nextWindow } from './calendar';
 import { goodOf, missionOf, worldOf } from './data';
 import { choose, whyNotChoose } from './choices';
@@ -11,6 +11,7 @@ import { assign, hire, whyNotAssign, whyNotHire } from './crew';
 import { copyGame } from './game';
 import { settle, whyNotPlace } from './map';
 import { setTownRule, whyNotTownRule } from './mood';
+import { handOver, playerRules, setMayor, whyNotMayor } from './mayors';
 import { fly, officeSigns, whyNotFly } from './missions';
 import { designOf, whyNotDesign } from './rockets';
 import { buildSatellite, whyNotSatellite } from './satellites';
@@ -92,6 +93,8 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotFound(data, s, a);
     case 'townJob':
       return whyNotTownJob(data, s, a.world, a.job);
+    case 'mayor':
+      return whyNotMayor(data, s, a);
     case 'convoy':
       return whyNotConvoy(data, s, a.from, a.to, a.load);
     case 'hold':
@@ -207,7 +210,7 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       nextHour(data, s);
       break;
     case 'handOver':
-      onTheirOwn(data, s);
+      handOver(data, s);
       break;
     case 'staff': {
       const m = s.colonies[a.world].machines.find(x => x.id === a.machine)!;
@@ -217,12 +220,16 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
     }
     case 'townRule':
       setTownRule(s, a.world, a.rule, a.option);
+      playerRules(s, a.world);
       break;
     case 'found':
       found(data, s, a);
       break;
     case 'townJob':
       setTownJob(data, s, a.world, a.job);
+      break;
+    case 'mayor':
+      setMayor(files, s, a);
       break;
     case 'convoy':
       convoy(data, s, a.from, a.to, a.load);
