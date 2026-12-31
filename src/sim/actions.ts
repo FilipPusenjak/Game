@@ -19,7 +19,7 @@ import { calmRules } from './rules';
 import { askInvestors, changeConfidence, whyNotAsk } from './investors';
 import { startHold, whyNotHold } from './hold';
 import { moveMoney, spend } from './money';
-import { startResearch, whyNotResearch } from './research';
+import { startResearch, whyNotResearch } from './science';
 import type { Action, GameData, GameState, ShipPlan } from './types';
 
 /** Says in plain English why a decision is not allowed, or null if it is fine. */
@@ -66,7 +66,7 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
     case 'design':
       return whyNotDesign(data, s, a);
     case 'research':
-      return whyNotResearch(data, s, a.tech);
+      return whyNotResearch(data, s, a.tech, a.through, a.then);
     case 'order':
       return whyNotOrder(data, s, a.spot, a.order);
     case 'nextHour':
@@ -168,7 +168,7 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       break;
     }
     case 'research':
-      startResearch(data, s, a.tech);
+      startResearch(data, s, a.tech, a.through, a.then);
       break;
     case 'order':
       giveOrder(data, s, a.spot, a.order);

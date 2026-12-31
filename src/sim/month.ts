@@ -16,7 +16,7 @@ import { goalsMonth } from './goals';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
 import { watchPrices } from './missions';
-import { finishResearch } from './research';
+import { scienceMonth } from './science';
 import { rulesFor } from './rules';
 import { cents } from './money';
 import { tell } from './news';
@@ -52,8 +52,8 @@ export function finishMonth(data: GameData, s: GameState): void {
   s.month += 1;
   startOfMonth(data, s);
   crewMonth(data, s);
-  finishResearch(data, s);
   landFlights(data, s);
+  scienceMonth(data, s);
   runEvents(data, s);
   finishHold(data, s);
   if (s.outcome) return;

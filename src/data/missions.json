@@ -21,7 +21,11 @@
     "fit": {
       "tonnes": 6
     },
-    "needs": []
+    "needs": [],
+    "done": {
+      "science": 3,
+      "words": "The students sent you all their notes."
+    }
   },
   {
     "id": "stationSupplies",
@@ -78,7 +82,11 @@
       ],
       "mostRisk": 2
     },
-    "needs": []
+    "needs": [],
+    "done": {
+      "science": 8,
+      "words": "Your own scientists may use it on Sundays."
+    }
   },
   {
     "id": "moonLander",
@@ -167,7 +175,11 @@
     "fit": {
       "tonnes": 62
     },
-    "needs": []
+    "needs": [],
+    "done": {
+      "science": 6,
+      "words": "Everybody may use what it finds."
+    }
   },
   {
     "id": "spaceMedicine",

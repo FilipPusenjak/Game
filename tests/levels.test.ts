@@ -34,7 +34,7 @@ describe('levels', () => {
 
   test('rules that change during a game are built on the level', () => {
     const easy = atLevel(data, data.levels[0].id);
-    const s = { ...newGame(easy, 'a'), tech: { done: [data.technology[0].id], current: null } };
+    const s = { ...newGame(easy, 'a'), tech: { done: [data.technology[0].id], plan: [] } };
     expect(rulesFor(easy, s).worlds[0].ship.carriesTimes).toBe(easy.worlds[0].ship.carriesTimes);
   });
 

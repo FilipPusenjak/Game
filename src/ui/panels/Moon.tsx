@@ -6,7 +6,6 @@ import { money } from '../parts';
 /** Says in plain words what a change to the rules means for the player. */
 function inWords(e: Effect): string {
   const percent = e.times === undefined ? 0 : Math.round(Math.abs(1 - e.times) * 100);
-  if (e.change === 'settings.research.monthsTimes') return `Research takes ${percent}% less time`;
   if (e.change === 'settings.breakdowns.percentEachMonth') return `${percent}% fewer breakdowns on Mars`;
   return e.change;
 }

@@ -22,7 +22,7 @@ test('the block from the guide works when pasted where the guide says', () => {
   const solar = (g: GameState) => rulesFor(data, g, 'mars').cargo.find(c => c.id === 'solarField')!.makes!.power;
   const before = solar(s);
   s = apply(data, s, { do: 'research', tech: tech.id });
-  for (let i = 0; i < tech.months; i++) s = advance(data, s);
+  while (!s.tech.done.includes(tech.id) && s.month < 30) s = advance(data, s);
   expect([before, solar(s)]).toEqual([40, 50]);
 });
 

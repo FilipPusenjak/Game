@@ -28,16 +28,13 @@
     "id": "bigMirror",
     "slot": "job",
     "name": "Telescope",
-    "note": "Earns nothing. Your own scientists use it, so research takes a third less time.",
+    "note": "Earns nothing. Your own scientists use it, so it brings 1.6 science every month.",
     "tonnes": 12,
     "priceMillions": 24,
-    "effects": [
-      {
-        "change": "settings.research.monthsTimes",
-        "times": 0.67
-      }
-    ],
-    "needs": []
+    "effects": [],
+    "needs": [],
+    "thinks": 1.6,
+    "nextOneTimes": 0.6
   },
   {
     "id": "marsWeather",

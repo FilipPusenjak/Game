@@ -84,6 +84,7 @@ function facts(p: SatellitePart): string[] {
   const percent = (x: number) => `${Math.round(x * 100)}%`;
   if (p.tonnes) out.push(`${p.tonnes} t`);
   if (p.earnsMillions) out.push(`earns ${money(p.earnsMillions)}`);
+  if (p.thinks) out.push(`${p.thinks} science a month`);
   if (p.earnsTimes) out.push(`earns ${percent(p.earnsTimes)}`);
   if (p.weightTimes && p.weightTimes !== 1) out.push(`weighs ${percent(p.weightTimes)}`);
   if (p.priceMillions) out.push(money(p.priceMillions));

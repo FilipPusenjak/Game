@@ -62,7 +62,7 @@ export function findPlace(data: GameData, path: string, worldId = ''): { holder:
   const [first, ...rest] = path.split('.');
   if (rest.length === 0) return null;
   const id = first === 'world' ? worldId : first;
-  let holder: unknown = first === 'settings' || first === 'investors' ? data[first] : undefined;
+  let holder: unknown = first === 'settings' || first === 'investors' || first === 'science' ? data[first] : undefined;
   for (const list of [data.cargo, data.goods, data.worlds, data.missions, data.rocketParts, data.satelliteParts, data.events]) {
     for (const item of list as { id: string }[]) if (holder === undefined && item.id === id) holder = item;
   }

@@ -432,6 +432,10 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
 /** Somebody is there to run it, or it runs by itself. */
 export const isCrewed = (kind: Cargo, c: Colony, m: Machine) => !kind.workers || (c.people > 0 && !c.idleNow.includes(m.id));
 
+/** The buildings that do research this month, as they work where they stand. */
+export const thinkers = (data: GameData, c: Colony, month: number): Cargo[] =>
+  c.machines.filter(m => cargoOf(data, m.cargo).thinks && m.spot !== null && !m.repair && m.outUntil <= month && isCrewed(cargoOf(data, m.cargo), c, m)).map(m => asBuilt(data, m));
+
 /** What a world costs and earns each month. */
 export function colonyMoney(data: GameData, world: World, c: Colony, month: number): { cost: number; income: number } {
   let income = 0;

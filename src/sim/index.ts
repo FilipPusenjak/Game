@@ -14,7 +14,7 @@ export { companyCost, expectedCash, usualMonthlyNet } from './company';
 export { freePads, padIsBuilt, padsFreeBy } from './pads';
 export { bestRocket, checkFit, endsIfSigned, fits, freeForWindow, halves, likelyEachMonth, payPercent } from './missions';
 export { satelliteEarnings, satelliteIncome, satellitePartsFor, satelliteStats, working, type SatelliteStats } from './satellites';
-export { openProjects, researchMonths, rivalOf } from './research';
+export { openIdeas, rivalOf, roadTo, sciencePerMonth, scienceSources, whenReady, type Road, type Source } from './science';
 export { goalNow, goalOf, goalWords } from './goals';
 export { givesHere, helpsNow, howMany } from './outposts';
 export { cardOf, sureCash, withName } from './choices';

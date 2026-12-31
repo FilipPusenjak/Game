@@ -11,6 +11,8 @@ export function checkData(data: GameData): string[] {
     ['materials.json', data.materials],
     ['cargo.json', data.cargo],
     ['technology.json', data.technology],
+    ['science.json', data.science.rows],
+    ['science.json', data.science.firsts],
     ['missions.json', data.missions],
     ['satelliteParts.json', data.satelliteParts],
     ['choices.json', data.choices.map(c => ({ id: c.id, name: c.title }))],
@@ -54,7 +56,7 @@ export function checkData(data: GameData): string[] {
       else if ('mood' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('running' in n) mustExist(file, thing, n.running, data.cargo, 'cargo');
       else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
-      else if (!('after' in n) && !('helpers' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" or "mood" with "on", "running", "crew", "after" or "helpers".');
+      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" or "mood" with "on", "running", "crew", "jobs", "satellites", "after" or "helpers".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -139,10 +141,18 @@ export function checkData(data: GameData): string[] {
     if (!['cost', 'investment'].includes(w.spendingIs)) say('worlds.json', w.id, '"spendingIs" must be "cost" or "investment".');
   }
   for (const t of data.technology) {
-    number('technology.json', t.id, t, 'priceMillions');
-    number('technology.json', t.id, t, 'months', 1);
+    number('technology.json', t.id, t, 'science', 1);
+    mustExist('technology.json', t.id, t.row, data.science.rows, 'row in science.json');
+    if (!Array.isArray(t.after)) say('technology.json', t.id, '"after" is missing. Write [] if nothing comes before it.');
+    for (const a of t.after ?? []) mustExist('technology.json', t.id, a, data.technology, 'technology');
+    if (goesRound(data, t.id)) say('technology.json', t.id, 'it comes after itself, so nobody could ever reach it. Check "after" and "needs".');
     needs('technology.json', t.id, t.needs);
     effects('technology.json', t.id, t.effects);
+  }
+  for (const k of ['officeEachMonth', 'times', 'placeExplored', 'newPart']) number('science.json', k, data.science, k);
+  for (const f of data.science.firsts) {
+    number('science.json', f.id, f, 'science');
+    needs('science.json', f.id, f.needs);
   }
   for (const e of data.events) {
     for (const k of ['percentEachGap', 'monthsLow', 'monthsHigh']) number('events.json', e.id, e, k);
@@ -246,4 +256,20 @@ function distance(a: string, b: string): number {
     row = next;
   }
   return row[b.length];
+}
+
+/** True if an idea can only be reached by finishing it first. */
+function goesRound(data: GameData, id: string): boolean {
+  const reached = new Set<string>();
+  for (let more = true; more; ) {
+    more = false;
+    for (const t of data.technology) {
+      if (reached.has(t.id)) continue;
+      const before = (t.after ?? []).length === 0 || t.after.some(a => reached.has(a));
+      if (!before || !(t.needs ?? []).every(n => !('tech' in n) || reached.has(n.tech))) continue;
+      reached.add(t.id);
+      more = true;
+    }
+  }
+  return !reached.has(id);
 }

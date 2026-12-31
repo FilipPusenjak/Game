@@ -6,7 +6,7 @@ describe('the data files', () => {
   test('have no mistakes', () => expect(checkData(data)).toEqual([]));
   test('mistakes are explained in plain English with a suggestion', () => {
     const bad: GameData = structuredClone(data);
-    bad.technology[0].effects[0].change = 'greenhouse.makes.fod';
+    bad.technology.find(t => t.id === 'betterCrops')!.effects[0].change = 'greenhouse.makes.fod';
     bad.cargo.find(c => c.id === 'greenhouse')!.spots![0].beside = 'waterPlent';
     bad.goods[1].packWith = 'packedfood';
     const words = checkData(bad).join('\n');
@@ -19,7 +19,7 @@ describe('the data files', () => {
     d.worlds.push({ ...structuredClone(d.worlds[0]), id: 'pluto', name: 'Pluto', travelMonths: 2, windows: { firstMonth: 3, everyMonths: 5 }, localEffects: [{ change: 'solarField.makes.power', times: 0.1 }] });
     for (const c of d.cargo) if (c.onlyTo.includes('mars')) c.onlyTo.push('pluto');
     d.cargo.push({ ...(structuredClone(d.cargo.find(c => c.id === 'greenhouse')!) as Cargo), id: 'mushroomCave', name: 'Mushroom cave', plural: 'Mushroom caves', needs: [{ tech: 'fungus' }] });
-    d.technology.push({ id: 'fungus', name: 'Fungus', note: 'x', priceMillions: 1, months: 1, needs: [], effects: [{ change: 'mushroomCave.makes.food', times: 3 }] });
+    d.technology.push({ id: 'fungus', name: 'Fungus', row: 'foodIdeas', after: [], note: 'x', science: 1, needs: [], effects: [{ change: 'mushroomCave.makes.food', times: 3 }] });
     expect(checkData(d)).toEqual([]);
     let s: GameState = { ...newGame(d, 'a'), cash: 1e6 };
     s = apply(d, s, { do: 'research', tech: 'fungus' });

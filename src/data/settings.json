@@ -55,10 +55,6 @@
     "buildMonths": 3,
     "most": 8
   },
-  "research": {
-    "note": "Research takes its usual time, times this number.",
-    "monthsTimes": 1
-  },
   "packing": {
     "note": "Food and spare parts pack themselves. They last until the next ship could land, plus these months.",
     "extraMonths": 2,

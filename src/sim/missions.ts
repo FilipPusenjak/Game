@@ -8,6 +8,7 @@ import { happens, roll, wholeNumber } from './luck';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
 import { freePads, padsFreeBy } from './pads';
+import { learn } from './science';
 import { countFlight, designOf, rocketStats, type RocketStats } from './rockets';
 import { rulesFor } from './rules';
 import type { Design, GameData, GameState, Mission, Offer, Pad } from './types';
@@ -121,7 +122,7 @@ export function finishMission(data: GameData, s: GameState, pad: Pad): void {
   if (job?.kind !== 'mission') return;
   const kind = missionOf(data, job.mission);
   const { bad } = data.investors;
-  countFlight(s, job.rocket.build);
+  countFlight(data, s, job.rocket.build);
   if (happens(job.risk, s.luck, 'missionFails', s.month, `pad${pad.id}`)) {
     s.tally.rocketsLost += 1;
     const aboard = !!kind.fit.seats;
@@ -133,8 +134,9 @@ export function finishMission(data: GameData, s: GameState, pad: Pad): void {
   moveMoney(s, 'Customers', job.toCome, 'income');
   let extra = '';
   if (kind.done) {
-    changeConfidence(s, kind.done.confidence, kind.name);
-    extra = ` ${kind.done.words}`;
+    const { confidence, science, words } = kind.done;
+    if (confidence) changeConfidence(s, confidence, kind.name);
+    extra = `${words ? ` ${words}` : ''}${science ? ` ${learn(s, science)}` : ''}`;
   }
   const { scandal } = kind;
   const caught = scandal && happens(scandal.percent, s.luck, 'scandal', s.month, `pad${pad.id}`);

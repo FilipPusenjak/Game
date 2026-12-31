@@ -111,7 +111,7 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
     for (const good in base.makes) makes[good] = Math.round(base.makes[good] * times * 1000) / 1000;
     const digs: Record<string, number> = {};
     for (const id in base.digs) digs[id] = Math.round(base.digs[id] * times * 1000) / 1000;
-    kind = { ...base, homeCheers, ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, earnsMillions: Math.round(earns * 100) / 100 };
+    kind = { ...base, homeCheers, ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, ...(base.thinks ? { thinks: Math.round(base.thinks * times * 100) / 100 } : {}), earnsMillions: Math.round(earns * 100) / 100 };
     kinds.set(key, kind);
   }
   return kind;

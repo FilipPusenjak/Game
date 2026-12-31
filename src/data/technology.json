@@ -1,11 +1,99 @@
 [
   {
+    "id": "boosters",
+    "row": "rocketIdeas",
+    "after": [],
+    "fork": "What should your rockets learn?",
+    "name": "Rockets that fly home",
+    "note": "A new part for the workshop: legs that bring the lower half back. Every flight costs about a third less.",
+    "science": 16,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "giantTanks",
+    "row": "rocketIdeas",
+    "after": [],
+    "fork": "What should your rockets learn?",
+    "name": "Giant tanks",
+    "note": "A new part for the workshop: a tank that lifts 96 tonnes.",
+    "science": 16,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "greatCabins",
+    "row": "rocketIdeas",
+    "after": [
+      "boosters",
+      "giantTanks"
+    ],
+    "name": "Great cabins",
+    "note": "A new part for the workshop: a cabin with 40 seats.",
+    "science": 26,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "atomicEngines",
+    "row": "rocketIdeas",
+    "after": [
+      "greatCabins"
+    ],
+    "name": "Atomic engines",
+    "note": "A new part for the workshop: engines that lift half as much again.",
+    "science": 36,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "brightPanels",
+    "row": "powerIdeas",
+    "after": [],
+    "fork": "Where should Mars get its power?",
+    "name": "Bright panels",
+    "note": "Solar fields make 40% more power, and need nobody to look after them.",
+    "science": 16,
+    "needs": [],
+    "effects": [
+      {
+        "change": "solarField.makes.power",
+        "times": 1.4
+      },
+      {
+        "change": "solarField.workers",
+        "plus": -1
+      }
+    ]
+  },
+  {
+    "id": "smallReactors",
+    "row": "powerIdeas",
+    "after": [],
+    "fork": "Where should Mars get its power?",
+    "name": "Light reactors",
+    "note": "Reactors weigh 7 tonnes instead of 12, and last 3 years longer.",
+    "science": 16,
+    "needs": [],
+    "effects": [
+      {
+        "change": "reactor.tonnes",
+        "to": 7
+      },
+      {
+        "change": "reactor.wearsOutAfterMonths",
+        "plus": 36
+      }
+    ]
+  },
+  {
     "id": "betterCrops",
+    "row": "foodIdeas",
+    "after": [],
     "fork": "What should greenhouses be good at?",
     "name": "Better crops",
     "note": "Every greenhouse grows half as much food again.",
-    "priceMillions": 35,
-    "months": 12,
+    "science": 16,
     "needs": [],
     "effects": [
       {
@@ -16,11 +104,12 @@
   },
   {
     "id": "hardyCrops",
+    "row": "foodIdeas",
+    "after": [],
     "fork": "What should greenhouses be good at?",
     "name": "Hardy crops",
     "note": "Greenhouses grow a fifth more, need 2 workers fewer, and crop disease never spreads.",
-    "priceMillions": 35,
-    "months": 12,
+    "science": 16,
     "needs": [],
     "effects": [
       {
@@ -38,116 +127,14 @@
     ]
   },
   {
-    "id": "boosters",
-    "fork": "What should your rockets learn?",
-    "name": "Rockets that fly home",
-    "note": "A new part for the workshop: legs that bring the lower half back. Every flight costs about a third less.",
-    "priceMillions": 30,
-    "months": 10,
-    "needs": [],
-    "effects": []
-  },
-  {
-    "id": "giantTanks",
-    "fork": "What should your rockets learn?",
-    "name": "Giant tanks",
-    "note": "A new part for the workshop: a tank that lifts 96 tonnes.",
-    "priceMillions": 30,
-    "months": 10,
-    "needs": [],
-    "effects": []
-  },
-  {
-    "id": "goldenHandshake",
-    "fork": "What should customers love about you?",
-    "name": "White gloves",
-    "note": "New jobs pay 8% more.",
-    "priceMillions": 30,
-    "months": 10,
-    "needs": [],
-    "effects": [
-      {
-        "change": "settings.missions.payTimes",
-        "times": 1.08
-      }
-    ]
-  },
-  {
-    "id": "quickPads",
-    "fork": "What should customers love about you?",
-    "name": "Quick pads",
-    "note": "Every job for a customer takes a sixth less time.",
-    "priceMillions": 30,
-    "months": 10,
-    "needs": [],
-    "effects": [
-      {
-        "change": "settings.missions.monthsTimes",
-        "times": 0.84
-      }
-    ]
-  },
-  {
-    "id": "brightPanels",
-    "fork": "Where should Mars get its power?",
-    "name": "Bright panels",
-    "note": "Solar fields make 40% more power, and need nobody to look after them.",
-    "priceMillions": 35,
-    "months": 12,
-    "needs": [
-      {
-        "people": 4,
-        "on": "mars"
-      }
-    ],
-    "effects": [
-      {
-        "change": "solarField.makes.power",
-        "times": 1.4
-      },
-      {
-        "change": "solarField.workers",
-        "plus": -1
-      }
-    ]
-  },
-  {
-    "id": "smallReactors",
-    "fork": "Where should Mars get its power?",
-    "name": "Light reactors",
-    "note": "Reactors weigh 7 tonnes instead of 12, and last 3 years longer.",
-    "priceMillions": 35,
-    "months": 12,
-    "needs": [
-      {
-        "people": 4,
-        "on": "mars"
-      }
-    ],
-    "effects": [
-      {
-        "change": "reactor.tonnes",
-        "to": 7
-      },
-      {
-        "change": "reactor.wearsOutAfterMonths",
-        "plus": 36
-      }
-    ]
-  },
-  {
     "id": "rockHomes",
+    "row": "peopleIdeas",
+    "after": [],
     "fork": "How should people live on Mars?",
     "name": "Homes of red rock",
     "note": "Most of a home is built from Mars itself. It weighs half as much, and has 2 more beds.",
-    "priceMillions": 35,
-    "months": 12,
-    "needs": [
-      {
-        "people": 10,
-        "on": "mars"
-      }
-    ],
+    "science": 16,
+    "needs": [],
     "effects": [
       {
         "change": "habitat.tonnes",
@@ -161,17 +148,13 @@
   },
   {
     "id": "flatPacks",
+    "row": "peopleIdeas",
+    "after": [],
     "fork": "How should people live on Mars?",
     "name": "Flat packs",
     "note": "Greenhouses, water plants and workshops weigh a quarter less.",
-    "priceMillions": 35,
-    "months": 12,
-    "needs": [
-      {
-        "people": 10,
-        "on": "mars"
-      }
-    ],
+    "science": 16,
+    "needs": [],
     "effects": [
       {
         "change": "greenhouse.tonnes",
@@ -189,17 +172,13 @@
   },
   {
     "id": "robots",
+    "row": "machineIdeas",
+    "after": [],
     "fork": "Who should help the people on Mars?",
     "name": "Robots",
     "note": "They carry and sweep. 15% more work gets done.",
-    "priceMillions": 40,
-    "months": 14,
-    "needs": [
-      {
-        "people": 20,
-        "on": "mars"
-      }
-    ],
+    "science": 18,
+    "needs": [],
     "effects": [
       {
         "change": "settings.work.handsTimes",
@@ -209,17 +188,13 @@
   },
   {
     "id": "toughMachines",
+    "row": "machineIdeas",
+    "after": [],
     "fork": "Who should help the people on Mars?",
     "name": "Tough machines",
     "note": "Buildings break down 40% less often.",
-    "priceMillions": 40,
-    "months": 14,
-    "needs": [
-      {
-        "people": 20,
-        "on": "mars"
-      }
-    ],
+    "science": 18,
+    "needs": [],
     "effects": [
       {
         "change": "settings.breakdowns.percentEachMonth",
@@ -228,42 +203,36 @@
     ]
   },
   {
-    "id": "atomicEngines",
-    "fork": "How should your rockets grow up?",
-    "name": "Atomic engines",
-    "note": "A new part for the workshop: engines that lift half as much again.",
-    "priceMillions": 50,
-    "months": 16,
-    "needs": [
-      {
-        "people": 40,
-        "on": "mars"
-      }
+    "id": "deepStores",
+    "row": "machineIdeas",
+    "after": [
+      "robots",
+      "toughMachines"
     ],
-    "effects": []
-  },
-  {
-    "id": "greatCabins",
-    "fork": "How should your rockets grow up?",
-    "name": "Great cabins",
-    "note": "A new part for the workshop: a cabin with 40 seats.",
-    "priceMillions": 50,
-    "months": 16,
-    "needs": [
+    "name": "Deep stores",
+    "note": "The spare parts store is three times as big, and buildings break down a sixth less often.",
+    "science": 26,
+    "needs": [],
+    "effects": [
       {
-        "people": 40,
-        "on": "mars"
+        "change": "mars.stores.parts",
+        "times": 3
+      },
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 0.84
       }
-    ],
-    "effects": []
+    ]
   },
   {
     "id": "marsElectronics",
-    "fork": "How does Mars mend its last machines?",
+    "row": "machineIdeas",
+    "after": [
+      "deepStores"
+    ],
     "name": "Mars electronics",
     "note": "Workshops can make every kind of part, so repairs no longer need anything from Earth.",
-    "priceMillions": 60,
-    "months": 24,
+    "science": 44,
     "needs": [
       {
         "people": 100,
@@ -278,41 +247,14 @@
     ]
   },
   {
-    "id": "deepStores",
-    "fork": "How does Mars mend its last machines?",
-    "name": "Deep stores",
-    "note": "The spare parts store is three times as big, and buildings break down a third less often.",
-    "priceMillions": 60,
-    "months": 14,
-    "needs": [
-      {
-        "people": 100,
-        "on": "mars"
-      }
-    ],
-    "effects": [
-      {
-        "change": "mars.stores.parts",
-        "times": 3
-      },
-      {
-        "change": "settings.breakdowns.percentEachMonth",
-        "times": 0.67
-      }
-    ]
-  },
-  {
     "id": "bigDiggers",
+    "row": "moonIdeas",
+    "after": [],
     "fork": "What should the Moon be good at?",
     "name": "Big diggers",
     "note": "Mines and fuel works on the Moon bring up 40% more.",
-    "priceMillions": 35,
-    "months": 12,
-    "needs": [
-      {
-        "running": "moonMine"
-      }
-    ],
+    "science": 18,
+    "needs": [],
     "effects": [
       {
         "change": "moonMine.digs.metal",
@@ -326,16 +268,13 @@
   },
   {
     "id": "lightHulls",
+    "row": "moonIdeas",
+    "after": [],
     "fork": "What should the Moon be good at?",
     "name": "Light hulls",
     "note": "A ship built on the Moon takes 35% less metal and fuel.",
-    "priceMillions": 35,
-    "months": 12,
-    "needs": [
-      {
-        "running": "moonMine"
-      }
-    ],
+    "science": 18,
+    "needs": [],
     "effects": [
       {
         "change": "rocketYard.port.uses.metal",

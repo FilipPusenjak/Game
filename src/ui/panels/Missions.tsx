@@ -109,7 +109,7 @@ function Job({ play, offer, draw }: { play: Play; offer: Offer; draw: () => void
         <svg width={44} height={44} viewBox="0 0 30 30" aria-hidden="true"><path d={ICONS[kind.id] ?? plain} fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinejoin="round" strokeLinecap="round" /></svg>
         <h4>{kind.name}</h4>
       </header>
-      <p>{kind.note}</p>
+      <p>{kind.note}{kind.done?.science ? ` Brings ${kind.done.science} science if it flies.` : ''}</p>
       <ul className="asks" aria-label={`What the job needs, compared with ${design.name}`}>
         {checks.map(c => <li key={c.words} className={c.ok ? '' : 'no'}>{c.words}</li>)}
       </ul>

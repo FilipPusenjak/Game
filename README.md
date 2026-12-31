@@ -12,13 +12,14 @@ Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 2. **Workshop.** Draw a cheap rocket that just fits the small jobs.
 3. **Missions.** Put a job on every free pad. Look at the green or red line: it says whether the pad is free again before the next Mars window.
 4. **Go on.** Time runs until there is something to decide.
-5. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
-6. **Map.** Unpack the crates and choose the squares. Ice, metal ground, high ground and neighbours all matter.
-7. **The Moon.** Send a small crew in any month. A mine, a fuel works and a rocket yard can build ships there. A ship from the Moon carries 2.5 times as much to Mars and needs no launch pad.
-8. **Your town.** Happy people work more, break less and earn more. Tap the smiling face to see why they feel that way, and to change working hours, meals and days off.
-9. **Rovers.** They come on a ship. Send a team to look at the land around the town. Dangerous places hide the best things.
-10. **Emergencies.** Now and then there is a fire or a leak. Time stands still, and you send teams, hour by hour.
-11. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
+5. **Research.** Tap any idea in the tree, even one far away. Your researchers work their way there. Labs, telescopes, rover trips and new rocket parts bring them more science.
+6. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
+7. **Map.** Unpack the crates and choose the squares. Ice, metal ground, high ground and neighbours all matter.
+8. **The Moon.** Send a small crew in any month. A mine, a fuel works and a rocket yard can build ships there. A ship from the Moon carries 2.5 times as much to Mars and needs no launch pad.
+9. **Your town.** Happy people work more, break less and earn more. Tap the smiling face to see why they feel that way, and to change working hours, meals and days off.
+10. **Rovers.** They come on a ship. Send a team to look at the land around the town. Dangerous places hide the best things.
+11. **Emergencies.** Now and then there is a fire or a leak. Time stands still, and you send teams, hour by hour.
+12. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
 
 Do not leave Mars empty for long. Customers pay less every year after the fourth, unless people live on Mars. From the fourth January, investors take the cash you do not use.
 
@@ -67,14 +68,15 @@ You only need to copy a block of text. No programming.
     "id": "betterPanels",
     "name": "Better solar panels",
     "note": "Every solar field makes a quarter more power.",
-    "priceMillions": 70,
-    "months": 12,
+    "row": "powerIdeas",
+    "after": [],
+    "science": 26,
     "needs": [{ "people": 1, "on": "mars" }],
     "effects": [{ "change": "solarField.makes.power", "times": 1.25 }]
   },
 ```
 
-3. Save. The new project appears on the Research screen by itself.
+3. Save. The new idea finds its own place in the tree on the Research screen.
 4. Run `npm run check-data`, or ask Claude to. If something is misspelt, it says what and where.
 
 What each line means:
@@ -83,8 +85,10 @@ What each line means:
 |---|---|
 | `id` | A short name the game uses inside. Letters and numbers only, and different from every other id |
 | `name`, `note` | What the player reads |
-| `priceMillions`, `months` | The cost, and how long it takes |
-| `needs` | What must be true first: people on a world, another technology `{ "tech": "betterCrops" }`, or a working machine `{ "running": "greenhouse" }`. Write `[]` for nothing |
+| `row` | The row of the tree: `rocketIdeas`, `powerIdeas`, `foodIdeas`, `peopleIdeas`, `machineIdeas` or `moonIdeas` |
+| `after` | The ideas that lead to it, such as `["betterCrops", "hardyCrops"]`. Any one of them is enough. Write `[]` to put it at the start of its row |
+| `science` | How much science it takes. The office on Earth brings about 2 a month, and a lab a little more than 1 |
+| `needs` | What else must be true first, all of it: people on a world, another technology `{ "tech": "betterCrops" }`, or a working machine `{ "running": "greenhouse" }`. Write `[]` for nothing |
 | `fork` | Not needed. If two technologies have the same question here, the player can only choose one of them |
 | `effects` | Which number changes. `to` sets it, `times` multiplies it, `plus` adds to it |
 
@@ -102,6 +106,6 @@ Some numbers you can change with `effects`:
 After a change like this, run `npm run bots` to see whether the game became too easy or too hard.
 
 ## Where the numbers are
-All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json`, `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
+All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json` (the ideas in the tree), `science.json` (where science comes from, and the rows of the tree), `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).

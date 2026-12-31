@@ -7,6 +7,7 @@ import { happens, roll } from './luck';
 import { beside, drawMap } from './map';
 import { tell } from './news';
 import { rulesFor } from './rules';
+import { learn } from './science';
 import type { Colony, Find, GameData, GameState, Land, Machine, Trip, World } from './types';
 
 export const findOf = (data: GameData, id: string): Find => data.exploring.finds.find(f => f.id === id)!;
@@ -122,11 +123,12 @@ function comeHome(data: GameData, s: GameState, world: World, t: Trip): void {
   if (find?.card && s.card) return; // one thing at a time: they are home next month
   c.trips = c.trips.filter(x => x !== t);
   c.land = c.land.map((x, i) => (i === t.spot ? { ...x, seen: true } : x));
+  const learnt = learn(s, data.science.placeExplored + (find?.brings?.science ?? 0));
   if (find?.card) s.card = { id: find.card, who: null, world: world.id };
   else if (find?.brings) {
-    tell(s, 'good', `Found: ${midSentence(data, find.name)}`, find.brings.says, false);
-    carry(data, s, find.brings, find.id, null, world.id);
-  } else tell(s, 'plain', 'A team is back', s.quiet ? '' : `${landformOf(data, form).name} on ${world.name}, and nothing else. Now it is on your map.`, false);
+    tell(s, 'good', `Found: ${midSentence(data, find.name)}`, `${find.brings.says} ${learnt}`, false);
+    carry(data, s, { ...find.brings, science: 0 }, find.id, null, world.id);
+  } else tell(s, 'plain', 'A team is back', s.quiet ? '' : `${landformOf(data, form).name} on ${world.name}, and nothing else. Now it is on your map. ${learnt}`, false);
   if (c.land.every(x => x.seen)) {
     tell(s, 'good', `You know all the land around ${world.name}`, 'There are no white spots left on the map.', false);
     changeConfidence(s, data.settings.exploring.allSeenConfidence, `Explored all the land around ${world.name}`);

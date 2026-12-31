@@ -14,6 +14,7 @@ export function whatItMakes(kind: Cargo): string[] {
   if (kind.scouts) out.push(`Takes ${data.settings.exploring.teamPeople} people out to explore`);
   if (kind.teams) out.push('One more team in an emergency');
   if (kind.cheers) out.push(`Lifts the mood of ${kind.cheers.people} people by ${Math.round(kind.cheers.points)}`);
+  if (kind.thinks) out.push(`Brings ${round(kind.thinks)} science a month`);
   if (kind.beds) out.push(`Beds for ${kind.beds} people`);
   if (kind.earnsMillions) out.push(`Earns $${kind.earnsMillions}M a month`);
   return out;

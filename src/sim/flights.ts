@@ -118,7 +118,7 @@ export function launch(files: GameData, s: GameState, worldId: string, ships: Sh
     return { name, paint, build, ...(from ? { from } : {}), crew: crew.slice(), load: { ...load }, risk: rocketStats(data, s, build).landRisk };
   });
   for (const ship of leaving) {
-    countFlight(s, ship.build);
+    countFlight(data, s, ship.build);
     board(s, ship.crew);
   }
   s.flights.push({ id: `${worldId}/flight${c.flightsSent}`, world: worldId, launched: s.month, lands: s.month + world.travelMonths, ships: leaving });

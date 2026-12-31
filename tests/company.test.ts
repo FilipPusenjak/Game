@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  advance, apply, bestRocket, freeForWindow, freePads, gameData as data, monthName, newGame, replay, researchMonths, rocketStats, rulesFor, satelliteIncome, satelliteStats, skip, whyNot, windowOpen,
+  advance, apply, bestRocket, freeForWindow, freePads, gameData as data, monthName, newGame, replay, sciencePerMonth, rocketStats, rulesFor, satelliteIncome, satelliteStats, skip, whyNot, windowOpen,
   type GameState, type Move,
 } from '../src/sim';
 import { byHand, calm, change } from './helpers';
@@ -116,10 +116,9 @@ describe('satellites', () => {
     expect(whyNot(data, s, { do: 'satellite', build: high, design: 3 })).toMatch(/Sparrow carries 40 t\. This satellite needs 53 t/);
     expect(whyNot(data, s, { do: 'satellite', build: high, design: 2 })).toBeNull();
   });
-  test('a telescope speeds up research, and a weather watch softens dust storms', () => {
+  test('a telescope brings science, and a weather watch softens dust storms', () => {
     const with_ = (job: string) => ({ ...newGame(data, 'a'), satellites: [{ id: 1, build: { ...phones, job }, worksFrom: 1, endsMonth: 99 }] });
-    const tech = data.technology[0];
-    expect(researchMonths(data, with_('bigMirror'), tech)).toBeLessThan(tech.months);
+    expect(sciencePerMonth(data, with_('bigMirror'))).toBeGreaterThan(sciencePerMonth(data, newGame(data, 'a')));
     const storm = (s: GameState) => rulesFor(data, { ...s, events: [{ id: 'dustStorm', ends: 9 }] }, 'mars').cargo.find(c => c.id === 'solarField')!.exposedTimes;
     expect(storm(newGame(data, 'a'))).toBe(0.2);
     expect(storm(with_('marsWeather'))).toBe(0.5);

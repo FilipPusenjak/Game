@@ -100,6 +100,7 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
     const count = (id: string) => c.machines.filter(m => m.cargo === id).length;
     for (let n = count('gardenDome'); n < Math.floor((people + 15) / 50); n++) list.push('gardenDome');
     if (people >= 40 && count('rescueStation') === 0) list.push('rescueStation');
+    for (let n = count('lab'); n < Math.min(2, Math.floor((people + 10) / 40)); n++) add('lab');
     for (let n = count('clubHouse'); n < Math.floor((people + 5) / 25); n++) list.push('clubHouse');
   }
   return list;

@@ -31,7 +31,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - **Crew.** Three people ask to join in month 1, month 5 and then every 26 months, and the player keeps one. Each is great at one job, fair at another, and has a flaw. There are three jobs on Earth and four on Mars. Great brings the whole effect, fair brings half. Doing a job for three years teaches it.
 - Named crew are some of the people on a ship, not extra. Going to Mars is for ever. They can die with a ship or with the colony, and are remembered.
 - **Hard choices.** Every 9 to 15 months something happens and time stops until the player decides. Two or three answers each. Sure costs and the chance of luck are shown; what may come back later is only hinted at. Some answers change the rules for a while or for ever, and some come back months later. The last answer on a card is always possible. None come during the final test, so the odds shown stay true.
-- **Either-or research.** Most projects answer a question that has two answers. Choosing one closes the other for ever.
+- **Either-or research.** Some ideas answer a question that has two answers. Choosing one closes the other for ever.
 - **Food and spare parts pack themselves.** The player chooses people and buildings, and whether to pack enough to outlast a lost ship.
 - **People need beds.** Whoever has no bed cannot work.
 - **Crop disease** starts in one greenhouse and spreads only to greenhouses beside it.
@@ -61,6 +61,26 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 - **A happy town also earns more** (TV), and a grumpy one less.
 - **The final test keeps its rules.** Ships from the Moon are held back too, so that Mars is truly alone.
 
+## The tech tree (agreed after "More fun")
+These replace anything above or below that disagrees.
+- **Science, not money.** The office on Earth earns a little every month. A **lab** (a building for Mars or the Moon) earns more, and so do the Moon telescope and a satellite telescope. Labs like interesting neighbours. Places that rovers see, new rocket parts on their first flight, some customer jobs and other firsts give some at once. Points nobody uses are kept.
+- **Pick a goal, near or far.** The player taps any idea and the researchers walk there by themselves, finishing everything on the way. More goals can wait behind it. The clock stops only when there is no goal left. If a question lies on the way, the player answers it first.
+- **Six rows:** Rockets, Power, Food and water, People, Machines, the Moon. A line means that the idea before it is needed. If two lines lead to an idea, either one is enough.
+- **One question in each row** has two answers, and choosing one closes the other for ever. Everything else stays open.
+- **Big projects** stand at the end of each row. They also need an idea from another row, cost a lot, and are seen growing on the map. Most games finish one or two.
+- About 45 ideas. White gloves and Quick pads are gone. Where an idea stands on the screen follows from what comes before what, so a new idea in the data file finds its own place.
+
+| Row | First | Then, the question | Then | Then | Last | Big project |
+|---|---|---|---|---|---|---|
+| Rockets | Air brakes | Rockets that fly home *or* Giant tanks | Great cabins, Filling up in orbit | Folding nose, Atomic engines | Plasma engines | The Mars Express (needs Big dock) |
+| Power | Power bank | Bright panels *or* Light reactors | Dust brushes, Heat well | Fusion plant | | The second sun (needs Filling up in orbit) |
+| Food and water | Recycling, Fish ponds | Better crops *or* Hardy crops | Deep drill | Glass forest | | The green valley (needs Heat well) |
+| People | Clinic, School | Homes of red rock *or* Flat packs | Town square | Underground homes | | The glass city (needs Steelworks) |
+| Machines | Clever rovers, Print shop | Robots *or* Tough machines | Deep stores | Steelworks | Mars electronics | The giant printer (needs Fusion plant) |
+| The Moon | Moon holidays | Big diggers *or* Light hulls | Catapult, Big dock | Helium mine | | The Moon lift (needs Print shop) |
+
+- Steps: 1. science, the lab and the tree screen, with the ideas that were there before. 2. the other new buildings. 3. the new rocket parts and the remaining ideas. 4. the six big projects. 5. balance, phone check, guides.
+
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
@@ -84,7 +104,7 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |

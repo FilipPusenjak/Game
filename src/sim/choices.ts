@@ -6,6 +6,7 @@ import { worldOf } from './data';
 import { endTrouble } from './exploring';
 import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
+import { learn } from './science';
 import { settle, standing } from './map';
 import { moveMoney } from './money';
 import { cheerUp } from './mood';
@@ -60,6 +61,7 @@ export function carry(data: GameData, s: GameState, r: Result, name: string, who
   if (r.cash) moveMoney(s, 'Decisions', r.cash, r.cash > 0 ? 'income' : 'cost');
   if (r.confidence) changeConfidence(s, r.confidence, 'What you decided');
   if (r.mood) cheerUp(data, s, world, r.mood);
+  if (r.science) learn(s, r.science);
   for (const [good, n] of Object.entries(r.goods ?? {})) {
     const store = c.stores[good];
     const room = world.stores[good] ?? 0;

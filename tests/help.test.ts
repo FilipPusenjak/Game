@@ -112,7 +112,7 @@ describe('game codes and going back', () => {
   test('a broken code or one from another version is refused in plain English', () => {
     const { s, moves } = played();
     const code = toCode(data, s, moves);
-    expect(fromCode(data, 'hello')).toEqual({ problem: 'That is not a game code. A code starts with MW3.' });
+    expect(fromCode(data, 'hello')).toEqual({ problem: 'That is not a game code. A code starts with MW4.' });
     expect(fromCode(data, code.replace(encodeURIComponent('"satellite"'), encodeURIComponent('"satelite"')))).toHaveProperty('problem');
     const other = structuredClone(data);
     other.settings.start.cashMillions = 1;

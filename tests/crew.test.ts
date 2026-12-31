@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { advance, apply, crewAt, gameData as data, newGame, planMonth, replay, researchMonths, rocketStats, rulesFor, usualMonthlyNet, whyNot, type GameState, type Person } from '../src/sim';
+import { advance, apply, crewAt, gameData as data, newGame, planMonth, replay, sciencePerMonth, rocketStats, rulesFor, usualMonthlyNet, whyNot, type GameState, type Person } from '../src/sim';
 import { calm, change, colony, FULL } from './helpers';
 
 const person = (id: number, more: Partial<Person> = {}): Person => ({ id, name: `Person ${id}`, look: 1, skills: {}, flaw: 'snores', where: null, flying: false, job: null, since: 1, joined: 1, ...more });
@@ -34,8 +34,7 @@ describe('jobs', () => {
     expect(risk[0]).toBe(heron(newGame(data, 'a')).risk);
     expect(risk[1]).toBeLessThan(risk[0]);
     expect(risk[2]).toBeLessThan(risk[1]);
-    const tech = data.technology[0];
-    expect(researchMonths(data, withCrew(person(1, { job: 'scientist', skills: { scientist: 2 } })), tech)).toBeLessThan(tech.months);
+    expect(sciencePerMonth(data, withCrew(person(1, { job: 'scientist', skills: { scientist: 2 } })))).toBeGreaterThan(sciencePerMonth(data, newGame(data, 'a')));
   });
   test('a flaw counts only while its owner has a job', () => {
     const cost = (job: string | null) => usualMonthlyNet(data, withCrew(person(1, { flaw: 'bigSpender', job })));

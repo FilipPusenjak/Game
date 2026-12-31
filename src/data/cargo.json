@@ -398,6 +398,51 @@
     "atMost": 2
   },
   {
+    "id": "lab",
+    "name": "Lab",
+    "plural": "Labs",
+    "note": "Three people in white coats who are never bored. Labs want interesting neighbours. Each further lab in a town helps a quarter less.",
+    "type": "machine",
+    "tonnes": 7,
+    "priceMillions": 12,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [],
+    "priority": 6,
+    "workers": 3,
+    "powerKw": 10,
+    "makes": {},
+    "thinks": 1.2,
+    "nextOneTimes": 0.75,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02,
+    "kit": true,
+    "spots": [
+      {
+        "beside": "iceField",
+        "makesTimes": 1.4,
+        "words": "Beside ice: 40% more science"
+      },
+      {
+        "beside": "greenhouse",
+        "makesTimes": 1.25,
+        "words": "Beside a greenhouse: 25% more science"
+      },
+      {
+        "beside": "workshop",
+        "makesTimes": 1.25,
+        "words": "Beside a workshop: 25% more science"
+      },
+      {
+        "beside": "moonMine",
+        "makesTimes": 1.4,
+        "words": "Beside a mine: 40% more science"
+      }
+    ]
+  },
+  {
     "id": "rover",
     "name": "Rover",
     "plural": "Rovers",
@@ -603,7 +648,7 @@
     "id": "moonTelescope",
     "name": "Telescope",
     "plural": "Telescopes",
-    "note": "No air, no clouds, no neighbours. Research takes 15% less time, and investors enjoy the pictures every January.",
+    "note": "Looks at the stars from a place without clouds or air. Brings science every month, and investors like the pictures.",
     "type": "machine",
     "tonnes": 10,
     "priceMillions": 30,
@@ -617,34 +662,22 @@
     "makes": {},
     "wearsOutAfterMonths": null,
     "partsEachMonth": 0,
-    "whileRunning": [
-      {
-        "change": "settings.research.monthsTimes",
-        "times": 0.85
-      }
-    ],
     "confidenceEachJanuary": 2,
     "atMost": 1,
     "spots": [
       {
         "on": "highGround",
-        "gives": [
-          {
-            "change": "settings.research.monthsTimes",
-            "times": 0.7
-          }
-        ],
-        "worth": 0.7,
-        "words": "On high ground: research takes 30% less time, instead of 15%"
+        "makesTimes": 2,
+        "words": "On high ground: twice the science"
       },
       {
         "beside": "fuelWorks",
-        "gives": [],
-        "worth": -0.8,
+        "makesTimes": 0.5,
         "bad": true,
-        "words": "Beside a fuel works: dust on the glass, research is not faster"
+        "words": "Beside a fuel works: dust on the glass, half the science"
       }
-    ]
+    ],
+    "thinks": 1.5
   },
   {
     "id": "testYard",

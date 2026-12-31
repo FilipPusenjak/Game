@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  bedsIn, checkData, crates, freePads, monthName, monthsOfCash, needsYou, nextWindow, openProjects, planMonth, rulesFor, usualMonthlyNet, windowOpen, worldOf,
+  bedsIn, checkData, crates, freePads, monthName, monthsOfCash, needsYou, nextWindow, openIdeas, planMonth, rulesFor, usualMonthlyNet, windowOpen, worldOf,
   type Idle,
 } from '../sim';
 import { data } from './data';
@@ -115,7 +115,7 @@ function Game() {
   return (
     <div className={`app at-${place} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
       <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
-      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (earth || place === HOME ? shut() : visit(HOME))} idleLab={openProjects(data, s).length > 0} />
+      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (earth || place === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
       <main>
         <nav className="planets" aria-label="Worlds">
           <button type="button" className={earth ? 'on' : ''} aria-pressed={earth} onClick={() => visit(EARTH)}><i className="blue" />Earth</button>

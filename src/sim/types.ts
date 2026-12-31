@@ -10,6 +10,9 @@ export type Condition =
   | { running: string }
   | { crew: string }
   | { after: number }
+  /** jobs flown for customers, or satellites of your own, since the start */
+  | { jobs: number }
+  | { satellites: number }
   /** only on a card about a trip: so many others of the same kind are at home */
   | { helpers: number };
 
@@ -48,7 +51,6 @@ export interface Settings {
     fameForEachPersonPercent: number;
   };
   satellites: { slots: string[]; buildMonths: number; most: number };
-  research: { monthsTimes: number };
   work: { handsTimes: number };
   /** months until the first choice, and between one and the next */
   choices: { first: number; gapLow: number; gapHigh: number };
@@ -177,7 +179,7 @@ export interface Mission {
   /** what it asks of the rocket */
   fit: { tonnes: number; seats?: number; can?: string[]; mostRisk?: number; wellTried?: boolean };
   /** what else happens when it goes well */
-  done?: { confidence: number; words: string };
+  done?: { confidence?: number; science?: number; words?: string };
   /** a chance that something about it comes out */
   scandal?: { percent: number; confidence: number; words: string };
   needs: Condition[];
@@ -188,6 +190,8 @@ export interface Result {
   says: string;
   cash?: number;
   confidence?: number;
+  /** science points at once */
+  science?: number;
   /** goods put into the stores of the world where people live, or taken out of them */
   goods?: Record<string, number>;
   goodsTimes?: Record<string, number>;
@@ -275,6 +279,8 @@ export interface SatellitePart {
   nextOneTimes?: number;
   lastMonths?: number;
   confidenceEachJanuary?: number;
+  /** science it brings every month */
+  thinks?: number;
   /** changes to the rules while it works. A second one adds nothing */
   effects: Effect[];
   needs: Condition[];
@@ -526,6 +532,8 @@ export interface Cargo {
   /** months after landing before it helps */
   helpsAfterMonths?: number;
   confidenceEachJanuary?: number;
+  /** science it brings every month */
+  thinks?: number;
   atMost?: number;
   /** 0.5 means it breaks half as often */
   breaksTimes?: number;
@@ -561,16 +569,35 @@ export interface Material {
   most: number;
 }
 
+/** An idea in the tree. */
 export interface Tech {
   id: string;
-  /** a question that only one technology can answer. Choosing one closes the others with the same question */
+  /** the row of the tree it stands in */
+  row: string;
+  /** ideas that lead to it. Any one of them is enough, and none means that the row starts here */
+  after: string[];
+  /** a question that only one idea can answer. Choosing one closes the others with the same question */
   fork?: string;
   name: string;
   note: string;
-  priceMillions: number;
-  months: number;
+  /** science points it takes */
+  science: number;
+  /** what else must be true. All of it, unlike "after" */
   needs: Condition[];
   effects: Effect[];
+}
+
+/** Where science comes from, and the rows of the tree. */
+export interface ScienceRules {
+  officeEachMonth: number;
+  /** the crew changes this */
+  times: number;
+  /** for every place that a rover team has seen, and every rocket part that flies for the first time */
+  placeExplored: number;
+  newPart: number;
+  rows: { id: string; name: string; colour: string }[];
+  /** things nobody has done before */
+  firsts: { id: string; name: string; science: number; needs: Condition[] }[];
 }
 
 /** Something bad that can happen to a whole world, at most once in each gap between windows. */
@@ -671,6 +698,7 @@ export interface GameData {
   materials: Material[];
   cargo: Cargo[];
   technology: Tech[];
+  science: ScienceRules;
   investors: InvestorRules;
   events: Trouble[];
   terrain: Terrain[];
@@ -925,7 +953,10 @@ export interface GameState {
   tally: { jobs: number; rocketsLost: number };
   /** set while the player is holding every ship back from a world */
   hold: { world: string; started: number; ends: number; peopleAtStart: number } | null;
-  tech: { done: string[]; current: { id: string; endsMonth: number } | null };
+  /** ideas that are finished, and those the researchers will work on, in order. The last one is the goal */
+  tech: { done: string[]; plan: string[] };
+  /** points nobody has used yet, and the firsts that have been noticed */
+  science: { points: number; firsts: string[] };
   /** bad things going on now */
   events: { id: string; ends: number }[];
   designs: Design[];
@@ -960,7 +991,8 @@ export type Action =
   | { do: 'place'; world: string; machine: string; spot: number }
   | { do: 'pack'; world: string; machine: string }
   | { do: 'design'; id: number; name: string; paint: number; build: Record<string, string> }
-  | { do: 'research'; tech: string }
+  /** "through" answers the questions on the way, and "then" adds it behind what is planned already */
+  | { do: 'research'; tech: string; through?: string[]; then?: boolean }
   | { do: 'townRule'; world: string; rule: string; option: string }
   | { do: 'order'; spot: number; order: Order }
   | { do: 'nextHour' }

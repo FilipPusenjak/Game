@@ -37,9 +37,10 @@ const ROAD: Load[] = [
   { fuelWorks: 1, rocketYard: 1 },
   { settler: 8, habitat: 1, solarField: 1 },
   { testYard: 1, moonTelescope: 1 },
+  { lab: 1 },
   { moonHotel: 1, solarField: 1 },
 ];
-const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, moon: ROAD, moonCushion: 50, moonAfter: 1, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: ['betterCrops', 'boosters', 'smallReactors', 'goldenHandshake', 'robots', 'marsElectronics', 'flatPacks'] };
+const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, moon: ROAD, moonCushion: 50, moonAfter: 1, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: ['betterCrops', 'boosters', 'smallReactors', 'robots', 'lightHulls', 'flatPacks', 'greatCabins', 'deepStores', 'marsElectronics'] };
 const CAREFUL: FleetPlan = { margin: 1.3, people: 118, factories: true, stormPower: 0.55, cover: 'next', coverWhenSmall: 60, goodSpots: true, safe: true, fun: true };
 
 export const strategies: Strategy[] = [

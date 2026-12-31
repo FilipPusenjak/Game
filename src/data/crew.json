@@ -41,11 +41,11 @@
       "on": null,
       "name": "Head of science",
       "skill": "science",
-      "note": "Research takes a quarter less time.",
+      "note": "You learn 40% faster.",
       "effects": [
         {
-          "change": "settings.research.monthsTimes",
-          "times": 0.75
+          "change": "science.times",
+          "times": 1.4
         }
       ]
     },
@@ -190,8 +190,8 @@
           "times": 0.97
         },
         {
-          "change": "settings.research.monthsTimes",
-          "times": 1.06
+          "change": "science.times",
+          "times": 0.95
         }
       ]
     },

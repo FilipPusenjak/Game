@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { advance, apply, bestSpot, billFor, colonyMoney, crates, gameData as data, goalNow, goalOf, newGame, researchMonths, rulesFor, settle, shipStats, whyNot, worldOf, type GameState, type Machine } from '../src/sim';
+import { advance, apply, bestSpot, billFor, colonyMoney, crates, gameData as data, goalNow, goalOf, newGame, sciencePerMonth, rulesFor, settle, shipStats, whyNot, worldOf, type GameState, type Machine } from '../src/sim';
 import { calm, colony, crate, FULL, go, town } from './helpers';
 
 const moon = worldOf(data, 'moon');
@@ -91,11 +91,12 @@ describe('the Moon', () => {
     expect(earns([['moonHotel', pair[0]], ['fuelWorks', pair[1]]])).toBeCloseTo(one * 0.6, 1);
     expect(earns([['moonHotel', at(s, 'highGround')], ['moonHotel', open(s).at(-1)!]])).toBeCloseTo(one * 2.5, 1);
   });
-  test('the telescope speeds up research, the test yard helps Mars after a year, and neither works without a crew', () => {
+  test('the telescope brings science, the test yard helps Mars after a year, and neither works without a crew', () => {
     const s = rich();
-    const tech = data.technology[0];
-    expect(researchMonths(data, base(s, [['moonTelescope', at(s, 'highGround')]]), tech)).toBe(Math.round(tech.months * 0.7));
-    expect(researchMonths(data, build(s, 0, [['moonTelescope', at(s, 'highGround')]]), tech)).toBe(tech.months);
+    const { thinks } = data.cargo.find(c => c.id === 'moonTelescope')!;
+    const more = (g: GameState) => sciencePerMonth(data, g) - sciencePerMonth(data, s);
+    expect(more(base(s, [['moonTelescope', at(s, 'highGround')]]))).toBeCloseTo(thinks! * 2, 1);
+    expect(more(build(s, 0, [['moonTelescope', at(s, 'highGround')]]))).toBe(0);
     const yard = base(s, [['testYard', open(s).at(-1)!]]);
     const breaks = (g: GameState) => rulesFor(data, g, 'mars').settings.breakdowns.percentEachMonth / data.settings.breakdowns.percentEachMonth;
     expect(breaks({ ...yard, month: 12 })).toBe(1);

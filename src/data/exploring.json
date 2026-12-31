@@ -204,7 +204,8 @@
       "icon": "stone",
       "brings": {
         "says": "Red, white, red, white. Scientists on Earth have not slept since they saw the picture.",
-        "confidence": 4
+        "confidence": 4,
+        "science": 6
       }
     },
     {
@@ -285,7 +286,8 @@
       "icon": "star",
       "brings": {
         "says": "Tiny beads of orange glass, older than everything on Earth. Jewellers fight over them.",
-        "cash": 18
+        "cash": 18,
+        "science": 4
       }
     }
   ]

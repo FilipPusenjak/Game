@@ -1637,7 +1637,8 @@
         "now": {
           "says": "They have moved in, and will not come out.",
           "cash": 20,
-          "confidence": 3
+          "confidence": 3,
+          "science": 12
         }
       }
     ]
@@ -1664,7 +1665,8 @@
               "change": "settings.work.handsTimes",
               "times": 0.94
             }
-          ]
+          ],
+          "science": 18
         }
       },
       {
@@ -1776,7 +1778,8 @@
         "note": "Scientists pay for the numbers.",
         "now": {
           "says": "The numbers are in a book. The socks are dry.",
-          "cash": 10
+          "cash": 10,
+          "science": 10
         }
       }
     ]
@@ -1968,7 +1971,8 @@
         "note": "They pay a little.",
         "now": {
           "says": "They measure the silence.",
-          "cash": 12
+          "cash": 12,
+          "science": 10
         }
       }
     ]

@@ -1,0 +1,170 @@
+{
+  "note": "Where science comes from every month, what gives some at once, and the rows of the tech tree.",
+  "officeEachMonth": 2,
+  "times": 1,
+  "placeExplored": 2,
+  "newPart": 3,
+  "rows": [
+    {
+      "id": "rocketIdeas",
+      "name": "Rockets",
+      "colour": "#d1451f"
+    },
+    {
+      "id": "powerIdeas",
+      "name": "Power",
+      "colour": "#b57a00"
+    },
+    {
+      "id": "foodIdeas",
+      "name": "Food and water",
+      "colour": "#2f8f3f"
+    },
+    {
+      "id": "peopleIdeas",
+      "name": "People",
+      "colour": "#1f8296"
+    },
+    {
+      "id": "machineIdeas",
+      "name": "Machines",
+      "colour": "#7a4fb0"
+    },
+    {
+      "id": "moonIdeas",
+      "name": "The Moon",
+      "colour": "#6b6480"
+    }
+  ],
+  "firsts": [
+    {
+      "id": "firstSatellite",
+      "name": "Your first satellite",
+      "science": 4,
+      "needs": [
+        {
+          "satellites": 1
+        }
+      ]
+    },
+    {
+      "id": "firstOnMoon",
+      "name": "The first people live on the Moon",
+      "science": 5,
+      "needs": [
+        {
+          "people": 1,
+          "on": "moon"
+        }
+      ]
+    },
+    {
+      "id": "firstOnMars",
+      "name": "The first people live on Mars",
+      "science": 8,
+      "needs": [
+        {
+          "people": 1,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "firstWater",
+      "name": "The first water plant on another world",
+      "science": 5,
+      "needs": [
+        {
+          "running": "waterPlant"
+        }
+      ]
+    },
+    {
+      "id": "firstHarvest",
+      "name": "The first greenhouse on another world",
+      "science": 5,
+      "needs": [
+        {
+          "running": "greenhouse"
+        }
+      ]
+    },
+    {
+      "id": "firstMetal",
+      "name": "The first mine on another world",
+      "science": 5,
+      "needs": [
+        {
+          "running": "moonMine"
+        }
+      ]
+    },
+    {
+      "id": "firstYard",
+      "name": "The first rocket yard on another world",
+      "science": 8,
+      "needs": [
+        {
+          "running": "rocketYard"
+        }
+      ]
+    },
+    {
+      "id": "firstWorkshop",
+      "name": "The first workshop on Mars",
+      "science": 6,
+      "needs": [
+        {
+          "running": "workshop"
+        }
+      ]
+    },
+    {
+      "id": "tenJobs",
+      "name": "Ten jobs flown for customers",
+      "science": 5,
+      "needs": [
+        {
+          "jobs": 10
+        }
+      ]
+    },
+    {
+      "id": "realTown",
+      "name": "A town of 25 people on Mars",
+      "science": 6,
+      "needs": [
+        {
+          "people": 25,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "happyTown",
+      "name": "30 people on Mars, and all of them happy",
+      "science": 8,
+      "needs": [
+        {
+          "people": 30,
+          "on": "mars"
+        },
+        {
+          "mood": 75,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "bigTown",
+      "name": "A town of 60 people on Mars",
+      "science": 10,
+      "needs": [
+        {
+          "people": 60,
+          "on": "mars"
+        }
+      ]
+    }
+  ]
+}

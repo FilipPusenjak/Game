@@ -36,7 +36,8 @@ export function newGame(data: GameData, luck: string): GameState {
     goal: null,
     tally: { jobs: 0, rocketsLost: 0 },
     hold: null,
-    tech: { done: [], current: null },
+    tech: { done: [], plan: [] },
+    science: { points: 0, firsts: [] },
     events: [],
     designs: rocket.firstDesigns.map((d, i) => ({ id: i + 1, name: d.name, paint: d.paint, build: { ...d.build } })),
     flown: { ...rocket.flownAtStart },
@@ -75,7 +76,6 @@ export function copyGame(s: GameState): GameState {
     tally: { ...s.tally },
     alarm: s.alarm && { ...s.alarm, at: Object.fromEntries(Object.entries(s.alarm.at).map(([k, x]) => [k, { ...x }])), done: s.alarm.done.slice(), lost: s.alarm.lost.slice(), says: s.alarm.says.slice() },
     hold: s.hold && { ...s.hold },
-    tech: { done: s.tech.done.slice(), current: s.tech.current && { ...s.tech.current } },
     events: s.events.slice(),
     designs: s.designs.slice(), // a design is replaced, never changed
     money: s.money.map(l => ({ ...l })),

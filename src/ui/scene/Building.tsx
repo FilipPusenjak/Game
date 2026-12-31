@@ -306,7 +306,28 @@ const rocketYard: Draw = (x, y, z) => {
   );
 };
 
-const DRAWINGS: Record<string, Draw> = { rover, emptyPlace, rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
+/** A white house of glass with a dish on the roof and a flask that glows. */
+const lab: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.68, y + 0.3, z + 30);
+  const [c, d] = at(x + 0.36, y + 0.82, z);
+  return (
+    <>
+      <Shadow p={at(x + 0.5, y + 0.5, z)} r={42} />
+      <Box x={x + 0.14} y={y + 0.14} w={0.72} d={0.46} z={z} h={28} c={['#fdfaf5', '#dfe5ea', '#c5ced6']} />
+      <Box x={x + 0.14} y={y + 0.6} w={0.4} d={0.26} z={z} h={16} c={['#f4efe8', '#d3dadf', '#bac4cc']} />
+      {[0.18, 0.4].map(k => <polygon key={k} points={points([at(x + k, y + 0.6, z + 25), at(x + k + 0.16, y + 0.6, z + 25), at(x + k + 0.16, y + 0.6, z + 18), at(x + k, y + 0.6, z + 18)])} fill="#8fd0e8" />)}
+      <path d={`M${a - 1.5} ${b + 4}v-9h3v9z`} fill="#8b7b80" />
+      <path d={`M${a - 13} ${b - 14}a15 13 -24 0 0 26 4z`} fill="#eef1f4" stroke="#aab4bc" strokeWidth={1.5} />
+      <path d={`M${a} ${b - 9}l5 -13`} stroke="#8b7b80" strokeWidth={2} />
+      <circle cx={a + 5} cy={b - 23} r={2.6} fill="#e4572e" />
+      <path d={`M${c - 3.5} ${d - 23}h7v7l7 13a3 3 0 0 1 -3 4h-15a3 3 0 0 1 -3 -4l7 -13z`} fill="#f7fbff" stroke="#6f5aa8" strokeWidth={2} strokeLinejoin="round" />
+      <path className="glow" d={`M${c - 7.5} ${d - 8}h15l2.5 4.5a1.5 1.5 0 0 1 -1.5 2h-17a1.5 1.5 0 0 1 -1.5 -2z`} fill="#c9a4ff" />
+      <path d={`M${c - 7} ${d - 7}h14l2 4h-18z`} fill="#9b6ee0" />
+    </>
+  );
+};
+
+const DRAWINGS: Record<string, Draw> = { lab, rover, emptyPlace, rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
 
 export const Building = ({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) => <>{(DRAWINGS[kind] ?? plain)(x, y, z)}</>;
 

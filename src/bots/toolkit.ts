@@ -1,5 +1,5 @@
 // Running the company: pads, customers, satellites and research.
-import { bestRocket, freeForWindow, freePads, nextWindow, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
+import { bestRocket, rivalOf, freeForWindow, freePads, nextWindow, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
 import { MARS } from './fleet';
 import { buildOnTheMoon, HOPPER } from './moon';
 
@@ -52,12 +52,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
 
   // Pads pay for themselves in about a year, so they come first.
   if (s.pads.length < plan.pads && toWindow > 1 && canSpend(data.settings.pads.priceMillions)) tryTo(data, s, { do: 'buildPad' });
-  if (!s.tech.current) {
-    for (const id of plan.research) {
-      const tech = data.technology.find(t => t.id === id);
-      if (tech && !s.tech.done.includes(id) && canSpend(tech.priceMillions) && tryTo(data, s, { do: 'research', tech: id })) break;
-    }
-  }
+  if (s.tech.plan.length === 0 && plan.research.length > 0) pickAGoal(data, s, plan.research, !!plan.careless, pick);
   // The Moon waits until the first ship has left for Mars.
   if (toWindow > 1 && windowNumber(data, s) >= plan.moonAfter) buildOnTheMoon(data, s, plan.moon, price => canSpend(price + plan.moonCushion));
   const coming = s.pads.flatMap(p => (p.job?.kind === 'satellite' ? [p.job.satellite] : []));
@@ -99,4 +94,15 @@ export const windowIsOpen = (data: GameData, s: GameState) => windowOpen(worldOf
 export function windowNumber(data: GameData, s: GameState): number {
   const { firstMonth, everyMonths } = worldOf(data, MARS).windows;
   return s.month < firstMonth ? 0 : Math.floor((s.month - firstMonth) / everyMonths) + 1;
+}
+
+/** The next idea on the list, answering the questions on the way as the list would. After the list, the cheapest idea left. */
+function pickAGoal(data: GameData, s: GameState, wishes: string[], careless: boolean, pick: (n: number) => number): void {
+  const open = data.technology.filter(t => !s.tech.done.includes(t.id) && !rivalOf(data, s, t));
+  if (careless) {
+    if (open.length > 0) tryTo(data, s, { do: 'research', tech: open[pick(open.length)].id });
+    return;
+  }
+  const others = open.filter(t => !t.fork).sort((a, b) => a.science - b.science).map(t => t.id);
+  for (const id of [...wishes, ...others]) if (open.some(t => t.id === id) && tryTo(data, s, { do: 'research', tech: id, through: wishes })) return;
 }

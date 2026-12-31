@@ -1,5 +1,7 @@
 // What a rocket can do, worked out from the parts the player chose.
 import { met } from './conditions';
+import { tell } from './news';
+import { learn } from './science';
 import { rulesFor } from './rules';
 import type { Design, GameData, GameState, RocketPart } from './types';
 
@@ -74,8 +76,10 @@ export function whyNotDesign(data: GameData, s: GameState, a: { id: number; name
   return null;
 }
 
-/** Every part of a rocket that has flown is a little better understood. */
-export function countFlight(s: GameState, parts: Record<string, string>): void {
+/** Every part of a rocket that has flown is a little better understood, and the first time teaches the most. */
+export function countFlight(data: GameData, s: GameState, parts: Record<string, string>): void {
+  const fresh = Object.values(parts).map(id => partOf(data, id)).filter(p => !s.flown[p.id] && p.priceMillions > 0);
+  if (fresh.length > 0) tell(s, 'good', `First flight: ${fresh.map(p => p.name.toLowerCase()).join(' and ')}`, `Your engineers learned a lot. ${learn(s, fresh.length * data.science.newPart)}`, false);
   s.flown = { ...s.flown };
   for (const id of Object.values(parts)) s.flown[id] = (s.flown[id] ?? 0) + 1;
 }
