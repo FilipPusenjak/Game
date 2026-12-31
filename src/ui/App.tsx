@@ -138,7 +138,7 @@ function Game() {
         ) : active ? (
           <PlaceCard play={play} world={view} rules={viewRules} placing={active} spot={spot} done={next} cancel={clear} show={setSpot} />
         ) : looking ? (
-          <BuildingCard play={play} world={view} rules={viewRules} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} />
+          <BuildingCard play={play} world={view} rules={viewRules} plan={plan} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} />
         ) : null}
         {s.hold && <OnTheirOwn game={s} world={world} />}
         {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}

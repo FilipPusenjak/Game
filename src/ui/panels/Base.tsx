@@ -1,9 +1,10 @@
 // Unpacking crates and looking at buildings: the card beside the map.
-import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type SpotRule, type World } from '../../sim';
+import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { whyIdle } from '../scene/WorldMap';
 import type { Play } from '../useGame';
+import { StaffChoice, whyNoCrew, yardWaits } from './Staff';
 import { noteOf, spotWords, whatItMakes, whatItNeeds } from '../words';
 
 export interface Placing {
@@ -131,7 +132,7 @@ export function MakeList({ play, world, rules, material }: { play: Play; world: 
   );
 }
 
-export function BuildingCard({ play, world, rules, machine, why, move, close }: { play: Play; world: World; rules: GameData; machine: Machine; why: Idle | undefined; move: () => void; close: () => void }) {
+export function BuildingCard({ play, world, rules, plan, machine, why, move, close }: { play: Play; world: World; rules: GameData; plan: Plan; machine: Machine; why: Idle | undefined; move: () => void; close: () => void }) {
   const s = play.game;
   const c = s.colonies[world.id];
   const kind = asBuilt(rules, machine);
@@ -145,13 +146,16 @@ export function BuildingCard({ play, world, rules, machine, why, move, close }: 
       </header>
       <p className="makes">{whatItMakes(kind, world.id).join('. ') || noteOf(kind, world.id)}</p>
       <p className="note">{whatItNeeds(kind)}</p>
-      {why && (
+      {why && (why === 'resting' || why === 'spare' ? (
+        <p className="note">{why === 'spare' && kind.port ? yardWaits(s) : `It is ${whyIdle(why)}.`}</p>
+      ) : (
         <p className="problem">
           {machine.repair
-            ? machine.repair.tonnes > 0 ? `Broken. It needs ${machine.repair.tonnes} t of spare parts.` : `Broken. Working again in ${machine.repair.months} ${machine.repair.months === 1 ? 'month' : 'months'}.`
-            : why === 'stopped' ? `Standing still until ${monthName(data, machine.outUntil)}.` : `It is ${whyIdle(why)}.`}
+            ? machine.repair.tonnes > 0 ? `Broken. It waits for ${machine.repair.tonnes} t of spare parts${!world.supplyLine ? '.' : s.cash > 0 ? '. The next supply ship brings them.' : '. No supply ship comes while your cash is below zero.'}` : `Broken. Working again in ${machine.repair.months} ${machine.repair.months === 1 ? 'month' : 'months'}.`
+            : why === 'stopped' ? `Standing still until ${monthName(data, machine.outUntil)}.` : why === 'noWorkers' ? whyNoCrew(rules, s, world, plan, kind) : `It is ${whyIdle(why)}.`}
         </p>
-      )}
+      ))}
+      <StaffChoice play={play} world={world} kind={kind} machine={machine} />
       {perks.length > 0 && <Perks rules={perks} world={world} />}
       {kind.builds && <MakeList play={play} world={world} rules={rules} material={kind.builds} />}
       {wears !== null && <p className="note">Worn out in {monthName(data, wears)}. Only a ship can replace it.</p>}

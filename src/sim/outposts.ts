@@ -1,5 +1,5 @@
 // Buildings that help the whole company just by standing somewhere, such as fuel works on the Moon.
-import { addToStore, isCrewed, keptForShips } from './colony';
+import { isCrewed, keptForShips, landInStore } from './colony';
 import { stillNeeds } from './conditions';
 import { cargoOf, worldOf } from './data';
 import { addCrate } from './flights';
@@ -66,7 +66,7 @@ export function throwThings(files: GameData, s: GameState): void {
       if (!kind.throws || !isCrewed(kind, c, m) || !helpsNow(kind, m, s.month)) continue;
       if (Object.entries(kind.throws.uses).some(([id, n]) => c.materials[id] - (kept[id] ?? 0) < n)) continue;
       takeMaterials(c, kind.throws.uses);
-      for (const [good, n] of Object.entries(kind.throws.brings)) addToStore(s.colonies[target.id].stores[good], target.stores[good] ?? 0, 'earth', n);
+      for (const [good, n] of Object.entries(kind.throws.brings)) landInStore(s.colonies[target.id].stores[good], target.stores[good] ?? 0, n);
     }
   }
 }

@@ -51,11 +51,13 @@
     "eachPersonNeeds": 0,
     "whenShort": {
       "rule": "machinesBreak",
-      "breakTimes": 5
+      "breakTimes": 3
     },
     "localAtMostPercent": 75,
     "packWith": "spareParts",
     "packTimes": 1.1,
-    "says": "Makes # t of spare parts a month"
+    "says": "Makes # t of spare parts a month",
+    "packUpTo": 2,
+    "packPlus": 3
   }
 ]

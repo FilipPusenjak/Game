@@ -50,7 +50,7 @@
       },
       {
         "change": "settings.breakdowns.percentEachMonth",
-        "to": 2.5
+        "to": 1.6
       }
     ]
   },
@@ -83,7 +83,7 @@
       },
       {
         "change": "settings.breakdowns.percentEachMonth",
-        "to": 3.4
+        "to": 2.6
       },
       {
         "change": "mars.ship.carriesTimes",
@@ -92,6 +92,10 @@
       {
         "change": "mars.upkeepMillions.perPerson",
         "to": 0.22
+      },
+      {
+        "change": "moon.upkeepMillions.perPerson",
+        "to": 0.3
       }
     ]
   }

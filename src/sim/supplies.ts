@@ -63,11 +63,16 @@ export function packSupplies(data: GameData, s: GameState, world: World, plans: 
   };
 
   const wanted: Load = {};
+  /** nobody misses these, but a run of bad luck with breakdowns can use them up */
+  const extra: Load = {};
   for (const kind of kinds) {
     if (!allowed.includes(kind.item) || onArrival.people === 0) continue;
     const n = fewest(kind, onArrival, target, wanted);
     // Luck with breakdowns varies a lot, so some goods are packed with a little extra.
-    if (n > 0) wanted[kind.item.id] = Math.ceil(n * (kind.good.packTimes ?? 1));
+    const plus = before.people > 0 ? kind.good.packPlus ?? 0 : 0;
+    if (n > 0) wanted[kind.item.id] = Math.ceil(n * (kind.good.packTimes ?? 1)) + plus;
+    const fits = Math.floor((world.stores[kind.good.id] ?? 0) - onArrival.stores[kind.good.id].earth);
+    if (kind.good.packUpTo) extra[kind.item.id] = Math.min(fits, Math.ceil(n * kind.good.packUpTo) + plus);
   }
 
   // Tonne by tonne onto the ship with the most room, so that losing one ship never loses it all.
@@ -116,6 +121,9 @@ export function packSupplies(data: GameData, s: GameState, world: World, plans: 
         }
       }
     });
+  }
+  for (const id in extra) {
+    for (let ship = roomiest(cargoOf(data, id).tonnes); ship >= 0 && (packed[id] ?? 0) < extra[id]; ship = roomiest(cargoOf(data, id).tonnes)) pack(id, ship);
   }
   return { ships: own, wanted, packed };
 }

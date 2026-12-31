@@ -493,6 +493,10 @@ export interface Good {
   packWith: string | null;
   /** packs this many times what an average run of luck needs */
   packTimes?: number;
+  /** tonnes on top of that for a town that stands already: enough to mend one serious breakdown */
+  packPlus?: number;
+  /** room that would fly empty is filled with more of it, up to this many times the usual need */
+  packUpTo?: number;
 }
 
 export interface Cargo {
@@ -875,7 +879,12 @@ export interface Machine {
   hitBy: string | null;
   /** null while it works. "tonnes" is the spare parts the repair still needs before work can start. */
   repair: { tonnes: number; months: number } | null;
+  /** what the player wants for it. Missing means as usual. */
+  wish?: Wish;
 }
+
+/** "first" gets its crew, power and repairs before the others. "rest" gets nobody, and so it never breaks. */
+export type Wish = 'first' | 'rest';
 
 /** Goods in store, kept apart by where they came from. */
 export interface Stock {
@@ -1046,6 +1055,8 @@ export type Action =
   | { do: 'launch'; world: string; ships: ShipPlan[] }
   | { do: 'place'; world: string; machine: string; spot: number }
   | { do: 'pack'; world: string; machine: string }
+  /** says who comes first when there are not enough people, and null is as usual */
+  | { do: 'staff'; world: string; machine: string; wish: Wish | null }
   /** makes a building on the world itself, out of its own materials */
   | { do: 'make'; world: string; cargo: string }
   /** begins a big project or goes on with it, and null lets the work rest */

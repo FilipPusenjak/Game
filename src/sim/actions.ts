@@ -17,6 +17,7 @@ import { buildSatellite, whyNotSatellite } from './satellites';
 import { outlookAfter } from './supplies';
 import { calmRules } from './rules';
 import { askInvestors, changeConfidence, whyNotAsk } from './investors';
+import { whyNotStaff } from './colony';
 import { startHold, whyNotHold } from './hold';
 import { moveMoney, spend } from './money';
 import { makeBuilding, whyNotMake } from './outposts';
@@ -81,6 +82,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       return null;
     case 'explore':
       return whyNotExplore(data, s, a.world, a.machine, a.spot);
+    case 'staff':
+      return whyNotStaff(data, s.colonies[a.world], a.machine, a.wish);
     case 'townRule':
       return whyNotTownRule(data, s, a.world, a.rule, a.option);
     case 'hold':
@@ -197,6 +200,12 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
     case 'handOver':
       onTheirOwn(data, s);
       break;
+    case 'staff': {
+      const m = s.colonies[a.world].machines.find(x => x.id === a.machine)!;
+      if (a.wish) m.wish = a.wish;
+      else delete m.wish;
+      break;
+    }
     case 'townRule':
       setTownRule(s, a.world, a.rule, a.option);
       break;

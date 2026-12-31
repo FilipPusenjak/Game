@@ -62,7 +62,7 @@
   },
   "breakdowns": {
     "note": "Chance each month that a running machine breaks. Most breaks are small.",
-    "percentEachMonth": 2.8,
+    "percentEachMonth": 2,
     "small": {
       "sharePercent": 80,
       "tonnes": 0.8,

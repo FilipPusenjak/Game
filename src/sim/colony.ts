@@ -1,5 +1,5 @@
 // Life on a world: who works, what gets power, what is made, what is used, who dies.
-import { monthName } from './calendar';
+import { monthName, windowOpen } from './calendar';
 import { whyColonyDied, whyShort } from './explain';
 import { crewDeaths } from './crew';
 import { changeConfidence } from './investors';
@@ -11,7 +11,7 @@ import { drawLand, peopleOut } from './exploring';
 import { freshMood, moodMonth } from './mood';
 import { asBuilt, beside, drawMap, settle } from './map';
 import { madeNow, outputOf, shareOutWork } from './staffing';
-import type { Cargo, Colony, GameData, GameState, Good, Machine, Stock, World } from './types';
+import type { Cargo, Colony, GameData, GameState, Good, Machine, Stock, Wish, World } from './types';
 
 const TINY = 1e-6;
 /** Nobody notices going this little short. */
@@ -43,9 +43,10 @@ export interface Flow {
 
 /**
  * "spare" means there is nobody to run it, but this world already makes all it needs of that good.
- * "stopped" means that it was just moved, or that it is sick.
+ * A yard is spare as long as no ship can leave.
+ * "stopped" means that it was just moved, or that it is sick. "resting" means that the player wants it so.
  */
-export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped';
+export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped' | 'resting';
 export interface Plan {
   flows: Record<string, Flow>;
   running: Machine[];
@@ -101,14 +102,20 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
   const { kinds, place } = kindsHere(data, built);
   const idle: Plan['idle'] = [];
   const working: Machine[][] = kinds.map(() => []);
+  // Yards build for the first world, so that is when they need their crew. Until then those people work elsewhere.
+  const leaving = windowOpen(data.worlds[0], month);
+  const first = kinds.map(() => 0);
   let beds = 0;
   for (const m of built) {
     const kind = asBuilt(data, m);
     if (wornOut(kind, m, month)) continue;
     if (m.outUntil > month) idle.push({ machine: m, why: 'stopped' });
     else if (m.repair) idle.push({ machine: m, why: 'broken' });
+    else if (m.wish === 'rest') idle.push({ machine: m, why: 'resting' });
     else {
-      working[place.get(kind)!].push(m);
+      const k = place.get(kind)!;
+      if (m.wish === 'first' || (leaving && kind.port)) working[k].splice(first[k]++, 0, m);
+      else working[k].push(m);
       beds += kind.beds ?? 0;
     }
   }
@@ -123,7 +130,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
   };
   // Whoever has no bed or is out exploring cannot work. A good commander gets a little more out of everybody else.
   const most = Math.floor(Math.min(c.people - peopleOut(data, c), beds) * data.settings.work.handsTimes + TINY);
-  const job = { kinds, ready: working.map(list => list.length), people: c.people, hands: most, goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
+  const job = { kinds, ready: working.map(list => list.length), first, people: c.people, hands: most, goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
   const { on, handsLeft } = shareOutWork(job);
 
   // Says why the others stand idle. Power comes last, because it depends on who is left in the dark.
@@ -137,6 +144,10 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
       const makes = data.goods.filter(g => outputOf(kind, g) > 0);
       for (const machine of working[k].splice(on[k])) {
         const crew = kind.workers ?? 0;
+        if (kind.port && !leaving) {
+          idle.push({ machine, why: 'spare' });
+          continue;
+        }
         if (kind.powerKw && crew <= hands && !morePower) {
           hands -= crew;
           wanted += kind.powerKw;
@@ -201,6 +212,13 @@ export function useStores(world: World, c: Colony, good: Good, flow: Flow): void
   addToStore(store, room, 'earth', flow.spareEarth);
 }
 
+/** What comes from another world goes in first: a full store gives up what was made here to let it in. Returns what did not fit. */
+export function landInStore(store: Stock, room: number, amount: number): number {
+  const over = store.earth + store.local + amount - room;
+  if (over > 0) store.local = tidy(Math.max(0, store.local - over));
+  return addToStore(store, room, 'earth', amount);
+}
+
 export function addToStore(store: Stock, room: number, from: keyof Stock, amount: number): number {
   const fits = Math.max(0, Math.min(amount, room - store.earth - store.local));
   store[from] = tidy(store[from] + fits);
@@ -243,9 +261,13 @@ function supplyLine(data: GameData, s: GameState, world: World, c: Colony): void
     const price = line.priceMillions[good.id];
     if (price === undefined) continue;
     const store = c.stores[good.id];
-    const wanted = Math.max(line.keeps[good.id] ?? 0, c.people * good.eachPersonNeeds * line.monthsKept) - store.earth - store.local;
+    // On top of what is always kept, it brings what broken buildings are waiting for.
+    const repairs = good.whenShort.rule === 'machinesBreak' ? c.machines.reduce((n, m) => n + (m.repair?.tonnes ?? 0), 0) : 0;
+    const kept = Math.max(line.keeps[good.id] ?? 0, c.people * good.eachPersonNeeds * line.monthsKept) + repairs;
+    // A part of some goods can only come from Earth, however much is made here.
+    const wanted = Math.max(kept - store.earth - store.local, (kept * (100 - good.localAtMostPercent)) / 100 - store.earth);
     if (wanted <= 0) continue;
-    bill += (wanted - addToStore(store, world.stores[good.id] ?? 0, 'earth', wanted)) * price;
+    bill += (wanted - landInStore(store, world.stores[good.id] ?? 0, wanted)) * price;
   }
   moveMoney(s, `Supplies for ${world.name}`, -cents(bill), 'cost');
 }
@@ -366,10 +388,10 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
 export function mendBroken(data: GameData, parts: Good, c: Colony): { machine: Machine; tonnes: number; months: number; mended: boolean }[] {
   const { energy: power, averageRepair } = knownAbout(data);
   const kindOf = (m: Machine) => asBuilt(data, m);
-  const rank = (m: Machine) => kindOf(m).priority ?? 9;
+  const rank = (m: Machine) => (m.wish === 'first' ? -1 : m.wish === 'rest' ? 99 : kindOf(m).priority ?? 9);
   const waiting = c.machines.filter(m => m.repair && m.repair.tonnes > 0).sort((a, b) => rank(a) - rank(b));
   if (waiting.length === 0) return [];
-  const able = c.machines.filter(m => m.spot !== null && !waiting.includes(m));
+  const able = c.machines.filter(m => m.spot !== null && m.wish !== 'rest' && !waiting.includes(m));
   const isShort = (good: Good) => {
     const total = (what: (kind: Cargo) => number) => able.reduce((sum, m) => sum + what(kindOf(m)), 0);
     let need = c.people * good.eachPersonNeeds;
@@ -380,7 +402,7 @@ export function mendBroken(data: GameData, parts: Good, c: Colony): { machine: M
   const done = [];
   while (waiting.length > 0) {
     const short = data.goods.filter(isShort);
-    const needed = waiting.findIndex(m => short.some(g => outputOf(kindOf(m), g) > 0));
+    const needed = waiting.findIndex(m => m.wish !== 'rest' && short.some(g => outputOf(kindOf(m), g) > 0));
     const [machine] = waiting.splice(Math.max(0, needed), 1);
     const { tonnes, months } = machine.repair!;
     const mended = startRepair(parts, c, machine);
@@ -434,6 +456,17 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
       };
     }
   }
+}
+
+/** Why the player cannot say who works in this building, or null. */
+export function whyNotStaff(data: GameData, c: Colony | undefined, machine: string, wish: Wish | null): string | null {
+  const m = c?.machines.find(x => x.id === machine);
+  if (!m) return 'There is no such building.';
+  if (m.spot === null) return 'It is still in its crate.';
+  const kind = cargoOf(data, m.cargo);
+  if (!kind.workers && !kind.powerKw) return 'It needs nobody and no power.';
+  if (wish !== null && wish !== 'first' && wish !== 'rest') return 'There is no such wish.';
+  return wish === 'rest' && kind.beds ? 'People live there, so it cannot rest.' : null;
 }
 
 /** Somebody is there to run it, or it runs by itself. */

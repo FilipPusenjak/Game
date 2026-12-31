@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { FAR, forecast, monthName, nextPossibleLanding, percentFromEarth, type GameData, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
+import { WaitingLine } from './Staff';
 
 export function Needs({ game: s, world, rules, plan }: { game: GameState; world: World; rules: GameData; plan: Plan }) {
   const c = s.colonies[world.id];
@@ -46,6 +47,7 @@ export function Needs({ game: s, world, rules, plan }: { game: GameState; world:
           );
         })}
       </ul>
+      <WaitingLine rules={rules} plan={plan} />
       <p className="help">Next ship you could send lands in {monthName(data, help)}.</p>
     </section>
   );

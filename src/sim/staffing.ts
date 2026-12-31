@@ -4,9 +4,10 @@
 // any greenhouse did, even when one water plant was plenty. Now the need decides:
 //   1. Nobody goes short this month. What is in the stores counts. If power is short, homes go
 //      dark before a machine that keeps people alive does.
-//   2. Every need is met without using up the stores.
-//   3. The good this world makes least of, compared with its need, gets the next machine.
-//   4. Whatever can still run, runs.
+//   2. Whatever comes first runs: what the player put first in line, and yards whose ships can leave this month.
+//   3. Every need is met without using up the stores.
+//   4. The good this world makes least of, compared with its need, gets the next machine.
+//   5. Whatever can still run, runs.
 // When there are enough people and power for every machine, all of them run.
 import type { Cargo, Good, Stock } from './types';
 
@@ -24,6 +25,8 @@ export interface Jobs {
   kinds: Cargo[];
   /** how many of each kind are in working order */
   ready: number[];
+  /** how many of those come first */
+  first: number[];
   people: number;
   /** people who can work */
   hands: number;
@@ -106,7 +109,7 @@ export function shareOutWork(job: Jobs): Staffing {
   const importance = (g: Good) => kinds.findIndex(k => outputOf(k, g) > 0);
   const inOrder = goods.filter(g => g !== power && importance(g) >= 0).sort((a, b) => importance(a) - importance(b));
 
-  // Rounds 1 and 2.
+  // Rounds 1 to 3.
   for (const countStores of [true, false]) {
     for (const good of inOrder) {
       dark = countStores && good.whenShort.rule === 'peopleDie' ? homes : 0;
@@ -121,11 +124,11 @@ export function shareOutWork(job: Jobs): Staffing {
         if (outputOf(kind, good) > 0) while (wouldHelp(kind) && start(k));
       });
     }
+    dark = 0;
+    if (countStores) job.first.forEach((n, k) => { while (on[k] < n && start(k)); });
   }
 
-  dark = 0;
-
-  // Round 3. Power cannot be stored, so more of it than the need is worth nothing.
+  // Round 4. Power cannot be stored, so more of it than the need is worth nothing.
   const stuck = kinds.map(() => false);
   while (true) {
     let next = -1;
@@ -143,7 +146,7 @@ export function shareOutWork(job: Jobs): Staffing {
     if (!start(next)) stuck[next] = true;
   }
 
-  // Round 4.
+  // Round 5.
   kinds.forEach((_, k) => {
     while (start(k));
   });

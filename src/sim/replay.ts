@@ -20,7 +20,7 @@ export function replay(data: GameData, luck: string, moves: Move[], untilMonth: 
  * Raise this by one whenever a change to the code (not the data files) makes the same decisions
  * play out differently. 2: workers, power and repairs go where they are needed. 3 and 4: the redesign.
  */
-const RULES = 20;
+const RULES = 21;
 
 /** A short number that changes whenever the data files or the rules change. Older saves and codes are then refused. */
 export function fingerprint(data: GameData): string {
@@ -34,7 +34,7 @@ export function fingerprint(data: GameData): string {
  * Versions before this one whose saved games still open, because only small things have changed since.
  * Empty this list when a change would break them: new goods, new kinds of decisions, or other names.
  */
-export const STILL_OPEN = ['614446538', '29801502'];
+export const STILL_OPEN = ['614446538', '29801502', '542310616'];
 
 /** Whether playing the decisions back ends in this very game. If not, it cannot go back in time or be shared as a code. */
 export function playsTheSame(data: GameData, game: GameState, moves: Move[]): boolean {

@@ -87,8 +87,12 @@ These replace anything above or below that disagrees.
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
 - **"% from Earth"** is the share of this month's full need that was met by something only a ship can replace: packed supplies, reactors with sealed fuel, and life support units that wear out. What Mars made earlier and stored is shown separately. Always rounded up, never averaged across goods. Each row also shows how long it lasts with no more ships.
-- **Workers and power go where they are needed.** First nobody goes short this month (if power is short, homes go dark before the machines that make air and food), then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
-- **Repairs** go first to machines whose good Mars cannot make enough of, then to the most important ones.
+- **Workers and power go where they are needed.** First nobody goes short this month (if power is short, homes go dark before the machines that make air and food), then whatever the player put first in line gets its crew, then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
+- **The player has a say.** Every building that needs workers or power can be "first in line", "as usual" or at "rest". Resting frees its crew, uses nothing and cannot break. Homes cannot rest. The owner sent people to the Moon who never went to the rocket yard, because hotels, labs and mines came before it.
+- **A rocket yard gets its crew by itself** in the month a Mars window opens, right after air and food. In every other month those people work elsewhere, and the yard is not shown as waiting. The card says who is waiting and why, in numbers.
+- **Repairs** go first to machines whose good Mars cannot make enough of, then to those first in line, then to the most important ones.
+- **The Moon's supply ship also brings what broken buildings wait for.** Until this was fixed it kept exactly 3 t, daily wear took a little, and a serious repair needs 3 t. So every serious breakdown on the Moon lasted for ever, and a third of all yards stood broken when a window opened. `tests/staff.test.ts` guards it.
+- **Breakdowns are gentler** than they were: 2% a month instead of 2.8%, and three times as often instead of five when spare parts run out. Room on a Mars ship that would fly empty is filled with more spare parts, up to twice the usual need (`packUpTo`), and a town that stands already always gets the parts for one serious repair on top (`packPlus`), because the usual need is only an average and a machine without parts waits for months, sometimes for years.
 - **Spare parts leave Earth last.** Mars workshops can cover at most 75% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
 - **The first 60 people on Mars earn a little** (TV and research), as much as each person costs. Everything else Mars needs still costs money, so it loses money for years. (With the tech tree Mars had become a gold mine, and nearly every game was won.)
 - **Moon flights and the Moon town use the same code as Mars**, with different numbers and their own buildings. Only a world with a final test (`independence` in `worlds.json`) can end the game when everybody there dies. Fame, and the cash investors let you keep, count people on Mars only.
@@ -134,9 +138,10 @@ These replace anything above or below that disagrees.
 
 On Normal, a company that ignores Mars until late wins under 30%. Stockpiling without factories, or never holding: about 0%. Every game must end. For the careful player, leaving out one part of the game (the Moon, good squares, own rockets, research, a happy town) should cost about 5 to 25 points. Measured differences below 10 points are often only chance.
 
-Measured after the tech tree (100 games each; Easy, Normal, Hard): careful 100, 71, 46. Everyday 95, 28, 3. Beginner 49, 0, 0.
-On Normal the careful player falls from 71 to 54 without the Moon, 53 with a neglected town, 45 with only the first rockets, and 21 without research.
-Still outside the targets: the everyday player on Easy (95, should be 90 at most), research (it matters more than 25 points), and good squares (71 with or without them, so they matter too little).
+Measured after the Moon was mended (Normal 100 games, the others 60; Easy, Normal, Hard): careful 97, 94, 57. Everyday 98, 38, 0. Beginner on Normal 1.
+The broken Moon had done much of the work of making the game hard. On Hard a person on the Moon now costs more, which brought the careful player back from 93 to 57. On Normal nothing that was tried (a weaker or dearer Moon ship, cheaper hotels, dearer people on the Moon, less unused cash) held the careful player back without hurting the everyday player more, so the owner should decide.
+Before that, on Normal the careful player fell from 71 to 54 without the Moon, 53 with a neglected town, 45 with only the first rockets, and 21 without research. This was not measured again.
+Still outside the targets: the careful player on Normal (94, should be 85 at most), the everyday player on Easy (98, should be 90 at most), research (it matters more than 25 points), and good squares (they matter too little).
 It finishes about 26 of the 45 ideas.
 
 ## Build steps

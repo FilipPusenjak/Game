@@ -1,19 +1,34 @@
 // Yards on another world that build ships out of what is dug up there.
-import { planMonth } from './colony';
+import { planMonth, type Idle, type Plan } from './colony';
 import { cargoOf, worldOf } from './data';
 import { greatShip } from './projects';
 import { partOf, rocketStats, type RocketStats } from './rockets';
 import { rulesFor } from './rules';
-import type { Cargo, Colony, GameData, GameState, Load, Port, ShipPlan, World } from './types';
+import type { Cargo, Colony, GameData, GameState, Load, Machine, Port, ShipPlan, World } from './types';
+
+/** How the yards on a world will do in this month or a later one, if nothing else changes: those that work, and why the others do not. */
+export function yardsThen(files: GameData, s: GameState, worldId: string, month: number): { working: Port[]; idle: Plan['idle'] } {
+  const c = s.colonies[worldId];
+  const data = rulesFor(files, s, worldId);
+  const port = (m: Machine) => cargoOf(data, m.cargo).port;
+  if (!c || c.people === 0 || !c.machines.some(port)) return { working: [], idle: [] };
+  // What is being mended will be ready by then.
+  const machines = c.machines.map(m => (m.repair && month > s.month && s.month + m.repair.months + (m.repair.tonnes > 0 ? 1 : 0) <= month ? { ...m, repair: null } : m));
+  const plan = planMonth(data, { ...c, machines }, month);
+  return { working: plan.running.flatMap(m => port(m) ?? []), idle: plan.idle.filter(i => port(i.machine)) };
+}
 
 /** Every yard on a world that has a crew and power this month. */
-export function yardsOn(files: GameData, s: GameState, worldId: string): Port[] {
-  const c = s.colonies[worldId];
-  if (!c || c.people === 0) return [];
-  const data = rulesFor(files, s, worldId);
-  if (!c.machines.some(m => cargoOf(data, m.cargo).port)) return [];
-  return planMonth(data, c, s.month).running.flatMap(m => cargoOf(data, m.cargo).port ?? []);
-}
+export const yardsOn = (files: GameData, s: GameState, worldId: string): Port[] => yardsThen(files, s, worldId, s.month).working;
+
+const NOT_WORKING: Record<Idle, string> = {
+  broken: 'is broken',
+  noWorkers: 'has no crew',
+  noPower: 'has no power',
+  stopped: 'was just moved and stands still',
+  resting: 'is resting, because you asked for it',
+  spare: 'has no crew',
+};
 
 /** The worlds that have a yard, with or without a crew. */
 export const withYards = (data: GameData, s: GameState): World[] => data.worlds.filter(w => s.colonies[w.id].machines.some(m => m.spot !== null && cargoOf(data, m.cargo).port));
@@ -40,7 +55,7 @@ export function whyNotBuild(files: GameData, s: GameState, target: World, ships:
     const yards = yardsOn(files, s, from);
     const standing = s.colonies[from].machines.filter(m => m.spot !== null && cargoOf(files, m.cargo).port).length;
     if (standing === 0) return `There is no yard on ${name} that could build a ship.`;
-    if (yards.length === 0) return `The yard on ${name} has no crew or no power, so it cannot build a ship.`;
+    if (yards.length === 0) return `The yard on ${name} ${NOT_WORKING[yardsThen(files, s, from, s.month).idle[0]?.why ?? 'noWorkers']}, so it cannot build a ship.`;
     if (wanted > yards.length) return `${name} has ${yards.length} working ${yards.length === 1 ? 'yard' : 'yards'}, and each builds one ship for a window.`;
     for (const [id, n] of Object.entries(yards[0].uses)) {
       const have = Math.floor(s.colonies[from].materials[id]);

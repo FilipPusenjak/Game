@@ -131,7 +131,7 @@ test('the first load that the game suggests fits, and lasts until help can come 
   const s: GameState = { ...newGame(data, 'a'), month: 10 };
   const world = worldOf(data, 'mars');
   const { ships, wanted, packed } = packSupplies(data, s, world, [{ design: 1, load: { ...world.firstShip! } }], 'afterNext');
-  expect(packed).toEqual(wanted);
+  for (const id of Object.keys(wanted)) expect(packed[id], id).toBeGreaterThanOrEqual(wanted[id]);
   expect(whyNot(data, s, { do: 'launch', world: 'mars', ships })).toBeNull();
   const { runsOut } = outlookAfter(data, s, world, ships);
   for (const good of ['air', 'food', 'power']) expect(runsOut[good] ?? 999, good).toBeGreaterThanOrEqual(10 + 26 + 7);
@@ -144,6 +144,6 @@ test('enough is packed to outlast the loss of any one ship that leaves now, also
   const plans: ShipPlan[] = [{ design: 1, load: { settler: 7, reactor: 1 } }, { design: 2, load: { waterPlant: 1, greenhouse: 1 } }];
   expect(worstLoss(data, s, world, packSupplies(data, s, world, plans, 'next').ships)?.good).toBe('food');
   const safe = packSupplies(data, s, world, plans, 'afterNext');
-  expect(safe.packed).toEqual(safe.wanted);
+  for (const id of Object.keys(safe.wanted)) expect(safe.packed[id], id).toBeGreaterThanOrEqual(safe.wanted[id]);
   expect(worstLoss(data, s, world, safe.ships)).toBeNull();
 });

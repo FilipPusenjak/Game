@@ -108,6 +108,9 @@ footer .after { margin-top: 0; }
 .choice { display: grid; gap: 8px; justify-items: start; }
 .choice header { width: 100%; }
 .choice .row { margin-top: 4px; }
+.staff { border: 0; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; }
+.staff legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.staff small, .waiting small { display: block; color: var(--soft); }
 .makes { font-size: 1.12rem; }
 .perks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .perks li { padding-left: 24px; position: relative; }

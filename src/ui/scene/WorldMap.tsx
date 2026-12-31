@@ -32,6 +32,7 @@ const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
   noPower: { mark: '\u26a1', fill: '#b8720b', words: 'waiting for power' },
   stopped: { mark: '\u2026', fill: '#5b5470', words: 'standing still' },
   spare: { mark: 'z', fill: '#7c7488', words: 'not needed now' },
+  resting: { mark: 'z', fill: '#7c7488', words: 'resting, as you asked' },
 };
 
 export interface MapProps {

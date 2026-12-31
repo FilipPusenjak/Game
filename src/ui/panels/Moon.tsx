@@ -1,7 +1,8 @@
 // The card beside the map of a world that is close to Earth: its crew, what it digs up, and the ships it can build.
-import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, isCrewed, monthName, nextWindow, percentFromEarth, portOf, rulesFor, standing, supplyBill, yardsOn, type Effect, type GameState, type Plan, type World } from '../../sim';
+import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, isCrewed, monthName, nextWindow, percentFromEarth, portOf, rulesFor, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
 import { money } from '../parts';
+import { WaitingLine, yardNews } from './Staff';
 
 /** Says in plain words what a change to the rules means for the player. */
 function inWords(e: Effect): string {
@@ -40,7 +41,7 @@ export function OutpostCard({ game: s, world, plan, send, plans }: { game: GameS
   const { income } = colonyMoney(rules, world, c, s.month);
   const bill = supplyBill(rules, world, c, s.month);
   const port = portOf(data, s, world.id);
-  const yards = yardsOn(data, s, world.id).length;
+  const { ready: yards, text: yardTrouble } = yardNews(s, world);
   const standingYards = standing(c).filter(m => cargoOf(data, m.cargo).port).length;
   const enough = port ? Math.min(...Object.entries(port.uses).map(([id, n]) => Math.floor(c.materials[id] / n))) : 0;
   const ready = Math.min(yards, enough);
@@ -60,6 +61,7 @@ export function OutpostCard({ game: s, world, plan, send, plans }: { game: GameS
     <section className="card needs outpost">
       <h2>{c.people} people on {world.name}</h2>
       <p className={beds < c.people ? 'problem' : 'note'}>{beds < c.people ? `Only ${beds} have a bed. The others cannot work.` : `${beds - c.people} beds free.`} {dark > 0 && power.need > 0 ? `${dark} ${dark === 1 ? 'machine has' : 'machines have'} no power.` : ''}</p>
+      <WaitingLine rules={rules} plan={plan} />
       <ul className="stocks">
         {data.materials.map(x => {
           const have = Math.round(c.materials[x.id]);
@@ -80,7 +82,7 @@ export function OutpostCard({ game: s, world, plan, send, plans }: { game: GameS
       </ul>
       {standingYards > 0 && (
         <p className={ready > 0 ? 'ready ok' : 'ready'}>
-          {yards === 0 ? 'The rocket yard has no crew or no power.' : ready === 0 ? 'Not enough metal and fuel for a ship yet.' : `${ready === 1 ? 'One ship can' : `${ready} ships can`} leave from here when the ${data.worlds[0].name} window opens in ${monthName(data, opens)}.`}
+          {yards === 0 ? yardTrouble : ready === 0 ? 'Not enough metal and fuel for a ship yet.' : `${ready === 1 ? 'One ship can' : `${ready} ships can`} leave from here when the ${data.worlds[0].name} window opens in ${monthName(data, opens)}.`}
           {plans > 0 && ready > 0 ? ' Choose it on the Load screen.' : ''}
         </p>
       )}

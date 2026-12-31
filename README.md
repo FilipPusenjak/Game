@@ -15,7 +15,7 @@ Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 5. **Research.** Tap any idea in the tree, even one far away. Your researchers work their way there. Labs, telescopes, rover trips and new rocket parts bring them more science. At the end of each row waits a **big project**, such as a glass roof over the whole town. It takes a little more than a year and a lot of money, and you see it grow on the map.
 6. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
 7. **Map.** Unpack the crates and choose the squares. Ice, metal ground, high ground, warm ground and neighbours all matter. A steelworks lets Mars make its own buildings: tap it to choose one.
-8. **The Moon.** Send a small crew in any month. A mine, a fuel works and a rocket yard can build ships there. A ship from the Moon carries 2.5 times as much to Mars and needs no launch pad.
+8. **The Moon.** Send a small crew in any month. A mine, a fuel works and a rocket yard can build ships there. A ship from the Moon carries 2.5 times as much to Mars and needs no launch pad. The yard gets its crew by itself in the month a Mars window opens. If you are short of people, tap a building and put it first in line, or let it rest.
 9. **Your town.** Happy people work more, break less and earn more. Tap the smiling face to see why they feel that way, and to change working hours, meals and days off.
 10. **Rovers.** They come on a ship. Send a team to look at the land around the town. Dangerous places hide the best things.
 11. **Emergencies.** Now and then there is a fire or a leak. Time stands still, and you send teams, hour by hour.

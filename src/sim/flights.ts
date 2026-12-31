@@ -1,6 +1,6 @@
 // Loading, launching and landing ships. Every ship is a rocket the player designed, with its own load.
 import { monthName, nextWindow, windowOpen } from './calendar';
-import { addToStore } from './colony';
+import { addToStore, landInStore } from './colony';
 import { met, stillNeeds } from './conditions';
 import { board, land, lose, whyNotBoard } from './crew';
 import { changeConfidence } from './investors';
@@ -131,11 +131,7 @@ export function launch(files: GameData, s: GameState, worldId: string, ships: Sh
 export function unload(data: GameData, world: World, c: Colony, load: Load, month: number): Record<string, number> {
   const wasted: Record<string, number> = {};
   const store = (good: string, amount: number) => {
-    // Supplies from Earth come first: a full store gives up what was made here to let them in.
-    const kept = c.stores[good];
-    const over = kept.earth + kept.local + amount - (world.stores[good] ?? 0);
-    if (over > 0) kept.local = Math.max(0, kept.local - over);
-    const extra = addToStore(kept, world.stores[good] ?? 0, 'earth', amount);
+    const extra = landInStore(c.stores[good], world.stores[good] ?? 0, amount);
     if (extra > 0) wasted[good] = (wasted[good] ?? 0) + extra;
   };
   for (const [id, n] of Object.entries(load)) {
