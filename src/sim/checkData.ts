@@ -130,6 +130,15 @@ export function checkData(data: GameData): string[] {
     for (const x of Object.keys({ ...c.digs, ...c.usesUp, ...c.port?.uses, ...c.throws?.uses, ...(c.builds ? { [c.builds]: 1 } : {}), ...(c.port ? { [c.port.madeOf]: 1 } : {}) })) mustExist('cargo.json', c.id, x, data.materials, 'material');
     if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
   }
+  for (const p of data.projects) {
+    for (const k of ['months', 'millionsEachMonth', 'people', 'confidence', 'cheers', 'science']) number('projects.json', p.id, p, k);
+    mustExist('projects.json', p.id, p.world, data.worlds, 'world');
+    needs('projects.json', p.id, p.needs);
+    effects('projects.json', p.id, p.effects);
+    if (!Array.isArray(p.says) || p.says.length === 0) say('projects.json', p.id, '"says" must tell the player what it does.');
+    for (const x of Object.keys({ ...p.uses, ...p.digs, ...(p.builds ? { [p.builds]: 1 } : {}) })) mustExist('projects.json', p.id, x, data.materials, 'material');
+    for (const [slot, id] of Object.entries(p.ship?.build ?? {})) if (!data.rocketParts.some(x => x.id === id && x.slot === slot)) say('projects.json', p.id, `its ship has no such ${slot}: "${id}".`);
+  }
   for (const w of data.worlds) {
     number('worlds.json', w.id, w, 'travelMonths', 1);
     number('worlds.json', w.id, w.windows ?? {}, 'everyMonths', 1);

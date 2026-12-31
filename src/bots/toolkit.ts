@@ -1,5 +1,5 @@
 // Running the company: pads, customers, satellites and research.
-import { bestRocket, rivalOf, freeForWindow, freePads, nextWindow, partsFor, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
+import { bestRocket, rivalOf, freeForWindow, freePads, nextWindow, partsFor, projectOf, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, whyNot, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
 import { MARS } from './fleet';
 import { buildOnTheMoon, HOPPER } from './moon';
 
@@ -53,6 +53,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   // Pads pay for themselves in about a year, so they come first.
   if (s.pads.length < plan.pads && toWindow > 1 && canSpend(data.settings.pads.priceMillions)) tryTo(data, s, { do: 'buildPad' });
   if (s.tech.plan.length === 0 && plan.research.length > 0) pickAGoal(data, s, plan.research, !!plan.careless, pick);
+  buildGreatThings(data, s, !!plan.careless, canSpend, pick);
   // The Moon waits until the first ship has left for Mars.
   if (toWindow > 1 && windowNumber(data, s) >= plan.moonAfter) buildOnTheMoon(data, s, plan.moon, price => canSpend(price + plan.moonCushion));
   const coming = s.pads.flatMap(p => (p.job?.kind === 'satellite' ? [p.job.satellite] : []));
@@ -110,6 +111,16 @@ export const windowIsOpen = (data: GameData, s: GameState) => windowOpen(worldOf
 export function windowNumber(data: GameData, s: GameState): number {
   const { firstMonth, everyMonths } = worldOf(data, MARS).windows;
   return s.month < firstMonth ? 0 : Math.floor((s.month - firstMonth) / everyMonths) + 1;
+}
+
+/** Begins a big project when there is money to spare, and lets it rest when there is not. */
+function buildGreatThings(data: GameData, s: GameState, careless: boolean, canSpend: (price: number) => boolean, pick: (n: number) => number): void {
+  if (s.projects.now) {
+    if (!canSpend(projectOf(data, s.projects.now).millionsEachMonth)) tryTo(data, s, { do: 'project', project: null });
+    return;
+  }
+  const open = data.projects.filter(p => s.colonies[p.world].people >= p.people && canSpend(p.millionsEachMonth * 4) && !whyNot(data, s, { do: 'project', project: p.id }));
+  if (open.length > 0) tryTo(data, s, { do: 'project', project: open[careless ? pick(open.length) : 0].id });
 }
 
 /** The next idea on the list, answering the questions on the way as the list would. After the list, the cheapest idea left. */

@@ -8,6 +8,7 @@ import { alwaysLands, cargoFor, loadTonnes, unload } from './flights';
 import { placeAll } from './map';
 import { forecast } from './outlook';
 import { cargoOf } from './data';
+import { greatShip } from './projects';
 import type { GameData, GameState, Load, Ship, ShipPlan, World } from './types';
 
 const MOST = 128;
@@ -102,7 +103,7 @@ export function worstLoss(data: GameData, s: GameState, world: World, plans: Shi
   const help = nextWindow(world, s.month + 1) + world.travelMonths;
   let worst: { ship: number; good: string; month: number } | null = null;
   flight.ships.forEach((_, i) => {
-    if (alwaysLands(world, flight.id, i)) return;
+    if (alwaysLands(world, flight.id, i) || greatShip(data, s, plans[i].from)) return;
     const rest = { ...flight, ships: flight.ships.filter((_, k) => k !== i) };
     const { runsOut } = forecast(data, s, world, { flights: [...s.flights, rest], months: help - s.month + 1 });
     for (const good of data.goods) {

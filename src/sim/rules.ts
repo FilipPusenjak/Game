@@ -5,6 +5,7 @@ import { crewEffects, crewKey } from './crew';
 import { eventOf, techOf } from './data';
 import { townEffects, townKey } from './mood';
 import { helpEffects, helpKey, outpostEffects, outpostKey } from './outposts';
+import { projectEffects, projectKey } from './projects';
 import { satellitePart, watchedBy, working } from './satellites';
 import type { Effect, GameData, GameState } from './types';
 
@@ -19,14 +20,14 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     const kind = eventOf(base, e.id);
     return { kind, seen: !!kind.ifWatched && watchedBy(base, s, kind.ifWatched.by) };
   });
-  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), helpKey(base, s, worldId), s.changes.map(x => x.key).join()].join('|');
+  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), helpKey(base, s, worldId), projectKey(base, s), s.changes.map(x => x.key).join()].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
   if (!rules) {
     const effects = s.tech.done.flatMap(id => [...techOf(base, id).effects]);
     effects.push(...crewEffects(base, s, worldId), ...s.changes.flatMap(x => x.effects));
-    effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...helpEffects(base, s, worldId));
+    effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);
     for (const w of base.worlds) if (w.id === worldId) effects.push(...w.localEffects);
     for (const { kind, seen } of now) if (kind.world === worldId) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));

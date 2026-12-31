@@ -79,8 +79,9 @@ These replace anything above or below that disagrees.
 | Machines | Clever rovers, Print shop | Robots *or* Tough machines | Deep stores | Steelworks | Mars electronics | The giant printer (needs Fusion plant) |
 | The Moon | Moon holidays | Big diggers *or* Light hulls | Catapult, Big dock | Helium mine | | The Moon lift (needs Print shop) |
 
-- Steps: 1. science, the lab and the tree screen, with the ideas that were there before. 2. the other new buildings. 3. the new rocket parts and the remaining ideas. 4. the six big projects. 5. balance, phone check, guides. Steps 1 to 3 are done.
+- Steps: 1. science, the lab and the tree screen, with the ideas that were there before. 2. the other new buildings. 3. the new rocket parts and the remaining ideas. 4. the six big projects. 5. balance, phone check, guides. Steps 1 to 4 are done.
 - **New kinds of building rules.** A school or a clinic changes the rules of its own town only (`helpsHere`). A steelworks turns rock into building kits, and the player taps it to make a building without a ship (`builds`, and the decision `make`). A catapult sends goods to Mars every month and rests during the final test (`throws`). Underground homes are safe from every emergency (`safe`). `says` holds words for the card where the numbers do not explain themselves.
+- **Big projects** are in `projects.json`. When its idea is finished, a card beside the map lets the player begin. It is paid every month (Moon projects also use up metal), needs a number of people who live there, and takes 18 to 22 months. Only one is built at a time. It may rest, and nothing built is lost. No work is done during the final test. When it is finished, investors, people and researchers all enjoy it. The Mars Express is chosen on the loading screen: one ship at every window, 40 people and 30 t, free, never lost, and it needs no launch pad. What a project does is written as `effects` on its own world, or as `digs`, `builds`, `earnsMillions` or `ship`.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -105,7 +106,7 @@ These replace anything above or below that disagrees.
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |

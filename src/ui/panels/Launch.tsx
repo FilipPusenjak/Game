@@ -3,14 +3,16 @@ import { useMemo } from 'react';
 import {
   billFor, portOf, shipStats, withYards, yardsOn,
   bedsFor, cargoFor, crewAt, flawOf, cargoOf, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
-  howMany,
+  greatShip, howMany,
   type Cargo, type Cover, type GameData, type GameState, type Load, type RocketStats, type ShipPlan, type World,
 } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { Face } from '../scene/Face';
 import { talents } from './Crew';
+import { ProjectPicture } from '../scene/Projects';
 import { RocketPicture } from '../scene/Rocket';
+import { ownShips } from './Projects';
 import { money, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
 import { whatItNeeds } from '../words';
@@ -42,6 +44,8 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
   /** where one more ship could still leave from: Earth, or a yard */
   const builders = withYards(data, s).filter(w => w.id !== world.id).map(w => ({ world: w, free: yardsOn(data, s, w.id).length - draft.ships.filter(x => x.from === w.id).length }));
   const freeYard = builders.find(b => b.free > 0);
+  /** the ships that a big project left us and that nobody has loaded yet */
+  const waiting = near ? [] : ownShips(s).filter(p => !draft.ships.some(x => x.from === p.id));
   const freePad = draft.ships.filter(x => !x.from).length < pads;
   const missing = Object.keys(packed.wanted).filter(id => (packed.packed[id] ?? 0) < packed.wanted[id]);
   const change = (i: number, ship: ShipPlan) => setDraft({ ...draft, ships: draft.ships.map((x, k) => (k === i ? ship : x)) });
@@ -54,9 +58,9 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
         {draft.ships.map((ship, i) => (
           <ShipCard key={i} play={play} rules={rules} world={world} ship={ship} full={packed.ships[i]} taken={draft.ships.flatMap((x, k) => (k === i ? [] : x.crew ?? []))} change={x => change(i, x)} remove={draft.ships.length > 1 ? () => setDraft({ ...draft, ships: draft.ships.filter((_, k) => k !== i) }) : undefined} />
         ))}
-        <button type="button" className="addship" disabled={!freePad && !freeYard} onClick={() => setDraft({ ...draft, ships: [...draft.ships, { design: s.designs[Math.min(1, s.designs.length - 1)].id, load: {}, ...(freePad ? {} : { from: freeYard!.world.id }) }] })}>
+        <button type="button" className="addship" disabled={!freePad && !freeYard && waiting.length === 0} onClick={() => setDraft({ ...draft, ships: [...draft.ships, { design: s.designs[Math.min(1, s.designs.length - 1)].id, load: {}, ...(waiting.length > 0 ? { from: waiting[0].id } : freePad ? {} : { from: freeYard!.world.id }) }] })}>
           <b>+</b> Another ship
-          <small>{pads} free {pads === 1 ? 'pad' : 'pads'} on Earth{builders.map(b => `, ${b.free + draft.ships.filter(x => x.from === b.world.id).length} ${b.free + draft.ships.filter(x => x.from === b.world.id).length === 1 ? 'yard' : 'yards'} on ${b.world.name}`).join('')}</small>
+          <small>{pads} free {pads === 1 ? 'pad' : 'pads'} on Earth{builders.map(b => `, ${b.free + draft.ships.filter(x => x.from === b.world.id).length} ${b.free + draft.ships.filter(x => x.from === b.world.id).length === 1 ? 'yard' : 'yards'} on ${b.world.name}`).join('')}{waiting.map(p => `. ${p.name} is waiting`).join('')}</small>
         </button>
       </div>
 
@@ -152,9 +156,11 @@ const peopleOnBoard = (rules: GameData, ships: ShipPlan[]) => ships.reduce((n, x
 function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { play: Play; rules: GameData; world: World; ship: ShipPlan; full: ShipPlan; taken: number[]; change: (s: ShipPlan) => void; remove?: () => void }) {
   const s = play.game;
   const design = designOf(s, ship.design) ?? s.designs[0];
+  const free = greatShip(data, s, ship.from);
   const stats = shipStats(rules, s, world, { design: design.id, from: ship.from });
   const port = ship.from ? portOf(data, s, ship.from) : undefined;
   const builders = withYards(data, s).filter(w => w.id !== world.id);
+  const great = world.supplyLine ? [] : ownShips(s);
   const kits = port ? billFor(rules, s, [full]).fromKits[0] : {};
   const nameOf = (id: string) => data.materials.find(m => m.id === id)!.name.toLowerCase();
   const own = loadTonnes(rules, ship.load);
@@ -179,24 +185,25 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
   return (
     <article className="ship">
       <div className="shiptop">
-        <RocketPicture parts={design.build} paint={design.paint} height={132} />
+        {free ? <ProjectPicture id={free.id} width={130} /> : <RocketPicture parts={design.build} paint={design.paint} height={132} />}
         <div>
-          <label>
+          {free ? <h3>{free.name}</h3> : <label>
             <span className="sr">Rocket</span>
             <select value={design.id} onChange={e => refit(Number(e.target.value), ship.from)}>
               {usable.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
-          </label>
-          <p>{port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{port ? '' : ` as far as ${world.name}`}</p>
-          <p>{stats.seats > 0 ? `${stats.seats} seats${!port && world.ship.seatsTimes < 1 ? ' (a long flight needs more room)' : ''}` : 'No seats'}{stats.can.includes('big') ? ', takes big buildings' : ''}</p>
-          <p>{stats.landRisk} in 100 are lost</p>
+          </label>}
+          <p>{free ? 'Costs nothing, ' : port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{port || free ? '' : ` as far as ${world.name}`}</p>
+          <p>{stats.seats > 0 ? `${stats.seats} seats${!port && !free && world.ship.seatsTimes < 1 ? ' (a long flight needs more room)' : ''}` : 'No seats'}{stats.can.includes('big') ? ', takes big buildings' : ''}</p>
+          <p>{free ? 'It is never lost' : `${stats.landRisk} in 100 are lost`}</p>
           {remove && <button type="button" className="link" onClick={remove}>Leave this ship out</button>}
         </div>
       </div>
-      {builders.length > 0 && (
+      {(builders.length > 0 || great.length > 0) && (
         <div className="origin" role="group" aria-label="Where it leaves from">
           <button type="button" className={ship.from ? '' : 'on'} aria-pressed={!ship.from} onClick={() => ship.from && refit(design.id)}>From Earth</button>
           {builders.map(w => <button key={w.id} type="button" className={ship.from === w.id ? 'on' : ''} aria-pressed={ship.from === w.id} onClick={() => ship.from !== w.id && refit(design.id, w.id)}>From {w.name}</button>)}
+          {great.map(p => <button key={p.id} type="button" className={ship.from === p.id ? 'on' : ''} aria-pressed={ship.from === p.id} onClick={() => ship.from !== p.id && refit(design.id, p.id)}>{p.name}</button>)}
         </div>
       )}
       {port && (

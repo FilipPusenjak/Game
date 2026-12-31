@@ -3,7 +3,7 @@
 import { thinkers } from './colony';
 import { met, stillNeeds } from './conditions';
 import { satellitePart, working } from './satellites';
-import { techOf, midSentence } from './data';
+import { techOf, midSentence, worldOf } from './data';
 import { rulesFor } from './rules';
 import { tell } from './news';
 import type { GameData, GameState, Tech } from './types';
@@ -154,6 +154,7 @@ export function scienceMonth(data: GameData, s: GameState): void {
     s.science = { ...s.science, points: round(s.science.points - tech.science) };
     s.tech = { done: [...s.tech.done, tech.id], plan: s.tech.plan.slice(1) };
     const last = s.tech.plan.length === 0 && openIdeas(data, s).length > 0;
-    tell(s, 'good', `Research finished: ${midSentence(data, tech.name)}`, `${tech.note}${last ? ' Your researchers need a new goal.' : ''}`, last);
+    const great = data.projects.find(p => p.needs.some(n => 'tech' in n && n.tech === tech.id));
+    tell(s, 'good', `Research finished: ${midSentence(data, tech.name)}`, `${tech.note}${great ? ` Your engineers wait for you on ${worldOf(data, great.world).name}.` : ''}${last ? ' Your researchers need a new goal.' : ''}`, last || !!great);
   }
 }

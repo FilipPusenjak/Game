@@ -106,8 +106,8 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
   );
 }
 
-/** A steelworks: everything this town can make for itself, without a ship. */
-function MakeList({ play, world, rules, material }: { play: Play; world: World; rules: GameData; material: string }) {
+/** Everything this town can make for itself, without a ship. */
+export function MakeList({ play, world, rules, material }: { play: Play; world: World; rules: GameData; material: string }) {
   const s = play.game;
   const have = Math.floor(s.colonies[world.id].materials[material]);
   const kinds = rules.cargo.filter(x => x.kit && (x.onlyTo.length === 0 || x.onlyTo.includes(world.id)) && !stillNeeds(rules, s, x.needs));

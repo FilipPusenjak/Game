@@ -18,6 +18,7 @@ import { MoodCard, Town } from './panels/Town';
 import { Explore, ExploreCard } from './panels/Explore';
 import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
+import { ProjectCard } from './panels/Projects';
 import { Research } from './panels/Research';
 import { Crew } from './panels/Crew';
 import { Missions } from './panels/Missions';
@@ -144,6 +145,7 @@ function Game() {
         {!earth && !alarm && view.peopleLiveHere && <MoodCard game={s} world={view} plan={plan} open={() => open('town')} />}
         {!earth && !alarm && view.peopleLiveHere && <ExploreCard game={s} world={view} open={() => open('explore')} />}
         {earth || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => open('send')} plans={canLoad ? 1 : 0} /> : view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : null}
+        {!earth && !alarm && <ProjectCard play={play} world={view} />}
         <News play={play} />
       </aside>
       <AlarmOver play={play} />

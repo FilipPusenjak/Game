@@ -26,6 +26,7 @@ export { forecast, lookAhead, FAR, type Outlook } from './outlook';
 export { packSupplies, outlookAfter, worstLoss, type Cover, type Packed } from './supplies';
 export { asBuilt, bedsIn, beside, bestSpot, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';
 export { billFor, portOf, shipStats, withYards, yardsOn, type Bill } from './ports';
+export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, whyStill } from './projects';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
 export { levelOf, moodReasons, moodTarget, type Reason } from './mood';
 export { builtOn, dangerOf, emergencyOf, teamsIn, threatened, troubled } from './alarms';

@@ -4,6 +4,7 @@ import { addToStore } from './colony';
 import { met, stillNeeds } from './conditions';
 import { board, land, lose, whyNotBoard } from './crew';
 import { changeConfidence } from './investors';
+import { greatShip } from './projects';
 import { rulesFor } from './rules';
 import { happens } from './luck';
 import { howMany } from './outposts';
@@ -47,7 +48,7 @@ export function bedsFor(data: GameData, s: GameState, world: World, ships: { loa
 
 /** What stops one ship from flying as it is loaded, or null. */
 export function whyNotShip(data: GameData, s: GameState, world: World, plan: ShipPlan): string | null {
-  const design = designOf(s, plan.design);
+  const design = greatShip(data, s, plan.from)?.ship ?? designOf(s, plan.design);
   if (!design) return 'That rocket design no longer exists.';
   const stats = shipStats(data, s, world, plan);
   const { words } = data.settings.rocket;
@@ -113,12 +114,13 @@ export function launch(files: GameData, s: GameState, worldId: string, ships: Sh
   for (const [from, uses] of Object.entries(bill.uses)) takeMaterials(s.colonies[from], uses);
   c.flightsSent += 1;
   const leaving = ships.map(({ design, load, crew = [], from }) => {
-    const { name, paint, build } = designOf(s, design)!;
+    const own = greatShip(files, s, from)?.ship;
+    const { name, paint, build } = own ?? designOf(s, design)!;
     if (!from) pads.shift()!.job = { kind: 'launch', what: `${name} to ${world.name}`, rocket: { name, paint, build }, signed: s.month, endsMonth: s.month + 1 };
-    return { name, paint, build, ...(from ? { from } : {}), crew: crew.slice(), load: { ...load }, risk: rocketStats(data, s, build).landRisk };
+    return { name, paint, build, ...(from ? { from } : {}), crew: crew.slice(), load: { ...load }, risk: own ? 0 : rocketStats(data, s, build).landRisk };
   });
   for (const ship of leaving) {
-    countFlight(data, s, ship.build);
+    if (!greatShip(files, s, ship.from)) countFlight(data, s, ship.build);
     board(s, ship.crew);
   }
   s.flights.push({ id: `${worldId}/flight${c.flightsSent}`, world: worldId, launched: s.month, lands: s.month + world.travelMonths, ships: leaving });

@@ -5,6 +5,7 @@ import { cargoOf, worldOf } from './data';
 import { addCrate } from './flights';
 import { changeConfidence } from './investors';
 import { takeMaterials } from './ports';
+import { finished } from './projects';
 import { rulesFor } from './rules';
 import type { Cargo, Effect, GameData, GameState, Machine, World } from './types';
 
@@ -70,6 +71,14 @@ export function throwThings(files: GameData, s: GameState): void {
   }
 }
 
+/** What makes buildings on a world: a finished project, which never stands still, or a building such as a steelworks. */
+function makerOn(data: GameData, s: GameState, worldId: string): { builds: string; name: string; always: boolean } | null {
+  const great = finished(data, s).find(p => p.world === worldId && p.builds);
+  if (great) return { builds: great.builds!, name: great.name, always: true };
+  const kind = s.colonies[worldId].machines.filter(m => m.spot !== null).map(m => cargoOf(data, m.cargo)).find(k => k.builds);
+  return kind ? { builds: kind.builds!, name: kind.name, always: false } : null;
+}
+
 export function whyNotMake(files: GameData, s: GameState, worldId: string, cargo: string): string | null {
   const data = rulesFor(files, s, worldId);
   const world = data.worlds.find(w => w.id === worldId);
@@ -77,14 +86,13 @@ export function whyNotMake(files: GameData, s: GameState, worldId: string, cargo
   const kind = data.cargo.find(x => x.id === cargo);
   if (!world || !c) return 'There is no such place.';
   if (!kind?.kit || (kind.onlyTo.length > 0 && !kind.onlyTo.includes(worldId))) return 'That cannot be made here.';
-  const maker = c.machines.find(m => cargoOf(data, m.cargo).builds && m.spot !== null);
-  if (!maker) return `Nothing on ${world.name} can make buildings.`;
-  const { builds, name } = cargoOf(data, maker.cargo);
-  if (!c.machines.some(m => cargoOf(data, m.cargo).builds && isCrewed(cargoOf(data, m.cargo), c, m) && helpsNow(cargoOf(data, m.cargo), m, s.month))) return `The ${name.toLowerCase()} is not working.`;
+  const { builds, name, always } = makerOn(data, s, worldId) ?? {};
+  if (!builds || !name) return `Nothing on ${world.name} can make buildings.`;
+  if (!always && !c.machines.some(m => cargoOf(data, m.cargo).builds && isCrewed(cargoOf(data, m.cargo), c, m) && helpsNow(cargoOf(data, m.cargo), m, s.month))) return `The ${name.toLowerCase()} is not working.`;
   const missing = stillNeeds(data, s, kind.needs);
   if (missing) return `Needs ${missing} first.`;
   if (kind.atMost !== undefined && howMany(s, world, cargo) >= kind.atMost) return kind.atMost === 1 ? 'One is enough.' : `You can have ${kind.atMost}.`;
-  const have = Math.floor(c.materials[builds!]);
+  const have = Math.floor(c.materials[builds]);
   if (have < kind.tonnes) return `Needs ${kind.tonnes} t. You have ${have} t.`;
   return null;
 }
@@ -93,8 +101,7 @@ export function whyNotMake(files: GameData, s: GameState, worldId: string, cargo
 export function makeBuilding(files: GameData, s: GameState, worldId: string, cargo: string): void {
   const data = rulesFor(files, s, worldId);
   const c = s.colonies[worldId];
-  const { builds } = cargoOf(data, c.machines.find(m => cargoOf(data, m.cargo).builds && m.spot !== null)!.cargo);
-  takeMaterials(c, { [builds!]: cargoOf(data, cargo).tonnes });
+  takeMaterials(c, { [makerOn(data, s, worldId)!.builds]: cargoOf(data, cargo).tonnes });
   c.machines = c.machines.slice();
   addCrate(worldOf(data, worldId), c, cargo, s.month);
 }

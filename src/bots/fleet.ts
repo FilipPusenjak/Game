@@ -1,7 +1,7 @@
 // How the computer players plan a Mars launch: how many people, which buildings, on which rockets.
 // They use the same helpers and the same actions a person has.
 import {
-  asBuilt, bedsIn, bestSpot, cargoOf, crates, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, shipStats, standing, stillNeeds, tryTo, worldOf, worstLoss,
+  asBuilt, bedsIn, bestSpot, cargoOf, crates, finished, greatShip, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, shipStats, standing, stillNeeds, tryTo, worldOf, worstLoss,
   type Cargo, type Cover, type Design, type GameData, type GameState, type Load, type RocketStats, type ShipPlan,
 } from '../sim';
 
@@ -160,7 +160,8 @@ function deal(rules: GameData, s: GameState, people: number, kits: string[], slo
 function dealInOrder(rules: GameData, s: GameState, people: number, kits: string[], slots: Slot[]): ShipPlan[] | null {
   const ships = slots.length;
   const all = new Map<Slot, Map<Design, RocketStats>>([...new Set(slots)].map(from => [from, new Map(s.designs.map(d => [d, shipStats(rules, s, worldOf(rules, MARS), { design: d.id, from })]))]));
-  const stats = all.get(slots[0])!;
+  // A ship that a big project left us takes any drawing, so it says nothing about the others.
+  const stats = all.get(slots[Math.max(0, slots.findIndex(x => !greatShip(rules, s, x)))])!;
   const world = worldOf(rules, MARS);
   const able = s.designs.filter(d => world.ship.mustHave.every(x => stats.get(d)!.can.includes(x)));
   const best = (ok: (d: Design) => boolean) => able.filter(ok).sort((a, b) => stats.get(b)!.carries - stats.get(a)!.carries)[0];
@@ -192,8 +193,10 @@ function dealInOrder(rules: GameData, s: GameState, people: number, kits: string
 
 /** As many people as possible with everything they need. Null if nothing sensible can be sent. */
 export function planFleet(rules: GameData, s: GameState, fromEarth: number, fromMoon: number, budget: number, plan: FleetPlan): ShipPlan[] | null {
-  const slots: Slot[] = [...Array<Slot>(fromMoon).fill(MOON), ...Array<Slot>(fromEarth).fill(undefined)];
+  const own = finished(rules, s).filter(p => p.ship);
+  const slots: Slot[] = [...own.map(p => p.id), ...Array<Slot>(fromMoon).fill(MOON), ...Array<Slot>(fromEarth).fill(undefined)];
   const ships = slots.length;
+  if (ships === 0) return null;
   const world = worldOf(rules, MARS);
   const here = s.colonies[MARS].people;
   const first = here === 0;
@@ -222,7 +225,7 @@ export function planFleet(rules: GameData, s: GameState, fromEarth: number, from
     const { runsOut } = outlookAfter(rules, s, world, full);
     return rules.goods.every(g => g.whenShort.rule === 'machinesBreak' || runsOut[g.id] === null || runsOut[g.id]! >= help || runsOut[g.id]! < s.month + world.travelMonths) ? full : null;
   };
-  const most = Math.max(0, Math.min(plan.people - here, first ? 10 : 200, fromEarth * 40 + fromMoon * 120));
+  const most = Math.max(0, Math.min(plan.people - here, first ? 10 : 200, fromEarth * 40 + fromMoon * 120 + own.length * 40));
   // A careful player with a small town first looks for a fleet that may lose any one ship.
   const tries = [plan.margin, 1, 0.6].map(margin => ({ margin, safe: false }));
   if (plan.safe && !first && here < 45 && ships > 1) tries.unshift(...tries.map(t => ({ ...t, safe: true })));
@@ -252,7 +255,7 @@ function groundSpot(data: GameData, c: GameState['colonies'][string], cargo: str
 /** A town with a steelworks builds what it lacks without waiting for a ship. */
 export function makeAtHome(data: GameData, rules: GameData, s: GameState, plan: FleetPlan): void {
   const c = s.colonies[MARS];
-  if (!standing(c).some(m => cargoOf(data, m.cargo).builds)) return;
+  if (!standing(c).some(m => cargoOf(data, m.cargo).builds) && !finished(data, s).some(p => p.builds)) return;
   const wanted = kitsFor(rules, s, Math.min(plan.people, c.people + 20), plan, false).filter(id => cargoOf(data, id).kit);
   if (wanted.length > 0) tryTo(data, s, { do: 'make', world: MARS, cargo: wanted[0] });
 }

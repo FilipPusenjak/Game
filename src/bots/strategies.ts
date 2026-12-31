@@ -113,7 +113,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
       if (!held) {
         const budget = s.cash - bot.company.cushion;
         const fromMoon = shipsFromTheMoon(data, s);
-        for (let ships = Math.min(bot.mostShips, freePads(s).length, here === 0 ? 2 : 9); ships + fromMoon > 0 && ships >= 0; ships--) {
+        for (let ships = Math.min(bot.mostShips, freePads(s).length, here === 0 ? 2 : 9); ships >= 0; ships--) {
           const plan = planFleet(rules, s, ships, fromMoon, budget, bot.load);
           if (!plan) continue;
           const price = planPrice(rules, s, plan);

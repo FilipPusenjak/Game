@@ -20,6 +20,7 @@ import { askInvestors, changeConfidence, whyNotAsk } from './investors';
 import { startHold, whyNotHold } from './hold';
 import { moveMoney, spend } from './money';
 import { makeBuilding, whyNotMake } from './outposts';
+import { startProject, whyNotProject } from './projects';
 import { startResearch, whyNotResearch } from './science';
 import type { Action, GameData, GameState, ShipPlan } from './types';
 
@@ -64,6 +65,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       if (m.repair) return 'Mend it first.';
       return null;
     }
+    case 'project':
+      return whyNotProject(data, s, a.project);
     case 'make':
       return whyNotMake(data, s, a.world, a.cargo);
     case 'design':
@@ -164,6 +167,9 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       settle(data, worldOf(data, a.world), c);
       break;
     }
+    case 'project':
+      startProject(s, a.project);
+      break;
     case 'make':
       makeBuilding(data, s, a.world, a.cargo);
       break;

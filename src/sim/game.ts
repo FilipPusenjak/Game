@@ -38,6 +38,7 @@ export function newGame(data: GameData, luck: string): GameState {
     hold: null,
     tech: { done: [], plan: [] },
     science: { points: 0, firsts: [] },
+    projects: { now: null, built: {} },
     events: [],
     designs: rocket.firstDesigns.map((d, i) => ({ id: i + 1, name: d.name, paint: d.paint, build: { ...d.build } })),
     flown: { ...rocket.flownAtStart },

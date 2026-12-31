@@ -1,0 +1,221 @@
+[
+  {
+    "id": "marsExpress",
+    "name": "The Mars Express",
+    "note": "A ship as big as a street. It never lands: it swings from the Moon to Mars and back for ever.",
+    "done": "It takes 40 people and 30 tonnes to Mars at every window, for nothing. Choose it when you load your ships.",
+    "world": "moon",
+    "needs": [
+      {
+        "tech": "marsExpressIdea"
+      }
+    ],
+    "months": 20,
+    "millionsEachMonth": 12,
+    "people": 12,
+    "uses": {
+      "metal": 3
+    },
+    "ship": {
+      "name": "The Mars Express",
+      "paint": 0,
+      "build": {
+        "nose": "greatCabin",
+        "tank": "giantTank",
+        "engines": "plasma",
+        "shield": "airBrakes",
+        "legs": "strongLegs"
+      },
+      "carries": 30,
+      "seats": 40
+    },
+    "says": [
+      "Takes 40 people and 30 t to Mars at every window",
+      "Costs nothing, and is never lost",
+      "Rests during the final test"
+    ],
+    "effects": [],
+    "confidence": 12,
+    "cheers": 15,
+    "science": 15
+  },
+  {
+    "id": "secondSun",
+    "name": "The second sun",
+    "note": "A mirror in the sky, ten kilometres wide. It sends sunlight to your town, day and night.",
+    "done": "It is never dark again. Solar fields make twice as much power, and greenhouses grow a third more food.",
+    "world": "mars",
+    "needs": [
+      {
+        "tech": "secondSunIdea"
+      }
+    ],
+    "months": 18,
+    "millionsEachMonth": 12,
+    "people": 40,
+    "says": [
+      "Solar fields make twice as much power",
+      "Greenhouses grow a third more food"
+    ],
+    "effects": [
+      {
+        "change": "solarField.makes.power",
+        "times": 2
+      },
+      {
+        "change": "greenhouse.makes.food",
+        "times": 1.33
+      },
+      {
+        "change": "mars.moodPlus",
+        "plus": 3
+      }
+    ],
+    "confidence": 12,
+    "cheers": 15,
+    "science": 15
+  },
+  {
+    "id": "greenValley",
+    "name": "The green valley",
+    "note": "A whole canyon with a glass roof. Forests, a river, and rain on Tuesdays.",
+    "done": "It feeds half of your town and gives it a third of its air, without workers or power.",
+    "world": "mars",
+    "needs": [
+      {
+        "tech": "greenValleyIdea"
+      }
+    ],
+    "months": 20,
+    "millionsEachMonth": 11,
+    "people": 40,
+    "says": [
+      "Everybody needs only half as much food from your farms",
+      "and a third less air and water from your machines",
+      "People love it"
+    ],
+    "effects": [
+      {
+        "change": "food.eachPersonNeeds",
+        "times": 0.5
+      },
+      {
+        "change": "air.eachPersonNeeds",
+        "times": 0.67
+      },
+      {
+        "change": "mars.moodPlus",
+        "plus": 8
+      }
+    ],
+    "confidence": 12,
+    "cheers": 15,
+    "science": 15
+  },
+  {
+    "id": "glassCity",
+    "name": "The glass city",
+    "note": "One dome over the whole town. People will walk in the streets in summer clothes.",
+    "done": "No more dust in the machines, no more space suits, and birds in the streets.",
+    "world": "mars",
+    "needs": [
+      {
+        "tech": "glassCityIdea"
+      }
+    ],
+    "months": 22,
+    "millionsEachMonth": 12,
+    "people": 60,
+    "says": [
+      "Buildings break down 40% less often",
+      "Everybody gets 10% more work done",
+      "People love it"
+    ],
+    "effects": [
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 0.6
+      },
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.1
+      },
+      {
+        "change": "mars.moodPlus",
+        "plus": 12
+      }
+    ],
+    "confidence": 12,
+    "cheers": 15,
+    "science": 15
+  },
+  {
+    "id": "giantPrinter",
+    "name": "The giant printer",
+    "note": "A crane on rails, as tall as a church. It prints houses, farms and machines out of dust.",
+    "done": "It makes 12 t of building kits every month. Tap a building in its list and Mars prints it.",
+    "world": "mars",
+    "needs": [
+      {
+        "tech": "giantPrinterIdea"
+      }
+    ],
+    "months": 18,
+    "millionsEachMonth": 11,
+    "people": 50,
+    "digs": {
+      "kits": 12
+    },
+    "builds": "kits",
+    "says": [
+      "Makes 12 t of building kits every month",
+      "Mars prints its own buildings, without a ship"
+    ],
+    "effects": [],
+    "confidence": 12,
+    "cheers": 15,
+    "science": 15
+  },
+  {
+    "id": "moonLift",
+    "name": "The Moon lift",
+    "note": "A cable from the ground into space, with a little cabin that goes up and down.",
+    "done": "Ships built on the Moon hardly need fuel now, and visitors pay to ride to the top.",
+    "world": "moon",
+    "needs": [
+      {
+        "tech": "moonLiftIdea"
+      }
+    ],
+    "months": 20,
+    "millionsEachMonth": 12,
+    "people": 12,
+    "uses": {
+      "metal": 4
+    },
+    "earnsMillions": 6,
+    "says": [
+      "Ships built on the Moon need only a fifth of the fuel",
+      "They carry a quarter more",
+      "Bringing things up from Earth costs a quarter",
+      "Visitors pay $6M a month to ride it"
+    ],
+    "effects": [
+      {
+        "change": "rocketYard.port.uses.fuel",
+        "times": 0.2
+      },
+      {
+        "change": "rocketYard.port.carriesTimes",
+        "times": 1.25
+      },
+      {
+        "change": "rocketYard.port.freightMillions",
+        "times": 0.25
+      }
+    ],
+    "confidence": 12,
+    "cheers": 15,
+    "science": 15
+  }
+]

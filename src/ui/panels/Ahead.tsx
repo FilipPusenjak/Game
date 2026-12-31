@@ -1,6 +1,6 @@
 // What is coming: a line of the months until the next window, and news that floats past.
 import { useEffect, useRef, useState } from 'react';
-import { nextWindow, shortMonth, techOf, whenReady, worldOf, type GameState, type News } from '../../sim';
+import { monthsBuilt, nextWindow, projectOf, shortMonth, techOf, whenReady, whyStill, worldOf, type GameState, type News } from '../../sim';
 import { data } from '../data';
 
 interface Mark { month: number; icon: string; words: string; tone: string }
@@ -8,6 +8,7 @@ const ICON = {
   window: 'M7 1l5 5v6H2V6z',
   ship: 'M7 0c3 3 3 7 3 9l2 4H2l2 -4c0 -2 0 -6 3 -9z',
   tech: 'M5 1h4v4l4 7a1 1 0 0 1 -1 1H2a1 1 0 0 1 -1 -1l4 -7z',
+  great: 'M7 0l2 5 5 .4 -4 3.4 1.4 5.2 -4.4 -3 -4.4 3 1.4 -5.2 -4 -3.4 5 -.4z',
   goal: 'M2 0h2v13H2zM4 1h8l-2 3 2 3H4z',
 };
 
@@ -20,6 +21,10 @@ export function Ahead({ game: s }: { game: GameState }) {
   const marks: Mark[] = [{ month: opens, icon: ICON.window, words: `${home.name} window`, tone: 'window' }];
   for (const f of s.flights) marks.push({ month: f.lands, icon: ICON.ship, words: `${f.ships.length === 1 ? 'A ship lands' : `${f.ships.length} ships land`} on ${worldOf(data, f.world).name}`, tone: 'ship' });
   for (const x of whenReady(data, s)) marks.push({ month: s.month + x.months, icon: ICON.tech, words: `Research done: ${techOf(data, x.id).name}`, tone: 'tech' });
+  if (s.projects.now && !whyStill(data, s)) {
+    const p = projectOf(data, s.projects.now);
+    marks.push({ month: s.month + p.months - monthsBuilt(s, p.id), icon: ICON.great, words: `${p.name} is finished`, tone: 'great' });
+  }
   if (s.goal) marks.push({ month: s.goal.due, icon: ICON.goal, words: 'Your promise is due', tone: 'goal' });
   const place = (m: number) => `${(100 * Math.min(long, Math.max(0, m - start))) / long}%`;
   return (

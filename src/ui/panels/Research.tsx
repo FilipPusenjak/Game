@@ -1,9 +1,10 @@
 // The tech tree. The player taps an idea, near or far, and the researchers work their way there.
 import { useState, type CSSProperties } from 'react';
-import { midSentence, rivalOf, roadTo, sciencePerMonth, scienceSources, techOf, whenReady, whyNot, type Cargo, type GameState, type RocketPart, type Tech } from '../../sim';
+import { midSentence, rivalOf, roadTo, sciencePerMonth, scienceSources, techOf, whenReady, whyNot, type Cargo, type GameState, type Project, type RocketPart, type Tech } from '../../sim';
 import { data } from '../data';
 import { Panel } from '../parts';
 import { BuildingIcon } from '../scene/Building';
+import { ProjectPicture } from '../scene/Projects';
 import type { Play } from '../useGame';
 
 const FLASK = 'M5 1h6M6 1v5L2 14a1.5 1.5 0 0 0 1.3 2h9.4a1.5 1.5 0 0 0 1.3 -2L10 6V1M4 11h8';
@@ -19,12 +20,13 @@ const PART: Record<string, string> = {
 };
 const HELP = 'M14 4a7 7 0 0 1 4 13v4h-8v-4a7 7 0 0 1 4 -13zM11 24h6';
 
-const wants = (x: Cargo | RocketPart, id: string) => x.needs.some(n => 'tech' in n && n.tech === id);
-/** What an idea makes possible: a building, a rocket part, or neither. */
-export const unlocked = (id: string) => ({ building: data.cargo.find(c => wants(c, id)), part: data.rocketParts.find(p => wants(p, id)) });
+const wants = (x: Cargo | RocketPart | Project, id: string) => x.needs.some(n => 'tech' in n && n.tech === id);
+/** What an idea makes possible: a building, a rocket part, a big project, or none of them. */
+export const unlocked = (id: string) => ({ building: data.cargo.find(c => wants(c, id)), part: data.rocketParts.find(p => wants(p, id)), great: data.projects.find(p => wants(p, id)) });
 
 function IdeaIcon({ id, size }: { id: string; size: number }) {
-  const { building, part } = unlocked(id);
+  const { building, part, great } = unlocked(id);
+  if (great) return size > 40 ? <ProjectPicture id={great.id} width={112} /> : <svg className="icon" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2l3.4 8 8.6.7 -6.6 5.6 2 8.5L14 20l-7.4 4.8 2 -8.5L2 10.7l8.6 -.7z" fill="currentColor" /></svg>;
   if (building) return <BuildingIcon kind={building.id} size={size} />;
   return <svg className="icon" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true"><path d={part ? PART[part.slot] : HELP} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" /></svg>;
 }
@@ -103,11 +105,11 @@ function Idea({ game: s, at: { tech: t, column, lane }, on, way, choose }: { gam
   const done = s.tech.done.includes(t.id);
   const turn = s.tech.plan.indexOf(t.id);
   const lost = !!rivalOf(data, s, t);
-  const { building, part } = unlocked(t.id);
+  const { building, part, great } = unlocked(t.id);
   const state = done ? 'known' : lost ? 'closed' : turn === 0 ? 'current' : turn > 0 ? 'planned' : '';
   const said = done ? 'finished' : lost ? 'closed' : turn === 0 ? 'your researchers work on it now' : turn > 0 ? 'planned' : `${t.science} science`;
   return (
-    <button type="button" className={`idea ${state} ${building ? 'gives-building' : part ? 'gives-part' : ''} ${on ? 'picked' : ''} ${way.includes(t.id) ? 'way' : ''}`} style={{ '--c': column, '--l': lane } as CSSProperties} aria-pressed={on} aria-label={`${t.name}, ${said}`} onClick={choose}>
+    <button type="button" className={`idea ${state} ${great ? 'gives-great' : building ? 'gives-building' : part ? 'gives-part' : ''} ${on ? 'picked' : ''} ${way.includes(t.id) ? 'way' : ''}`} style={{ '--c': column, '--l': lane } as CSSProperties} aria-pressed={on} aria-label={`${t.name}, ${said}`} onClick={choose}>
       {turn === 0 && <i className="fill" style={{ width: `${Math.min(100, (100 * s.science.points) / t.science)}%` }} />}
       <IdeaIcon id={t.id} size={30} />
       <b>{t.name}</b>
@@ -131,8 +133,8 @@ function Working({ game: s }: { game: GameState }) {
 
 function Chosen({ play, tech: t, through, setThrough, done }: { play: Play; tech: Tech; through: string[]; setThrough: (x: string[]) => void; done: () => void }) {
   const s = play.game;
-  const { building, part } = unlocked(t.id);
-  const kind = building ? 'New building' : part ? 'New rocket part' : 'Help';
+  const { building, part, great } = unlocked(t.id);
+  const kind = great ? 'Big project' : building ? 'New building' : part ? 'New rocket part' : 'Help';
   const finished = s.tech.done.includes(t.id);
   const lost = rivalOf(data, s, t);
   const way = roadTo(data, s, t.id, through);
@@ -142,6 +144,7 @@ function Chosen({ play, tech: t, through, setThrough, done }: { play: Play; tech
   const months = Math.max(1, Math.ceil((sum - s.science.points) / sciencePerMonth(data, s)));
   const other = t.fork && data.technology.find(x => x !== t && x.fork === t.fork);
   const asked = way?.forks[0];
+  const uses = great ? Object.entries(great.uses ?? {}).map(([id, n]) => ` and ${n} t of ${data.materials.find(m => m.id === id)!.name.toLowerCase()}`).join('') : '';
   const act = (then: boolean) => {
     play.act({ do: 'research', tech: t.id, ...(through.length ? { through } : {}), ...(then ? { then } : {}) });
     done();
@@ -151,7 +154,7 @@ function Chosen({ play, tech: t, through, setThrough, done }: { play: Play; tech
       <IdeaIcon id={t.id} size={64} />
       <div>
         <h3>{t.name} <small>{kind}</small></h3>
-        <p>{t.note}</p>
+        <p>{t.note}{great && ` It takes ${great.months} months, for $${great.millionsEachMonth}M${uses} a month.`}</p>
         {finished ? <p className="fine">Finished.</p> : lost ? <p className="note">Closed, because you chose {midSentence(data, lost.name)}.</p> : (
           <p className="note">
             {way && way.steps.length > 1 ? `First: ${names(way.steps.slice(0, -1))}. ` : ''}{sum} science{way && way.steps.length > 1 ? ' in all' : ''}, ready {about(months)}.

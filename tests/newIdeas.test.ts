@@ -72,9 +72,9 @@ describe('ideas that help everywhere', () => {
     const earns = (g: GameState) => rulesFor(data, g, 'moon').cargo.find(c => c.id === 'moonHotel')!.earnsMillions!;
     expect(earns(after(town(60), 'moonHolidays'))).toBeCloseTo(earns(after(town(60))) * 1.4, 5);
   });
-  test('every idea of the tree does something: a rule, a building or a rocket part', () => {
+  test('every idea of the tree does something: a rule, a building, a rocket part or a big project', () => {
     for (const t of data.technology) {
-      const unlocks = [...data.cargo, ...data.rocketParts, ...data.satelliteParts].some(x => x.needs.some(n => 'tech' in n && n.tech === t.id));
+      const unlocks = [...data.cargo, ...data.rocketParts, ...data.satelliteParts, ...data.projects].some(x => x.needs.some(n => 'tech' in n && n.tech === t.id));
       expect(t.effects.length > 0 || unlocks, t.id).toBe(true);
     }
   });

@@ -5,6 +5,7 @@ import { data } from '../data';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
 import { Alive, Feeling, Flame, GroundCloud, Trouble, useStill, Walker, walks, type Step } from './moving';
+import { GreatWorks } from './Projects';
 import { Rocket } from './Rocket';
 
 interface Ground { tops: string[]; sides: [string, string]; high: number }
@@ -97,6 +98,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
 
   return (
     <svg className={`map ${placing ? 'placing' : ''}`} viewBox={`${(-deep * TILE.w) / 2 - 6} ${-HEAD} ${width + 12} ${height + HEAD + FOOT}`} role="group" aria-label={`Map of ${world.name}`} onPointerLeave={() => setOver(null)}>
+      <GreatWorks game={game} world={world} behind />
       {order.map(i => {
         const x = i % wide;
         const y = Math.floor(i / wide);
@@ -187,6 +189,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
           </g>
         );
       })}
+      <GreatWorks game={game} world={world} behind={false} />
       {alarm && order.map(i => {
         // Drawn last, so no building hides a warning.
         const bad = alarm.at[i];

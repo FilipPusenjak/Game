@@ -559,6 +559,37 @@ export interface Cargo {
   homeCheers?: number;
 }
 
+/** Something so large that it takes years. It is known once its idea is finished, and paid month by month. */
+export interface Project {
+  id: string;
+  name: string;
+  note: string;
+  /** what the news says when it is finished */
+  done: string;
+  /** where it is built, and where its effects work */
+  world: string;
+  needs: Condition[];
+  months: number;
+  millionsEachMonth: number;
+  /** people who must live there while it is built */
+  people: number;
+  /** materials of that world used up every month */
+  uses?: Record<string, number>;
+  effects: Effect[];
+  says: string[];
+  /** materials it makes every month once it is finished */
+  digs?: Record<string, number>;
+  /** the material out of which this world can then make its own buildings */
+  builds?: string;
+  earnsMillions?: number;
+  /** a ship of its own, which leaves once at every window of the first world */
+  ship?: { name: string; paint: number; build: Record<string, string>; carries: number; seats: number };
+  /** what the investors, the people and the researchers get out of the great day */
+  confidence: number;
+  cheers: number;
+  science: number;
+}
+
 /** What a yard needs to build one ship, and what that ship can do. */
 export interface Port {
   /** materials for one ship */
@@ -709,6 +740,7 @@ export interface GameData {
   goods: Good[];
   materials: Material[];
   cargo: Cargo[];
+  projects: Project[];
   technology: Tech[];
   science: ScienceRules;
   investors: InvestorRules;
@@ -970,6 +1002,8 @@ export interface GameState {
   /** points nobody has used yet, and the firsts that have been noticed */
   science: { points: number; firsts: string[] };
   /** bad things going on now */
+  /** the big project that is being built, and the months of work done on each */
+  projects: { now: string | null; built: Record<string, number> };
   events: { id: string; ends: number }[];
   designs: Design[];
   /** how many times each rocket part has flown */
@@ -1004,6 +1038,8 @@ export type Action =
   | { do: 'pack'; world: string; machine: string }
   /** makes a building on the world itself, out of its own materials */
   | { do: 'make'; world: string; cargo: string }
+  /** begins a big project or goes on with it, and null lets the work rest */
+  | { do: 'project'; project: string | null }
   | { do: 'design'; id: number; name: string; paint: number; build: Record<string, string> }
   /** "through" answers the questions on the way, and "then" adds it behind what is planned already */
   | { do: 'research'; tech: string; through?: string[]; then?: boolean }

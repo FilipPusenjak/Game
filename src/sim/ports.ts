@@ -1,7 +1,8 @@
 // Yards on another world that build ships out of what is dug up there.
 import { planMonth } from './colony';
 import { cargoOf, worldOf } from './data';
-import { rocketStats, type RocketStats } from './rockets';
+import { greatShip } from './projects';
+import { partOf, rocketStats, type RocketStats } from './rockets';
 import { rulesFor } from './rules';
 import type { Cargo, Colony, GameData, GameState, Load, Port, ShipPlan, World } from './types';
 
@@ -26,6 +27,12 @@ export function portOf(files: GameData, s: GameState, worldId: string): Port | u
 /** Why these ships cannot be built where the player wants them, or null. */
 export function whyNotBuild(files: GameData, s: GameState, target: World, ships: ShipPlan[]): string | null {
   for (const from of new Set(ships.flatMap(x => x.from ?? []))) {
+    const own = greatShip(files, s, from)?.ship;
+    if (own) {
+      if (target.id !== files.worlds[0].id) return `${own.name} flies only to ${files.worlds[0].name}.`;
+      if (ships.filter(x => x.from === from).length > 1) return `There is only one of ${own.name}.`;
+      continue;
+    }
     if (!files.worlds.some(w => w.id === from)) return 'There is no such place.';
     const { name } = worldOf(files, from);
     if (from === target.id) return `${name} is where they are going.`;
@@ -45,6 +52,8 @@ export function whyNotBuild(files: GameData, s: GameState, target: World, ships:
 
 /** What a ship of this plan can do on its way to a world: from Earth it is weaker, from a yard far stronger. */
 export function shipStats(files: GameData, s: GameState, world: World, plan: { design: number; from?: string }): RocketStats {
+  const own = greatShip(files, s, plan.from)?.ship;
+  if (own) return { carries: own.carries, seats: own.seats, price: 0, risk: 0, landRisk: 0, newness: 0, can: [...new Set(Object.values(own.build).flatMap(id => partOf(files, id).can))] };
   const design = s.designs.find(d => d.id === plan.design)!;
   const stats = rocketStats(files, s, design.build);
   const port = plan.from ? portOf(files, s, plan.from) : undefined;
@@ -81,7 +90,7 @@ export function billFor(data: GameData, s: GameState, ships: ShipPlan[]): Bill {
         left -= n * c.tonnes;
         uses[port.madeOf] = (uses[port.madeOf] ?? 0) + n * c.tonnes;
       }
-    } else bill.rockets += rocketStats(data, s, s.designs.find(d => d.id === ship.design)!.build).price;
+    } else if (!greatShip(data, s, ship.from)) bill.rockets += rocketStats(data, s, s.designs.find(d => d.id === ship.design)!.build).price;
     for (const [id, n] of Object.entries(ship.load)) {
       const c = cargoOf(data, id);
       const bought = n - (kits[id] ?? 0);

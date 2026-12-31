@@ -106,6 +106,22 @@
     "effects": []
   },
   {
+    "id": "marsExpressIdea",
+    "row": "rocketIdeas",
+    "after": [
+      "plasmaIdea"
+    ],
+    "name": "The Mars Express",
+    "note": "On the Moon: a ship that takes 40 people to Mars at every window, for nothing.",
+    "science": 64,
+    "needs": [
+      {
+        "tech": "bigDockIdea"
+      }
+    ],
+    "effects": []
+  },
+  {
     "id": "powerBankIdea",
     "row": "powerIdeas",
     "after": [],
@@ -201,6 +217,22 @@
     "note": "A new building: a small star in a bottle. One is enough for a whole town.",
     "science": 36,
     "needs": [],
+    "effects": []
+  },
+  {
+    "id": "secondSunIdea",
+    "row": "powerIdeas",
+    "after": [
+      "fusionIdea"
+    ],
+    "name": "The second sun",
+    "note": "On Mars: a mirror in the sky that sends sunlight day and night. Solar fields make twice as much power.",
+    "science": 64,
+    "needs": [
+      {
+        "tech": "orbitFilling"
+      }
+    ],
     "effects": []
   },
   {
@@ -300,6 +332,22 @@
     "effects": []
   },
   {
+    "id": "greenValleyIdea",
+    "row": "foodIdeas",
+    "after": [
+      "glassForestIdea"
+    ],
+    "name": "The green valley",
+    "note": "On Mars: a whole canyon with a glass roof. It feeds half of your town.",
+    "science": 64,
+    "needs": [
+      {
+        "tech": "heatWellIdea"
+      }
+    ],
+    "effects": []
+  },
+  {
     "id": "clinicIdea",
     "row": "peopleIdeas",
     "after": [],
@@ -392,6 +440,22 @@
     "note": "A new building with 30 beds, deep under the dust. No fire and no falling stone gets there.",
     "science": 36,
     "needs": [],
+    "effects": []
+  },
+  {
+    "id": "glassCityIdea",
+    "row": "peopleIdeas",
+    "after": [
+      "undergroundIdea"
+    ],
+    "name": "The glass city",
+    "note": "On Mars: one dome over the whole town. Fewer breakdowns, more work done, happy people.",
+    "science": 64,
+    "needs": [
+      {
+        "tech": "steelIdea"
+      }
+    ],
     "effects": []
   },
   {
@@ -518,6 +582,22 @@
     ]
   },
   {
+    "id": "giantPrinterIdea",
+    "row": "machineIdeas",
+    "after": [
+      "marsElectronics"
+    ],
+    "name": "The giant printer",
+    "note": "On Mars: a crane as tall as a church that prints whole buildings, without any ship.",
+    "science": 64,
+    "needs": [
+      {
+        "tech": "fusionIdea"
+      }
+    ],
+    "effects": []
+  },
+  {
     "id": "moonHolidays",
     "row": "moonIdeas",
     "after": [],
@@ -613,6 +693,22 @@
     "note": "A new building for the Moon. It sweeps up the best fuel for fusion, and everybody wants to buy it.",
     "science": 36,
     "needs": [],
+    "effects": []
+  },
+  {
+    "id": "moonLiftIdea",
+    "row": "moonIdeas",
+    "after": [
+      "heliumIdea"
+    ],
+    "name": "The Moon lift",
+    "note": "On the Moon: a cable into space. Moon ships hardly need fuel, and visitors pay for the ride.",
+    "science": 64,
+    "needs": [
+      {
+        "tech": "printShopIdea"
+      }
+    ],
     "effects": []
   }
 ]

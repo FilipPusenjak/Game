@@ -8,6 +8,7 @@ import { cents, moveMoney } from './money';
 import { tell } from './news';
 import { freePads, padIsBuilt } from './pads';
 import { finishSatellite, satelliteIncome, wearSatellites } from './satellites';
+import { projectMoney } from './projects';
 import { rulesFor } from './rules';
 import type { GameData, GameState } from './types';
 
@@ -18,7 +19,7 @@ export function companyCost(data: GameData, s: GameState): number {
 
 /** What comes in and goes out every month whatever the pads are doing. */
 function steadyNet(data: GameData, s: GameState): number {
-  let net = satelliteIncome(data, s) - companyCost(data, s);
+  let net = satelliteIncome(data, s) - companyCost(data, s) + projectMoney(data, s);
   for (const world of data.worlds) {
     const rules = rulesFor(data, s, world.id);
     const { cost, income } = colonyMoney(rules, worldOf(rules, world.id), s.colonies[world.id], s.month);

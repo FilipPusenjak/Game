@@ -52,7 +52,8 @@ export function OutpostCard({ game: s, world, plan, send, plans }: { game: GameS
     const kind = cargoOf(data, m.cargo);
     if (!kind.whileRunning || !isCrewed(kind, c, m)) continue;
     const at = Math.max(m.outUntil, m.arrived + (kind.helpsAfterMonths ?? 0));
-    for (const e of givesHere(kind, m.perks)) lines.push({ text: inWords(e), later: helpsNow(kind, m, s.month) ? undefined : monthName(data, at) });
+    const later = helpsNow(kind, m, s.month) ? undefined : monthName(data, at);
+    for (const text of kind.says ?? givesHere(kind, m.perks).map(inWords)) if (!lines.some(l => l.text === text)) lines.push({ text, later });
   }
   const bought = rules.goods.filter(g => world.supplyLine?.priceMillions[g.id] !== undefined);
   return (
