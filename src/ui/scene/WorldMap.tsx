@@ -23,7 +23,15 @@ const LOOK: Record<string, Record<string, Ground>> = {
     metalGround: { tops: ['#a59a9c', '#9f9496', '#aba0a2'], sides: ['#776d72', '#665d63'], high: 6 },
     iceField: { tops: ['#bfe3ee', '#b6dfeb', '#c8e8f1'], sides: ['#7fb2c6', '#6a9db2'], high: -6 },
   },
+  ceres: {
+    openGround: { tops: ['#8c98a8', '#8693a4', '#929eae'], sides: ['#5f6c7f', '#4f5b6e'], high: 0 },
+    highGround: { tops: ['#a9b4c2', '#a3aebd', '#b0bac7'], sides: ['#74829a', '#626f86'], high: 34 },
+    metalGround: { tops: ['#857a80', '#7f747b', '#8b8086'], sides: ['#5c525b', '#4c434c'], high: 6 },
+    iceField: { tops: ['#d3f1fb', '#c8ecf8', '#dcf5fd'], sides: ['#7dbfd8', '#66a8c4'], high: -6 },
+  },
 };
+/** What a landing ship stirs up. */
+const DUST: Record<string, string> = { mars: '#f0b48c', moon: '#dedbe2', ceres: '#dcebf3' };
 const groundOf = (world: World, kind: string): Ground => LOOK[bodyOf(world)]?.[kind] ?? LOOK[bodyOf(world)]?.openGround ?? LOOK.mars.openGround;
 
 const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
@@ -33,6 +41,7 @@ const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
   stopped: { mark: '\u2026', fill: '#5b5470', words: 'standing still' },
   spare: { mark: 'z', fill: '#7c7488', words: 'not needed now' },
   resting: { mark: 'z', fill: '#7c7488', words: 'resting, as you asked' },
+  empty: { mark: '\u25cb', fill: '#b8720b', words: 'waiting for fuel' },
 };
 
 export interface MapProps {
@@ -161,7 +170,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
                     {!still && game.month - c.parked.landed <= 1 ? (
                       <>
                         <g className="lands"><g transform="scale(0.36)"><Flame /><Rocket parts={c.parked.build} paint={c.parked.paint} /></g></g>
-                        <GroundCloud fill={bodyOf(world) === 'moon' ? '#dedbe2' : '#f0b48c'} />
+                        <GroundCloud fill={DUST[bodyOf(world)] ?? DUST.moon} />
                       </>
                     ) : <g transform="scale(0.36)"><Rocket parts={c.parked.build} paint={c.parked.paint} /></g>}
                   </g>

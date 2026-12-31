@@ -54,6 +54,16 @@ describe('the player says who comes first', () => {
     expect(runs(after, 'moon', 'moon/moonMine/1')).toBe(true);
     expect(runs(staff(after, 'moon/moonMine/1', null), 'moon', 'moon/moonMine/1')).toBe(false);
   });
+  test('a mayor digs what the next ship needs before anything else', () => {
+    const minded = structuredClone(calm);
+    minded.settings.work.shipsFirst = 1;
+    const s = moonTown(12, { moonHotel: 6, fuelWorks: 1, rocketYard: 1 }, opens - 3);
+    s.colonies.moon.materials = { ...s.colonies.moon.materials, metal: 400, fuel: 0 };
+    expect(runs(s, 'moon', 'moon/fuelWorks/1')).toBe(false);
+    expect(runs(s, 'moon', 'moon/fuelWorks/1', minded)).toBe(true);
+    s.colonies.moon.materials.fuel = 400;
+    expect(planOf(s, 'moon', minded).running.map(m => m.id)).toEqual(planOf(s, 'moon').running.map(m => m.id));
+  });
   test('a building at rest leaves its crew to the others, uses nothing and never breaks', () => {
     const wild = structuredClone(calm);
     wild.settings.breakdowns.percentEachMonth = 100;

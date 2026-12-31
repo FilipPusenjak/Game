@@ -1,5 +1,5 @@
 // Who works where: the choice on a building's card, and who still waits for a crew.
-import { asBuilt, monthName, nextWindow, peopleOut, whyNot, yardsThen, type Cargo, type GameData, type GameState, type Idle, type Machine, type Plan, type Wish, type World } from '../../sim';
+import { asBuilt, monthName, nextFar, peopleOut, whyNot, yardsThen, type Cargo, type GameData, type GameState, type Idle, type Machine, type Plan, type Wish, type World } from '../../sim';
 import { data } from '../data';
 import type { Play } from '../useGame';
 
@@ -11,13 +11,13 @@ export function whyNoCrew(rules: GameData, s: GameState, world: World, plan: Pla
   const c = s.colonies[world.id];
   const free = plan.hands - plan.jobs;
   const noBed = c.people - peopleOut(rules, c) - plan.beds;
-  const who = `${plan.hands} of the ${people(c.people)} here can run machines, and ${free === 0 ? 'all of them are busy' : `only ${free} ${free === 1 ? 'is' : 'are'} free`}.`;
+  const who = `${plan.hands > c.people ? `The ${people(c.people)} here do the work of ${plan.hands}` : `${plan.hands} of the ${people(c.people)} here can run machines`}, and ${free === 0 ? 'all of them are busy' : `only ${free} ${free === 1 ? 'is' : 'are'} free`}.`;
   return `It waits for ${workers(kind.workers ?? 0)}. ${who}${noBed > 0 ? ` ${people(noBed)} cannot work, because there is no bed for them.` : ''}`;
 }
 
 /** What the yard will do when the next window opens. */
 export function yardNews(s: GameState, world: World): { ready: number; text: string } {
-  const opens = nextWindow(data.worlds[0], s.month);
+  const { world: far, month: opens } = nextFar(data, s.month);
   const { working, idle } = yardsThen(data, s, world.id, opens);
   if (working.length > 0) return { ready: working.length, text: '' };
   const kind = idle[0] && data.cargo.find(x => x.id === idle[0].machine.cargo)!;
@@ -25,11 +25,12 @@ export function yardNews(s: GameState, world: World): { ready: number; text: str
   const name = `The ${kind.name.toLowerCase()}`;
   const why: Record<Idle, string> = {
     broken: `${name} is broken.`,
-    noWorkers: `${name} needs ${workers(kind.workers ?? 0)} when the ${data.worlds[0].name} window opens, and there are not enough. Send more people, or let another building rest.`,
-    noPower: `${name} will have no power when the ${data.worlds[0].name} window opens.`,
+    noWorkers: `${name} needs ${workers(kind.workers ?? 0)} when the ${far.name} window opens, and there are not enough. Send more people, or let another building rest.`,
+    noPower: `${name} will have no power when the ${far.name} window opens.`,
     stopped: `${name} was moved and stands still.`,
     resting: `${name} is resting, because you asked for it.`,
     spare: '',
+    empty: `${name} has nothing to work with.`,
   };
   return { ready: 0, text: why[idle[0].why] };
 }
@@ -64,7 +65,7 @@ export function StaffChoice({ play, world, kind, machine }: { play: Play; world:
   if (whyNot(data, s, act(null))) return null;
   const crew = kind.workers ? 'its crew, power and repairs' : 'power and repairs';
   const usual = kind.port
-    ? `The crew comes by itself in the month the ${data.worlds[0].name} window opens. Until then those people work elsewhere.`
+    ? `The crew comes by itself in the month the ${nextFar(data, s.month).world.name} window opens. Until then those people work elsewhere.`
     : kind.workers ? 'It gets a crew when there are enough people.' : 'It gets power when there is enough.';
   const words = now === 'first' ? `It gets ${crew} before the others. Only air and food for everybody come before it.` : now === 'rest' ? `${kind.workers ? 'Its crew works elsewhere. ' : ''}It uses no power and no spare parts, and cannot break.` : usual;
   return (
@@ -82,4 +83,4 @@ export function StaffChoice({ play, world, kind, machine }: { play: Play; world:
 }
 
 /** For a yard in a quiet month. */
-export const yardWaits = (s: GameState) => `Nobody works here now, because no ship can leave. The crew comes by itself in ${monthName(data, nextWindow(data.worlds[0], s.month))}.`;
+export const yardWaits = (s: GameState) => `Nobody works here now, because no ship can leave. The crew comes by itself in ${monthName(data, nextFar(data, s.month).month)}.`;

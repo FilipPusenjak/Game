@@ -6,8 +6,8 @@ import { calm, change, go, town as bigTown } from './helpers';
 /** A town with hands and power to spare. */
 const town = (people = 90, luck = 'a') => bigTown(people, luck, calm, { habitat: 10, waterPlant: 4, greenhouse: 4, solarField: 4, reactor: 4, workshop: 1 });
 
-/** The buildings that an idea of the tech tree unlocks. */
-const invented = data.cargo.filter(c => c.type === 'machine' && c.needs.some(n => 'tech' in n));
+/** The buildings that an idea of the tech tree unlocks. Those of worlds that open later have their own checks. */
+const invented = data.cargo.filter(c => c.type === 'machine' && c.needs.some(n => 'tech' in n) && c.onlyTo.some(id => !worldOf(data, id).opens));
 const knowing = (s: GameState, ...ids: string[]): GameState => ({ ...s, tech: { done: ids.flatMap(id => data.cargo.find(c => c.id === id)!.needs.flatMap(n => ('tech' in n ? [n.tech] : []))), plan: [] } });
 /** Puts one more building on the map, on a free square that suits it. */
 const add = (s: GameState, cargo: string, world = 'mars', ground?: string): GameState => {

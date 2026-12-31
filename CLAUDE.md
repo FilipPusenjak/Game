@@ -122,7 +122,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1 and 2 are done.
+- Steps 1, 2 and 3 are done. The owner plays before step 4 begins.
 - **For step 4:** the company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month, and a company with four towns went bankrupt in 2066. The big money of step 4 has to carry that, or the rise has to stop somewhere.
 
 **How several towns work (step 1).**
@@ -147,6 +147,18 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Emergencies** below a certain size (`smallAlarm`) are over before the player hears of them. `bestOrder` in `alarms.ts` leads the teams, for mayors and computer players alike.
 - **The clock** does not stop for landings and breakdowns in a town with a mayor. It still stops when a ship is lost. A warning comes half a year before a window if there are fewer free pads than mayors who want a ship.
 - **Measured** over ten years, with three towns that the player never touched (two luck numbers for each kind, $200M a window): nobody lost a town or the company. The builder's towns grew to about 110, 70 and 50 people, the others to about 85, 35 and 30. Most of the people who died were on ships that crashed. In an old save where three small towns died within four years, all of them lived with mayors.
+
+**How Ceres works (step 3).**
+- **Its job is the port.** The Moon builds the ships, Mars gives people and food, Ceres fills the tanks and sends them on. Without Ceres nobody gets beyond Mars. Without Mars nobody on Ceres eats.
+- **It opens when Mars has passed its test** (`opens` in `worlds.json`; `isOpen` in the rules). Before that nothing on the screen speaks of it, and the first hour plays exactly as before. Windows every 15 months, 9 months on the way, and a rocket carries six tenths of what it carries to Mars.
+- **Its people leave Mars** (`peopleFrom`), and 8 always stay in every town there. Nothing grows on Ceres, and it has no solar fields, labs, schools, rovers or workshops. A monthly ship brings food and parts: cheap ones from Mars, as long as Mars makes all it needs and keeps six months in store, or else dear ones from Earth (`supplyLine.partner`).
+- **Its buildings:** the ice works (fuel), the gravity wheel (without it people are weak and unhappy), the dock (burns fuel, sells it to passing ships, and looks after one explorer at a time), the explorer ship, and later the tanker station (rockets from Earth carry more to far worlds) and the lighthouse (explorers are lost half as often).
+- **Explorers** (`voyages.ts`, `solarSystem.json`). Venus, Mercury, Jupiter's moons and Titan can be reached, from 12 to 28 months away. Robots only: cheaper, and the ship stays there. Six people: twice the science and safer, and the ship comes home, but they can die and are away for years. The screen shows fuel, months, danger and science before anybody leaves. Every arrival is a card with three answers that belongs to the job of that world: tourists on Venus, power on Mercury, science at Jupiter, fuel and plastics on Titan.
+- **Reaching a world does not settle it.** The card says honestly that building there comes later (steps 7 and 8). `reached` remembers it, and a world can ask for it in `opens`.
+- **The map of the solar system** is a place beside Earth, the Moon, Mars and Ceres, called "Beyond". Every world on it shows its job, its treasure and its problem. It is there from step 3, so step 7 only has to add the worlds.
+- **A seventh row of ideas** (seven of them, with the question "Open port" *or* "Port of explorers") and a seventh big project, the great harbour. The row is hidden until Ceres opens, also from the computer players.
+- **Rocket yards** on the Moon now also get their crew when a Ceres window opens, and a mayor on the Moon digs what the next ship needs before anything else (`shipsFirst`). Before, a Moon with a mayor sometimes ran out of fuel for years.
+- **Measured** with a scripted player and three saved games over eleven years: Ceres grew to 45 people, earned about $16M a month and cost about $5M, ate only food from Mars, and all four worlds were reached after about seven years. Whoever spends everything on Ceres at once while losing money every month still goes bankrupt, and the screen warns of it. With a mayor and no player, Ceres stayed alive and stood still.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -177,7 +189,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |

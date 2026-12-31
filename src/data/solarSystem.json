@@ -1,0 +1,155 @@
+{
+  "note": "The map of the solar system, from the sun outwards. A place with a 'world' can be lived on. A place with a 'trip' is reached by an explorer from a dock. Its first card says what the explorer finds.",
+  "ways": [
+    {
+      "id": "robotsOnly",
+      "name": "Robots only",
+      "note": "The ship stays there for ever, and nobody can get hurt.",
+      "people": 0,
+      "fuelTimes": 1,
+      "riskTimes": 1,
+      "scienceTimes": 1,
+      "comesBack": false
+    },
+    {
+      "id": "crewOfSix",
+      "name": "Six people",
+      "note": "They find twice as much, can mend what breaks, and bring the ship home. But they are away for years.",
+      "people": 6,
+      "fuelTimes": 1.5,
+      "riskTimes": 0.6,
+      "scienceTimes": 2,
+      "comesBack": true
+    }
+  ],
+  "places": [
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "colour": "#b3937a",
+      "job": "The power station",
+      "note": "So close to the sun that a small field of mirrors could light a whole country.",
+      "problem": "Burning days and freezing nights",
+      "treasure": "Power and metals",
+      "trip": {
+        "months": 16,
+        "uses": {
+          "fuel": 160
+        },
+        "millions": 35,
+        "risk": 18,
+        "science": 30,
+        "confidence": 8,
+        "card": "reachMercury",
+        "postcard": "“We have turned our white side to the sun. The other side is where we keep the chocolate.”",
+        "arrives": "It is warm there."
+      }
+    },
+    {
+      "id": "venus",
+      "name": "Venus",
+      "colour": "#e6bd6e",
+      "job": "The balcony",
+      "note": "High in the clouds it is as warm as a day in spring, and the view is worth a ticket.",
+      "problem": "No safe ground, so towns must float",
+      "treasure": "Tourists and sunlight",
+      "trip": {
+        "months": 12,
+        "uses": {
+          "fuel": 120
+        },
+        "millions": 25,
+        "risk": 14,
+        "science": 25,
+        "confidence": 8,
+        "card": "reachVenus",
+        "postcard": "“Venus is a very bright star now. Somebody has begun to write poems. Please send help.”",
+        "arrives": "It is floating in the clouds."
+      }
+    },
+    {
+      "id": "earthPlace",
+      "name": "Earth",
+      "colour": "#4f93d1",
+      "job": "The bank",
+      "note": "Customers, money, and whatever nobody else can make yet.",
+      "problem": "Launching from here is hard work",
+      "treasure": "Eight billion customers"
+    },
+    {
+      "id": "moonPlace",
+      "name": "The Moon",
+      "colour": "#b9b6c2",
+      "job": "The shipyard",
+      "note": "It builds big ships out of its own metal, without a launch pad.",
+      "problem": "No air, and nothing grows",
+      "treasure": "Metal, and a ground that is easy to leave",
+      "world": "moon",
+      "around": "earthPlace"
+    },
+    {
+      "id": "marsPlace",
+      "name": "Mars",
+      "colour": "#d1512d",
+      "job": "The home",
+      "note": "People and food come from here. It is the only world that can live without Earth.",
+      "problem": "Help is far away",
+      "treasure": "Room for everybody",
+      "world": "mars"
+    },
+    {
+      "id": "ceresPlace",
+      "name": "Ceres",
+      "colour": "#7f93a8",
+      "job": "The port",
+      "note": "Its ice becomes fuel, and ships leave it with a jump. Everything further away begins here.",
+      "problem": "Hardly any gravity, and nothing grows",
+      "treasure": "Ice, and so fuel",
+      "world": "ceres"
+    },
+    {
+      "id": "jupiterMoons",
+      "name": "Jupiter’s moons",
+      "colour": "#d9a06f",
+      "job": "The laboratory",
+      "note": "Under the ice of these moons lie seas that nobody has ever seen.",
+      "problem": "Far away, and dangerous radiation",
+      "treasure": "Seas full of answers",
+      "trip": {
+        "months": 20,
+        "uses": {
+          "fuel": 190
+        },
+        "millions": 45,
+        "risk": 24,
+        "science": 45,
+        "confidence": 10,
+        "card": "reachJupiter",
+        "postcard": "“Jupiter has a red spot. The captain has one too, on his nose. We are fine.”",
+        "arrives": "Jupiter fills half of the sky."
+      }
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "colour": "#dcb35c",
+      "job": "The filling station",
+      "note": "A moon of Saturn with rivers, rain and lakes, and all of them are fuel.",
+      "problem": "Very cold and very dark",
+      "treasure": "Lakes of fuel, and plastics",
+      "trip": {
+        "months": 28,
+        "uses": {
+          "fuel": 230
+        },
+        "millions": 55,
+        "risk": 28,
+        "science": 40,
+        "confidence": 12,
+        "card": "reachTitan",
+        "postcard": "“Today we saw the rings with our own eyes. Nobody spoke for an hour. Then somebody asked about lunch.”",
+        "arrives": "It came down softly, on a beach."
+      }
+    }
+  ]
+}

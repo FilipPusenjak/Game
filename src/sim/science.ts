@@ -83,6 +83,9 @@ export function startResearch(data: GameData, s: GameState, id: string, through:
   s.tech = { ...s.tech, plan: then ? [...s.tech.plan, ...steps] : steps };
 }
 
+/** The rows of the tree that the player can see now. */
+export const rowsNow = (data: GameData, s: GameState) => data.science.rows.filter(r => met(s, r.opens ?? []));
+
 /** Ideas that could be a goal now. */
 export const openIdeas = (data: GameData, s: GameState) => data.technology.filter(t => !s.tech.done.includes(t.id) && !rivalOf(data, s, t) && !needsNow(data, s, t.id));
 

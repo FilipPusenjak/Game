@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  bedsIn, bodyOf, buysForTown, checkData, crates, freePads, monthName, cashAhead, peopleOn, placesOn, townName, townsOn, needsYou, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
+  bedsIn, bodyOf, buysForTown, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, needsYou, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
   type Idle,
 } from '../sim';
 import { data } from './data';
@@ -21,12 +21,14 @@ import { MayorCard, MayorPanel } from './panels/Mayor';
 import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
 import { ProjectCard } from './panels/Projects';
+import { nextGoal, PORT, PortCard, SkyCard, skyIsOpen } from './panels/Sky';
 import { Research } from './panels/Research';
 import { Crew } from './panels/Crew';
 import { Missions } from './panels/Missions';
 import { Workshop, type Tab } from './panels/Workshop';
 import { money, signed } from './parts';
 import { Face } from './scene/Face';
+import { SolarSystem } from './scene/SolarSystem';
 import { Spaceport, useLeaving } from './scene/Spaceport';
 import { WorldMap } from './scene/WorldMap';
 import { useGame, type Play } from './useGame';
@@ -34,6 +36,8 @@ import { useGame, type Play } from './useGame';
 const HOME = data.worlds[0].id;
 /** The launch site. It is a place to look at, not a world with rules of its own. */
 const EARTH = 'earth';
+/** The map of the solar system, which can be seen once the way to the port is open. */
+const SKY = 'sky';
 const mistakes = checkData(data);
 
 export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor';
@@ -63,8 +67,14 @@ function Game() {
   /** the world on the map */
   const [chosen, setPlace] = useState(s.month < worldOf(data, HOME).windows.firstMonth ? EARTH : HOME);
   // Going back in time or starting again can take a town away.
-  const place = chosen === EARTH || data.worlds.some(w => w.id === chosen) ? chosen : HOME;
+  const place = chosen === EARTH || (chosen === SKY && skyIsOpen()) || data.worlds.some(w => w.id === chosen && isOpen(w)) ? chosen : HOME;
   const earth = place === EARTH;
+  const sky = place === SKY;
+  /** a place without a town to look after */
+  const away = earth || sky;
+  /** the world that is chosen on the map of the solar system */
+  const [star, setStar] = useState<string | null>(null);
+  const goal = placeOf(data, star ?? nextGoal(s))!;
   /** the luck number of the game whose opening card was closed */
   const [welcomed, setWelcomed] = useState('');
   const [answered, setAnswered] = useState<Answered | null>(null);
@@ -74,7 +84,7 @@ function Game() {
   const [ruled, setRuled] = useState(HOME);
   /** the month in which the player closed the celebration */
   const [cheered, setCheered] = useState(0);
-  const view = worldOf(data, earth ? HOME : place);
+  const view = worldOf(data, away ? HOME : place);
   const body = bodyOf(view);
   const sisters = townsOn(data, s, body);
   const homes = townsOn(data, s, HOME);
@@ -86,11 +96,17 @@ function Game() {
   const idle = useMemo(() => new Map<string, Idle>(plan.idle.map(i => [i.machine.id, i.why])), [plan]);
   /** towns that no ship has left for in this window */
   const unsent = homes.filter(w => !s.flights.some(f => f.world === w.id && !f.road && f.launched === s.month));
-  const canLoad = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && unsent.length > 0;
+  const homeLoads = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && unsent.length > 0;
+  /** other far worlds whose window is open now */
+  const others = s.outcome ? [] : data.worlds.filter(w => !w.of && w.id !== HOME && w.windows.everyMonths > 1 && isOpen(w) && windowOpen(w, s.month));
+  const canLoad = homeLoads || others.length > 0;
+  const targets = [...(homeLoads ? homes : []), ...others];
   /** those that nobody but the player can send a ship to */
-  const mine = unsent.filter(w => !buysForTown(s, w.id));
+  const mine = homeLoads ? unsent.filter(w => !buysForTown(s, w.id)) : [];
+  /** a crew on another far world that waits for a ship */
+  const hungry = others.filter(w => peopleOn(s, w.id) > 0 && !buysForTown(s, w.id) && !s.flights.some(f => f.world === w.id && f.launched === s.month));
   /** the town that the loading screen is about: the one being loaded, the one on the map, or the first that still waits */
-  const loading = homes.find(w => draft.month === s.month && draft.world === w.id) ?? unsent.find(w => w.id === view.id) ?? mine[0] ?? unsent[0] ?? worldOf(data, HOME);
+  const loading = targets.find(w => draft.month === s.month && draft.world === w.id) ?? (away ? undefined : targets.find(w => w.id === view.id && (w.windows !== world.windows || unsent.includes(w)))) ?? mine[0] ?? hungry[0] ?? (homeLoads ? unsent[0] : others[0]) ?? worldOf(data, HOME);
   const loadWorld = worldOf(rulesFor(data, s, loading.id), loading.id);
   const clear = () => {
     setPlacing(null);
@@ -101,6 +117,12 @@ function Game() {
     setScreen(screen === x ? null : x);
   };
   const shut = () => setScreen(null);
+  /** the loading screen for one far world */
+  const load = (id: string) => {
+    clear();
+    if (draft.world !== id || draft.month !== s.month) setDraft(freshDraft(s.month, id));
+    setScreen('load');
+  };
   /** crates that wait for the player. A mayor unpacks those that came on a ship. */
   const waits = (id: string) => crates(s.colonies[id]).filter(m => !s.mayors[id] || m.outUntil > 0).length;
   const packed = (id: string) => placesOn(s, id).reduce((n, x) => n + waits(x), 0);
@@ -142,21 +164,22 @@ function Game() {
   };
 
   return (
-    <div className={`app at-${earth ? EARTH : body} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
-      <TopBar play={play} canLoad={canLoad} sent={mine.length === 0 || unsent.length < homes.length} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
-      <Rail screen={screen} passed={passed} open={open} canLoad={canLoad} mustLoad={canLoad && mine.length > 0} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (earth || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
+    <div className={`app at-${away ? place : body} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
+      <TopBar play={play} canLoad={canLoad} sent={!homeLoads || mine.length === 0 || unsent.length < homes.length} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
+      <Rail screen={screen} passed={passed} open={open} canLoad={canLoad} mustLoad={canLoad && mine.length + hungry.length > 0} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (away || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
       <main>
         <nav className="planets" aria-label="Worlds">
           <button type="button" className={earth ? 'on' : ''} aria-pressed={earth} onClick={() => visit(EARTH)}><i className="blue" />Earth</button>
-          {data.worlds.filter(w => !w.of).reverse().map(w => (
-            <button key={w.id} type="button" className={!earth && w.id === body ? 'on' : ''} aria-pressed={!earth && w.id === body} onClick={() => visit(w.id)}>
+          {data.worlds.filter(w => !w.of && isOpen(w)).sort((a, b) => a.travelMonths - b.travelMonths).map(w => (
+            <button key={w.id} type="button" className={!away && w.id === body ? 'on' : ''} aria-pressed={!away && w.id === body} onClick={() => visit(w.id)}>
               <i style={{ background: w.colour }} />{w.name[0].toUpperCase() + w.name.slice(1)}
-              {(earth || w.id !== body) && packed(w.id) > 0 && <b className="count" aria-label="crates to unpack">{packed(w.id)}</b>}
+              {(away || w.id !== body) && packed(w.id) > 0 && <b className="count" aria-label="crates to unpack">{packed(w.id)}</b>}
             </button>
           ))}
+          {skyIsOpen() && <button type="button" className={sky ? 'on' : ''} aria-pressed={sky} aria-label="The solar system" onClick={() => visit(SKY)}><i className="sun" />Beyond</button>}
         </nav>
         <Ahead game={s} />
-        {!earth && sisters.length > 1 && (
+        {!away && sisters.length > 1 && (
           <nav className="sisters" aria-label={`Towns on ${worldOf(data, body).name}`}>
             {sisters.map(w => {
               const x = s.colonies[w.id];
@@ -173,8 +196,8 @@ function Game() {
           </nav>
         )}
         <Floating game={s} />
-        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
-        {!earth && !alarm && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
+        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : sky ? <SolarSystem game={s} port={PORT} chosen={goal.id} choose={setStar} /> : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
+        {!away && !alarm && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
       </main>
       <aside>
         {alarm ? (
@@ -182,15 +205,16 @@ function Game() {
         ) : active ? (
           <PlaceCard play={play} world={view} rules={viewRules} placing={active} spot={spot} done={next} cancel={clear} show={setSpot} />
         ) : looking ? (
-          <BuildingCard play={play} world={view} rules={viewRules} plan={plan} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} />
+          <BuildingCard play={play} world={view} rules={viewRules} plan={plan} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} sky={() => visit(SKY)} />
         ) : null}
         {s.hold && <OnTheirOwn game={s} world={world} />}
+        {sky && !alarm && <><SkyCard play={play} place={goal} visit={visit} />{goal.trip && <PortCard game={s} visit={() => visit(PORT)} />}</>}
         {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
-        {!earth && !alarm && view.peopleLiveHere && <MoodCard game={s} world={view} plan={plan} open={() => open('town')} />}
-        {!earth && !alarm && view.peopleLiveHere && <MayorCard game={s} world={view} open={() => askMayor(view.id)} />}
-        {!earth && !alarm && view.peopleLiveHere && <ExploreCard game={s} world={view} open={() => open('explore')} />}
-        {earth || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => open('send')} plans={canLoad ? 1 : 0} /> : view.peopleLiveHere ? <Needs game={s} world={worldOf(viewRules, view.id)} rules={viewRules} plan={plan} /> : null}
-        {!earth && !alarm && <ProjectCard play={play} world={view} />}
+        {!away && !alarm && view.peopleLiveHere && <MoodCard game={s} world={view} plan={plan} open={() => open('town')} />}
+        {!away && !alarm && view.peopleLiveHere && <MayorCard game={s} world={view} open={() => askMayor(view.id)} />}
+        {!away && !alarm && view.peopleLiveHere && <ExploreCard game={s} world={view} open={() => open('explore')} />}
+        {away || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => (view.windows.everyMonths > 1 ? load(view.id) : open('send'))} plans={canLoad ? 1 : 0} sky={() => visit(SKY)} /> : view.peopleLiveHere ? <Needs game={s} world={worldOf(viewRules, view.id)} rules={viewRules} plan={plan} /> : null}
+        {!away && !alarm && <ProjectCard play={play} world={view} />}
         <News play={play} />
       </aside>
       <AlarmOver play={play} />
@@ -206,18 +230,18 @@ function Game() {
       {screen === 'towns' && passed && <Towns play={play} home={worldOf(data, HOME)} visit={visit} mayor={askMayor} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
       {screen === 'mayor' && passed && s.colonies[ruled] && <MayorPanel key={ruled} play={play} world={worldOf(data, ruled)} close={shut} />}
       {screen === 'hold' && !passed && <HoldPanel play={play} world={world} close={shut} />}
-      {screen === 'send' && !earth && body !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
-      {screen === 'town' && !earth && c.people > 0 && <Town play={play} world={view} close={shut} />}
-      {screen === 'explore' && !earth && c.people > 0 && <Explore play={play} world={view} visit={visit} close={shut} />}
+      {screen === 'send' && !away && body !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
+      {screen === 'town' && !away && c.people > 0 && <Town play={play} world={view} close={shut} />}
+      {screen === 'explore' && !away && c.people > 0 && <Explore play={play} world={view} visit={visit} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
-      {screen === 'load' && canLoad && <Launch key={loading.id} play={play} world={loadWorld} towns={homes} draft={draft.month === s.month && draft.world === loading.id ? draft : freshDraft(s.month, loading.id)} setDraft={setDraft} close={shut} />}
+      {screen === 'load' && canLoad && <Launch key={loading.id} play={play} world={loadWorld} towns={targets} draft={draft.month === s.month && draft.world === loading.id ? draft : freshDraft(s.month, loading.id)} setDraft={setDraft} close={shut} />}
     </div>
   );
 }
 
 function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }: { busy: boolean; calls: string; play: Play; canLoad: boolean; /** a ship has left in this window already, or mayors send all of them */ sent: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
   const s = play.game;
-  const world = data.worlds[0];
+  const { world } = nextFar(data, s.month, w => matters(s, w));
   const people = peopleOn(s, HOME);
   const { eachMonth, nextPay, runsOut } = useMemo(() => cashAhead(data, s), [s]);
   const open = windowOpen(world, s.month);
@@ -253,7 +277,7 @@ function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }:
       {!busy && <div className="go">
         {asking === s.month && missed ? (
           <div className="card ask">
-            <p>The {world.name} window closes this month.</p>
+            <p>The {data.worlds[0].name} window closes this month.</p>
             <button type="button" className="btn" onClick={() => { setAsking(0); openLoad(); }}>Load ships</button>
             <button type="button" className="btn quiet" onClick={go}>Send nothing</button>
           </div>

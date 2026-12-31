@@ -414,7 +414,9 @@ function extras(d: Draft, style: MayorStyle, most: number): number {
   };
   const count = (id: string) => d.c.machines.filter(m => m.cargo === id).length;
   const useful = d.kinds.filter(k => d.favours.includes(k.id)).filter(k => count(k.id) < (k.makes && Object.keys(k.makes).length ? Math.ceil(people / 12) : Math.ceil(people / 25)));
-  const once = d.kinds.filter(k => (k.helpsHere || k.teams) && people >= 35 && count(k.id) === 0);
+  // What the world itself asks for comes early. Everything else that helps once is for bigger towns.
+  const early = (k: Cargo) => !!k.helpsHere && !!d.world.road?.steps.some(x => x.cargo === k.id);
+  const once = d.kinds.filter(k => (k.helpsHere || k.teams) && (people >= 35 || early(k)) && count(k.id) === 0);
   for (const k of [...useful, ...once]) {
     if (n >= most) break;
     if (!fits(d, k) || !handsFor(k)) continue;
@@ -449,7 +451,8 @@ function orderFor(files: GameData, s: GameState, id: string, others: number): Or
   const m = s.mayors[id];
   const data = rulesFor(files, s, id);
   const world = worldOf(data, id);
-  const near = world.windows.everyMonths === 1;
+  // A supply line brings food and parts, and there the crew stays as big as it is.
+  const near = !!world.supplyLine;
   if (s.hold) return { why: 'Every ship is held back.' };
   // Bills go on after the ships have left, so the whole coming year has to be paid for, even if no new customer comes.
   const most = Math.min(m.budget, s.cash - data.mayors.leavesMillions, cashAhead(files, s).least.cash);

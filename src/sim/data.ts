@@ -16,6 +16,7 @@ import investors from '../data/investors.json';
 import levels from '../data/levels.json';
 import science from '../data/science.json';
 import settings from '../data/settings.json';
+import solarSystem from '../data/solarSystem.json';
 import technology from '../data/technology.json';
 import townJobs from '../data/townJobs.json';
 import mayors from '../data/mayors.json';
@@ -26,7 +27,7 @@ import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './typ
 /** The level with no changes of its own is the one that the data files describe. */
 const level = levels.find(l => l.effects.length === 0)!.id;
 
-export const gameData = { level, levels, settings, choices, crew, missions, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, mayors, emergencies, exploring } as unknown as GameData;
+export const gameData = { level, levels, settings, choices, crew, missions, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, mayors, emergencies, exploring, solarSystem } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 
@@ -41,6 +42,8 @@ function find<T extends { id: string }>(list: T[], id: string, what: string): T 
   return item;
 }
 export const worldOf = (data: GameData, id: string): World => find(data.worlds, id, 'world');
+/** Some worlds wait until something has happened. "withTowns" opens them when it has. */
+export const isOpen = (world: World): boolean => !world.opens || !!world.open;
 /** The world that a town stands on. For a world itself, that is its own name. */
 export const bodyOf = (world: World): string => world.of ?? world.id;
 export const bodyName = (data: GameData, world: World): string => worldOf(data, bodyOf(world)).name;

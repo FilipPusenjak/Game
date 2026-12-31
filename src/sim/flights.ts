@@ -11,7 +11,8 @@ import { howMany } from './outposts';
 import { crates, bedsIn } from './map';
 import { billFor, shipStats, takeMaterials, whyNotBuild } from './ports';
 import { countFlight, designOf, rocketStats } from './rockets';
-import { onOrIn, bodyName, cargoOf, goesTo, goodOf, midSentence, townName, worldOf } from './data';
+import { onOrIn, bodyName, cargoOf, goesTo, goodOf, isOpen, midSentence, townName, worldOf } from './data';
+import { peopleToSpare, takePeople } from './freight';
 import { cents, spend } from './money';
 import { freePads } from './pads';
 import { tell } from './news';
@@ -76,6 +77,7 @@ export function whyNotShip(data: GameData, s: GameState, world: World, plan: Shi
 export function whyNotLaunch(files: GameData, s: GameState, worldId: string, ships: ShipPlan[]): string | null {
   const data = rulesFor(files, s, worldId);
   const world = worldOf(data, worldId);
+  if (!isOpen(world)) return `${world.name} needs ${stillNeeds(data, s, world.opens!) ?? 'time'} first.`;
   if (!windowOpen(world, s.month)) return `The ${bodyName(data, world)} window is closed. It opens in ${monthName(data, nextWindow(world, s.month))}.`;
   if (s.hold?.world === worldId) return `You are holding every ship back until ${monthName(data, s.hold.ends)}.`;
   if (world.windows.everyMonths > 1 && s.flights.some(f => f.world === worldId && !f.road && f.launched === s.month)) return 'This month’s ships have already left.';
@@ -87,6 +89,13 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, shi
   for (const c of data.cargo) if (c.atMost !== undefined && ships.some(x => x.load[c.id]) && howMany(s, world, c.id, ships.map(x => x.load)) > c.atMost) return `${c.name}: ${c.atMost === 1 ? 'one is enough' : `you can have ${c.atMost}`}.`;
   const named = ships.flatMap(x => x.crew ?? []);
   if (new Set(named).size !== named.length) return 'Nobody can fly on two ships.';
+  if (world.peopleFrom) {
+    const home = worldOf(data, world.peopleFrom).name;
+    if (named.length > 0) return `People for ${world.name} come from ${home}, so nobody can fly there from Earth.`;
+    const going = ships.reduce((n, x) => n + peopleIn(data, x.load), 0);
+    const spare = going > 0 ? peopleToSpare(files, s, world.peopleFrom) : 0;
+    if (going > spare) return `People for ${world.name} come from ${home}, and ${spare === 0 ? 'nobody' : `only ${spare}`} can leave now. ${data.settings.towns.stay} must stay in every town.`;
+  }
   for (const ship of ships) {
     const problem = whyNotBoard(data, s, ship.crew ?? [], peopleIn(data, ship.load));
     if (problem) return problem;
@@ -113,6 +122,8 @@ export function launch(files: GameData, s: GameState, worldId: string, ships: Sh
   spend(s, `Cargo for ${bodyName(data, world)}`, cents(bill.cargo), world.spendingIs);
   for (const [from, uses] of Object.entries(bill.uses)) takeMaterials(s.colonies[from], uses);
   c.flightsSent += 1;
+  // People who live on another world leave it now, and meet the ships on their way.
+  if (world.peopleFrom) takePeople(files, s, world.peopleFrom, ships.reduce((n, x) => n + peopleIn(data, x.load), 0));
   const leaving = ships.map(({ design, load, crew = [], from }) => {
     const own = greatShip(files, s, from)?.ship;
     const { name, paint, build } = own ?? designOf(s, design)!;
@@ -197,7 +208,7 @@ export function landFlights(files: GameData, s: GameState): void {
         s,
         'good',
         flight.road ? (first ? `${townName(world)} has its first ${arrived} people` : `Lorries have arrived ${onOrIn(world)}`) : first ? `Touchdown. ${arrived} people are living ${onOrIn(world)}` : `${landed === 1 ? 'A ship has' : `${landed} ships have`} landed ${onOrIn(world)}`,
-        first ? `For now everything they need came from Earth.${unpack}` : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${!world.peopleLiveHere ? '' : c.people > 0 ? `${c.people} people live there now.` : 'Nobody lives there yet.'}${unpack}`.trim(),
+        first ? `${world.peopleFrom ? `They came from ${worldOf(data, world.peopleFrom).name}, and it looks after them.` : 'For now everything they need came from Earth.'}${unpack}` : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${!world.peopleLiveHere ? '' : c.people > 0 ? `${c.people} people live there now.` : 'Nobody lives there yet.'}${unpack}`.trim(),
         !s.mayors[world.id],
       );
     }

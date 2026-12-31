@@ -4,7 +4,8 @@ import { buysForTown } from './conditions';
 import { whyColonyDied, whyShort } from './explain';
 import { crewDeaths } from './crew';
 import { changeConfidence } from './investors';
-import { onOrIn, bodyName, cargoOf, eventOf, midSentence, townName } from './data';
+import { onOrIn, bodyName, cargoOf, eventOf, isOpen, midSentence, townName } from './data';
+import { takeGoods } from './freight';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
 import { tell } from './news';
@@ -46,8 +47,9 @@ export interface Flow {
  * "spare" means there is nobody to run it, but this world already makes all it needs of that good.
  * A yard is spare as long as no ship can leave.
  * "stopped" means that it was just moved, or that it is sick. "resting" means that the player wants it so.
+ * "empty" means that the material it runs on is used up.
  */
-export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped' | 'resting';
+export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped' | 'resting' | 'empty';
 export interface Plan {
   flows: Record<string, Flow>;
   running: Machine[];
@@ -103,9 +105,13 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
   const { kinds, place } = kindsHere(data, built);
   const idle: Plan['idle'] = [];
   const working: Machine[][] = kinds.map(() => []);
-  // Yards build for the first world, so that is when they need their crew. Until then those people work elsewhere.
-  const leaving = windowOpen(data.worlds[0], month);
+  // Yards build for the worlds that are far away, so that is when they need their crew. Until then those people work elsewhere.
+  const leaving = data.worlds.some(w => !w.of && w.windows.everyMonths > 1 && isOpen(w) && windowOpen(w, month));
   const first = kinds.map(() => 0);
+  /** what is left of each material for the buildings that run on it */
+  const tank: Record<string, number> = { ...c.materials };
+  const forShips = data.settings.work.shipsFirst > 0 ? keptForShips(data, c) : {};
+  const urgent = (kind: Cargo) => Object.keys(kind.digs ?? {}).some(id => c.materials[id] < (forShips[id] ?? 0));
   let beds = 0;
   for (const m of built) {
     const kind = asBuilt(data, m);
@@ -113,9 +119,11 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     if (m.outUntil > month) idle.push({ machine: m, why: 'stopped' });
     else if (m.repair) idle.push({ machine: m, why: 'broken' });
     else if (m.wish === 'rest') idle.push({ machine: m, why: 'resting' });
+    else if (kind.burns && Object.entries(kind.burns).some(([id, n]) => tank[id] < n)) idle.push({ machine: m, why: 'empty' });
     else {
+      for (const [id, n] of Object.entries(kind.burns ?? {})) tank[id] -= n;
       const k = place.get(kind)!;
-      if (m.wish === 'first' || (leaving && kind.port)) working[k].splice(first[k]++, 0, m);
+      if (m.wish === 'first' || (leaving && kind.port) || urgent(kind)) working[k].splice(first[k]++, 0, m);
       else working[k].push(m);
       beds += kind.beds ?? 0;
     }
@@ -266,18 +274,37 @@ function supplyLine(data: GameData, s: GameState, world: World, c: Colony): void
     const repairs = good.whenShort.rule === 'machinesBreak' ? c.machines.reduce((n, m) => n + (m.repair?.tonnes ?? 0), 0) : 0;
     const kept = Math.max(line.keeps[good.id] ?? 0, c.people * good.eachPersonNeeds * line.monthsKept) + repairs;
     // A part of some goods can only come from Earth, however much is made here.
-    const wanted = Math.max(kept - store.earth - store.local, (kept * (100 - good.localAtMostPercent)) / 100 - store.earth);
+    let wanted = Math.max(kept - store.earth - store.local, (kept * (100 - good.localAtMostPercent)) / 100 - store.earth);
     if (wanted <= 0) continue;
-    bill += (wanted - landInStore(store, world.stores[good.id] ?? 0, wanted)) * price;
+    const room = world.stores[good.id] ?? 0;
+    const cheap = line.partner?.priceMillions[good.id];
+    if (line.partner && cheap !== undefined) {
+      // The partner world gives what it can spare, and only the rest has to come all the way from Earth.
+      const got = takeGoods(data, s, line.partner.world, good, Math.min(wanted, (kept * good.localAtMostPercent) / 100 - store.local, room - store.earth - store.local), line.partner.leavesMonths);
+      addToStore(store, room, 'local', got);
+      bill += got * cheap;
+      c.freight = { ...c.freight, [good.id]: tidy(got / wanted) };
+      wanted -= got;
+      if (wanted < 0.01) continue;
+    }
+    bill += (wanted - landInStore(store, room, wanted)) * price;
   }
   moveMoney(s, `Supplies for ${world.name}`, -cents(bill), 'cost');
 }
 
 /** What the supply line costs in an ordinary month: everything that is not made here. */
 export function supplyBill(data: GameData, world: World, c: Colony, month: number): number {
-  if (!world.supplyLine || c.people === 0) return 0;
+  const line = world.supplyLine;
+  if (!line || c.people === 0) return 0;
   const { flows } = planMonth(data, c, month);
-  return cents(data.goods.reduce((sum, g) => sum + (flows[g.id].need - flows[g.id].made) * (world.supplyLine!.priceMillions[g.id] ?? 0), 0));
+  // The partner will probably send as much as last month. A new crew counts on nothing.
+  const price = (id: string) => {
+    const usual = line.priceMillions[id] ?? 0;
+    const cheap = line.partner?.priceMillions[id];
+    const share = cheap === undefined ? 0 : c.freight?.[id] ?? 0;
+    return share > 0 ? usual * (1 - share) + cheap! * share : usual;
+  };
+  return cents(data.goods.reduce((sum, g) => sum + (flows[g.id].need - flows[g.id].made) * price(g.id), 0));
 }
 
 /** What the yards need for their next ships. Nothing else may use it. */
@@ -290,7 +317,11 @@ export function keptForShips(data: GameData, c: Colony): Record<string, number> 
 /** Mines dig, fuel works brew and factories build. Factories also leave alone what is thrown to another world this month. */
 function dig(data: GameData, c: Colony, plan: Plan): void {
   const kept = keptForShips(data, c);
-  for (const m of plan.running) for (const [id, n] of Object.entries(cargoOf(data, m.cargo).throws?.uses ?? {})) kept[id] = (kept[id] ?? 0) + n;
+  for (const m of plan.running) {
+    const { throws, burns } = cargoOf(data, m.cargo);
+    for (const [id, n] of Object.entries(throws?.uses ?? {})) kept[id] = (kept[id] ?? 0) + n;
+    for (const [id, n] of Object.entries(burns ?? {})) c.materials[id] = tidy(Math.max(0, c.materials[id] - n));
+  }
   for (const m of plan.running) {
     const kind = asBuilt(data, m);
     let share = 1;

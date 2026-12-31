@@ -218,5 +218,42 @@
     "confidence": 12,
     "cheers": 15,
     "science": 15
+  },
+  {
+    "id": "greatHarbour",
+    "name": "The great harbour",
+    "note": "Fifty ships at once, lights as far as you can see, and a clock that shows the time on eight worlds.",
+    "done": "Every ship that flies further than Mars stops here now. The rest of the solar system begins at your door.",
+    "world": "ceres",
+    "needs": [
+      {
+        "tech": "greatHarbourIdea"
+      }
+    ],
+    "months": 15,
+    "millionsEachMonth": 20,
+    "people": 25,
+    "uses": {
+      "metal": 4
+    },
+    "earnsMillions": 20,
+    "says": [
+      "Two more explorers can be on their way at once",
+      "Explorers need half as much fuel",
+      "Passing ships pay $20M a month"
+    ],
+    "effects": [
+      {
+        "change": "settings.voyages.extraDocks",
+        "plus": 2
+      },
+      {
+        "change": "settings.voyages.fuelTimes",
+        "times": 0.5
+      }
+    ],
+    "confidence": 15,
+    "cheers": 15,
+    "science": 25
   }
 ]

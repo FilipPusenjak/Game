@@ -177,6 +177,7 @@
       }
     },
     "road": {
+      "first": "Enough to live there and start making fuel. A mine and a rocket yard can follow.",
       "title": "What a ship from here needs",
       "steps": [
         {
@@ -194,6 +195,142 @@
         {
           "cargo": "moonFactory",
           "words": "Later, a factory for building kits"
+        }
+      ]
+    },
+    "moodPlus": 0
+  },
+  {
+    "id": "ceres",
+    "name": "Ceres",
+    "opens": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "note": "The port. Ice for fuel, and so little gravity that ships leave with a jump. Nothing grows here.",
+    "colour": "#7f93a8",
+    "travelMonths": 9,
+    "windows": {
+      "firstMonth": 12,
+      "everyMonths": 15
+    },
+    "ship": {
+      "mustHave": [
+        "legs"
+      ],
+      "firstShipAlwaysLands": true,
+      "carriesTimes": 0.6,
+      "seatsTimes": 0.6
+    },
+    "peopleFrom": "mars",
+    "firstShip": {
+      "settler": 8,
+      "habitat": 1,
+      "reactor": 1,
+      "waterPlant": 1,
+      "iceWorks": 1
+    },
+    "map": {
+      "wide": 7,
+      "deep": 6,
+      "ground": {
+        "highGround": {
+          "patches": 1,
+          "tilesLow": 3,
+          "tilesHigh": 4
+        },
+        "iceField": {
+          "patches": 2,
+          "tilesLow": 6,
+          "tilesHigh": 7
+        },
+        "metalGround": {
+          "patches": 1,
+          "tilesLow": 3,
+          "tilesHigh": 4
+        },
+        "boulders": {
+          "patches": 3,
+          "tilesLow": 1,
+          "tilesHigh": 1
+        },
+        "landingSite": {
+          "patches": 1,
+          "tilesLow": 1,
+          "tilesHigh": 1
+        }
+      }
+    },
+    "peopleLiveHere": true,
+    "stores": {
+      "air": 240,
+      "food": 240,
+      "parts": 25
+    },
+    "eachPersonBrings": {
+      "air": 4
+    },
+    "feels": [
+      {
+        "words": "Everything floats, and people feel weak",
+        "points": -12
+      }
+    ],
+    "localEffects": [
+      {
+        "change": "settler.priceMillions",
+        "to": 0
+      }
+    ],
+    "independence": null,
+    "incomeName": "Harbour fees on Ceres",
+    "upkeepMillions": {
+      "fixed": 1,
+      "perPerson": 0.1
+    },
+    "earnsMillions": {
+      "perPerson": 0,
+      "firstPeople": 0
+    },
+    "spendingIs": "investment",
+    "supplyLine": {
+      "priceMillions": {
+        "food": 0.4,
+        "parts": 2
+      },
+      "monthsKept": 3,
+      "keeps": {
+        "parts": 6
+      },
+      "partner": {
+        "world": "mars",
+        "priceMillions": {
+          "food": 0.05,
+          "parts": 0.4
+        },
+        "leavesMonths": 6
+      }
+    },
+    "road": {
+      "first": "Enough to live there and fill the first tanks. A gravity wheel, a dock and an explorer ship can follow.",
+      "title": "What the port needs",
+      "steps": [
+        {
+          "cargo": "iceWorks",
+          "words": "An ice works on ice, for fuel"
+        },
+        {
+          "cargo": "gravityWheel",
+          "words": "A gravity wheel, so that people stay strong"
+        },
+        {
+          "cargo": "dock",
+          "words": "A dock, best beside the landing site"
+        },
+        {
+          "cargo": "explorer",
+          "words": "An explorer ship. The Moon builds it for nothing out of kits"
         }
       ]
     },

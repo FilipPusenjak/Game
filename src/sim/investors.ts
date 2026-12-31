@@ -59,8 +59,8 @@ export function investorsWatch(data: GameData, s: GameState): void {
   }
   for (const world of data.worlds) {
     if (world.of || world.windows.everyMonths === 1 || !windowOpen(world, s.month) || s.hold?.world === world.id) continue;
-    // A world that can live alone may be left alone.
-    if (s.passed.some(p => p.world === world.id)) continue;
+    // A world that can live alone may be left alone, and one that never has to is the player's own choice.
+    if (!world.independence || s.passed.some(p => p.world === world.id)) continue;
     if (s.flights.some(f => placesOn(s, world.id).includes(f.world) && f.launched === s.month)) continue;
     changeConfidence(s, -bad.emptyWindow, `No ship used the ${world.name} window`);
     if (!s.quiet && s.colonies[world.id].people > 0) s.warnings.push({ month: s.month, text: `the ${world.name} window closed and you had sent no ship.` });

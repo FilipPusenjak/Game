@@ -1984,5 +1984,355 @@
         }
       }
     ]
+  },
+  {
+    "id": "reachVenus",
+    "title": "Above the clouds of Venus",
+    "text": "Fifty kilometres up it is as warm as a day in spring. Down below the ground is hot enough to melt lead. Your explorer floats in between, and has fuel for one more thing.",
+    "art": "clouds",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Film the sunset for a year",
+        "note": "Everybody dreams of a holiday in space. Hotels on the Moon earn 50% more, for ever.",
+        "now": {
+          "says": "The film has no words, and four billion people have seen it. The hotels are full.",
+          "name": "The film from Venus",
+          "effects": [
+            {
+              "change": "moonHotel.earnsMillions",
+              "times": 1.5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Drop a robot to the ground",
+        "note": "Nobody knows how long it will last down there.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "It lasted three hours. It saw a volcano.",
+            "science": 50,
+            "confidence": 5
+          },
+          "bad": {
+            "says": "It melted after eleven minutes. The last picture is quite pretty.",
+            "science": 12
+          }
+        }
+      },
+      {
+        "label": "Sell the pictures",
+        "note": "A phone company wants them for its screens.",
+        "now": {
+          "says": "Venus is on a billion phones.",
+          "cash": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "reachMercury",
+    "title": "One day on Mercury",
+    "text": "The sun is three times as big as at home. A day lasts for months, and then the night is colder than anything your robots know. In between lies a line of long shadows, and your explorer stands on it.",
+    "art": "sun",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Learn from the sunlight",
+        "note": "Better mirrors and glass. Solar fields everywhere make 30% more power, for ever.",
+        "now": {
+          "says": "The engineers have copied the best of it. Your solar fields shine like lakes.",
+          "name": "Glass from Mercury",
+          "effects": [
+            {
+              "change": "solarField.makes.power",
+              "times": 1.3
+            }
+          ]
+        }
+      },
+      {
+        "label": "Look into the dark craters",
+        "note": "The sun never shines there. There could be ice, or nothing.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "Ice, on the hottest world but one. Every newspaper has it on the front page.",
+            "science": 40,
+            "confidence": 10
+          },
+          "bad": {
+            "says": "Dark, cold, and full of stones. One of them is nice.",
+            "science": 10
+          }
+        }
+      },
+      {
+        "label": "Sell the map of metals",
+        "note": "Mining companies pay well for it.",
+        "now": {
+          "says": "They paid at once, and asked for the next one.",
+          "cash": 80
+        }
+      }
+    ]
+  },
+  {
+    "id": "reachJupiter",
+    "title": "A sea under the ice",
+    "text": "On one of Jupiter’s moons the ice is thin, and under it lies more water than in all the seas of Earth. Something down there is warm.",
+    "art": "sea",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Leave a lab on the ice",
+        "note": "It sends home 5 science every month, for ever.",
+        "now": {
+          "says": "The lab listens to the sea. The sea is never quiet.",
+          "name": "The lab on the ice",
+          "effects": [
+            {
+              "change": "science.officeEachMonth",
+              "plus": 5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Drill down to the water",
+        "note": "The greatest question of all. The drill may never get there.",
+        "chance": {
+          "percent": 40,
+          "good": {
+            "says": "Something swam past the camera. It had no eyes and it was in no hurry. Nothing will ever be the same.",
+            "science": 90,
+            "confidence": 20
+          },
+          "bad": {
+            "says": "The drill froze after two kilometres. The sea keeps its secret for now.",
+            "science": 15
+          }
+        }
+      },
+      {
+        "label": "Fly past all four moons",
+        "note": "A film for the big screen.",
+        "now": {
+          "says": "Fire on one moon, ice on the next. People came out of the cinema and said nothing for a while.",
+          "cash": 50,
+          "confidence": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "reachTitan",
+    "title": "Rain on Titan",
+    "text": "It rains fuel here. It runs down the hills in rivers and stands in lakes as wide as a country. The sky is orange, and your explorer is the only thing that shines.",
+    "art": "lakes",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Learn how to pump a lake",
+        "note": "Fuel works on the Moon and ice works on Ceres make 30% more, for ever.",
+        "now": {
+          "says": "The new pumps look like the legs of a spider. They never freeze.",
+          "name": "Pumps from Titan",
+          "effects": [
+            {
+              "change": "fuelWorks.digs.fuel",
+              "times": 1.3
+            },
+            {
+              "change": "iceWorks.digs.fuel",
+              "times": 1.3
+            }
+          ]
+        }
+      },
+      {
+        "label": "Bring home the recipe for plastics",
+        "note": "Tough, light, and it never cracks in the cold. Machines break 15% less often, for ever.",
+        "now": {
+          "says": "Half of all spare parts are orange now.",
+          "name": "Plastics from Titan",
+          "effects": [
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 0.85
+            }
+          ]
+        }
+      },
+      {
+        "label": "Listen to the waves",
+        "note": "The first concert from another world.",
+        "now": {
+          "says": "Slow waves on a dark shore. It is number one in forty countries.",
+          "cash": 70,
+          "confidence": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "emptyTank",
+    "title": "A ship with an empty tank",
+    "text": "A small ship of another company drifts past Ceres. Its tank is empty, five people are on board, and they can see your lights.",
+    "art": "ship",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "ceres"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill it up for nothing",
+        "note": "Costs $10M. A port has a good name or none.",
+        "now": {
+          "says": "Five people hugged your harbour master. The whole trade talks about it, and docks earn 15% more for ever.",
+          "cash": -10,
+          "confidence": 5,
+          "name": "A port with a good name",
+          "effects": [
+            {
+              "change": "dock.earnsMillions",
+              "times": 1.15
+            }
+          ]
+        }
+      },
+      {
+        "label": "Ask for a fair price, and more",
+        "note": "They cannot really say no.",
+        "now": {
+          "says": "They paid. The newspapers have found out how much.",
+          "cash": 35,
+          "confidence": -8
+        }
+      },
+      {
+        "label": "Tell them whom to call",
+        "note": "It is not your ship.",
+        "now": {
+          "says": "Somebody else saved them, eleven days later. They remember your name.",
+          "confidence": -5
+        }
+      }
+    ],
+    "about": "ceres"
+  },
+  {
+    "id": "whoseIce",
+    "title": "Whose ice is it?",
+    "text": "Forty countries want to know who may cut the ice of Ceres. Their letter is sixty pages long.",
+    "art": "flag",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "ceres"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign it",
+        "note": "One dollar in five goes to a fund for everybody. Docks earn 20% less, for ever.",
+        "now": {
+          "says": "The fund builds schools on Earth. Your picture hangs in all of them.",
+          "confidence": 14,
+          "name": "The fund for the ice",
+          "effects": [
+            {
+              "change": "dock.earnsMillions",
+              "times": 0.8
+            }
+          ]
+        }
+      },
+      {
+        "label": "Send lawyers",
+        "note": "Costs $25M. They are good at sixty pages.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "The letter is now a hundred and forty pages long and says nothing at all.",
+            "cash": -25,
+            "confidence": 3
+          },
+          "bad": {
+            "says": "You lost. Everybody watched.",
+            "cash": -25,
+            "confidence": -10
+          }
+        }
+      },
+      {
+        "label": "Do not answer",
+        "note": "They are very far away.",
+        "now": {
+          "says": "They noticed.",
+          "confidence": -7
+        }
+      }
+    ],
+    "about": "ceres"
+  },
+  {
+    "id": "longSilence",
+    "title": "Too quiet",
+    "text": "There is no weather on Ceres, no wind and no birds. People have begun to record the sound of the water pumps and play it at night.",
+    "art": "camera",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "ceres"
+      }
+    ],
+    "options": [
+      {
+        "label": "Send them the sounds of home",
+        "note": "Costs $6M. Rain, trams, a football match.",
+        "now": {
+          "says": "They voted. The tram won.",
+          "cash": -6,
+          "mood": 14
+        }
+      },
+      {
+        "label": "Let them make a radio show",
+        "note": "“This is Ceres, and you are nearly nowhere.”",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "Every ship between Mars and Jupiter listens to it.",
+            "mood": 10,
+            "confidence": 5
+          },
+          "bad": {
+            "says": "It is one man who plays the flute. He has a lot of time.",
+            "mood": -6
+          }
+        }
+      },
+      {
+        "label": "Tell them to enjoy the silence",
+        "note": "It costs nothing.",
+        "now": {
+          "says": "They did not enjoy the silence.",
+          "mood": -10
+        }
+      }
+    ],
+    "about": "ceres"
   }
 ]

@@ -163,8 +163,9 @@
     "monthsOut": 2
   },
   "work": {
-    "note": "How many of the people on a world run machines. The others cook, heal, teach and mend.",
-    "handsTimes": 0.6
+    "note": "How many of the people on a world run machines. The others cook, heal, teach and mend. With shipsFirst above zero, whatever the next ships still need is dug before anything else. Mayors switch that on.",
+    "handsTimes": 0.6,
+    "shipsFirst": 0
   },
   "choices": {
     "note": "Something happens that asks for a decision. The first comes early, and then one every few months.",
@@ -304,5 +305,13 @@
     "convoyMonths": 1,
     "stay": 8,
     "newJobMonths": 6
+  },
+  "voyages": {
+    "note": "Explorers leave from a dock on Ceres. These numbers are multiplied with those of each world in solarSystem.json. 'stay' is how many people must stay at the port.",
+    "fuelTimes": 1,
+    "monthsTimes": 1,
+    "riskTimes": 1,
+    "stay": 6,
+    "extraDocks": 0
   }
 }

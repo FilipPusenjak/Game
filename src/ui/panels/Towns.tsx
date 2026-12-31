@@ -1,6 +1,6 @@
 // After the final test: all towns of one world, what each is for, how they help each other, and the lorries between them.
 import { useState } from 'react';
-import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, styleOf, peopleOn, priceOfTown, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
+import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, styleOf, peopleOn, priceOfTown, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
 import { data } from '../data';
 import { After, Do, money, Panel, Stepper } from '../parts';
 import { Face } from '../scene/Face';
@@ -183,6 +183,7 @@ export function Celebration({ game: s, towns, close }: { game: GameState; towns:
       <ul className="facts">{facts.map(([n, words]) => <li key={words}><b>{n}</b><span>{words}</span></li>)}</ul>
       <h3>What is new</h3>
       <ul className="perks">
+        {data.worlds.filter(w => w.opens?.some(n => 'passed' in n && n.passed === world.id)).map(w => <li key={w.id}><b>{w.name}.</b> {w.note} The first window opens in {monthName(data, nextWindow(w, p.month + 1))}.</li>)}
         {canHaveTowns(data, s, world.id) && <li><b>More towns.</b> Begin up to {world.towns!.most - 1} new ones on places that your rovers have seen. Every kind of land gives another map.</li>}
         <li><b>Main jobs.</b> Every town can be best at one thing: {data.townJobs.map(j => j.name.toLowerCase()).join(', ')}.</li>
         <li><b>Mayors.</b> Every town can get one, who builds, orders ships and handles small emergencies, so that you have time for the rest.</li>

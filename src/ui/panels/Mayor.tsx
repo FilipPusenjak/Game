@@ -9,6 +9,8 @@ import type { Play } from '../useGame';
 type Wish = Extract<Action, { do: 'mayor' }>;
 export const firstName = (m: { name: string }) => m.name.split(' ')[0];
 const near = (world: World) => world.windows.everyMonths === 1;
+/** a crew that a supply line looks after stays as big as it is */
+const small = (world: World) => !!world.supplyLine;
 
 /** What the mayors would send if the player pressed "Go on" now. */
 export function useMayorsPlan(s: GameState): Record<string, MayorsOrder> {
@@ -74,7 +76,7 @@ function Candidates({ play, world, done }: { play: Play; world: World; done: () 
               </header>
               <p>{style.note}</p>
               <ul className="perks">
-                <li>{near(world) ? 'Keeps the crew as big as it is' : `Up to ${style.grows} new people with every window, until ${style.upTo} live there`}</li>
+                <li>{small(world) ? 'Keeps the crew as big as it is' : `Up to ${style.grows} new people with every window, until ${style.upTo} live there`}</li>
                 <li>Wants a mood of {style.moodGoal} or better</li>
               </ul>
               {now?.style === style.id ? <button type="button" className="btn quiet" onClick={done}>Keep {firstName(who)}</button> : <button type="button" className="btn" onClick={() => { play.act(action); done(); }}>Choose {firstName(who)}</button>}

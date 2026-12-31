@@ -1,5 +1,5 @@
 // Something happened, and the player has to say what to do about it.
-import { cardOf, flawOf, goodOf, sureCash, townName, whyNot, withName, worldOf, type CardOption, type GameState } from '../../sim';
+import { cardOf, flawOf, goodOf, sureCash, onOrIn, whyNot, withName, worldOf, type CardOption, type GameState } from '../../sim';
 import { data } from '../data';
 import { money } from '../parts';
 import { Face } from '../scene/Face';
@@ -46,12 +46,12 @@ export function Decision({ play, answered, setAnswered, wait }: { play: Play; an
   const card = cardOf(data, s.card!.id);
   const person = s.crew.find(p => p.id === s.card!.who);
   const title = withName(s, card.title);
-  const where = s.card!.world && s.towns.length > 0 ? townName(worldOf(data, s.card!.world)) : '';
+  const where = s.card!.world && (s.towns.length > 0 || s.card!.world !== data.worlds[0].id) ? onOrIn(worldOf(data, s.card!.world)) : '';
   return (
     <section className="card decision" role="dialog" aria-label={title}>
       <Top art={card.art} look={person?.look ?? null} />
       <h2>{title}</h2>
-      {where && <p className="note">In {where}</p>}
+      {where && <p className="note">{where[0].toUpperCase() + where.slice(1)}</p>}
       <p className="story">{withName(s, card.text)}</p>
       {person && <p className="note">{talents(person).map((t, i) => (i ? t.toLowerCase() : t)).join(', ')}. {flawOf(data, person.flaw).name}.{person.job ? ` Works as ${data.crew.jobs.find(j => j.id === person.job)!.name.toLowerCase()}.` : ''}</p>}
       <div className="answers">

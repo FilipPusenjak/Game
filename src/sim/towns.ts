@@ -3,7 +3,7 @@
 // first town works for every other one too. This file makes those copies, and says how towns begin and help each other.
 import { monthName } from './calendar';
 import { newColony, addToStore, planMonth } from './colony';
-import { placesOn } from './conditions';
+import { met, placesOn } from './conditions';
 import { cargoOf, midSentence, worldOf } from './data';
 import { landformOf, peopleOut, stepsBetween, townSpot, landMap } from './exploring';
 import { bedsFor, loadPrice, peopleIn } from './flights';
@@ -30,8 +30,9 @@ const jobNow = (s: GameState, id: string) => (s.townJobs[id] && s.townJobs[id].f
 export function withTowns(data: GameData, s: GameState): GameData {
   if (rules.has(data)) return data;
   const files = withoutTowns(data);
-  if (s.towns.length === 0 && Object.keys(s.townJobs).length === 0 && Object.keys(s.mayors).length === 0) return files;
-  const key = JSON.stringify([s.towns.map(t => [t.id, t.name, t.form]), [...files.worlds, ...s.towns].map(w => [jobNow(s, w.id), styleNow(s, w.id)])]);
+  const opened = files.worlds.filter(w => w.opens && met(s, w.opens)).map(w => w.id);
+  if (opened.length === 0 && s.towns.length === 0 && Object.keys(s.townJobs).length === 0 && Object.keys(s.mayors).length === 0) return files;
+  const key = JSON.stringify([opened, s.towns.map(t => [t.id, t.name, t.form]), [...files.worlds, ...s.towns].map(w => [jobNow(s, w.id), styleNow(s, w.id)])]);
   let sets = made.get(files);
   if (!sets) made.set(files, (sets = new Map()));
   let all = sets.get(key);
@@ -43,7 +44,7 @@ export function withTowns(data: GameData, s: GameState): GameData {
       const salary: Effect[] = mayor ? [{ change: 'world.upkeepMillions.fixed', plus: files.mayors.salaryMillions }] : [];
       return { effects: [...(job?.effects ?? []), ...(mayor?.effects ?? []), ...salary], feels: [job?.mood, mayor?.mood].filter(x => !!x) };
     };
-    const worlds: World[] = files.worlds.map(w => ({ ...w, localEffects: [...w.localEffects, ...own(w.id).effects], feels: own(w.id).feels, ...(w.towns && s.towns.some(t => t.of === w.id) ? { town: w.towns.first } : {}) }));
+    const worlds: World[] = files.worlds.map(w => ({ ...w, ...(opened.includes(w.id) ? { open: true } : {}), localEffects: [...w.localEffects, ...own(w.id).effects], feels: [...(w.feels ?? []), ...own(w.id).feels], ...(w.towns && s.towns.some(t => t.of === w.id) ? { town: w.towns.first } : {}) }));
     for (const t of s.towns) {
       const { towns: _, road: __, firstShip: ___, ...parent } = worldOf(files, t.of);
       const ground = landformOf(files, t.form).town!;

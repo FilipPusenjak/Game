@@ -20,6 +20,8 @@ export function whatItMakes(kind: Cargo, world: string): string[] {
   const material = (id: string) => data.materials.find(m => m.id === id)!.name.toLowerCase();
   const used = Object.entries(kind.usesUp ?? {}).map(([id, n]) => `${round(n)} t of ${material(id)}`);
   for (const [id, n] of Object.entries(kind.digs ?? {})) out.push(used.length ? `Turns ${used.join(' and ')} into ${round(n)} t of ${material(id)} a month` : `Brings in ${round(n)} t of ${material(id)} a month`);
+  if (kind.docks) out.push('Looks after one explorer at a time');
+  if (kind.burns) out.push(`Uses ${Object.entries(kind.burns).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')} a month`);
   if (kind.port) out.push(`Builds one ship for every window, out of ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
   if (kind.throws) out.push(`Throws ${Object.entries(kind.throws.brings).map(([id, n]) => { const g = data.goods.find(x => x.id === id)!; return g.unit === 't' ? `${n} t of ${g.name.toLowerCase()}` : `${g.name.toLowerCase()} for ${n} people`; }).join(' and ')} to ${data.worlds[0].name} every month, out of ${Object.entries(kind.throws.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
   out.push(...(kind.saysOn?.[bodyId(world)] ?? kind.says ?? []));

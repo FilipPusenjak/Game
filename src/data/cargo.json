@@ -9,7 +9,8 @@
     "priceMillions": 1,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": []
   },
@@ -55,7 +56,8 @@
     "priceMillions": 8,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "priority": 1,
@@ -111,6 +113,17 @@
         "beside": "glassForest",
         "cheers": 12,
         "words": "Beside a glass forest: birds in the morning"
+      },
+      {
+        "beside": "gravityWheel",
+        "cheers": 8,
+        "words": "Beside a gravity wheel: people sleep like at home"
+      },
+      {
+        "beside": "dock",
+        "cheers": -8,
+        "bad": true,
+        "words": "Beside a dock: ships roar all night"
       }
     ],
     "kit": true
@@ -148,7 +161,8 @@
     "priceMillions": 12,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "priority": 3,
@@ -270,7 +284,8 @@
     "priceMillions": 25,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "priority": 0,
@@ -329,7 +344,8 @@
     "priceMillions": 6,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "priority": 7,
@@ -362,7 +378,8 @@
     "priceMillions": 14,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "priority": 7,
@@ -401,7 +418,8 @@
     "priceMillions": 12,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "priority": 6,
@@ -549,7 +567,8 @@
     "priceMillions": 70,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [
       {
@@ -848,7 +867,8 @@
     "priceMillions": 16,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [
       {
@@ -896,7 +916,8 @@
     "priceMillions": 8,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [
       {
@@ -1010,7 +1031,8 @@
     "tonnes": 14,
     "priceMillions": 30,
     "onlyTo": [
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "priority": 6,
@@ -1034,7 +1056,10 @@
         "bad": true,
         "words": "Beside homes: 1 more worker, because digging stops at night"
       }
-    ]
+    ],
+    "noteOn": {
+      "ceres": "Digs metal out of the ground. The great harbour is made of it. Very poor away from metal ground."
+    }
   },
   {
     "id": "fuelWorks",
@@ -1389,5 +1414,242 @@
         "words": "Beside a telescope: 20% less money, because it must stop at night"
       }
     ]
+  },
+  {
+    "id": "iceWorks",
+    "name": "Ice works",
+    "plural": "Ice works",
+    "note": "Digs up ice and turns it into rocket fuel. This is what a port lives on. Very poor away from ice.",
+    "type": "machine",
+    "tonnes": 12,
+    "priceMillions": 30,
+    "onlyTo": [
+      "ceres"
+    ],
+    "needs": [],
+    "priority": 7,
+    "workers": 2,
+    "powerKw": 25,
+    "makes": {},
+    "digs": {
+      "fuel": 2.8
+    },
+    "kit": true,
+    "spots": [
+      {
+        "on": "iceField",
+        "makesTimes": 2.5,
+        "words": "On ice: 2.5 times the fuel"
+      },
+      {
+        "beside": "dock",
+        "workers": -1,
+        "worth": 0.2,
+        "words": "Beside a dock: 1 worker fewer, the fuel runs through a pipe"
+      }
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02
+  },
+  {
+    "id": "gravityWheel",
+    "name": "Gravity wheel",
+    "plural": "Gravity wheels",
+    "note": "A house that turns and turns. Inside people walk, eat and sleep as if they were on Mars, and stay strong.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 14,
+    "priceMillions": 30,
+    "onlyTo": [
+      "ceres"
+    ],
+    "needs": [],
+    "priority": 5,
+    "workers": 1,
+    "powerKw": 15,
+    "makes": {},
+    "kit": true,
+    "atMost": 1,
+    "cheers": {
+      "points": 14,
+      "people": 80
+    },
+    "helpsHere": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.35
+      }
+    ],
+    "says": [
+      "A third more people can run machines"
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.03
+  },
+  {
+    "id": "dock",
+    "name": "Dock",
+    "plural": "Docks",
+    "note": "Ships of every company fill up here and pay for it. From here you also send explorers to new worlds, one for each dock.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 18,
+    "priceMillions": 50,
+    "onlyTo": [
+      "ceres"
+    ],
+    "needs": [],
+    "priority": 6,
+    "workers": 4,
+    "powerKw": 20,
+    "makes": {},
+    "kit": true,
+    "atMost": 3,
+    "burns": {
+      "fuel": 2
+    },
+    "docks": 1,
+    "earnsMillions": 6,
+    "nextOneTimes": 0.75,
+    "spots": [
+      {
+        "beside": "landingSite",
+        "earnsTimes": 1.3,
+        "worth": 0.6,
+        "words": "Beside the landing site: earns 30% more"
+      },
+      {
+        "beside": "dock",
+        "workers": -1,
+        "worth": 0.2,
+        "words": "Beside another dock: 1 worker fewer"
+      }
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.03
+  },
+  {
+    "id": "explorer",
+    "name": "Explorer ship",
+    "plural": "Explorer ships",
+    "note": "A ship made for years alone. It stands here until you fill it up and send it to a world where nobody has been.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 26,
+    "priceMillions": 110,
+    "onlyTo": [
+      "ceres"
+    ],
+    "needs": [],
+    "priority": 10,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {},
+    "kit": true,
+    "atMost": 3,
+    "explores": true,
+    "safe": true,
+    "says": [
+      "Leaves from a dock that has a crew and enough fuel"
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0
+  },
+  {
+    "id": "tankerDock",
+    "name": "Tanker station",
+    "plural": "Tanker stations",
+    "note": "Tankers full of fuel wait on the way. Ships from Earth fill up there, so they can leave with more on board.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 16,
+    "priceMillions": 60,
+    "onlyTo": [
+      "ceres"
+    ],
+    "needs": [
+      {
+        "tech": "tankerIdea"
+      }
+    ],
+    "priority": 6,
+    "workers": 3,
+    "powerKw": 20,
+    "makes": {},
+    "kit": true,
+    "atMost": 1,
+    "burns": {
+      "fuel": 4
+    },
+    "whileRunning": [
+      {
+        "change": "mars.ship.carriesTimes",
+        "times": 1.35
+      },
+      {
+        "change": "ceres.ship.carriesTimes",
+        "times": 1.35
+      }
+    ],
+    "says": [
+      "Ships from Earth carry 35% more to Mars and to Ceres"
+    ],
+    "spots": [
+      {
+        "beside": "iceWorks",
+        "workers": -1,
+        "worth": 0.3,
+        "words": "Beside an ice works: 1 worker fewer"
+      }
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.03
+  },
+  {
+    "id": "lighthouse",
+    "name": "Lighthouse",
+    "plural": "Lighthouses",
+    "note": "A tall mast that talks to ships a billion kilometres away and tells them where the stones are.",
+    "type": "machine",
+    "tonnes": 9,
+    "priceMillions": 40,
+    "onlyTo": [
+      "ceres"
+    ],
+    "needs": [
+      {
+        "tech": "lighthouseIdea"
+      }
+    ],
+    "priority": 6,
+    "workers": 1,
+    "powerKw": 10,
+    "makes": {},
+    "kit": true,
+    "atMost": 1,
+    "whileRunning": [
+      {
+        "change": "settings.voyages.riskTimes",
+        "times": 0.55
+      }
+    ],
+    "says": [
+      "Explorers are lost only half as often"
+    ],
+    "spots": [
+      {
+        "on": "highGround",
+        "worth": 0.6,
+        "gives": [
+          {
+            "change": "settings.voyages.riskTimes",
+            "times": 0.35
+          }
+        ],
+        "words": "On high ground: explorers are lost only a third as often"
+      }
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02
   }
 ]

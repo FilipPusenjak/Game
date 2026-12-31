@@ -7,7 +7,8 @@ import type { GameData, GameState } from './types';
 /** Fills in what the older version did not know. A game that was won back then goes on where it stopped. */
 export function openOld(data: GameData, saved: GameState): GameState {
   const usual = newGame(data, saved.luck);
-  const s = copyGame({ ...usual, ...saved });
+  // Worlds that came later are still empty.
+  const s = copyGame({ ...usual, ...saved, colonies: { ...usual.colonies, ...saved.colonies } });
   for (const c of Object.values(s.colonies)) c.shared ??= {};
   const end = s.outcome as { kind: string; month: number; why: string[] } | null;
   if (end?.kind !== 'won') return s;

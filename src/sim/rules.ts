@@ -28,7 +28,7 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
   if (!rules) {
     const here = base.worlds.find(w => w.id === worldId);
     const body = here ? bodyOf(here) : worldId;
-    const effects = s.tech.done.flatMap(id => [...techOf(base, id).effects]);
+    const effects = s.tech.done.map(id => techOf(base, id)).filter(t => !t.on || t.on === body).flatMap(t => t.effects);
     effects.push(...crewEffects(base, s, body), ...s.changes.filter(x => !x.on || x.on === body).flatMap(x => x.effects));
     effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);

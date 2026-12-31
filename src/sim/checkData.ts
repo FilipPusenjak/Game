@@ -27,6 +27,8 @@ export function checkData(data: GameData): string[] {
     ['emergencies.json', data.emergencies],
     ['exploring.json', data.exploring.landforms],
     ['exploring.json', data.exploring.finds],
+    ['solarSystem.json', data.solarSystem.places],
+    ['solarSystem.json', data.solarSystem.ways],
   ];
   const ids = (list: { id: string }[]) => list.map(x => x.id);
   const say = (file: string, thing: string, words: string) => problems.push(`${file}, "${thing}": ${words}`);
@@ -57,12 +59,13 @@ export function checkData(data: GameData): string[] {
       else if ('people' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('mood' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('towns' in n) mustExist(file, thing, n.on, data.worlds, 'world');
+      else if ('passed' in n) mustExist(file, thing, n.passed, data.worlds, 'world');
       else if ('running' in n) {
         mustExist(file, thing, n.running, data.cargo, 'cargo');
         if (n.on) mustExist(file, thing, n.on, data.worlds, 'world');
       }
       else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
-      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "crew", "jobs", "satellites", "after" or "helpers".');
+      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "after" or "helpers".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -84,6 +87,7 @@ export function checkData(data: GameData): string[] {
     if (!c.title || !c.text) say('choices.json', c.id, 'it needs a "title" and a "text".');
     needs('choices.json', c.id, c.needs);
     if (c.who !== undefined && c.who !== 'earth') mustExist('choices.json', c.id, c.who, data.worlds, 'world');
+    if (c.about !== undefined) mustExist('choices.json', c.id, c.about, data.worlds, 'world');
     const last = c.options[c.options.length - 1];
     if (!last || last.needs?.length || sureCash(last) < 0) say('choices.json', c.id, 'the last choice must always be possible, so it may not cost money or need anything.');
     for (const o of c.options) {
@@ -135,7 +139,7 @@ export function checkData(data: GameData): string[] {
     }
     if (!['people', 'supplies', 'machine'].includes(c.type)) say('cargo.json', c.id, '"type" must be "people", "supplies" or "machine".');
     for (const good of Object.keys({ ...c.brings, ...c.makes, ...c.throws?.brings })) mustExist('cargo.json', c.id, good, data.goods, 'good');
-    for (const x of Object.keys({ ...c.digs, ...c.usesUp, ...c.port?.uses, ...c.throws?.uses, ...(c.builds ? { [c.builds]: 1 } : {}), ...(c.port ? { [c.port.madeOf]: 1 } : {}) })) mustExist('cargo.json', c.id, x, data.materials, 'material');
+    for (const x of Object.keys({ ...c.digs, ...c.usesUp, ...c.burns, ...c.port?.uses, ...c.throws?.uses, ...(c.builds ? { [c.builds]: 1 } : {}), ...(c.port ? { [c.port.madeOf]: 1 } : {}) })) mustExist('cargo.json', c.id, x, data.materials, 'material');
     if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
   }
   for (const j of data.townJobs) {
@@ -176,6 +180,10 @@ export function checkData(data: GameData): string[] {
     number('worlds.json', w.id, w.windows ?? {}, 'everyMonths', 1);
     for (const k of ['wide', 'deep']) number('worlds.json', w.id, w.map ?? {}, k, 3);
     for (const k of Object.keys(w.map.ground ?? {})) mustExist('worlds.json', w.id, k, data.terrain, 'kind of ground');
+    if (w.opens) needs('worlds.json', w.id, w.opens);
+    if (w.opens && w.independence) say('worlds.json', w.id, 'a world that has to pass the final test must be open from the start.');
+    for (const x of [w.peopleFrom, w.supplyLine?.partner?.world]) if (x !== undefined) mustExist('worlds.json', w.id, x, data.worlds, 'world');
+    for (const g of Object.keys(w.supplyLine?.partner?.priceMillions ?? {})) if (w.supplyLine!.priceMillions[g] === undefined) say('worlds.json', w.id, `its partner sends "${g}", so the supply line needs a price for it too.`);
     for (const x of w.road?.steps ?? []) mustExist('worlds.json', w.id, x.cargo, data.cargo, 'cargo');
     for (const x of w.ship.mustHave) if (!data.rocketParts.some(p => p.can.includes(x))) say('worlds.json', w.id, `no rocket part has "${x}" in its "can" list.`);
     for (const good of Object.keys({ ...w.stores, ...w.eachPersonBrings, ...w.supplyLine?.priceMillions, ...w.supplyLine?.keeps })) mustExist('worlds.json', w.id, good, data.goods, 'good');
@@ -190,8 +198,21 @@ export function checkData(data: GameData): string[] {
     if (goesRound(data, t.id)) say('technology.json', t.id, 'it comes after itself, so nobody could ever reach it. Check "after" and "needs".');
     needs('technology.json', t.id, t.needs);
     effects('technology.json', t.id, t.effects);
+    if (t.on !== undefined) mustExist('technology.json', t.id, t.on, data.worlds, 'world');
   }
   for (const k of ['officeEachMonth', 'times', 'placeExplored', 'newPart']) number('science.json', k, data.science, k);
+  for (const r of data.science.rows) if (r.opens) needs('science.json', r.id, r.opens);
+  for (const p of data.solarSystem.places) {
+    for (const k of ['job', 'note', 'problem', 'treasure'] as const) if (!p[k]) say('solarSystem.json', p.id, `it needs a "${k}".`);
+    if (p.world !== undefined) mustExist('solarSystem.json', p.id, p.world, data.worlds, 'world');
+    if (p.around !== undefined) mustExist('solarSystem.json', p.id, p.around, data.solarSystem.places, 'place');
+    if (!p.trip) continue;
+    for (const k of ['months', 'millions', 'risk', 'science', 'confidence']) number('solarSystem.json', p.id, p.trip, k, k === 'months' ? 1 : 0);
+    mustExist('solarSystem.json', p.id, p.trip.card, data.choices, 'choice');
+    for (const x of Object.keys(p.trip.uses)) mustExist('solarSystem.json', p.id, x, data.materials, 'material');
+    if (!p.trip.postcard || !p.trip.arrives) say('solarSystem.json', p.id, 'its trip needs a "postcard" and words for when it "arrives".');
+  }
+  for (const w of data.solarSystem.ways) for (const k of ['people', 'fuelTimes', 'riskTimes', 'scienceTimes']) number('solarSystem.json', w.id, w, k);
   for (const f of data.science.firsts) {
     number('science.json', f.id, f, 'science');
     needs('science.json', f.id, f.needs);

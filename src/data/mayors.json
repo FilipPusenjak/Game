@@ -1,7 +1,12 @@
 {
   "note": "After the final test every town can get a mayor, who builds, orders ships, sets the town rules and leads the teams in small emergencies. What a mayor is like is up to the player.",
   "salaryMillions": 1,
-  "budgets": [0, 100, 200, 350],
+  "budgets": [
+    0,
+    100,
+    200,
+    350
+  ],
   "usualBudget": 200,
   "leavesMillions": 60,
   "smallAlarm": 6,
@@ -30,8 +35,18 @@
       "moodGoal": 58,
       "cover": "next",
       "effects": [
-        { "change": "settings.work.handsTimes", "times": 1.08 },
-        { "change": "settings.breakdowns.percentEachMonth", "times": 1.1 }
+        {
+          "change": "settings.work.handsTimes",
+          "times": 1.08
+        },
+        {
+          "change": "settings.breakdowns.percentEachMonth",
+          "times": 1.1
+        },
+        {
+          "change": "settings.work.shipsFirst",
+          "plus": 1
+        }
       ]
     },
     {
@@ -45,7 +60,16 @@
       "upTo": 70,
       "moodGoal": 64,
       "cover": "afterNext",
-      "effects": [{ "change": "settings.breakdowns.percentEachMonth", "times": 0.8 }]
+      "effects": [
+        {
+          "change": "settings.breakdowns.percentEachMonth",
+          "times": 0.8
+        },
+        {
+          "change": "settings.work.shipsFirst",
+          "plus": 1
+        }
+      ]
     },
     {
       "id": "kindMayor",
@@ -58,8 +82,20 @@
       "upTo": 90,
       "moodGoal": 80,
       "cover": "next",
-      "effects": [{ "change": "settings.work.handsTimes", "times": 0.95 }],
-      "mood": { "words": "A kind mayor", "points": 6 }
+      "effects": [
+        {
+          "change": "settings.work.handsTimes",
+          "times": 0.95
+        },
+        {
+          "change": "settings.work.shipsFirst",
+          "plus": 1
+        }
+      ],
+      "mood": {
+        "words": "A kind mayor",
+        "points": 6
+      }
     },
     {
       "id": "thriftyMayor",
@@ -72,8 +108,20 @@
       "upTo": 60,
       "moodGoal": 50,
       "cover": "next",
-      "effects": [{ "change": "world.upkeepMillions.perPerson", "times": 0.67 }],
-      "mood": { "words": "A thrifty mayor", "points": -5 }
+      "effects": [
+        {
+          "change": "world.upkeepMillions.perPerson",
+          "times": 0.67
+        },
+        {
+          "change": "settings.work.shipsFirst",
+          "plus": 1
+        }
+      ],
+      "mood": {
+        "words": "A thrifty mayor",
+        "points": -5
+      }
     }
   ]
 }

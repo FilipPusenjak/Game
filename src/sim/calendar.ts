@@ -1,3 +1,4 @@
+import { isOpen } from './data';
 import type { GameData, World } from './types';
 
 const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -37,4 +38,10 @@ export function nextWindow(world: World, month: number): number {
   const { firstMonth, everyMonths } = world.windows;
   if (month <= firstMonth) return firstMonth;
   return firstMonth + Math.ceil((month - firstMonth) / everyMonths) * everyMonths;
+}
+
+/** The far world whose window is the next one, at or after this month. The first world wins if two open together. */
+export function nextFar(data: GameData, month: number, counts: (world: World) => boolean = isOpen): { world: World; month: number } {
+  const far = data.worlds.filter(w => !w.of && w.windows.everyMonths > 1 && counts(w)).map(world => ({ world, month: nextWindow(world, month) }));
+  return far.reduce((best, x) => (x.month < best.month ? x : best));
 }

@@ -145,6 +145,8 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
       return <Puffs a={a + 22} b={b - 36} fill="#eaf6f8" />;
     case 'fuelWorks':
       return <Puffs a={a} b={b - 34} fill="#f1edf6" />;
+    case 'iceWorks':
+      return <Puffs a={at(x + 0.48, y + 0.24, z)[0]} b={at(x + 0.48, y + 0.24, z)[1] - 52} fill="#e6f6fb" />;
     case 'moonHotel':
       return <circle cx={a} cy={b - 60} r={3} fill="#ffd36b" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     case 'solarField':

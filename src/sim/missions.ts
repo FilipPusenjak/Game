@@ -1,7 +1,7 @@
 // Work for customers. Each job says what it asks of a rocket, and the player
 // chooses which job to take and which rocket flies it.
 import { isJanuary, januariesSoFar, nextWindow, windowOpen } from './calendar';
-import { met, settlers } from './conditions';
+import { matters, met, settlers } from './conditions';
 import { missionOf } from './data';
 import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
@@ -69,7 +69,9 @@ export function bestRocket(data: GameData, s: GameState, offer: Offer): { design
 
 export const endsIfSigned = (data: GameData, s: GameState, offer: Offer) => s.month + monthsFor(data, s, missionOf(data, offer.mission));
 /** True if the pad is free again in time for the next window. */
-export const freeForWindow = (data: GameData, s: GameState, offer: Offer) => endsIfSigned(data, s, offer) <= nextWindow(data.worlds[0], s.month + 1);
+export const freeForWindow = (data: GameData, s: GameState, offer: Offer) => endsIfSigned(data, s, offer) <= nextBigWindow(data, s);
+/** The next window of any far world that ships should go to. */
+export const nextBigWindow = (data: GameData, s: GameState): number => Math.min(...data.worlds.filter(w => !w.of && w.windows.everyMonths > 1 && matters(s, w)).map(w => nextWindow(w, s.month + 1)));
 
 export function whyNotFly(data: GameData, s: GameState, offerId: string, designId: number): string | null {
   const offer = s.offers.find(o => o.id === offerId);
@@ -100,9 +102,9 @@ export function fly(data: GameData, s: GameState, offerId: string, designId: num
 export function officeSigns(data: GameData, s: GameState): void {
   const { officeFeePercent } = data.settings.missions;
   // In the month of a window the free pads are for the player's own ships.
-  if (data.worlds.some(w => w.windows.everyMonths > 1 && windowOpen(w, s.month)) && !s.hold) return;
+  if (data.worlds.some(w => !w.of && w.windows.everyMonths > 1 && matters(s, w) && windowOpen(w, s.month)) && !s.hold) return;
   if (!s.office) return;
-  const opens = nextWindow(data.worlds[0], s.month + 1);
+  const opens = nextBigWindow(data, s);
   while (freePads(s).length > s.office.now) {
     const mayMiss = padsFreeBy(s, opens) > s.office.window;
     let best: { offer: Offer; design: Design; each: number } | null = null;

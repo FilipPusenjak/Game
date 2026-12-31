@@ -1,9 +1,11 @@
 // The only door into the rules. The screens and the bots import from here and nowhere deeper.
 export * from './types';
-export { gameData, bodyName, bodyOf, goesTo, onOrIn, townName, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
+export { gameData, bodyName, bodyOf, goesTo, isOpen, onOrIn, townName, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
 export { calmRules, rulesFor, withEffects } from './rules';
 export { atLevel, levelNamed } from './levels';
-export { buysForTown, met, peopleOn, placesOn, settlers, stillNeeds } from './conditions';
+export { buysForTown, matters, met, peopleOn, placesOn, settlers, stillNeeds } from './conditions';
+export { peopleToSpare } from './freight';
+export { docksOn, explorersOn, outbound, placeOf, voyagePlan, wayOf, type VoyagePlan } from './voyages';
 export { canHaveTowns, priceOfTown, townJobOf, townsOn, whyNotHere, withoutTowns, withTowns } from './towns';
 export { openOld } from './oldSaves';
 export { checkData } from './checkData';
@@ -15,9 +17,9 @@ export { needsYou, type Need } from './advice';
 export { cashAhead, expectedCash, type CashAhead } from './cash';
 export { usualMonthlyNet } from './company';
 export { freePads, padIsBuilt, padsFreeBy } from './pads';
-export { bestRocket, checkFit, endsIfSigned, fits, freeForWindow, halves, likelyEachMonth, payPercent } from './missions';
+export { bestRocket, checkFit, endsIfSigned, fits, freeForWindow, halves, likelyEachMonth, nextBigWindow, payPercent } from './missions';
 export { satelliteEarnings, satelliteIncome, satellitePartsFor, satelliteStats, working, type SatelliteStats } from './satellites';
-export { openIdeas, rivalOf, roadTo, sciencePerMonth, scienceSources, whenReady, type Road, type Source } from './science';
+export { openIdeas, rivalOf, roadTo, rowsNow, sciencePerMonth, scienceSources, whenReady, type Road, type Source } from './science';
 export { goalNow, goalOf, goalWords } from './goals';
 export { givesHere, helpsNow, howMany } from './outposts';
 export { cardOf, sureCash, withName } from './choices';

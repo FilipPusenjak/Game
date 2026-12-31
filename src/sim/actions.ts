@@ -25,6 +25,7 @@ import { makeBuilding, whyNotMake } from './outposts';
 import { startProject, whyNotProject } from './projects';
 import { startResearch, whyNotResearch } from './science';
 import { convoy, found, setTownJob, whyNotConvoy, whyNotFound, whyNotTownJob, withTowns } from './towns';
+import { sendVoyage, whyNotVoyage } from './voyages';
 import type { Action, GameData, GameState, ShipPlan } from './types';
 
 /** Says in plain English why a decision is not allowed, or null if it is fine. */
@@ -97,6 +98,8 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotMayor(data, s, a);
     case 'convoy':
       return whyNotConvoy(data, s, a.from, a.to, a.load);
+    case 'voyage':
+      return whyNotVoyage(data, s, a);
     case 'hold':
       return whyNotHold(data, s, a.world);
     case 'askInvestors':
@@ -227,6 +230,9 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'townJob':
       setTownJob(data, s, a.world, a.job);
+      break;
+    case 'voyage':
+      sendVoyage(data, s, a);
       break;
     case 'mayor':
       setMayor(files, s, a);

@@ -1,5 +1,5 @@
 // Beside the launch site: who fills the pads, and what each one is doing.
-import { freePads, padIsBuilt, satelliteIncome, shortMonth } from '../../sim';
+import { freePads, matters, padIsBuilt, satelliteIncome, shortMonth } from '../../sim';
 import { data } from '../data';
 import { After, Do, money, Stepper } from '../parts';
 import { padWork } from '../scene/Spaceport';
@@ -19,7 +19,7 @@ export function Office({ play }: { play: Play }) {
       {office && (
         <ul className="keepfree">
           <li><span>Pads it leaves for you</span><Stepper label="pads left for you" value={office.now} most={pads.length} onChange={now => set({ ...office, now })} /></li>
-          <li><span>Free when the {data.worlds[0].name} window opens</span><Stepper label="pads free at the window" value={office.window} most={pads.length} onChange={window => set({ ...office, window })} /></li>
+          <li><span>{data.worlds.some((w, i) => i > 0 && !w.of && w.windows.everyMonths > 1 && matters(play.game, w)) ? 'Free at the next window' : `Free when the ${data.worlds[0].name} window opens`}</span><Stepper label="pads free at the window" value={office.window} most={pads.length} onChange={window => set({ ...office, window })} /></li>
         </ul>
       )}
     </section>

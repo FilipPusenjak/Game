@@ -34,6 +34,16 @@
       "id": "moonIdeas",
       "name": "The Moon",
       "colour": "#6b6480"
+    },
+    {
+      "id": "ceresIdeas",
+      "name": "Ceres",
+      "colour": "#3c6f9c",
+      "opens": [
+        {
+          "passed": "mars"
+        }
+      ]
     }
   ],
   "firsts": [
@@ -185,6 +195,27 @@
         {
           "people": 200,
           "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "firstOnCeres",
+      "name": "The first people live on Ceres",
+      "science": 12,
+      "needs": [
+        {
+          "people": 1,
+          "on": "ceres"
+        }
+      ]
+    },
+    {
+      "id": "firstDock",
+      "name": "The first harbour between the planets",
+      "science": 10,
+      "needs": [
+        {
+          "running": "dock"
         }
       ]
     }

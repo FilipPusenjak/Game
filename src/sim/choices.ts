@@ -126,6 +126,6 @@ export function drawCard(data: GameData, s: GameState): void {
   let left = roll(s.luck, 'card', s.month, 'pick') * list.reduce((n, c) => n + c.often, 0);
   const card = list.find(c => (left -= c.often) < 0) ?? list[list.length - 1];
   const people = peopleFor(s, card);
-  s.card = { id: card.id, who: people.length ? people[Math.floor(roll(s.luck, 'cardWho', s.month, 'pick') * people.length)].id : null };
+  s.card = { id: card.id, who: people.length ? people[Math.floor(roll(s.luck, 'cardWho', s.month, 'pick') * people.length)].id : null, ...(card.about ? { world: card.about } : {}) };
   s.cardsSeen = [...s.cardsSeen, card.id];
 }

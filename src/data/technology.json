@@ -710,5 +710,169 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "hotDrills",
+    "row": "ceresIdeas",
+    "after": [],
+    "name": "Hot drills",
+    "note": "Drills that melt their way through the ice. Ice works make 40% more fuel.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "iceWorks.digs.fuel",
+        "times": 1.4
+      }
+    ]
+  },
+  {
+    "id": "magnetBoots",
+    "row": "ceresIdeas",
+    "after": [],
+    "name": "Magnet boots",
+    "note": "Nobody floats away from work any more. On Ceres 20% more people can run machines.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.2
+      }
+    ],
+    "on": "ceres"
+  },
+  {
+    "id": "openPort",
+    "row": "ceresIdeas",
+    "after": [
+      "hotDrills",
+      "magnetBoots"
+    ],
+    "fork": "portRoad",
+    "name": "Open port",
+    "note": "Ships of every flag are welcome. Docks earn 80% more.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "dock.earnsMillions",
+        "times": 1.8
+      }
+    ]
+  },
+  {
+    "id": "ownPort",
+    "row": "ceresIdeas",
+    "after": [
+      "hotDrills",
+      "magnetBoots"
+    ],
+    "fork": "portRoad",
+    "name": "Port of explorers",
+    "note": "Your own ships come first. Explorers need a third less fuel, and are lost less often.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "settings.voyages.fuelTimes",
+        "times": 0.67
+      },
+      {
+        "change": "settings.voyages.riskTimes",
+        "times": 0.8
+      }
+    ]
+  },
+  {
+    "id": "tankerIdea",
+    "row": "ceresIdeas",
+    "after": [
+      "openPort",
+      "ownPort"
+    ],
+    "name": "Tankers",
+    "note": "A new building for Ceres. Ships from Earth fill up on the way, and carry 35% more to Mars and to Ceres.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "lighthouseIdea",
+    "row": "ceresIdeas",
+    "after": [
+      "openPort",
+      "ownPort"
+    ],
+    "name": "Lighthouse",
+    "note": "A new building for Ceres. It guides explorers around the stones, so fewer are lost.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "sunSails",
+    "row": "ceresIdeas",
+    "after": [
+      "tankerIdea",
+      "lighthouseIdea"
+    ],
+    "name": "Sun sails",
+    "note": "Sails as big as a lake, pushed by sunlight. Explorers reach their world in two thirds of the time.",
+    "science": 75,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "settings.voyages.monthsTimes",
+        "times": 0.67
+      }
+    ]
+  },
+  {
+    "id": "greatHarbourIdea",
+    "row": "ceresIdeas",
+    "after": [
+      "sunSails"
+    ],
+    "name": "The great harbour",
+    "note": "On Ceres: a harbour for fifty ships. Two more explorers can be on their way at once, and every ship that passes pays.",
+    "science": 90,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tech": "fusionIdea"
+      }
+    ],
+    "effects": []
   }
 ]

@@ -28,6 +28,7 @@ const NOT_WORKING: Record<Idle, string> = {
   stopped: 'was just moved and stands still',
   resting: 'is resting, because you asked for it',
   spare: 'has no crew',
+  empty: 'has run out of fuel',
 };
 
 /** The worlds that have a yard, with or without a crew. */

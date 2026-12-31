@@ -16,6 +16,10 @@ export type Condition =
   | { satellites: number }
   /** so many towns with people in them on this world */
   | { towns: number; on: string }
+  /** this world has passed the final test */
+  | { passed: string }
+  /** explorers have reached so many new worlds */
+  | { reached: number }
   /** only on a card about a trip: so many others of the same kind are at home */
   | { helpers: number };
 
@@ -54,7 +58,18 @@ export interface Settings {
     fameForEachPersonPercent: number;
   };
   satellites: { slots: string[]; buildMonths: number; most: number };
-  work: { handsTimes: number };
+  voyages: {
+    /** what buildings and ideas do to the fuel, the time and the danger of every voyage */
+    fuelTimes: number;
+    monthsTimes: number;
+    riskTimes: number;
+    /** so many people must stay at the port */
+    stay: number;
+    /** voyages that can be on their way at once, on top of one for each dock */
+    extraDocks: number;
+  };
+  /** "shipsFirst" above zero: whatever the next ships still need is dug before anything else. Mayors see to that */
+  work: { handsTimes: number; shipsFirst: number };
   /** months until the first choice, and between one and the next */
   choices: { first: number; gapLow: number; gapHigh: number };
   breakdowns: {
@@ -257,6 +272,8 @@ export interface Card {
   often: number;
   /** it is about somebody with a name: "earth", or a world */
   who?: string;
+  /** the world it happens on, if that is not the first one */
+  about?: string;
   needs: Condition[];
   options: CardOption[];
 }
@@ -543,7 +560,13 @@ export interface World {
   name: string;
   /** for a town that the player founded: the world it stands on. Such a town follows all the rules of a world */
   of?: string;
-  /** more reasons to like or dislike life there: its main job, and the land it stands on */
+  /** what must be true before anybody can go there. Without this it is open from the start */
+  opens?: Condition[];
+  /** set in the copy of the data that belongs to a game, once all of that is true */
+  open?: boolean;
+  /** its people come from the towns on this other world, and not from Earth */
+  peopleFrom?: string;
+  /** more reasons to like or dislike life there: the place itself, its main job, and the land it stands on */
   feels?: { words: string; points: number }[];
   /** what the first town is called, once it is no longer the only one */
   town?: string;
@@ -564,9 +587,12 @@ export interface World {
   /** a load that works for the first people, offered as help */
   firstShip?: Load;
   /** buildings that lead somewhere, shown as a list to tick off */
-  road?: { title: string; steps: { cargo: string; words: string }[] };
-  /** a world close to Earth gets what it lacks every month, for this much money, and always keeps a little in store */
-  supplyLine?: { priceMillions: Record<string, number>; monthsKept: number; keeps: Record<string, number> };
+  road?: { /** a word about the first ship, before anybody lives there */ first?: string; title: string; steps: { cargo: string; words: string }[] };
+  /**
+   * A world that gets what it lacks every month, for this much money, and always keeps a little in store.
+   * The towns on a "partner" world give first, for a much lower price, but they always keep so many months for themselves.
+   */
+  supplyLine?: { priceMillions: Record<string, number>; monthsKept: number; keeps: Record<string, number>; partner?: { world: string; priceMillions: Record<string, number>; leavesMonths: number } };
   /** "ground" says how many patches of each kind of ground there are, if they are not the usual ones in terrain.json */
   map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }> };
   peopleLiveHere: boolean;
@@ -645,6 +671,12 @@ export interface Cargo {
   digs?: Record<string, number>;
   /** materials it turns into something else each month. What ships need is left alone */
   usesUp?: Record<string, number>;
+  /** materials it needs every month. Without them it stands still */
+  burns?: Record<string, number>;
+  /** explorers it can look after at the same time */
+  docks?: number;
+  /** it is a ship that can fly to a new world */
+  explores?: boolean;
   /** it can be made out of kits on another world, for no money */
   kit?: boolean;
   /** builds ships that leave from the world where it stands */
@@ -759,6 +791,8 @@ export interface Tech {
   /** what else must be true. All of it, unlike "after" */
   needs: Condition[];
   effects: Effect[];
+  /** the only world where its effects count */
+  on?: string;
 }
 
 /** Where science comes from, and the rows of the tree. */
@@ -769,7 +803,8 @@ export interface ScienceRules {
   /** for every place that a rover team has seen, and every rocket part that flies for the first time */
   placeExplored: number;
   newPart: number;
-  rows: { id: string; name: string; colour: string }[];
+  /** a row with "opens" is not shown before all of that is true */
+  rows: { id: string; name: string; colour: string; opens?: Condition[] }[];
   /** things nobody has done before */
   firsts: { id: string; name: string; science: number; needs: Condition[] }[];
 }
@@ -883,6 +918,40 @@ export interface GameData {
   mayors: MayorRules;
   emergencies: Emergency[];
   exploring: Exploring;
+  solarSystem: SolarSystem;
+}
+
+/** The map of the solar system, from the sun outwards. */
+export interface SolarSystem {
+  ways: VoyageWay[];
+  places: Place[];
+}
+export interface Place {
+  id: string;
+  name: string;
+  colour: string;
+  /** what it is for, in two or three words, and in a sentence */
+  job: string;
+  note: string;
+  problem: string;
+  treasure: string;
+  /** the world in the rules, if people can live there */
+  world?: string;
+  /** it goes around another place, and not around the sun */
+  around?: string;
+  /** how an explorer gets there. Its card says what can be done on arrival */
+  trip?: { months: number; uses: Record<string, number>; millions: number; risk: number; science: number; confidence: number; card: string; postcard: string; arrives: string };
+}
+/** How explorers fly: robots alone, or with people. */
+export interface VoyageWay {
+  id: string;
+  name: string;
+  note: string;
+  people: number;
+  fuelTimes: number;
+  riskTimes: number;
+  scienceTimes: number;
+  comesBack: boolean;
 }
 
 // ---------- the state of one game ----------
@@ -1050,6 +1119,29 @@ export interface Colony {
   nextStrike: number;
   /** goods that came from other towns last month, or went to them if it is below zero */
   shared: Record<string, number>;
+  /** for each good that a partner world can send: the share of last month's supplies that came from there */
+  freight?: Record<string, number>;
+}
+
+/** An explorer on its way. Always replaced, never changed. */
+export interface Voyage {
+  /** the permanent name of the ship, as it was called on the map */
+  id: string;
+  ship: string;
+  to: string;
+  way: string;
+  /** the world it left from */
+  from: string;
+  people: number;
+  left: number;
+  arrives: number;
+  /** the month when it comes home, or null if it stays there for ever */
+  back: number | null;
+  /** fixed on the day it leaves */
+  risk: number;
+  science: number;
+  /** the square where it stood */
+  spot: number;
 }
 
 /** "investment" is money spent on things that last, and "raised" comes from investors. Neither counts as profit or loss. */
@@ -1189,6 +1281,9 @@ export interface GameState {
   townJobs: Record<string, { job: string; from: number }>;
   /** the towns that somebody looks after */
   mayors: Record<string, Mayor>;
+  /** explorers on their way, and the month in which each new world was reached */
+  voyages: Voyage[];
+  reached: Record<string, number>;
 }
 
 // ---------- everything a player can decide ----------
@@ -1229,6 +1324,8 @@ export type Action =
   | { do: 'mayor'; world: string; style: string | null; budget: number; calls: boolean; rules: boolean }
   /** sends people and crates by road to another town on the same world */
   | { do: 'convoy'; from: string; to: string; load: Load }
+  /** sends an explorer from a dock to a new world */
+  | { do: 'voyage'; world: string; to: string; way: string }
   | { do: 'askInvestors' };
 
 export type Move = { month: number; action: Action };

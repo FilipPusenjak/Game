@@ -156,6 +156,37 @@
           "on": "mars"
         }
       ]
+    },
+    {
+      "id": "ceresCrew",
+      "name": "People live on Ceres",
+      "points": 10,
+      "needs": [
+        {
+          "people": 1,
+          "on": "ceres"
+        }
+      ]
+    },
+    {
+      "id": "firstNewWorld",
+      "name": "Your explorer reached a new world",
+      "points": 10,
+      "needs": [
+        {
+          "reached": 1
+        }
+      ]
+    },
+    {
+      "id": "allNewWorlds",
+      "name": "Your explorers have reached four new worlds",
+      "points": 15,
+      "needs": [
+        {
+          "reached": 4
+        }
+      ]
     }
   ],
   "goals": {

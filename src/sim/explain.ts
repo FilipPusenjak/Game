@@ -4,7 +4,7 @@ import { onOrIn, bodyOf, cargoOf, eventOf, goodOf } from './data';
 import type { Colony, GameData, GameState, Good, World } from './types';
 import type { Plan } from './colony';
 
-const REASONS = { broken: 'were broken', noWorkers: 'had nobody to run them', noPower: 'had no power', stopped: 'were standing still', resting: 'were resting, as you asked' };
+const REASONS = { broken: 'were broken', noWorkers: 'had nobody to run them', noPower: 'had no power', stopped: 'were standing still', resting: 'were resting, as you asked', empty: 'had run out of fuel' };
 /** How far back to look for the payments or the warning that began it. */
 const LOOK_BACK = 60;
 const THREE_YEARS = 36;

@@ -6,7 +6,8 @@
     "often": 3,
     "worlds": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "title": "Fire!",
@@ -46,7 +47,8 @@
     "often": 3,
     "worlds": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "title": "Small stones from space",
@@ -90,7 +92,8 @@
     "often": 2,
     "worlds": [
       "mars",
-      "moon"
+      "moon",
+      "ceres"
     ],
     "needs": [],
     "title": "Sparks everywhere",
@@ -160,5 +163,44 @@
       "seal": "Close the doors"
     },
     "over": "The ground is quiet again"
+  },
+  {
+    "id": "steamVent",
+    "name": "Steam from below",
+    "look": "jets",
+    "often": 3,
+    "worlds": [
+      "ceres"
+    ],
+    "needs": [],
+    "title": "The ice is cracking",
+    "text": "Warm salt water found a way up through the ice. Jets of steam break through floors, lift buildings off the ground, and jump along the cracks.",
+    "starts": {
+      "low": 1,
+      "high": 2,
+      "onePerPeople": 24,
+      "strengthLow": 1,
+      "strengthHigh": 3
+    },
+    "growsPercent": 55,
+    "spreadPercent": 10,
+    "wrecks": true,
+    "trapped": {
+      "low": 1,
+      "high": 2,
+      "percentWhenItSpreads": 30
+    },
+    "risk": [
+      1,
+      4,
+      8
+    ],
+    "orders": {
+      "fight": "Freeze the crack",
+      "rescue": "Bring people out",
+      "seal": "Let the steam out"
+    },
+    "sealNote": "The pressure is gone at once, but the building needs a big repair",
+    "over": "The ice is quiet again"
   }
 ]

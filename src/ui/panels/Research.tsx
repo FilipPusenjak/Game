@@ -1,6 +1,6 @@
 // The tech tree. The player taps an idea, near or far, and the researchers work their way there.
 import { useState, type CSSProperties } from 'react';
-import { midSentence, rivalOf, roadTo, sciencePerMonth, scienceSources, techOf, whenReady, whyNot, type Cargo, type GameState, type Project, type RocketPart, type Tech } from '../../sim';
+import { midSentence, rivalOf, roadTo, rowsNow, sciencePerMonth, scienceSources, techOf, whenReady, whyNot, type Cargo, type GameState, type Project, type RocketPart, type Tech } from '../../sim';
 import { data } from '../data';
 import { Panel } from '../parts';
 import { BuildingIcon } from '../scene/Building';
@@ -72,7 +72,7 @@ export function Research({ play, close }: { play: Play; close: () => void }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [through, setThrough] = useState<string[]>([]);
   const [row, setRow] = useState(techOf(data, s.tech.plan[0] ?? data.technology[0].id).row);
-  const rows = data.science.rows.map(r => ({ ...r, ...layOut(r.id) })).filter(r => r.list.length > 0);
+  const rows = rowsNow(data, s).map(r => ({ ...r, ...layOut(r.id) })).filter(r => r.list.length > 0);
   const columns = 1 + Math.max(...rows.flatMap(r => r.list.map(p => p.column)));
   const look = (id: string) => {
     setChosen(id === chosen ? null : id);

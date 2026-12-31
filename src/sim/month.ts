@@ -6,9 +6,9 @@ import { payForColony, runColony } from './colony';
 import { answerForThem, drawCard } from './choices';
 import { mayorLeads, startAlarm } from './alarms';
 import { exploreMonth } from './exploring';
-import { settlers } from './conditions';
+import { buysForTown, peopleOn, settlers } from './conditions';
 import { crewMonth } from './crew';
-import { worldOf } from './data';
+import { isOpen, worldOf } from './data';
 import { landFlights, peopleIn } from './flights';
 import { runEvents } from './events';
 import { copyGame } from './game';
@@ -23,9 +23,10 @@ import { projectsMonth } from './projects';
 import { scienceMonth } from './science';
 import { rulesFor } from './rules';
 import { shareGoods, withTowns } from './towns';
+import { voyagesMonth } from './voyages';
 import { cents } from './money';
 import { tell } from './news';
-import type { GameData, GameState } from './types';
+import type { GameData, GameState, World } from './types';
 
 /** Finishes this month and starts the next. Returns a new game; the old one is untouched. */
 export function advance(data: GameData, before: GameState): GameState {
@@ -65,6 +66,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   startOfMonth(data, s);
   crewMonth(data, s);
   landFlights(data, s);
+  voyagesMonth(data, s);
   scienceMonth(data, s);
   runEvents(data, s);
   finishHold(data, s);
@@ -87,7 +89,7 @@ export function restOfMorning(data: GameData, s: GameState): void {
 /** Once a world has passed the final test, a dead town is terrible, but only the last one ends the game. */
 function checkSomebodyLeft(data: GameData, s: GameState): void {
   if (s.passed.length === 0 || data.worlds.some(w => s.colonies[w.id].people > 0)) return;
-  if (s.flights.some(f => f.ships.some(x => peopleIn(data, x.load) > 0))) return;
+  if (s.flights.some(f => f.ships.some(x => peopleIn(data, x.load) > 0)) || s.voyages.some(v => v.people > 0)) return;
   s.outcome = {
     kind: 'colonyDied',
     month: s.month,
@@ -118,14 +120,22 @@ function checkBankruptcy(data: GameData, s: GameState): void {
 
 function remindAboutWindows(data: GameData, s: GameState): void {
   for (const world of data.worlds) {
-    if (world.windows.everyMonths === 1 || world.of) continue;
+    if (world.windows.everyMonths === 1 || world.of || !isOpen(world)) continue;
+    const calls = wantsPlayer(s, world);
     if (windowOpen(world, s.month)) {
       const next = nextWindow(world, s.month + 1);
-      tell(s, 'plain', `The ${world.name} window is open`, `It closes at the end of this month. The next one opens in ${monthName(data, next)}.`, true);
-    } else if (windowOpen(world, s.month + 3)) {
+      tell(s, 'plain', `The ${world.name} window is open`, `It closes at the end of this month. The next one opens in ${monthName(data, next)}.`, calls);
+    } else if (calls && windowOpen(world, s.month + 3)) {
       tell(s, 'plain', `${world.name} window in 3 months`, `It opens in ${monthName(data, s.month + 3)}. Each ship needs a free launch pad that month.`, !s.office);
     }
   }
+}
+
+/** Whether the clock stops for the window of a world. If nobody has to live there, it does so once, and later only for a crew that nobody else shops for. */
+function wantsPlayer(s: GameState, world: World): boolean {
+  if (world.independence) return true;
+  const since = Math.max(0, ...s.passed.map(p => p.month));
+  return peopleOn(s, world.id) > 0 ? !buysForTown(s, world.id) : s.colonies[world.id].flightsSent === 0 && s.month - since <= world.windows.everyMonths;
 }
 
 /** True if something happened between these two months that the player should see before going on. */

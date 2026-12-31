@@ -1,7 +1,7 @@
 // Checks the "needs" lists in the data files, and says them in plain English.
 import { monthName } from './calendar';
-import { bodyOf, cargoOf, midSentence, techOf, worldOf } from './data';
-import type { Condition, GameData, GameState } from './types';
+import { bodyOf, cargoOf, isOpen, midSentence, techOf, worldOf } from './data';
+import type { Condition, GameData, GameState, World } from './types';
 
 /** People living on the worlds that must learn to live alone. They are the ones who make the company famous. */
 export const settlers = (data: GameData, s: GameState) => data.worlds.reduce((n, w) => (worldOf(data, bodyOf(w)).independence ? n + s.colonies[w.id].people : n), 0);
@@ -13,11 +13,16 @@ export const buysForTown = (s: GameState, worldId: string): boolean => (s.mayors
 export const placesOn = (s: GameState, worldId: string): string[] => [worldId, ...s.towns.filter(t => t.of === worldId).map(t => t.id)];
 export const peopleOn = (s: GameState, worldId: string): number => placesOn(s, worldId).reduce((n, id) => n + (s.colonies[id]?.people ?? 0), 0);
 
+/** Whether ships to this world matter now: it must learn to live alone, or somebody lives there or is on the way. */
+export const matters = (s: GameState, world: World): boolean => isOpen(world) && (!!world.independence || peopleOn(s, world.id) > 0 || s.flights.some(f => f.world === world.id));
+
 function isMet(s: GameState, n: Condition): boolean {
   if ('tech' in n) return s.tech.done.includes(n.tech);
   if ('mood' in n) return (s.colonies[n.on]?.people ?? 0) > 0 && s.colonies[n.on].mood >= n.mood;
   if ('people' in n) return peopleOn(s, n.on) >= n.people;
   if ('towns' in n) return placesOn(s, n.on).filter(id => (s.colonies[id]?.people ?? 0) > 0).length >= n.towns;
+  if ('passed' in n) return s.passed.some(p => p.world === n.passed);
+  if ('reached' in n) return Object.keys(s.reached).length >= n.reached;
   if ('crew' in n) return s.crew.some(p => p.job === n.crew && (p.skills[n.crew] ?? 0) > 0);
   if ('after' in n) return s.month >= n.after;
   if ('jobs' in n) return s.tally.jobs >= n.jobs;
@@ -40,6 +45,8 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
     if ('tech' in n) return `${techOf(data, n.tech).name} research`;
     if ('people' in n) return `${n.people} ${n.people === 1 ? 'person' : 'people'} on ${worldOf(data, n.on).name}`;
     if ('towns' in n) return `${n.towns} towns on ${worldOf(data, n.on).name}`;
+    if ('passed' in n) return `${worldOf(data, n.passed).name} to pass the final test`;
+    if ('reached' in n) return `explorers on ${n.reached} new ${n.reached === 1 ? 'world' : 'worlds'}`;
     if ('mood' in n) return `happier people on ${worldOf(data, n.on).name}`;
     if ('crew' in n) return `a good ${midSentence(data, data.crew.jobs.find(j => j.id === n.crew)?.name ?? n.crew)}`;
     if ('helpers' in n) return 'another one that is at home and not broken';

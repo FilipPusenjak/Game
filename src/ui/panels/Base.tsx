@@ -132,7 +132,7 @@ export function MakeList({ play, world, rules, material }: { play: Play; world: 
   );
 }
 
-export function BuildingCard({ play, world, rules, plan, machine, why, move, close }: { play: Play; world: World; rules: GameData; plan: Plan; machine: Machine; why: Idle | undefined; move: () => void; close: () => void }) {
+export function BuildingCard({ play, world, rules, plan, machine, why, move, close, sky }: { /** opens the map of the solar system */ sky: () => void; play: Play; world: World; rules: GameData; plan: Plan; machine: Machine; why: Idle | undefined; move: () => void; close: () => void }) {
   const s = play.game;
   const c = s.colonies[world.id];
   const kind = asBuilt(rules, machine);
@@ -159,6 +159,7 @@ export function BuildingCard({ play, world, rules, plan, machine, why, move, clo
       <StaffChoice play={play} world={world} kind={kind} machine={machine} />
       {perks.length > 0 && <Perks rules={perks} world={world} />}
       {kind.builds && <MakeList play={play} world={world} rules={rules} material={kind.builds} />}
+      {(kind.explores || kind.docks) && <button type="button" className="btn" onClick={sky}>Choose a new world</button>}
       {wears !== null && <p className="note">Worn out in {monthName(data, wears)}. Only a ship can replace it.</p>}
       <div className="row">
         <button type="button" className="btn quiet" onClick={move}>Move it</button>

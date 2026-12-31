@@ -1,5 +1,5 @@
 // Running the company: pads, customers, satellites and research.
-import { bestRocket, rivalOf, freeForWindow, freePads, nextWindow, partsFor, projectOf, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, whyNot, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
+import { bestRocket, rivalOf, rowsNow, freeForWindow, freePads, nextWindow, partsFor, projectOf, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, whyNot, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
 import { MARS } from './fleet';
 import { buildOnTheMoon, HOPPER } from './moon';
 
@@ -134,7 +134,8 @@ function buildGreatThings(data: GameData, s: GameState, careless: boolean, cushi
 
 /** The next idea on the list, answering the questions on the way as the list would. After the list, the cheapest idea left. */
 function pickAGoal(data: GameData, s: GameState, wishes: string[], careless: boolean, pick: (n: number) => number): void {
-  const open = data.technology.filter(t => !s.tech.done.includes(t.id) && !rivalOf(data, s, t));
+  const rows = rowsNow(data, s).map(r => r.id);
+  const open = data.technology.filter(t => rows.includes(t.row) && !s.tech.done.includes(t.id) && !rivalOf(data, s, t));
   if (careless) {
     if (open.length > 0) tryTo(data, s, { do: 'research', tech: open[pick(open.length)].id });
     return;
