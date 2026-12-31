@@ -3,6 +3,25 @@
 A browser prototype of a space company management game. The owner cannot code:
 explain every decision in plain English, in chat and in commit messages.
 
+## The main idea: every world has its own job
+The owner's rule, above everything else in this file: **every celestial body plays its own role and has a purpose. It is never just another place to put people.**
+- Before a world is built, one sentence must say what it is *for*, and another what the other worlds would miss without it. If the answer is only "more people", the world is not ready.
+- A world does one thing better than all the others, and cannot do something else, so that it needs them. Together they make one chain, and in the end that chain lives without Earth.
+- Its rules, buildings and ideas follow from its job. Playing it should feel different from playing the world before it.
+
+| World | Its job | What the others get from it | What it needs from them |
+|---|---|---|---|
+| Earth | The bank | Customers, money and whatever nobody else can make | |
+| The Moon | The shipyard | Big ships for Mars, without a launch pad | A supply ship from Earth every month |
+| Mars | The home | People and food. The only place that can live without Earth | Ships, until it passes its test |
+| Ceres | The port | Fuel from ice, and the way to everything beyond | Food and people from Mars |
+| Venus | The balcony | Tourists and their money | Everything solid |
+| Mercury | The power station | Metals and power | Cooling, and people for short stays |
+| Jupiter's moons | The laboratory | Seas under the ice: great research | Shelter from radiation, and fuel from Ceres |
+| Titan | The filling station | Lakes of fuel, and the plastics that end the need for Earth | Power and warmth |
+
+Earth, the Moon, Mars and Ceres are agreed. The jobs of the other four are proposals until their step begins.
+
 ## The brief
 - The player runs a private space company making humanity multiplanetary. The full game
   spans the solar system and ends when it survives without Earth. **This prototype is Moon and Mars only.**
@@ -97,7 +116,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 | Ceres | Weak sunlight, hardly any gravity | Water and metals |
 | Venus | No safe ground, so towns float in the clouds | Tourists and sunlight |
 | Mercury | Burning days, freezing nights | Power and metals |
-| Jupiter's moons | Far away, dangerous radiation | Ice, and a port for going further |
+| Jupiter's moons | Far away, dangerous radiation | Seas under the ice, full of answers |
 | Titan (Saturn) | Very cold and dark | Lakes of fuel |
 
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
