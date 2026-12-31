@@ -6,6 +6,7 @@ import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
 import { Alive, Feeling, Flame, GroundCloud, Takeoff, Trouble, useStill, Walker, walks, type Step } from './moving';
 import { GreatWorks } from './Projects';
+import { TheirTown } from './Vane';
 import { Rocket } from './Rocket';
 
 interface Ground { tops: string[]; sides: [string, string]; high: number }
@@ -127,6 +128,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
 
   return (
     <svg className={`map ${placing ? 'placing' : ''}`} viewBox={`${(-deep * TILE.w) / 2 - 6} ${-HEAD} ${width + 12} ${height + HEAD + FOOT}`} role="group" aria-label={`Map of ${townName(world)}`} onPointerLeave={() => setOver(null)}>
+      <TheirTown game={game} body={bodyOf(world)} wide={wide} />
       <GreatWorks game={game} world={world} behind />
       {order.map(i => {
         const x = i % wide;

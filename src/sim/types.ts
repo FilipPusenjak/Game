@@ -22,6 +22,13 @@ export type Condition =
   | { passed: string }
   /** explorers have reached so many new worlds */
   | { reached: number }
+  /** your own explorers have been at this place */
+  | { seen: string }
+  /** about the other company: it lives at this place, so many people of yours work for it, it was first so many times, or so many races are still open */
+  | { rivalOn: string }
+  | { rivalHired: number }
+  | { rivalFirst: number }
+  | { racing: number }
   /** only on a card about a trip: so many others of the same kind are at home */
   | { helpers: number };
 
@@ -309,6 +316,71 @@ export interface SpecialRules {
   list: SpecialMission[];
 }
 
+/** Something that both companies want to be first at. */
+export interface Race {
+  id: string;
+  name: string;
+  /** "Vane plans to ..." */
+  plan: string;
+  /** what the news says when they get there after you */
+  there: string;
+  /** when the player has done it */
+  needs: Condition[];
+  /** when it begins */
+  starts: Condition[];
+  /** how long they need until their ship is ready, or until they are there if there is no window */
+  months: number;
+  /** then they wait for the window of this world, and fly for as long as it takes */
+  window?: string;
+  lands?: boolean;
+  /** without a window: so many of those months are the flight */
+  flies?: number;
+  /** where they live from then on: a world, or a place on the map of the solar system */
+  place?: string;
+  won: Result;
+  lost: Result;
+  /** what their boss says if they are first, and if they are not */
+  cheer: string;
+  sulk: string;
+}
+/** The other company. */
+export interface RivalRules {
+  name: string;
+  /** what everybody calls it */
+  short: string;
+  boss: string;
+  colour: string;
+  /** the month in which it appears, and the card that comes with it */
+  from: number;
+  hello: string;
+  firstCard: number;
+  gapLow: number;
+  gapHigh: number;
+  speedTimes: number;
+  customers: {
+    /** how often it wants a new contract as well, and after how many months it signs it */
+    wantsPercent: number;
+    waitLow: number;
+    waitHigh: number;
+    /** how many customers it can have, and for how long */
+    most: number;
+    keepMonths: number;
+    /** how much faster each one makes it */
+    months: number;
+  };
+  hireMonths: number;
+  /** how much faster it works after it has lost a race, and how much slower after it has won one */
+  angryMonths: number;
+  proudMonths: number;
+  /** what the player can do about it at any time */
+  outbid: { name: string; millions: number; timesEachTime: number; months: number; everyMonths: number };
+  luckLow: number;
+  luckHigh: number;
+  luck: { id: string; name: string; says: string; months: number; often: number }[];
+  quotes: { ahead: string; behind: string; even: string; truce: string };
+  races: Race[];
+}
+
 /** What one choice brings. */
 export interface Result {
   says: string;
@@ -331,7 +403,16 @@ export interface Result {
   /** buildings that stand still for a while. Any kind, if no cargo is given */
   stops?: { cargo?: string; count: number; months: number };
   destroys?: { cargo: string };
-  who?: 'leaves';
+  /** they leave, go over to the other company, or come back from it */
+  who?: 'leaves' | 'crosses' | 'returns';
+  /** new people who move into the town the card is about */
+  people?: number;
+  /** months that the other company loses in every race. Below zero it wins some */
+  slows?: number;
+  /** months in which it leaves your customers and your people alone */
+  truce?: number;
+  /** money on who is first. Without a race it is the next one */
+  bet?: { millions: number; race?: string };
   /** people who die, in the town the card is about */
   dead?: number;
   /** what happens to the team that the card is about: it goes on as planned, or comes home without what it drove */
@@ -355,8 +436,11 @@ export interface Card {
   art: string;
   /** how likely it is to turn up, compared with the others. 0 if only another card can bring it */
   often: number;
-  /** it is about somebody with a name: "earth", or a world */
+  /** it is about somebody with a name: "earth", a world, or "rival" for those who went over to the other company */
   who?: string;
+  /** true if it is about the other company. These come at their own pace, and those that hire people away wait during a truce */
+  rival?: boolean;
+  hires?: boolean;
   /** the world it happens on, if that is not the first one */
   about?: string;
   needs: Condition[];
@@ -986,6 +1070,7 @@ export interface GameData {
   missions: Mission[];
   contracts: ContractRules;
   specials: SpecialRules;
+  rival: RivalRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -1095,6 +1180,30 @@ export interface ContractOffer {
   pay: number;
   bonus: number;
   until: number;
+  /** the month in which the other company signs it */
+  wanted?: number;
+}
+/** What the other company has done so far. */
+export interface Rival {
+  /** when each race began, and when their ship is ready */
+  began: Record<string, number>;
+  ready: Record<string, number>;
+  /** when they got there */
+  there: Record<string, number>;
+  /** the races that are over, and who was first */
+  over: Record<string, { first: 'you' | 'they'; month: number }>;
+  places: string[];
+  /** people who once worked for you */
+  hired: Person[];
+  /** your customers who fly with them, and until when */
+  customers: Record<string, number>;
+  truce: number;
+  bet: { race: string; millions: number } | null;
+  /** how often you bought away what they needed, and when you did so last */
+  outbids: number;
+  lastOutbid: number | null;
+  nextCard: number;
+  nextLuck: number;
 }
 /** A long contract that the player has signed. */
 export interface Contract {
@@ -1349,6 +1458,7 @@ export interface GameState {
   special: { id: string; until: number } | null;
   specialsSeen: string[];
   nextSpecial: number;
+  rival: Rival;
   /** the sales office picks jobs by itself, and keeps this many pads free now and at the next window. null while the player picks every job */
   office: Office | null;
   satellites: Satellite[];
@@ -1454,6 +1564,8 @@ export type Action =
   | { do: 'convoy'; from: string; to: string; load: Load }
   /** sends an explorer from a dock to a new world */
   | { do: 'voyage'; world: string; to: string; way: string }
+  /** buys away what the other company needs, so that it is ready later */
+  | { do: 'outbid' }
   | { do: 'askInvestors' };
 
 export type Move = { month: number; action: Action };

@@ -10,6 +10,7 @@ import { learn } from './science';
 import { settle, standing } from './map';
 import { moveMoney } from './money';
 import { cheerUp } from './mood';
+import { atPeace, comeBack, crossOver, makeBet, makePeace, rivalIsHere, slowDown } from './rival';
 import { tell } from './news';
 import type { Card, CardOption, GameData, GameState, Result } from './types';
 
@@ -19,11 +20,11 @@ export const cardOf = (data: GameData, id: string): Card => {
   return card;
 };
 
-const peopleFor = (s: GameState, card: Card) => (!card.who ? [] : card.who === 'earth' ? crewAt(s, null) : placesOn(s, card.who).flatMap(id => crewAt(s, id)));
+const peopleFor = (s: GameState, card: Card) => (!card.who ? [] : card.who === 'earth' ? crewAt(s, null) : card.who === 'rival' ? s.rival.hired : placesOn(s, card.who).flatMap(id => crewAt(s, id)));
 
 /** Puts the name of the person it is about into the words. */
 export function withName(s: GameState, words: string, who = s.card?.who ?? null): string {
-  const name = s.crew.find(p => p.id === who)?.name ?? 'Somebody';
+  const name = [...s.crew, ...s.rival.hired].find(p => p.id === who)?.name ?? 'Somebody';
   return words.replaceAll('{who}', name).replaceAll('{first}', name.split(' ')[0]);
 }
 
@@ -94,7 +95,13 @@ export function carry(data: GameData, s: GameState, r: Result, name: string, who
     c.deaths += dead;
     crewDeaths(data, s, world.id, dead, c.people, `A trip ${onOrIn(world)} went wrong.`);
   }
+  if (r.people) c.people += r.people;
   if (r.who === 'leaves') s.crew = s.crew.filter(p => p.id !== who);
+  if (r.who === 'crosses') crossOver(data, s, who);
+  if (r.who === 'returns') comeBack(data, s, who);
+  if (r.slows) slowDown(data, s, r.slows);
+  if (r.truce) makePeace(s, r.truce);
+  if (r.bet) makeBet(data, s, r.bet.millions, r.bet.race);
   if (r.later) {
     const { card, percent, low, high, otherwise } = r.later;
     const comes = happens(percent, s.luck, 'later', s.month, name);
@@ -124,7 +131,11 @@ export function drawCard(data: GameData, s: GameState): void {
   if (s.month < s.nextCard) return;
   const { gapLow, gapHigh } = data.settings.choices;
   s.nextCard = s.month + wholeNumber(gapLow, gapHigh, s.luck, 'cardGap', s.month, 'gap');
-  const list = data.choices.filter(c => c.often > 0 && !s.cardsSeen.includes(c.id) && met(s, c.needs) && (!c.who || peopleFor(s, c).length > 0));
+  const open = data.choices.filter(c => c.often > 0 && !s.cardsSeen.includes(c.id) && met(s, c.needs) && (!c.who || peopleFor(s, c).length > 0));
+  // The other company has its own pace. Its cards take the place of another one, so there are not more of them.
+  const theirs = rivalIsHere(data, s) && s.month >= s.rival.nextCard ? open.filter(c => c.rival && !(c.hires && atPeace(s))) : [];
+  if (theirs.length > 0) s.rival = { ...s.rival, nextCard: s.month + wholeNumber(data.rival.gapLow, data.rival.gapHigh, s.luck, 'cardGap', s.month, 'rival') };
+  const list = theirs.length > 0 ? theirs : open.filter(c => !c.rival);
   if (list.length === 0) return;
   let left = roll(s.luck, 'card', s.month, 'pick') * list.reduce((n, c) => n + c.often, 0);
   const card = list.find(c => (left -= c.often) < 0) ?? list[list.length - 1];

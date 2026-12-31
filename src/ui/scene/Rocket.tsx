@@ -10,6 +10,8 @@ export const PAINTS: { name: string; body: string; shade: string; stripe: string
   { name: 'Meadow', body: '#e5f3d4', shade: '#c6dfab', stripe: '#3f8a3a' },
   { name: 'Midnight', body: '#46506e', shade: '#333b55', stripe: '#ffd36b' },
 ];
+/** The colour of the other company. Nobody else can choose it. */
+const THEIRS = { name: 'Vane', body: '#8a4fd0', shade: '#6a35ab', stripe: '#ffc54a' };
 
 const TANK: Record<string, number> = { shortTank: 78, mediumTank: 112, longTank: 150, giantTank: 176 };
 const HALF = 24;
@@ -81,7 +83,7 @@ export function rocketHeight(parts: Record<string, string>): number {
 }
 
 export function Rocket({ parts, paint }: { parts: Record<string, string>; paint: number }) {
-  const p = PAINTS[paint % PAINTS.length];
+  const p = paint === PAINTS.length ? THEIRS : PAINTS[paint % PAINTS.length];
   const tall = TANK[parts.tank] ?? 112;
   const shield = parts.shield === 'thickShield' ? 13 : parts.shield === 'thinShield' ? 7 : 0;
   return (

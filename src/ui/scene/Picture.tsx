@@ -1,5 +1,7 @@
 // A small picture for every kind of surprise. choices.json says which one to show.
 import type { ReactNode } from 'react';
+import { Boss, THEIR_PAINT, THEIR_ROCKET, VaneFlag } from './Vane';
+import { Rocket } from './Rocket';
 
 const INK = '#3a2230';
 const line = (d: string, c = INK, w = 3) => <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
@@ -49,6 +51,7 @@ const PICTURES: Record<string, [string, ReactNode]> = {
   won: ['#2b2347', <>{[[20, 20], [52, 44], [88, 16], [150, 30], [196, 14], [224, 50], [122, 48], [30, 66]].map(([x, y]) => <circle key={x} cx={x} cy={y} r={1.6} fill="#fff2c9" />)}<circle cx={186} cy={36} r={13} fill="#5bb8d4" /><path d="M176 32q8 -8 14 -3t8 6 -6 6 -9 1z" fill="#6fa65a" />{MARS}{dome(60, 104, 22)}{dome(104, 98, 28)}<path d="M136 108l6 -30h32l6 30z" fill="#7fc56a" /><path d="M136 108l3 -15h38l3 15z" fill="#4c9b46" />{line('M206 108V58', '#fffaf4', 3.4)}<path d="M208 59q10 -5 20 0v15q-10 -4 -20 0z" fill="#ffc94d" />{[[24, '#ffb52e'], [192, '#1f8a9c'], [222, '#e4572e']].map(([x, k]) => <g key={x}><circle cx={x as number} cy={103} r={5} fill="#e9b88c" /><path d={`M${(x as number) - 7} 121q0 -13 7 -13t7 13z`} fill={k as string} /></g>)}</>],
   bankrupt: ['#c9cfdb', <>{dunes('#9aa88f', '#83937a')}<path d="M70 112V44h100v68z" fill="#8d8394" /><path d="M126 44h44v68h-44z" fill="#000" opacity={0.08} />{[[82, 56], [106, 56], [134, 56], [82, 78], [134, 78]].map(([x, y]) => <rect key={`${x}${y}`} x={x} y={y} width={15} height={13} fill="#5a5266" />)}<path d="M108 112V88h20v24z" fill="#5a5266" /><g transform="rotate(-7 120 80)"><rect x={78} y={66} width={86} height={25} rx={4} fill="#fffaf4" stroke={INK} strokeWidth={3} /><text x={121} y={85} textAnchor="middle" fontSize={18} fontWeight={800} fill="#cf4520">CLOSED</text></g>{line('M202 112l4 -26 -10 -14M206 86l12 -16', '#6b5a50', 4)}</>],
   colonyDied: ['#6d3b4a', <>{MARS}<path d="M34 104a28 28 0 0 1 56 0z" fill="#b8a69c" />{line('M52 84l8 9 -5 7M74 80l-5 11', '#6b5a50', 2.4)}<path d="M54 104V92h13v12z" fill="#5a4038" />{[[128, 0], [156, 3], [184, -2]].map(([x, y]) => <g key={x}>{line(`M${x} ${112 + y}V${86 + y}M${x - 8} ${94 + y}h16`, '#fffaf4', 4)}</g>)}<circle cx={204} cy={30} r={6} fill="#f0c8a0" opacity={0.7} /></>],
+  vane: ['#c9b3e6', <><path d="M-4 104q60 -44 130 -30t120 34v36H-4z" fill="#8dbd72" /><path d="M120 78q80 4 126 34v32H140z" fill="#6fa65a" /><g transform="translate(182 94) scale(0.36)"><Rocket parts={THEIR_ROCKET} paint={THEIR_PAINT} /></g><g transform="translate(222 104)"><VaneFlag size={0.9} /></g><g transform="translate(34 24) scale(0.98)"><Boss temper="even" /></g></>],
   phone: ['#f7d08a', <>{EARTH}<path d="M66 108q6 -34 34 -40h40q28 6 34 40z" fill="#cf4520" /><circle cx={120} cy={90} r={15} fill="#fffaf4" />{[0, 1, 2, 3, 4, 5].map(i => <circle key={i} cx={[120, 128, 128, 120, 112, 112][i]} cy={[81, 86, 94, 99, 94, 86][i]} r={2.6} fill={INK} />)}<path d="M60 58q-2 -26 60 -26t60 26q-2 8 -14 8t-14 -10q-32 -8 -64 0q-2 10 -14 10t-14 -8z" fill="#a83618" />{line('M44 36q-8 14 0 28M30 28q-12 22 0 44M196 36q8 14 0 28M210 28q12 22 0 44', INK, 3)}</>],
 };
 

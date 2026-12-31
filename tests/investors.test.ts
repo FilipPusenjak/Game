@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { calm, change } from './helpers';
+import { alone, calm, change } from './helpers';
 import { advance, apply, gameData as data, investorOffer, newGame, payoutOn, payPercent, whyNot, type GameState } from '../src/sim';
 
 const ask = { do: 'askInvestors' } as const;
@@ -52,23 +52,23 @@ describe('investors', () => {
     expect(s.investors.profit).toBe(0);
   });
   test('love milestones once each, and dislike a window with no ship', () => {
-    let s: GameState = { ...newGame(data, 'a'), month: 20 };
+    let s: GameState = { ...newGame(alone, 'a'), month: 20 };
     s.colonies.mars = { ...s.colonies.mars, people: 30, stores: { ...s.colonies.mars.stores, food: { earth: 900, local: 0 }, air: { earth: 400, local: 0 } } };
     const before = s.investors.confidence;
-    s = advance(data, s);
+    s = advance(alone, s);
     expect(s.investors.confidence - before).toBe(20);
-    s = advance(data, s);
+    s = advance(alone, s);
     expect(s.investors.confidence - before).toBe(20);
 
-    let empty: GameState = { ...newGame(data, 'a'), month: 10 };
-    empty = advance(data, empty);
+    let empty: GameState = { ...newGame(alone, 'a'), month: 10 };
+    empty = advance(alone, empty);
     expect(empty.investors.log.at(-1)).toMatchObject({ points: -20, why: 'No ship used the Mars window' });
   });
 });
 
 describe('what customers pay', () => {
   const at = (month: number, people: number) => {
-    const s: GameState = { ...newGame(data, 'a'), month };
+    const s: GameState = { ...newGame(alone, 'a'), month };
     s.colonies.mars = { ...s.colonies.mars, people };
     return payPercent(data, s);
   };

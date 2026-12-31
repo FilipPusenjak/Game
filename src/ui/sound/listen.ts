@@ -34,6 +34,9 @@ function passed(a: GameState, b: GameState): SoundName[] {
   const all: SoundName[] = [];
   if (b.passed.length > a.passed.length || built(b) > built(a) || Object.keys(b.reached).length > Object.keys(a.reached).length || contracts(b) > contracts(a)) all.push('triumph');
   else if (b.tally.rocketsLost > a.tally.rocketsLost || deaths(b) > deaths(a)) all.push('loss');
+  const over = Object.keys(b.rival.over).filter(id => !a.rival.over[id] && b.rival.over[id].month === b.month);
+  if (over.some(id => b.rival.over[id].first === 'they')) all.unshift('taunt');
+  else if (over.length > 0 && !all.includes('triumph')) all.unshift('triumph');
   if (Object.keys(b.colonies).some(w => b.colonies[w].parked?.landed === b.month && a.colonies[w]?.parked?.landed !== b.month)) all.push('land');
   if (b.tech.done.length > a.tech.done.length) all.push('idea');
   if (windowOpen(data.worlds[0], b.month) && !windowOpen(data.worlds[0], a.month)) all.push('window');

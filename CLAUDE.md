@@ -30,7 +30,7 @@ Earth, the Moon, Mars and Ceres are agreed. The jobs of the other four are propo
 - Investors want profit; colonies lose money for years.
 - **Key screen:** every vital good, and the % still coming from Earth.
 - **Win:** Mars survives one missed launch window. **Lose:** bankruptcy, or the Mars colony dies.
-- Simple visuals. No Ceres, Jupiter, Saturn or rivals yet.
+- Simple visuals. No Ceres, Jupiter, Saturn or rivals yet. (Ceres and one rival have come since then, see below.)
 
 ## The owner's decisions
 1. The player chooses when to miss a window, by holding every ship back on purpose.
@@ -172,7 +172,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 | 5. Great crises | Every few years something big hits several worlds at once, such as a huge solar storm or a year without ships from Earth. About a year of warning, and preparation decides how bad it gets | No tension, too easy |
 | 6. Balance | All three levels again, the late game too. A company that does nothing has to get into real trouble | Too easy |
 
-- Steps 1, 2 and 3 are done. Now the owner plays for a while. Step 4 begins when the owner says so.
+- Steps 1 to 4 are done. Now the owner plays for a while. Step 5 begins when the owner says so.
 - **What was found before step 1:** a company with Mars, the Moon and Ceres, left almost alone for ten years, survived 14 times out of 14 with more than $500M. The clock stopped about 80 times before the Mars test, often only for a report. Most screens showed 250 to 750 words.
 
 **How the clear screen works (step 1).**
@@ -205,6 +205,19 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - **Small jobs are still there** for a pad that would stay empty, folded away while the office picks them.
 - **Measured** (computer players on Normal): the careful one flies about 7 small jobs a game instead of 35, and about 35 rockets for 8 contracts. A pad earns nearly the same as before. The clock stops 70 to 75 times before the Mars test (67 before) and 35 times in ten late years (28 before), because special missions ask for decisions.
 
+**How the rival works (step 4).**
+- **Vane Rockets** (`rival.json`, `rival.ts`, `race.ts`) belongs to Augusta Vane, who is vain, funny and never cruel. She buys the hill across the road in month 7 and brings a card. Before that nothing speaks of her. Everything of hers is violet.
+- **Races.** Both companies want to be first: people on Mars, 10 people on the Moon, 50 people on Mars, a town that lives without Earth, and after that Ceres, the four worlds beyond, three towns, 250 and 500 people on Mars and 40 on Ceres. Whoever is first gets the prize. If it is Vane, confidence falls and customers pay a little less for about two years. Nothing is closed to the player for being second.
+- **She waits for windows like everybody else** (`window`, `lands`). Her date is always shown, and so are the months she can lose before she misses a window. A few months can therefore cost her 26, which is the game's own joke turned round. A ship that has left can be neither held up nor hurried. In a tie the player was first.
+- **What moves her date:** customers and crew she wins (faster), losing a race (4 months faster, so she never falls hopelessly behind), winning one (2 months slower), the answers on her cards, luck every 9 to 15 months, and the player, who can buy the engines she needs once a year, dearer every time (`outbid`).
+- **Customers.** She wants about half of the new contracts too (`wanted`), one at a time. The offer has a violet ribbon with the month in which she signs. Then that customer flies with her for three years, and offers the player nothing. Walking away from a contract, or being late, sends the customer to her as well.
+- **Crew.** Five cards try to hire somebody away. Paying always works. Whoever goes is not lost: they stand on the Crew screen under her name, and may ask to come home.
+- **Her cards** (`rival` in `choices.json`) have their own pace, about every two years, and take the place of another card, so the clock does not stop more often. The last answer is always possible and costs no money. A truce keeps her away from customers and crew, but the races go on. Conditions about her are `rivalOn`, `rivalHired`, `rivalFirst` and `racing`; results are `slows`, `truce`, `bet`, `people`, and `who` with `crosses` or `returns`.
+- **On the screen:** a strip with two small rockets under the big goal, her own screen behind it, a card when a race is over, her hill beside the launch site, her town behind yours on every world she has reached, her flags and ships on the map of the solar system, a big scene when she lands first, and a sound that is a little too pleased with itself.
+- The dates were set by measuring when the computer players get there. On Easy she is slower and on Hard faster (`rival.speedTimes`).
+- **Measured** (computer players on Normal, 24 games each): the careful one is nearly always first on Mars and with 50 people, and wins the race to the Moon about half the time. The everyday one loses the Moon every time, wins 15 of 24 races to 50 people and 9 of 21 to live without Earth. She takes about one customer a game and brings about five cards. In ten late years a company that does almost nothing still won most races there, because the save had a long lead. The clock stops 71 times before the Mars test and 37 times in ten late years (70 to 75 and 35 before).
+- **Old saved games** open. She arrives there too. What was done before she came is no race and counts for nobody.
+
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
@@ -234,7 +247,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |
@@ -260,6 +273,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 
 On Normal, a company that ignores Mars until late wins under 30%. Stockpiling without factories, or never holding: about 0%. Every game must end. For the careful player, leaving out one part of the game (the Moon, good squares, own rockets, research, a happy town) should cost about 5 to 25 points. Measured differences below 10 points are often only chance.
 
+Measured after the rival came (Normal 100 games, Easy and Hard 40; Easy, Normal, Hard): careful 98, 97, 63. Everyday 95, 55, 5. Beginner on Normal 1. A company that ignores Mars until late wins 38 in 100 (48 games), instead of 52. The rival makes the game tenser, and a little harder for whoever is slow, but not for whoever plays well. Step 6 of "Better before bigger" still has to do that.
 Measured after the long contracts and special missions came (Easy and Hard 40 games, Normal 100; Easy, Normal, Hard): careful 98, 96, 68. Everyday 98, 63, 8. Beginner on Normal 2. The everyday player on Normal wins a little more than before (55), because signing a contract is easier than picking small jobs well. A company that ignores Mars until late wins 52 in 100 instead of 40 (the same 48 games with the old and the new rules; the 30 measured earlier were only 30 games). It should be under 30. Step 6 of "Better before bigger" has to mend both.
 Measured after prices began to fall half as fast (Normal, 100 games each): careful 94, everyday 55, beginner 2. A company that ignores Mars until late wins 30 (30 games). On Hard the careful player wins 65 instead of 53 (40 games each) and the everyday player still 0. So the everyday player on Normal and the careful player on Hard are now above their targets. The owner asked for the slower fall. If the game feels too easy, look here first.
 Measured after the Moon was mended (Normal 100 games, the others 60; Easy, Normal, Hard): careful 97, 94, 57. Everyday 98, 38, 0. Beginner on Normal 1.

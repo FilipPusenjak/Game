@@ -21,6 +21,7 @@ import { handOver, leadTeams, mayorsBuy, mayorsMonth } from './mayors';
 import { watchPrices } from './missions';
 import { throwThings } from './outposts';
 import { projectsMonth } from './projects';
+import { rivalMonth } from './race';
 import { scienceMonth } from './science';
 import { rulesFor } from './rules';
 import { shareGoods, withTowns } from './towns';
@@ -71,6 +72,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   scienceMonth(data, s);
   runEvents(data, s);
   finishHold(data, s);
+  rivalMonth(data, s);
   mayorsMonth(data, s);
   restOfMorning(data, s);
 }

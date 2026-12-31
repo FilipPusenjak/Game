@@ -1,0 +1,634 @@
+{
+  "note": "The other company. It races the player to be first (\"races\"), signs customers who wait too long, and tries to hire the crew. Its cards are in choices.json, marked \"rival\". \"months\" in a race is how long they need until their ship is ready, counted from the moment when the race begins. With a \"window\" the ship then waits for the next one. In \"luck\", months above zero make them later and months below zero make them earlier.",
+  "name": "Vane Rockets",
+  "short": "Vane",
+  "boss": "Augusta Vane",
+  "colour": "#7a3cc2",
+  "from": 7,
+  "hello": "rivalHello",
+  "firstCard": 20,
+  "gapLow": 18,
+  "gapHigh": 28,
+  "speedTimes": 1,
+  "customers": {
+    "wantsPercent": 50,
+    "waitLow": 3,
+    "waitHigh": 6,
+    "most": 2,
+    "keepMonths": 36,
+    "months": 2
+  },
+  "hireMonths": 3,
+  "angryMonths": 4,
+  "proudMonths": 2,
+  "outbid": {
+    "name": "Buy the engines that Vane needs",
+    "millions": 30,
+    "timesEachTime": 1.5,
+    "months": 4,
+    "everyMonths": 12
+  },
+  "luckLow": 9,
+  "luckHigh": 15,
+  "luck": [
+    {
+      "id": "vaneBoom",
+      "name": "A Vane rocket blew up on its pad",
+      "says": "Nobody was hurt. The hill across the road is a little lower now.",
+      "months": 5,
+      "often": 3
+    },
+    {
+      "id": "vaneSings",
+      "name": "Vane’s new engine sings",
+      "says": "It sings so loudly that windows break. They have to build it again.",
+      "months": 4,
+      "often": 3
+    },
+    {
+      "id": "vaneCoffee",
+      "name": "Strike at Vane Rockets",
+      "says": "Augusta Vane had the coffee machine taken away.",
+      "months": 3,
+      "often": 3
+    },
+    {
+      "id": "vanePiano",
+      "name": "Vane has lost a ship",
+      "says": "Two robots and a piano were on board.",
+      "months": 6,
+      "often": 2
+    },
+    {
+      "id": "vaneTax",
+      "name": "The tax office visits Vane",
+      "says": "They have stayed for weeks, and asked for a second kettle.",
+      "months": 3,
+      "often": 2
+    },
+    {
+      "id": "vaneLake",
+      "name": "Vane’s rocket flew sideways",
+      "says": "It landed in a lake. The ducks are fine.",
+      "months": 4,
+      "often": 2
+    },
+    {
+      "id": "vanePaint",
+      "name": "Vane has painted everything violet",
+      "says": "The paint weighs two tonnes, and now the rocket is too heavy.",
+      "months": 3,
+      "often": 2
+    },
+    {
+      "id": "vaneUncle",
+      "name": "Augusta Vane has a rich uncle",
+      "says": "He has given her a chocolate factory. She has sold it.",
+      "months": -4,
+      "often": 3
+    },
+    {
+      "id": "vaneQueue",
+      "name": "Vane hires two hundred people",
+      "says": "The queue went all the way round the hill.",
+      "months": -3,
+      "often": 3
+    },
+    {
+      "id": "vaneEngine",
+      "name": "Vane has a better engine",
+      "says": "It is smaller and lighter, and it does not sing.",
+      "months": -4,
+      "often": 2
+    },
+    {
+      "id": "vaneNight",
+      "name": "Vane works at night",
+      "says": "Their hill is lit up until the morning. The owls have complained.",
+      "months": -3,
+      "often": 3
+    },
+    {
+      "id": "vaneUsed",
+      "name": "Vane has bought an old rocket",
+      "says": "It had one careful owner.",
+      "months": -5,
+      "often": 1
+    },
+    {
+      "id": "vaneFilm",
+      "name": "A film about Augusta Vane",
+      "says": "She plays herself. People send her money.",
+      "months": -3,
+      "often": 2
+    },
+    {
+      "id": "vaneShort",
+      "name": "Vane has found a short cut",
+      "says": "Somebody held the plan upside down, and it was better.",
+      "months": -3,
+      "often": 2
+    }
+  ],
+  "quotes": {
+    "ahead": "Do wave when you see us from down there.",
+    "behind": "I was only letting you warm up.",
+    "even": "I do like a race. I like winning even more.",
+    "truce": "Peace is so quiet. I can hear your engines from here."
+  },
+  "races": [
+    {
+      "id": "raceToMars",
+      "name": "First people on Mars",
+      "plan": "land on Mars",
+      "there": "Vane has landed on Mars",
+      "needs": [
+        {
+          "people": 1,
+          "on": "mars"
+        }
+      ],
+      "starts": [],
+      "months": 21,
+      "window": "mars",
+      "lands": true,
+      "place": "mars",
+      "won": {
+        "says": "The first footprint on Mars is yours, and it is on every front page.",
+        "cash": 20,
+        "confidence": 5,
+        "science": 5
+      },
+      "lost": {
+        "says": "The first footprint on Mars is Vane’s. Children paint violet rockets.",
+        "confidence": -10,
+        "name": "Vane was first on Mars",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.92
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "It is lovely up here. Do bring your own chairs.",
+      "sulk": "Mars? I was only going there for the exercise."
+    },
+    {
+      "id": "raceMoonCrew",
+      "name": "A crew of 10 on the Moon",
+      "plan": "have 10 people on the Moon",
+      "there": "Vane has a crew on the Moon",
+      "needs": [
+        {
+          "people": 10,
+          "on": "moon"
+        }
+      ],
+      "starts": [],
+      "months": 27,
+      "place": "moon",
+      "won": {
+        "says": "Ten people wave from the Moon. Schools have the day off.",
+        "cash": 15,
+        "confidence": 3,
+        "science": 4
+      },
+      "lost": {
+        "says": "Ten people in violet wave from the Moon. The flag plays music.",
+        "confidence": -5,
+        "name": "Vane was first with a crew on the Moon",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.96
+          }
+        ],
+        "months": 18
+      },
+      "cheer": "We have kept the shady side for you.",
+      "sulk": "The Moon is so last century."
+    },
+    {
+      "id": "raceTown",
+      "name": "50 people on Mars",
+      "plan": "have 50 people on Mars",
+      "there": "Vane has 50 people on Mars",
+      "needs": [
+        {
+          "people": 50,
+          "on": "mars"
+        }
+      ],
+      "starts": [],
+      "months": 53,
+      "window": "mars",
+      "lands": true,
+      "won": {
+        "says": "Fifty people! It has a baker, a barber and a quarrel about parking. It is a real town.",
+        "cash": 30,
+        "confidence": 5,
+        "science": 6
+      },
+      "lost": {
+        "says": "Vane’s town has fifty people, and a street named after every one of them.",
+        "confidence": -6,
+        "name": "Vane had the first town",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "We are full, I am afraid. Try next year.",
+      "sulk": "Fifty people. Imagine the queue for the bathroom."
+    },
+    {
+      "id": "raceAlone",
+      "name": "The first town that lives without Earth",
+      "plan": "live without Earth",
+      "there": "Vane’s town lives without Earth, too",
+      "needs": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "starts": [],
+      "months": 128,
+      "window": "mars",
+      "won": {
+        "says": "The first town that needs nobody. People will learn this date at school.",
+        "cash": 60,
+        "confidence": 8,
+        "science": 10
+      },
+      "lost": {
+        "says": "Vane’s town was the first to live without Earth. Yours can still do it, but nobody will learn the date.",
+        "confidence": -8,
+        "name": "Vane was first to live without Earth",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "We have not opened a letter from Earth for two years. Bliss.",
+      "sulk": "Well done. I have sent you a cake. It arrives in seven months."
+    },
+    {
+      "id": "raceToCeres",
+      "name": "First crew on Ceres",
+      "plan": "land on Ceres",
+      "there": "Vane has landed on Ceres",
+      "needs": [
+        {
+          "people": 1,
+          "on": "ceres"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 26,
+      "window": "ceres",
+      "lands": true,
+      "place": "ceres",
+      "won": {
+        "says": "The first crew on Ceres is yours. They have already built a snowman.",
+        "cash": 40,
+        "confidence": 6,
+        "science": 8
+      },
+      "lost": {
+        "says": "The first lights on Ceres are violet.",
+        "confidence": -6,
+        "name": "Vane was first on Ceres",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "Ice as far as you can see, and all of it mine.",
+      "sulk": "It is only a big snowball."
+    },
+    {
+      "id": "raceToVenus",
+      "name": "First at Venus",
+      "plan": "reach Venus",
+      "there": "Vane has reached Venus",
+      "needs": [
+        {
+          "seen": "venus"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 52,
+      "flies": 12,
+      "place": "venus",
+      "won": {
+        "says": "Venus has seen you first. The map has your colours on it.",
+        "cash": 40,
+        "confidence": 5,
+        "science": 8
+      },
+      "lost": {
+        "says": "There is a violet flag at Venus. Your explorers can still go, and wave at it.",
+        "confidence": -5,
+        "name": "Vane was first at Venus",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.97
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "We are having tea above the clouds.",
+      "sulk": "Clouds. How exciting for you."
+    },
+    {
+      "id": "raceToMercury",
+      "name": "First at Mercury",
+      "plan": "reach Mercury",
+      "there": "Vane has reached Mercury",
+      "needs": [
+        {
+          "seen": "mercury"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 68,
+      "flies": 14,
+      "place": "mercury",
+      "won": {
+        "says": "Mercury has seen you first. The map has your colours on it.",
+        "cash": 40,
+        "confidence": 5,
+        "science": 8
+      },
+      "lost": {
+        "says": "There is a violet flag at Mercury. Your explorers can still go, and wave at it.",
+        "confidence": -5,
+        "name": "Vane was first at Mercury",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.97
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "My sunglasses were the best idea.",
+      "sulk": "Far too hot. I would not go if you paid me."
+    },
+    {
+      "id": "raceToJupiterMoons",
+      "name": "First at Jupiter’s moons",
+      "plan": "reach Jupiter’s moons",
+      "there": "Vane has reached Jupiter’s moons",
+      "needs": [
+        {
+          "seen": "jupiterMoons"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 86,
+      "flies": 22,
+      "place": "jupiterMoons",
+      "won": {
+        "says": "Jupiter’s moons has seen you first. The map has your colours on it.",
+        "cash": 60,
+        "confidence": 5,
+        "science": 10
+      },
+      "lost": {
+        "says": "There is a violet flag at Jupiter’s moons. Your explorers can still go, and wave at it.",
+        "confidence": -5,
+        "name": "Vane was first at Jupiter’s moons",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.97
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "Four moons! I have named them all Augusta.",
+      "sulk": "You may keep the cold one."
+    },
+    {
+      "id": "raceToTitan",
+      "name": "First at Titan",
+      "plan": "reach Titan",
+      "there": "Vane has reached Titan",
+      "needs": [
+        {
+          "seen": "titan"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 104,
+      "flies": 28,
+      "place": "titan",
+      "won": {
+        "says": "Titan has seen you first. The map has your colours on it.",
+        "cash": 80,
+        "confidence": 5,
+        "science": 12
+      },
+      "lost": {
+        "says": "There is a violet flag at Titan. Your explorers can still go, and wave at it.",
+        "confidence": -5,
+        "name": "Vane was first at Titan",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.97
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "A lake of fuel. I may never leave.",
+      "sulk": "It smells of petrol. So I have heard."
+    },
+    {
+      "id": "raceCity",
+      "name": "250 people on Mars",
+      "plan": "have 250 people on Mars",
+      "there": "Vane has 250 people on Mars",
+      "needs": [
+        {
+          "people": 250,
+          "on": "mars"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 120,
+      "won": {
+        "says": "Two hundred and fifty people. Somebody has opened a museum about the beginning.",
+        "cash": 100,
+        "confidence": 8,
+        "science": 15
+      },
+      "lost": {
+        "says": "Vane’s town has become the first city on Mars. It has a violet tram.",
+        "confidence": -6,
+        "name": "Vane had the first city",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "There is a tram! Come and ride it. Tickets are dear.",
+      "sulk": "Cities are so noisy."
+    },
+    {
+      "id": "raceTowns",
+      "name": "Three towns on Mars",
+      "plan": "have three towns on Mars",
+      "there": "Vane has three towns on Mars",
+      "needs": [
+        {
+          "towns": 3,
+          "on": "mars"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 84,
+      "won": {
+        "says": "Three towns, and the first football match between them. It ended with an argument about the ball.",
+        "cash": 50,
+        "confidence": 5,
+        "science": 8
+      },
+      "lost": {
+        "says": "Vane has three towns on Mars. They are called Augusta, Augusta and New Augusta.",
+        "confidence": -5,
+        "name": "Vane had three towns first",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.97
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "I ran out of names, so they are all called Augusta.",
+      "sulk": "One good town is worth three little ones."
+    },
+    {
+      "id": "raceHarbourTown",
+      "name": "40 people on Ceres",
+      "plan": "have 40 people on Ceres",
+      "there": "Vane has 40 people on Ceres",
+      "needs": [
+        {
+          "people": 40,
+          "on": "ceres"
+        }
+      ],
+      "starts": [
+        {
+          "people": 1,
+          "on": "ceres"
+        }
+      ],
+      "months": 96,
+      "won": {
+        "says": "Forty people live on a ball of ice, and they have opened a café. The coffee floats.",
+        "cash": 60,
+        "confidence": 5,
+        "science": 10
+      },
+      "lost": {
+        "says": "Vane’s people on Ceres have a choir. Sound carries well through ice.",
+        "confidence": -5,
+        "name": "Vane had the first town on Ceres",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.97
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "Our choir sings every night. Can you hear it?",
+      "sulk": "It is far too cold for me there anyway."
+    },
+    {
+      "id": "raceBigCity",
+      "name": "500 people on Mars",
+      "plan": "have 500 people on Mars",
+      "there": "Vane has 500 people on Mars",
+      "needs": [
+        {
+          "people": 500,
+          "on": "mars"
+        }
+      ],
+      "starts": [
+        {
+          "people": 250,
+          "on": "mars"
+        }
+      ],
+      "months": 140,
+      "won": {
+        "says": "Five hundred people, and nobody can remember all the names any more.",
+        "cash": 150,
+        "confidence": 8,
+        "science": 20
+      },
+      "lost": {
+        "says": "Five hundred people live in Vane’s city. The tram has a second line.",
+        "confidence": -6,
+        "name": "Vane had the biggest city",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "The tram has a second line now. Yours has a bus stop, I hear.",
+      "sulk": "I prefer a quiet life. Since today."
+    }
+  ]
+}

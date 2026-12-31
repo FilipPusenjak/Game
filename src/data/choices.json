@@ -886,8 +886,8 @@
   },
   {
     "id": "jobOffer",
-    "title": "Another company wants {who}",
-    "text": "They offer twice the pay, and a parking space.",
+    "title": "Augusta Vane wants {who}",
+    "text": "She offers twice the pay, and a parking space.",
     "art": "person",
     "often": 3,
     "who": "earth",
@@ -917,20 +917,22 @@
             "confidence": 1
           },
           "bad": {
-            "says": "{first} was touched, and left anyway.",
-            "who": "leaves"
+            "says": "{first} was touched, and works for Vane now.",
+            "who": "crosses"
           }
         }
       },
       {
         "label": "Say goodbye",
-        "note": "{first} goes.",
+        "note": "{first} joins Vane, and they get faster.",
         "now": {
           "says": "{first} has left. The parking space was very good.",
-          "who": "leaves"
+          "who": "crosses"
         }
       }
-    ]
+    ],
+    "rival": true,
+    "hires": true
   },
   {
     "id": "crack",
@@ -1416,7 +1418,7 @@
   {
     "id": "spy",
     "title": "A stranger in the workshop",
-    "text": "He says he is a plumber. He has a very good camera.",
+    "text": "He says he is a plumber. He has a very good camera, and a violet tie.",
     "art": "lock",
     "often": 2,
     "needs": [
@@ -1435,12 +1437,13 @@
       },
       {
         "label": "Show him the wrong plans",
-        "note": "Your rivals will build something interesting.",
+        "note": "Vane will build something interesting.",
         "chance": {
           "percent": 55,
           "good": {
             "says": "Their next rocket flew sideways. Customers come back to you.",
-            "cash": 25
+            "cash": 15,
+            "slows": 4
           },
           "bad": {
             "says": "He noticed. Now it is in the newspaper, and you look silly.",
@@ -1448,7 +1451,8 @@
           }
         }
       }
-    ]
+    ],
+    "rival": true
   },
   {
     "id": "roverStuck",
@@ -2741,11 +2745,11 @@
     "options": [
       {
         "label": "Pull the whole ship home",
-        "note": "The other company would pay well. Your engine was not made for this.",
+        "note": "Their company would pay well. Your engine was not made for this.",
         "chance": {
           "percent": 58,
           "good": {
-            "says": "You came home with nine people and a ship. The other company paid, slowly.",
+            "says": "You came home with nine people and a ship. Their company paid, slowly.",
             "cash": 110,
             "confidence": 10
           },
@@ -2761,6 +2765,805 @@
         "now": {
           "says": "All nine are home. They never want to see a biscuit again.",
           "confidence": 9
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalHello",
+    "title": "A neighbour with a very big rocket",
+    "text": "Augusta Vane has bought the hill across the road. She sends you flowers and a note: “See you on Mars. I will be the one already there.”",
+    "art": "vane",
+    "often": 0,
+    "rival": true,
+    "needs": [],
+    "options": [
+      {
+        "label": "Bet $20M that you are first on Mars",
+        "note": "The loser pays.",
+        "now": {
+          "says": "She shakes your hand a little too hard.",
+          "bet": {
+            "millions": 20,
+            "race": "raceToMars"
+          }
+        }
+      },
+      {
+        "label": "Send her a cactus",
+        "note": "The newspapers will love it.",
+        "now": {
+          "says": "There is a photograph of Augusta Vane with the cactus. Only one of them is smiling.",
+          "confidence": 3
+        }
+      },
+      {
+        "label": "Invite her to tea",
+        "note": "For a year she leaves your customers and your people alone.",
+        "now": {
+          "says": "She eats all the biscuits, and looks at everything twice.",
+          "truce": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalLunch",
+    "title": "{who} had lunch with Augusta Vane",
+    "text": "It was a long lunch. {first} has come back with a new pen and a lot of questions.",
+    "art": "person",
+    "often": 3,
+    "rival": true,
+    "who": "earth",
+    "hires": true,
+    "needs": [],
+    "options": [
+      {
+        "label": "Give {first} money for a wild idea",
+        "note": "That is worth more than a pen.",
+        "now": {
+          "says": "The idea flew, mostly. {first} has lost the pen.",
+          "cash": -8,
+          "science": 6
+        }
+      },
+      {
+        "label": "Ask {first} what is missing",
+        "note": "It might be something small.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "A better chair. That was all."
+          },
+          "bad": {
+            "says": "It was not the chair. {first} works for Vane now.",
+            "who": "crosses"
+          }
+        }
+      },
+      {
+        "label": "Let {first} go",
+        "note": "{first} joins Vane, and they get faster.",
+        "now": {
+          "says": "{first} has left, and took the good stapler.",
+          "who": "crosses"
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalCar",
+    "title": "A violet car waits for {who}",
+    "text": "It has been outside since breakfast. The driver is holding a sign with {first}’s name on it, and a cake.",
+    "art": "person",
+    "often": 3,
+    "rival": true,
+    "who": "earth",
+    "hires": true,
+    "needs": [
+      {
+        "after": 60
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay {first} $12M to stay",
+        "note": "That buys a lot of cake.",
+        "now": {
+          "says": "{first} waved at the driver, and kept the cake.",
+          "cash": -12
+        }
+      },
+      {
+        "label": "Give the car a parking ticket",
+        "note": "The driver might get cold feet.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "{first} laughed for a week, and stays.",
+            "confidence": 2
+          },
+          "bad": {
+            "says": "{first} was already in the car.",
+            "who": "crosses"
+          }
+        }
+      },
+      {
+        "label": "Wave goodbye",
+        "note": "{first} joins Vane, and they get faster.",
+        "now": {
+          "says": "The car was very quiet. So is the office now.",
+          "who": "crosses"
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalLetters",
+    "title": "{who} gets a letter from Vane every day",
+    "text": "They are on thick paper, and they smell of roses. Today’s letter has a number in it, with a lot of zeros.",
+    "art": "person",
+    "often": 2,
+    "rival": true,
+    "who": "earth",
+    "hires": true,
+    "needs": [
+      {
+        "after": 120
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay {first} more",
+        "note": "It costs $0.8M a month, for ever.",
+        "now": {
+          "says": "{first} stays, and uses the letters as coasters.",
+          "name": "Another higher wage",
+          "effects": [
+            {
+              "change": "settings.company.costMillions",
+              "plus": 0.8
+            }
+          ]
+        }
+      },
+      {
+        "label": "Write {first} a better letter",
+        "note": "You have a good pen somewhere.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "{first} read it twice, and stays. You should write more often."
+          },
+          "bad": {
+            "says": "You spelled the name wrong. {first} works for Vane now.",
+            "who": "crosses"
+          }
+        }
+      },
+      {
+        "label": "Say goodbye",
+        "note": "{first} joins Vane, and they get faster.",
+        "now": {
+          "says": "{first} has left. The roses were a nice touch.",
+          "who": "crosses"
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalDinner",
+    "title": "Dinner with Augusta Vane",
+    "text": "She pays, which is suspicious. Over the soup she says that two big companies should not fight over every little customer.",
+    "art": "vane",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "after": 24
+      },
+      {
+        "racing": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Agree to leave each other alone",
+        "note": "Two years without stolen customers or stolen people. She can build in peace.",
+        "now": {
+          "says": "You both sign the menu. She keeps the pen.",
+          "truce": 24,
+          "slows": -3
+        }
+      },
+      {
+        "label": "Bet $40M on the next race",
+        "note": "The loser pays.",
+        "now": {
+          "says": "She has already ordered the champagne.",
+          "bet": {
+            "millions": 40
+          }
+        }
+      },
+      {
+        "label": "Talk about the weather",
+        "note": "Nobody gets hurt.",
+        "now": {
+          "says": "It rained on Tuesday. You both remember it well."
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalCopy",
+    "title": "Their new rocket looks familiar",
+    "text": "It is your rocket, painted violet. They have even copied the dent.",
+    "art": "engine",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "after": 30
+      },
+      {
+        "racing": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Take them to court",
+        "note": "It costs $12M. If you win, they pay $37M and must build a new one.",
+        "now": {
+          "says": "",
+          "cash": -12
+        },
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "The dent convinced the judge.",
+            "cash": 37,
+            "slows": 6
+          },
+          "bad": {
+            "says": "The judge liked the violet one better."
+          }
+        }
+      },
+      {
+        "label": "Show both rockets to the newspapers",
+        "note": "Everybody will talk about you. And about them.",
+        "now": {
+          "says": "“Rocket has a twin,” says the front page.",
+          "confidence": 5,
+          "slows": -2
+        }
+      },
+      {
+        "label": "Be flattered",
+        "note": "It is a very good rocket.",
+        "now": {
+          "says": "You send them a photograph of the dent, signed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalEngines",
+    "title": "The last four engines",
+    "text": "An engine maker is closing. Four engines are left, and Augusta Vane has already asked for them.",
+    "art": "engine",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "after": 24
+      },
+      {
+        "racing": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Buy all four",
+        "note": "Vane will have to look elsewhere.",
+        "now": {
+          "says": "You have four engines and nowhere to put them. Vane has a rocket and nothing to put under it.",
+          "cash": -35,
+          "slows": 6
+        }
+      },
+      {
+        "label": "Share them, two for each",
+        "note": "Fair is fair.",
+        "now": {
+          "says": "The engine maker cried a little, and gave you a mug.",
+          "cash": -12,
+          "slows": 2,
+          "confidence": 1
+        }
+      },
+      {
+        "label": "Let her have them",
+        "note": "They will be glad.",
+        "now": {
+          "says": "They were very glad. You can hear it from here.",
+          "slows": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalPlans",
+    "title": "Vane wants your old plans",
+    "text": "She offers $70M for drawings that you do not need any more. Probably.",
+    "art": "lock",
+    "often": 2,
+    "rival": true,
+    "needs": [
+      {
+        "after": 40
+      },
+      {
+        "racing": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Sell them",
+        "note": "They get much faster.",
+        "now": {
+          "says": "The money is real. So are the plans.",
+          "cash": 70,
+          "slows": -6
+        }
+      },
+      {
+        "label": "Sell her the wrong ones",
+        "note": "If she notices, everybody will hear of it.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "It took them three months to find out that it was a boat.",
+            "cash": 70,
+            "slows": 3
+          },
+          "bad": {
+            "says": "She noticed at once. The newspapers have a new word for you.",
+            "confidence": -8
+          }
+        }
+      },
+      {
+        "label": "Keep them",
+        "note": "You might need them.",
+        "now": {
+          "says": "You put them back under the short leg of the table.",
+          "confidence": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalNewspaper",
+    "title": "“Your rockets are dangerous,” says a newspaper",
+    "text": "The newspaper belongs to Augusta Vane. So does the dog on page three.",
+    "art": "sign",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "after": 18
+      }
+    ],
+    "options": [
+      {
+        "label": "Invite them to a launch",
+        "note": "They will write about whatever happens.",
+        "chance": {
+          "percent": 70,
+          "good": {
+            "says": "It was a beautiful launch. The dog liked it as well.",
+            "confidence": 7
+          },
+          "bad": {
+            "says": "The launch was fine. The coffee was not, and that is what they wrote about.",
+            "confidence": -5
+          }
+        }
+      },
+      {
+        "label": "Buy a newspaper, too",
+        "note": "Yours will have a cat.",
+        "now": {
+          "says": "Your newspaper sells better. It is the cat.",
+          "cash": -20,
+          "confidence": 5,
+          "slows": 2
+        }
+      },
+      {
+        "label": "Say nothing",
+        "note": "Some people will believe it.",
+        "now": {
+          "says": "Some people believe it.",
+          "confidence": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalAir",
+    "title": "Vane’s town on Mars has no air",
+    "text": "Their air maker has stopped. Fourteen people are walking over the hill with everything that they can carry. The first of them is knocking.",
+    "art": "air",
+    "often": 5,
+    "rival": true,
+    "needs": [
+      {
+        "rivalOn": "mars"
+      },
+      {
+        "people": 16,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Let them stay",
+        "note": "Eight of them never want to leave. They need beds, food and air, like everybody.",
+        "now": {
+          "says": "They brought a violet kettle. It is better than yours.",
+          "people": 8,
+          "confidence": 5,
+          "slows": 6
+        }
+      },
+      {
+        "label": "Mend their air maker",
+        "note": "It takes 5 t of your spare parts. She will not forget it.",
+        "now": {
+          "says": "Augusta Vane says thank you. It takes her a while.",
+          "goods": {
+            "parts": -5
+          },
+          "confidence": 8,
+          "truce": 24
+        }
+      },
+      {
+        "label": "Give them tea, and send them back",
+        "note": "It is a long way without much air.",
+        "now": {
+          "says": "Not all of them got there. Nobody in town talks about it.",
+          "confidence": -8,
+          "mood": -8,
+          "slows": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalShip",
+    "title": "Vane’s ship cannot steer",
+    "text": "In nine days it flies past Mars and into the dark, with twenty people on board. Augusta Vane calls you herself. It is three in the morning, and she says please.",
+    "art": "stuck",
+    "often": 4,
+    "rival": true,
+    "needs": [
+      {
+        "rivalOn": "mars"
+      },
+      {
+        "after": 60
+      }
+    ],
+    "options": [
+      {
+        "label": "Let your engineer talk them down",
+        "note": "Your chief engineer has not slept anyway.",
+        "needs": [
+          {
+            "crew": "engineer"
+          }
+        ],
+        "chance": {
+          "percent": 85,
+          "good": {
+            "says": "They landed on one leg. Nobody at Vane Rockets will ever say a bad word about you again. For a year and a half.",
+            "confidence": 10,
+            "truce": 18
+          },
+          "bad": {
+            "says": "Your engineer did everything right. The ship is gone.",
+            "confidence": 2,
+            "slows": 8
+          }
+        }
+      },
+      {
+        "label": "Send them your best computer",
+        "note": "Radio is slow, and it is a big computer.",
+        "now": {
+          "says": "",
+          "cash": -10
+        },
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "It arrived with a day to spare. The whole world listened.",
+            "confidence": 8,
+            "truce": 12
+          },
+          "bad": {
+            "says": "It arrived a day too late.",
+            "confidence": 1,
+            "slows": 8
+          }
+        }
+      },
+      {
+        "label": "Wish them luck",
+        "note": "They will need it.",
+        "chance": {
+          "percent": 40,
+          "good": {
+            "says": "They made it alone. She has remembered who did not help.",
+            "slows": -1
+          },
+          "bad": {
+            "says": "They did not make it. People ask what you did that night.",
+            "confidence": -7,
+            "slows": 9
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalReturns",
+    "title": "{who} wants to come home",
+    "text": "The corner office at Vane has no window, and nobody there laughs at lunch.",
+    "art": "person",
+    "often": 5,
+    "rival": true,
+    "who": "rival",
+    "needs": [
+      {
+        "rivalHired": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Take {first} back",
+        "note": "Welcome home. They are slower without {first}.",
+        "now": {
+          "says": "The stapler is back, too.",
+          "who": "returns",
+          "slows": 3
+        }
+      },
+      {
+        "label": "Ask first what Vane is planning",
+        "note": "{first} might not like the question.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "{first} has brought a very full notebook.",
+            "who": "returns",
+            "slows": 4,
+            "science": 8
+          },
+          "bad": {
+            "says": "{first} did not like the question, and hung up."
+          }
+        }
+      },
+      {
+        "label": "Say no",
+        "note": "A door is a door.",
+        "now": {
+          "says": "{first} understands. It is a sad kind of understanding."
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalFlag",
+    "title": "A violet flag on your hill",
+    "text": "Vane’s rovers have put a flag on the best view in town. It plays music. It only knows one song.",
+    "art": "flag",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "rivalOn": "mars"
+      },
+      {
+        "people": 10,
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Put a bigger one beside it",
+        "note": "Yours is quiet.",
+        "now": {
+          "says": "The whole town helped to carry it. It can be seen from space, which was the idea.",
+          "cash": -3,
+          "mood": 6
+        }
+      },
+      {
+        "label": "Take it down at night",
+        "note": "Somebody might see you.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "It took nine people and a ladder. Nobody has slept so well for weeks.",
+            "mood": 9
+          },
+          "bad": {
+            "says": "The flag has a camera. You are on the news, on a ladder.",
+            "confidence": -5,
+            "mood": 2
+          }
+        }
+      },
+      {
+        "label": "Learn to like the song",
+        "note": "It has four verses.",
+        "now": {
+          "says": "By the third week everybody knows the words. Nobody is happy about it.",
+          "mood": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalParade",
+    "title": "Vane has a parade",
+    "text": "They were first, and nobody may forget it. There are elephants.",
+    "art": "phone",
+    "often": 4,
+    "rival": true,
+    "needs": [
+      {
+        "rivalFirst": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Have a better one",
+        "note": "Yours has a band, and no elephants to feed.",
+        "now": {
+          "says": "The band was loud, and only one trumpet fell in the river.",
+          "cash": -15,
+          "confidence": 6
+        }
+      },
+      {
+        "label": "Fly a rocket over it",
+        "note": "Low, but not too low.",
+        "chance": {
+          "percent": 72,
+          "good": {
+            "says": "The elephants looked up. So did everybody else.",
+            "confidence": 6
+          },
+          "bad": {
+            "says": "It was too low. The elephants are still running.",
+            "confidence": -7
+          }
+        }
+      },
+      {
+        "label": "Stay in, and work",
+        "note": "It is very quiet in the office.",
+        "now": {
+          "says": "You got a lot done that day.",
+          "science": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalIce",
+    "title": "Vane wants to buy ice",
+    "text": "Their tanks on Ceres are empty, and yours are full. Augusta Vane asks what a tank costs.",
+    "art": "ice",
+    "often": 5,
+    "rival": true,
+    "needs": [
+      {
+        "rivalOn": "ceres"
+      },
+      {
+        "people": 6,
+        "on": "ceres"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sell her a tank",
+        "note": "A fair price.",
+        "now": {
+          "says": "She paid at once. That is new.",
+          "cash": 60,
+          "slows": -4
+        }
+      },
+      {
+        "label": "Ask for twice as much",
+        "note": "She might walk away.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "She said a word that nobody had heard from her before, and paid.",
+            "cash": 120,
+            "slows": -4
+          },
+          "bad": {
+            "says": "She walked away. It is a long walk.",
+            "slows": 3
+          }
+        }
+      },
+      {
+        "label": "Say that you are closed for cleaning",
+        "note": "They have to melt their own.",
+        "now": {
+          "says": "She has sent you a mop.",
+          "slows": 5,
+          "confidence": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "rivalBox",
+    "title": "A box without a name",
+    "text": "Somebody has left it at your door. It is full of Vane’s plans.",
+    "art": "lock",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "after": 50
+      }
+    ],
+    "options": [
+      {
+        "label": "Read them",
+        "note": "You will learn a lot. It may come out.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "Their plans are good. Now yours are better.",
+            "science": 12
+          },
+          "bad": {
+            "says": "You learned a lot. So did the newspapers.",
+            "science": 12,
+            "confidence": -8
+          }
+        }
+      },
+      {
+        "label": "Send the box back",
+        "note": "She will be surprised.",
+        "now": {
+          "says": "She has sent you a real card, with her real name on it.",
+          "confidence": 3,
+          "truce": 12
+        }
+      },
+      {
+        "label": "Use it as a footstool",
+        "note": "It has the right height.",
+        "now": {
+          "says": "It is a very good footstool."
         }
       }
     ]

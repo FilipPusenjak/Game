@@ -14,6 +14,7 @@ import { forecast } from './outlook';
 import { freePads, padsFreeBy } from './pads';
 import { withYards, yardsOn } from './ports';
 import { finished, whyNotProject } from './projects';
+import { isFlying, leaves, nextOutbid, openRaces, outbidPrice, slack } from './rival';
 import { openIdeas } from './science';
 import { specialOf } from './specials';
 import { canHaveTowns, priceOfTown, sistersCanHelp, townsOn, whyNotHere } from './towns';
@@ -29,13 +30,13 @@ export interface Need {
   about?: string;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'sky' | 'unpack' | 'explore';
+  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'sky' | 'unpack' | 'explore' | 'rival';
   /** the world it is about, if that is not the first one */
   world?: string;
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'short', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'hire', 'contract', 'goal', 'research', 'pads', 'voyage', 'mood', 'project', 'newTown', 'freight', 'payout'];
+const ORDER = ['money', 'short', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'research', 'pads', 'voyage', 'mood', 'project', 'newTown', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -115,11 +116,23 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     const last = s.special.until === s.month;
     add('special', last, 'special', name, `${last ? 'This is the last month to say yes.' : `They wait until ${monthName(data, s.special.until)}.`}${openMonths > 1 && freePads(s).length === 0 ? ' Every launch pad is busy. The next free one is kept for this.' : ''}`);
   }
+  const wanted = s.contractOffers.find(o => o.wanted !== undefined);
+  if (wanted && s.contracts.length < data.contracts.most) {
+    const { name, flights } = contractOf(data, wanted.kind);
+    const last = wanted.wanted! <= s.month + 1;
+    add('wanted', last, 'missions', `${data.rival.short} wants “${name}”`, `${last ? `This is the last month to sign it. Next month ${data.rival.short} does.` : `In ${monthName(data, wanted.wanted!)} ${data.rival.short} signs it, if you do not.`} It is ${flights} flights, and the customer then stays with them for years.`);
+  }
+  // Only when a small push would cost them a whole window, and there is money for it.
+  const race = openRaces(data, s).find(r => !isFlying(data, s, r));
+  const spare = race ? slack(data, s, race) : null;
+  if (race && spare !== null && spare < data.rival.outbid.months && leaves(data, s, race) - s.month <= 12 && nextOutbid(data, s) <= s.month && s.cash > 3 * outbidPrice(data, s)) {
+    add('race', false, 'rival', `${data.rival.short} could miss a window`, `If they lose ${spare + 1} more ${spare === 0 ? 'month' : 'months'}, they miss the ${worldOf(data, race.window!).name} window of ${monthName(data, leaves(data, s, race))}, and the race stays open for longer.`);
+  }
   if (s.contracts.length > 0) {
     const plan = contractPlan(data, s);
     const late = s.contracts.filter(c => plan[c.id] === null || plan[c.id]! > c.until);
     if (late.length > 0) add('late', false, 'missions', `${contractOf(data, late[0].kind).name}: too slow`, `The last rocket must fly by ${monthName(data, late[0].until)}. As things are, it flies ${plan[late[0].id] === null ? 'far too late' : `in ${monthName(data, plan[late[0].id]!)}`}. More free pads would help.`);
-  } else if (s.contractOffers.length > 0) add('contract', false, 'missions', 'Choose a long contract', 'The same customer for years, a bonus at the end, and something that helps you for ever.');
+  } else if (s.contractOffers.length > 0 && !wanted) add('contract', false, 'missions', 'Choose a long contract', 'The same customer for years, a bonus at the end, and something that helps you for ever.');
 
   const free = freePads(s);
   if (free.length > 0) add('pads', false, 'missions', free.length === 1 ? 'A launch pad is empty' : `${free.length} launch pads are empty`, `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty. Small jobs earn very little.`);

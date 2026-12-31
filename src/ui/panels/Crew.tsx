@@ -47,6 +47,12 @@ export function Crew({ play, close }: { play: Play; close: () => void }) {
         );
       })}
       {flying.length > 0 && <p className="flying">{flying.map(p => <Face key={p.id} look={p.look} size={40} />)} On the way to {world.name}: {flying.map(p => p.name).join(', ')}</p>}
+      {s.rival.hired.length > 0 && (
+        <section>
+          <h3>They work for {data.rival.short} now</h3>
+          <ul className="fallen">{s.rival.hired.map(p => <li key={p.id}><Face look={p.look} size={44} /><span><b>{p.name}</b><small>Since {monthName(data, p.since)}. They may want to come back one day.</small></span></li>)}</ul>
+        </section>
+      )}
       {s.fallen.length > 0 && (
         <section>
           <h3>In memory</h3>

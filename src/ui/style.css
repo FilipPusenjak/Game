@@ -672,6 +672,7 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .system .job { font: 400 19px 'Nunito Sans', sans-serif; fill: #d9cfee; }
 .link-road { fill: none; stroke: #fffaf4; stroke-opacity: 0.55; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 13; }
 .link-road.seen { stroke: #ffcf6b; stroke-opacity: 0.95; }
+.link-road.theirs { stroke: #b99be0; stroke-opacity: 0.8; stroke-width: 3; stroke-dasharray: 10 12; }
 .link-road.plan { stroke-opacity: 0.8; stroke-width: 3; stroke-dasharray: 10 12; }
 .skycard { display: grid; gap: 11px; }
 .skycard header { display: flex; align-items: center; gap: 14px; }
@@ -925,3 +926,55 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 @keyframes soot { 0% { opacity: 0; transform: scale(0.4); } 20% { opacity: 0.75; } 100% { opacity: 0; transform: scale(2.1); } }
 @keyframes grows { from { transform: scale(0.06); } to { transform: none; } }
 @keyframes flies-in { from { transform: translate(-160px, 640px) rotate(-34deg); } to { transform: translate(336px, 452px) rotate(-18deg); } }
+
+/* the other company */
+.whatnow.asleep > .racestrip { opacity: 1; }
+.racestrip { display: grid; gap: 4px; width: 100%; border: 2px solid #dccdf0; border-radius: 14px; background: #f6f0fd; padding: 8px 12px 9px; text-align: left; }
+.racestrip:hover { border-color: #7a3cc2; }
+.racestrip b { font: 600 0.98rem/1.15 Fredoka, sans-serif; }
+.racestrip small { font-size: 0.88rem; font-weight: 700; color: #5d2b9a; }
+.racestrip small.soon { color: var(--bad); }
+.track { position: relative; display: grid; gap: 3px; padding-right: 27px; }
+.track > .icon { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.lane { position: relative; display: block; height: 17px; margin-right: 26px; }
+.lane::before { content: ''; position: absolute; inset: 7px -26px 7px 0; border-radius: 3px; background: #e2d5f2; }
+.racer { position: absolute; top: 0; width: 28px; height: 17px; fill: #e4572e; transition: left 0.6s ease; }
+.racer.theirs { fill: #7a3cc2; }
+.race { align-content: start; }
+.race .track { margin: 2px 0 4px; }
+.race dl { margin: 0; display: grid; gap: 8px; }
+.race dt { font-weight: 700; font-size: 0.9rem; }
+.race dd { margin: 3px 0 0; display: grid; gap: 5px; }
+.race .tags, .raceover .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.when { font-size: 0.95rem; }
+.when em { font-style: normal; font-weight: 700; color: #5d2b9a; }
+.bosscard { display: flex; align-items: center; gap: 16px; }
+.bosscard > div { flex: 1; min-width: 0; }
+.bosscard .boss { flex: none; }
+.speech { position: relative; margin: 0; background: #ece2f8; border-radius: 18px; padding: 11px 17px; font: 600 1.12rem/1.25 Fredoka, sans-serif; width: fit-content; }
+.speech::before { content: ''; position: absolute; left: -9px; top: 50%; border: 8px solid transparent; border-right-color: #ece2f8; border-left: 0; transform: translateY(-50%); }
+.bosscard .note { margin: 5px 0 0 4px; }
+.score { display: flex; align-items: center; gap: 10px; margin: 0; }
+.score span { display: grid; justify-items: center; font-size: 0.86rem; color: var(--soft); }
+.score b { font: 600 2.1rem/1 Fredoka, sans-serif; color: #cf4520; }
+.score .theirs b { color: #7a3cc2; }
+.score i { font: 600 1.6rem/1 Fredoka, sans-serif; padding-bottom: 16px; }
+.truce { margin: 12px 0 0; background: #e9f4e4; border-radius: 12px; padding: 8px 14px; font-weight: 700; }
+.holdback { background: #f6f0fd; border-radius: 18px; padding: 14px 18px; margin-top: 18px; display: grid; gap: 7px; justify-items: start; }
+.holdback h3, .holdback p { margin: 0; }
+.racelist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.racelist li { display: flex; align-items: center; gap: 10px; background: var(--tint); border-radius: 14px; padding: 8px 12px; }
+.racelist small { display: block; color: var(--soft); }
+.raceover { border-top: 10px solid #7a3cc2; }
+.raceover.ours { border-top-color: #5aa552; }
+.ended { display: flex; gap: 12px; align-items: flex-start; }
+.ended h3, .ended p { margin: 0 0 5px; }
+.ribbon { margin: 0; padding: 6px 16px; background: #7a3cc2; color: #fff; font-weight: 700; font-size: 0.9rem; }
+.contract > .ribbon { margin: -10px 0 0; }
+.theirdate { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; font-size: 0.93rem; color: #5d2b9a; }
+@media (max-width: 620px) {
+  .bosscard { flex-wrap: wrap; gap: 10px 14px; }
+  .bosscard .boss { width: 76px; height: 76px; }
+  .speech { font-size: 1.02rem; }
+}
+.plain-list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }

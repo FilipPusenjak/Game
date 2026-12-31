@@ -1,8 +1,10 @@
 // The map of the solar system: the sun, every world with its job, the roads between them and the explorers on their way.
 import type { ReactNode } from 'react';
-import { docksOn, monthName, peopleOn, type GameState, type Place, type Voyage } from '../../sim';
+import { arrival, isFlying, leaves, unfinished, docksOn, monthName, peopleOn, type GameState, type Place, type Voyage } from '../../sim';
 import { data } from '../data';
 import { FlyingExplorer } from './PortBuildings';
+import { THEIR_PAINT, THEIR_ROCKET, VaneFlag } from './Vane';
+import { Rocket } from './Rocket';
 
 type Point = [number, number];
 interface Look { at: Point; r: number; draw: ReactNode }
@@ -88,7 +90,7 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
         const small = !!p.around;
         const ring = p === from && docks > 0;
         return (
-          <g key={p.id} transform={`translate(${x} ${y})`} className={`world ${on ? 'on' : ''} ${known ? '' : 'unseen'}`} role="button" tabIndex={0} aria-pressed={on} aria-label={`${p.name}, ${p.job.toLowerCase()}${known ? '' : ', nobody has been there'}`} onClick={() => choose(p.id)} onKeyDown={e => {
+          <g key={p.id} transform={`translate(${x} ${y})`} className={`world ${on ? 'on' : ''} ${known ? '' : 'unseen'}`} role="button" tabIndex={0} aria-pressed={on} aria-label={`${p.name}, ${p.job.toLowerCase()}${known ? '' : s.rival.places.includes(p.id) ? `, ${data.rival.short} is there` : ', nobody has been there'}`} onClick={() => choose(p.id)} onKeyDown={e => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               choose(p.id);
@@ -100,8 +102,28 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
             {ring && <><ellipse rx={r + 17} ry={(r + 17) * 0.34} fill="none" stroke="#fffaf4" strokeWidth={5} strokeDasharray="17 7" transform="rotate(-14)" /><path d={`M${-r} 0a${r} ${r} 0 0 1 ${2 * r} 0z`} fill="#8797aa" transform="rotate(-14)" /></>}
             {!known && <text y={9} textAnchor="middle" className="mark">?</text>}
             {known && p.trip && <g transform={`translate(${r * 0.2} ${-r * 0.9})`}><path d="M0 4v-34" stroke="#fffaf4" strokeWidth={4} strokeLinecap="round" /><path d="M2 -30l24 7 -24 8z" fill="#e4572e" /></g>}
+            {(s.rival.places.includes(p.id) || (p.world && s.rival.places.includes(p.world))) && <g transform={`translate(${-r * 0.55} ${-r * 0.78})`}><VaneFlag size={small ? 0.62 : 0.86} /></g>}
             <text x={small ? 22 : 0} y={small ? 3 : r + 36} textAnchor={small ? 'start' : 'middle'} className={small ? 'name small' : 'name'}>{p.name}</text>
             {!small && <text y={r + 60} textAnchor="middle" className="job">{p.job}</text>}
+          </g>
+        );
+      })}
+      {unfinished(data, s).filter(r => r.place && isFlying(data, s, r)).map(r => {
+        // Their ships leave from Earth.
+        const to = places.find(p => p.id === r.place || p.world === r.place);
+        if (!to) return null;
+        const [left, comes] = [leaves(data, s, r), arrival(data, s, r)];
+        const way = road(where(places[places.findIndex(p => !p.world && !p.trip)].id), where(to.id));
+        const t = 0.12 + (0.72 * (s.month - left)) / Math.max(1, comes - left);
+        const [x, y] = way.along(t);
+        return (
+          <g key={r.id} className="nohit">
+            <path d={way.path} className="link-road theirs" />
+            <g className="sails" style={{ transform: `translate(${x}px, ${y}px)` }}>
+              <title>{`${data.rival.short} arrives in ${monthName(data, comes)}`}</title>
+              <circle r={22} fill="#b99be0" opacity={0.25} />
+              <g transform={`rotate(${way.heading(t) + 90}) translate(0 26) scale(0.3)`}><Rocket parts={THEIR_ROCKET} paint={THEIR_PAINT} /></g>
+            </g>
           </g>
         );
       })}

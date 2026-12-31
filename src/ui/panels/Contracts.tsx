@@ -1,7 +1,7 @@
 // Long contracts: those that run now with a row of rockets to count, and new ones to sign.
 import { useState } from 'react';
 import {
-  contractLeaves, contractOf, contractPlan, customerOf, fits, missionOf, onPads, rocketFor, rocketStats, shortMonth, stillToStart,
+  wantsCustomers, contractLeaves, contractOf, contractPlan, customerOf, fits, missionOf, onPads, rocketFor, rocketStats, shortMonth, stillToStart,
   type Contract, type ContractOffer, type LongContract,
 } from '../../sim';
 import { data } from '../data';
@@ -23,11 +23,12 @@ export function Contracts({ play, draw }: { play: Play; draw: () => void }) {
   );
 }
 
-function Top({ kind, right, small }: { kind: LongContract; right: string; small: string }) {
+function Top({ kind, right, small, wanted }: { kind: LongContract; right: string; small: string; /** the month in which the other company signs it */ wanted?: number }) {
   const customer = customerOf(data, kind.customer);
   return (
     <>
       <p className="customer" style={{ background: customer.colour }}>{customer.name}</p>
+      {wanted !== undefined && <p className="ribbon">{data.rival.short} signs this in {shortMonth(data, wanted)}</p>}
       <header>
         <JobIcon id={kind.mission} />
         <h4>{kind.name}</h4>
@@ -67,7 +68,7 @@ function Offered({ play, offer, draw }: { play: Play; offer: ContractOffer; draw
   const sign = { do: 'contract', offer: offer.id, design: design.id } as const;
   return (
     <article className="job contract">
-      <Top kind={kind} right={money(contractLeaves(data, s, offer, design))} small="for you" />
+      <Top kind={kind} right={money(contractLeaves(data, s, offer, design))} small="for you" wanted={offer.wanted} />
       <ul className="chips">
         <li>{kind.flights} flights</li>
         <li>{kind.atOnce === 1 ? 'one at a time' : `${kind.atOnce} at a time`}</li>
@@ -91,6 +92,7 @@ function Offered({ play, offer, draw }: { play: Play; offer: ContractOffer; draw
           <div><dt>A pad earns each month, about</dt><dd>{money(contractLeaves(data, s, offer, design) / (kind.flights * job.months))}</dd></div>
           <div><dt>Fails</dt><dd>{stats.risk} in 100</dd></div>
           <div><dt>Too late, and you lose</dt><dd>{data.contracts.lateConfidence} confidence</dd></div>
+          {offer.wanted !== undefined && <div><dt>If {data.rival.short} signs it</dt><dd>the customer stays there for {data.rival.customers.keepMonths / 12} years, and {data.rival.short} is {data.rival.customers.months} months faster</dd></div>}
           <div><dt>They wait until</dt><dd>{shortMonth(data, offer.until)}</dd></div>
         </dl>
         <p>The pay stays the same for all flights, also when prices fall. A rocket that is lost does not count, and you may fly another one.</p>
@@ -120,7 +122,7 @@ function Running({ play, contract: c }: { play: Play; contract: Contract }) {
         <p>{money(c.pay)} for each flight. {s.office ? 'Your sales office sends the next rocket when a pad is free, and leaves the pads you want for the next window.' : 'Your sales office sleeps, so you send every rocket yourself.'}</p>
         {asking ? (
           <>
-            <p>You lose the bonus and {data.contracts.lateConfidence} confidence. Rockets on a pad still fly.</p>
+            <p>You lose the bonus and {data.contracts.lateConfidence} confidence. Rockets on a pad still fly.{wantsCustomers(data, s) && ` The customer goes to ${data.rival.short}.`}</p>
             <Do play={play} action={{ do: 'contractEnd', contract: c.id }} quiet>Leave this contract</Do>
           </>
         ) : <button type="button" className="link" onClick={() => setAsking(true)}>Leave this contract</button>}

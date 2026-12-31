@@ -1,9 +1,10 @@
 // Beside the map of the solar system: what each world is for, and how an explorer gets there.
 import { useState } from 'react';
-import { docksOn, explorersOn, isOpen, monthName, outbound, peopleOn, placeOf, stillNeeds, voyagePlan, wayOf, whyNot, worldOf, type GameState, type Place } from '../../sim';
+import { arrival, openRaces, unfinished, docksOn, explorersOn, isOpen, monthName, outbound, peopleOn, placeOf, stillNeeds, voyagePlan, wayOf, whyNot, worldOf, type GameState, type Place } from '../../sim';
 import { data } from '../data';
 import { After, Do, money } from '../parts';
 import { howFar, isKnown, WorldPicture } from '../scene/SolarSystem';
+import { FlagIcon } from '../scene/Vane';
 import type { Play } from '../useGame';
 
 /** The world that explorers leave from: the one that can have docks. */
@@ -42,6 +43,7 @@ export function SkyCard({ play, place, visit }: { play: Play; place: Place; visi
         <div><dt>Treasure</dt><dd>{place.treasure}</dd></div>
         <div><dt>Problem</dt><dd>{place.problem}</dd></div>
       </dl>
+      <TheirDate s={s} place={place} />
       {place.trip ? <Trip key={place.id} play={play} place={place} /> : (
         <div className="row">
           <button type="button" className="btn" onClick={() => visit(world?.id ?? 'earth')}>Go there</button>
@@ -50,6 +52,15 @@ export function SkyCard({ play, place, visit }: { play: Play; place: Place; visi
       )}
     </section>
   );
+}
+
+/** The other company wants to go there, or is there already. */
+function TheirDate({ s, place }: { s: GameState; place: Place }) {
+  const there = s.rival.places.includes(place.id) || (!!place.world && s.rival.places.includes(place.world));
+  const race = unfinished(data, s).find(r => r.place === place.id || (!!place.world && r.place === place.world));
+  if (!there && !race) return null;
+  const open = race && openRaces(data, s).includes(race);
+  return <p className="theirdate"><FlagIcon theirs size={22} />{there ? `${data.rival.short} is there.` : `${data.rival.short} wants to be there in ${monthName(data, arrival(data, s, race!))}${open || !race || s.rival.over[race.id].month === 0 ? '' : '. You were first'}.`}</p>;
 }
 
 function Trip({ play, place }: { play: Play; place: Place }) {

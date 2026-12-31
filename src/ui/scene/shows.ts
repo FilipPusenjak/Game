@@ -1,6 +1,7 @@
 // Which moments fill the screen: a ship that leaves, a ship that lands, an explorer that reaches a new world.
 import { bodyOf, cargoOf, monthName, neverArrives, onOrIn, peopleIn, placeOf, specialOf, townName, worldOf, type Flight, type GameState, type Ship } from '../../sim';
 import { data } from '../data';
+import { THEIR_PAINT, THEIR_ROCKET } from './Vane';
 
 export interface ShowShip {
   name: string;
@@ -13,7 +14,7 @@ export interface ShowShip {
 
 export type Show = { key: string; title: string; words: string } & (
   | { kind: 'launch'; from: string; /** a place on the map of the solar system, or null for the stars */ to: string | null; ships: ShowShip[] }
-  | { kind: 'landing'; at: string; ships: ShowShip[]; /** buildings that stand there already */ town: string[]; people: number; first: boolean }
+  | { kind: 'landing'; at: string; ships: ShowShip[]; /** buildings that stand there already */ town: string[]; people: number; first: boolean; /** it is the other company that lands */ theirs?: boolean }
   | { kind: 'arrival'; to: string }
 );
 
@@ -69,7 +70,15 @@ function leaving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null
 
 function arriving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null {
   const there = Object.keys(b.reached).find(p => a.reached[p] === undefined);
-  if (there) return { kind: 'arrival', key: `${b.luck}.${b.month}.${there}`, to: there, title: placeOf(data, there)!.name, words: 'Your explorer is the first to see it.' };
+  if (there) return { kind: 'arrival', key: `${b.luck}.${b.month}.${there}`, to: there, title: placeOf(data, there)!.name, words: b.rival.places.includes(there) && a.rival.places.includes(there) ? `${data.rival.short} was here before you. The view is just as good.` : 'Your explorer is the first to see it.' };
+  // The other company lands somewhere before you do.
+  const theirs = data.rival.races.find(r => r.lands && b.rival.over[r.id]?.first === 'they' && b.rival.over[r.id].month === b.month);
+  if (theirs) {
+    return {
+      kind: 'landing', key: `${b.luck}.${b.month}.${theirs.id}`, at: bodyOf(worldOf(data, theirs.window!)), ships: [{ name: data.rival.name, build: THEIR_ROCKET, paint: THEIR_PAINT, lost: false }], town: [], people: 5, first: true, theirs: true,
+      title: `${data.rival.short} was first`, words: `${theirs.name}. The flag is violet.`,
+    };
+  }
   const help = a.pads.find(p => p.job?.kind === 'special' && p.job.endsMonth === b.month)?.job;
   if (help?.kind === 'special' && wish === 'big') {
     const kind = specialOf(data, help.special);

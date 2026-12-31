@@ -3,6 +3,7 @@ import { crewMonth } from './crew';
 import { missionOf } from './data';
 import { refreshContracts } from './contracts';
 import { halves, refreshOffers } from './missions';
+import { freshRival } from './rival';
 import { rocketStats } from './rockets';
 import { withoutTowns } from './towns';
 import type { Colony, GameData, GameState, Stock } from './types';
@@ -26,7 +27,7 @@ export function newGame(files: GameData, luck: string): GameState {
     alarm: null,
     nextAlarm: data.settings.emergencies.first,
     nextCard: data.settings.choices.first,
-    coming: [],
+    coming: [{ month: data.rival.from, card: data.rival.hello, who: null, says: '' }],
     changes: [],
     offers: [],
     contracts: [],
@@ -35,6 +36,7 @@ export function newGame(files: GameData, luck: string): GameState {
     special: null,
     specialsSeen: [],
     nextSpecial: data.specials.first,
+    rival: freshRival(data),
     office: data.settings.missions.officeAtStart,
     satellites: [],
     satellitesEver: 0,

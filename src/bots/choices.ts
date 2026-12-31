@@ -14,6 +14,10 @@ export function worth(data: GameData, r: Result | undefined, deep = true): numbe
   if (r.destroys) total -= 60;
   if (r.goodsTimes) total -= 30;
   if (r.who === 'leaves') total -= 40;
+  if (r.who === 'crosses') total -= 50;
+  if (r.who === 'returns') total += 40;
+  // The other company: a month is worth a few millions, and so is some peace. A bet is as likely won as lost.
+  total += (r.slows ?? 0) * 3 + (r.truce ?? 0) * 0.8 + (r.people ?? 0) * 3;
   total -= (r.dead ?? 0) * 25 + (r.scouts === 'gone' ? 12 : 0);
   if (r.later && deep) total += (r.later.percent / 100) * Math.max(...cardOf(data, r.later.card).options.map(o => value(data, o, false)));
   return total;

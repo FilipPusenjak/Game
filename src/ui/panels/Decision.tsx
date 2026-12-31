@@ -25,6 +25,12 @@ export function sure(o: CardOption, percent = o.chance?.percent ?? 0): { text: s
   if (mood) list.push({ text: `${mood > 0 ? '+' : '\u2212'}${Math.abs(mood)} mood`, good: mood > 0 });
   if (confidence) list.push({ text: `${confidence > 0 ? '+' : '\u2212'}${Math.abs(confidence)} confidence`, good: confidence > 0 });
   for (const [good, n] of Object.entries(goods)) list.push({ text: `${n > 0 ? '+' : '\u2212'}${Math.abs(n)} ${goodOf(data, good).name.toLowerCase()}`, good: n > 0 });
+  const { slows = 0, truce = 0, people = 0, bet } = o.now ?? {};
+  if (slows) list.push({ text: `${data.rival.short} ${Math.abs(slows)} ${Math.abs(slows) === 1 ? 'month' : 'months'} ${slows > 0 ? 'later' : 'faster'}`, good: slows > 0 });
+  if (truce) list.push({ text: `${truce / 12 === 1 ? '1 year' : `${truce / 12} years`} of truce`, good: true });
+  if (people) list.push({ text: `+${people} people`, good: true });
+  if (bet) list.push({ text: `win or lose ${money(bet.millions)}`, good: true });
+  if (o.now?.who === 'crosses') list.push({ text: `${data.rival.short} ${data.rival.hireMonths} months faster`, good: false });
   if (o.now?.dead) list.push({ text: `${o.now.dead} dead`, good: false });
   if (o.chance) list.push({ text: `goes well ${percent} times in 100`, good: percent >= 50 });
   return list;
@@ -44,7 +50,7 @@ export function Decision({ play, answered, setAnswered, wait }: { play: Play; an
     );
   }
   const card = cardOf(data, s.card!.id);
-  const person = s.crew.find(p => p.id === s.card!.who);
+  const person = [...s.crew, ...s.rival.hired].find(p => p.id === s.card!.who);
   const title = withName(s, card.title);
   const where = s.card!.world && (s.towns.length > 0 || s.card!.world !== data.worlds[0].id) ? onOrIn(worldOf(data, s.card!.world)) : '';
   return (

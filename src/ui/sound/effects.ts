@@ -232,6 +232,12 @@ export const SOUNDS = {
   },
   window: (r: Room, t: number) => { horns(r, t, [55, 62], 0.55, 0.36); horns(r, t + 0.42, [60, 64, 67], 1.7, 0.46); },
   question: (r: Room, t: number) => { bell(r, t, 69, 0.16, 0.9); bell(r, t + 0.17, 74, 0.15, 0.9); bell(r, t + 0.4, 71, 0.13, 1.3); },
+  /** the other company was first: a brass band that is a little too pleased with itself */
+  taunt: (r: Room, t: number) => {
+    [[60, 0], [60, 0.16], [60, 0.32], [64, 0.48], [62, 0.8], [66, 1.02]].forEach(([k, d]) => horns(r, t + d, [k, k + 4], 0.2, 0.34));
+    horns(r, t + 1.3, [55, 59, 65], 1.3, 0.36);
+    chime(r, t + 1.36, [77, 74, 71, 65], 0.13, 0.09, 1.4);
+  },
   ding: (r: Room, t: number) => { bell(r, t, 76, 0.13, 1.1); bell(r, t + 0.12, 81, 0.11, 1.3); },
   alarm: (r: Room, t: number) => {
     for (let i = 0; i < 3; i++) {

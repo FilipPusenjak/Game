@@ -9,6 +9,7 @@ import { Explorer, FlyingExplorer } from './PortBuildings';
 import { Rocket } from './Rocket';
 import type { Show, ShowShip } from './shows';
 import { WorldPicture } from './SolarSystem';
+import { VIOLET } from './Vane';
 
 interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean }
 const LOOKS: Record<string, Look> = {
@@ -109,7 +110,7 @@ function Landing({ show }: { show: Show & { kind: 'landing' } }) {
             {show.town.map((kind, i) => <g key={kind} transform={`translate(${beside[i]} ${FLOOR - 52 + (i % 3) * 8}) scale(${i < 2 ? 0.8 : 0.9})`}><Building kind={kind} x={0} y={0} z={0} /></g>)}
           </Scenery>
           {safe && <Billows fill={look.dust} from={LANDING.down - 0.75} far={300} />}
-          {safe && show.first && <g className="flag-up" transform={`translate(588 ${FLOOR + 22})`}><g><path d="M0 0v-92" stroke="#fffaf4" strokeWidth={6} strokeLinecap="round" /><path d="M3 -90h52l-12 17 12 17H3z" fill="#e4572e" /></g></g>}
+          {safe && show.first && <g className="flag-up" transform={`translate(588 ${FLOOR + 22})`}><g><path d="M0 0v-92" stroke="#fffaf4" strokeWidth={6} strokeLinecap="round" /><path d="M3 -90h52l-12 17 12 17H3z" fill={show.theirs ? VIOLET : '#e4572e'} />{show.theirs && <path d="M14 -82l9 17 9 -17" fill="none" stroke="#ffc54a" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />}</g></g>}
         </g>
         {show.ships.map((ship, i) => (
           <g key={i} className={ship.lost ? 'comes-down lost' : 'comes-down'} style={{ transformOrigin: `${spots[i] ?? 500}px ${FLOOR}px` }}>

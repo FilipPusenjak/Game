@@ -1,6 +1,6 @@
 // The final test: holding every ship back, the odds, the months alone, and how a game ends.
 import { useEffect, useMemo, useState } from 'react';
-import { crewAt, forecast, goodOf, monthName, peopleOn, placesOn, rehearseHold, whyNot, type GameState, type Rehearsal, type World } from '../../sim';
+import { crewAt, forecast, goodOf, monthName, peopleOn, placesOn, racesWon, rehearseHold, rivalIsHere, whyNot, type GameState, type Rehearsal, type World } from '../../sim';
 import { data } from '../data';
 import { Panel } from '../parts';
 import { Face } from '../scene/Face';
@@ -122,6 +122,7 @@ export function TheEnd({ play }: { play: Play }) {
     [s.tally.jobs, 'jobs flown'],
     [s.tally.rocketsLost, s.tally.rocketsLost === 1 ? 'rocket lost' : 'rockets lost'],
     [deaths, deaths === 1 ? 'death' : 'deaths'],
+    ...(rivalIsHere(data, s) ? [[`${racesWon(s, 'you')} : ${racesWon(s, 'they')}`, `races against ${data.rival.short}`] as [string, string]] : []),
   ];
   const there = places.flatMap(id => crewAt(s, id));
   return (

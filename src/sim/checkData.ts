@@ -17,6 +17,8 @@ export function checkData(data: GameData): string[] {
     ['contracts.json', data.contracts.customers],
     ['contracts.json', data.contracts.list],
     ['specials.json', data.specials.list],
+    ['rival.json', data.rival.races],
+    ['rival.json', data.rival.luck],
     ['specials.json', data.specials.list.flatMap(x => x.ways)],
     ['satelliteParts.json', data.satelliteParts],
     ['choices.json', data.choices.map(c => ({ id: c.id, name: c.title }))],
@@ -69,8 +71,10 @@ export function checkData(data: GameData): string[] {
         if (n.on) mustExist(file, thing, n.on, data.worlds, 'world');
       }
       else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
+      else if ('seen' in n) mustExist(file, thing, n.seen, data.solarSystem.places, 'place');
+      else if ('rivalOn' in n) mustExist(file, thing, n.rivalOn, [...data.worlds, ...data.solarSystem.places], 'world');
       else if ('contract' in n) mustExist(file, thing, n.contract, data.contracts.list, 'long contract');
-      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "after" or "helpers".');
+      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n) && !('rivalHired' in n) && !('rivalFirst' in n) && !('racing' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "after" or "helpers".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -93,6 +97,7 @@ export function checkData(data: GameData): string[] {
     for (const g of Object.keys({ ...r.goods, ...r.goodsTimes })) mustExist(file, thing, g, data.goods, 'good');
     for (const x of [r.stops?.cargo, r.destroys?.cargo]) if (x !== undefined) mustExist(file, thing, x, data.cargo, 'cargo');
     if (r.later) mustExist(file, thing, r.later.card, data.choices, 'choice');
+    if (r.bet?.race) mustExist(file, thing, r.bet.race, data.rival.races, 'race');
     if (r.ends && !JSON.stringify(data.choices).includes(`"name":${JSON.stringify(r.ends)}`)) say(file, thing, `nothing is called "${r.ends}", so it cannot end.`);
   };
 
@@ -125,6 +130,27 @@ export function checkData(data: GameData): string[] {
       else result('specials.json', x.id, r, label);
     }
   }
+  for (const k of ['from', 'firstCard', 'gapLow', 'gapHigh', 'luckLow', 'luckHigh', 'hireMonths', 'angryMonths', 'proudMonths']) number('rival.json', k, data.rival, k);
+  number('rival.json', 'speedTimes', data.rival, 'speedTimes', 0.1);
+  for (const k of ['wantsPercent', 'waitLow', 'waitHigh', 'most', 'keepMonths', 'months']) number('rival.json', 'customers', data.rival.customers, k);
+  for (const k of ['millions', 'timesEachTime', 'months', 'everyMonths']) number('rival.json', 'outbid', data.rival.outbid, k, 1);
+  mustExist('rival.json', 'hello', data.rival.hello, data.choices, 'choice');
+  for (const x of data.rival.luck) {
+    number('rival.json', x.id, x, 'often');
+    number('rival.json', x.id, x, 'months', -60);
+  }
+  for (const r of data.rival.races) {
+    number('rival.json', r.id, r, 'months', 1);
+    needs('rival.json', r.id, r.needs);
+    needs('rival.json', r.id, r.starts);
+    if (r.window) mustExist('rival.json', r.id, r.window, data.worlds, 'world');
+    if (r.lands && !r.window) say('rival.json', r.id, 'it "lands", so it needs a "window".');
+    if (r.place) mustExist('rival.json', r.id, r.place, [...data.worlds, ...data.solarSystem.places], 'place');
+    for (const [x, label] of [[r.won, '"won"'], [r.lost, '"lost"']] as const) {
+      if (!x?.says) say('rival.json', r.id, `${label} must say what happens.`);
+      else result('rival.json', r.id, x, label);
+    }
+  }
   for (const m of data.missions) {
     for (const k of ['payMillions', 'often']) number('missions.json', m.id, m, k);
     number('missions.json', m.id, m, 'months', 1);
@@ -134,7 +160,7 @@ export function checkData(data: GameData): string[] {
   for (const c of data.choices) {
     if (!c.title || !c.text) say('choices.json', c.id, 'it needs a "title" and a "text".');
     needs('choices.json', c.id, c.needs);
-    if (c.who !== undefined && c.who !== 'earth') mustExist('choices.json', c.id, c.who, data.worlds, 'world');
+    if (c.who !== undefined && c.who !== 'earth' && c.who !== 'rival') mustExist('choices.json', c.id, c.who, data.worlds, 'world');
     if (c.about !== undefined) mustExist('choices.json', c.id, c.about, data.worlds, 'world');
     const last = c.options[c.options.length - 1];
     if (!last || last.needs?.length || sureCash(last) < 0) say('choices.json', c.id, 'the last choice must always be possible, so it may not cost money or need anything.');

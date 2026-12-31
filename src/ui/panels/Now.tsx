@@ -3,16 +3,17 @@ import { useMemo, useRef, useState } from 'react';
 import { bigGoal, needsYou, townName, worldOf, type GameState, type Need, type News } from '../../sim';
 import { data } from '../data';
 import type { Play } from '../useGame';
+import { RaceStrip } from './Rival';
 
 const MOST = 3;
 /** Something the player put off comes back after this many months. */
 const LATER = 12;
-const VERB: Record<Need['where'], string> = { company: 'Look', crew: 'Choose', missions: 'Choose', special: 'Look', world: 'Show', load: 'Load', research: 'Choose', town: 'Look', sky: 'Choose', unpack: 'Unpack', explore: 'Look' };
+const VERB: Record<Need['where'], string> = { company: 'Look', crew: 'Choose', missions: 'Choose', special: 'Look', world: 'Show', load: 'Load', research: 'Choose', town: 'Look', sky: 'Choose', unpack: 'Unpack', explore: 'Look', rival: 'Look' };
 
 /** A decision that the player wanted to think about. */
 export interface Waiting { title: string; verb: string; act: () => void }
 
-export function Now({ play, go, first }: { play: Play; go: (n: Need) => void; first: Waiting | null }) {
+export function Now({ play, go, first, race }: { play: Play; go: (n: Need) => void; first: Waiting | null; /** opens the screen of the other company */ race: () => void }) {
   const s = play.game;
   const list = useMemo(() => needsYou(data, s), [s]);
   // While time runs, the list stands still, so that nothing jumps about.
@@ -27,6 +28,7 @@ export function Now({ play, go, first }: { play: Play; go: (n: Need) => void; fi
   return (
     <section className={`card whatnow ${play.running ? 'asleep' : ''}`} aria-label="What now?" inert={play.running}>
       <Goal game={s} />
+      <RaceStrip game={s} open={race} />
       {!play.running && <Stopped why={play.why} known={kept.current} />}
       <h2>What now?</h2>
       {shown.length === 0 && !first ? <p>Nothing needs you. Press Go on.</p> : (

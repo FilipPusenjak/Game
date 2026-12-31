@@ -6,6 +6,7 @@ import { Box } from './Building';
 import { at, points } from './iso';
 import { Flame, Rover, Takeoff, useStill, walk, Walker, type Step } from './moving';
 import { Rocket } from './Rocket';
+import { TheirHill } from './Vane';
 
 /** Where each pad stands: the squares of the launch site. */
 const SPOTS: [number, number][] = [[1, 1], [3, 1], [1, 3], [3, 3], [5, 1], [5, 3]];
@@ -57,6 +58,7 @@ export function Spaceport({ game: s, leaving, choose }: { game: GameState; leavi
   return (
     <svg className={leaving.length > 0 ? 'map trembles' : 'map'} viewBox={`${(-DEEP * 106) / 2 - 6} -150 ${width + 12} ${height + 206}`} role="group" aria-label="The launch site on Earth">
       <g className="clouds">{[[-150, -96, 1], [120, -124, 0.8], [330, -70, 1.15]].map(([x, y, k]) => <g key={x} transform={`translate(${x} ${y}) scale(${k})`} fill="#fff" opacity={0.75}><ellipse rx={52} ry={15} /><ellipse cx={-14} cy={-11} rx={26} ry={15} /><ellipse cx={18} cy={-8} rx={22} ry={12} /></g>)}</g>
+      <TheirHill game={s} />
       {squares.map(([x, y]) => {
         const n = SPOTS.findIndex(p => p[0] === x && p[1] === y);
         const pad = s.pads[n];

@@ -25,6 +25,7 @@ export { givesHere, helpsNow, howMany } from './outposts';
 export { cardOf, chanceOf, sureCash, withName } from './choices';
 export { contractLeaves, contractOf, contractPlan, customerOf, onPads, rocketFor, stillToStart, whyNotNext } from './contracts';
 export { specialHelp, specialOf, specialRisk } from './specials';
+export { arrival, atPeace, fliesWithThem, isFlying, leaves, nextOutbid, openRaces, outbidPrice, raceOf, racesWon, rivalIsHere, slack, theirPart, unfinished, wantsCustomers, yourPart } from './rival';
 export { crewAt, flawOf, holderOf, jobOf, levelAt } from './crew';
 export * from './calendar';
 export { planMonth, percentFromEarth, colonyMoney, isCrewed, supplyBill, type Flow, type Idle, type Plan } from './colony';

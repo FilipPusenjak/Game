@@ -1,7 +1,10 @@
 // Opens a game that an older version saved, when only a few things have been added since.
+import { met } from './conditions';
 import { refreshContracts } from './contracts';
 import { copyGame, newGame } from './game';
 import { restOfMorning } from './month';
+import { tell } from './news';
+import { begin } from './race';
 import { withTowns } from './towns';
 import type { GameData, GameState } from './types';
 
@@ -16,6 +19,19 @@ export function openOld(data: GameData, saved: GameState): GameState {
     s.contractOffers = [];
     s.nextSpecial = s.month + 3;
     refreshContracts(withTowns(data, s), s);
+  }
+  if (!saved.rival) {
+    // The other company came later. What the player has done already is theirs, and the races that are open begin now.
+    const all = withTowns(data, s);
+    s.rival = { ...usual.rival, nextCard: s.month + 8, nextLuck: s.month + data.rival.luckLow };
+    if (s.month < data.rival.from) s.coming = [...s.coming.filter(c => c.card !== data.rival.hello), ...usual.coming];
+    else {
+      begin(all, s);
+      const done = data.rival.races.filter(r => s.rival.ready[r.id] !== undefined && met(s, r.needs));
+      s.rival.over = Object.fromEntries(done.map(r => [r.id, { first: 'you' as const, month: 0 }]));
+      if (done.length === 0) s.coming = [...s.coming, { month: s.month + 2, card: data.rival.hello, who: null, says: '' }];
+      else tell(s, 'plain', `A neighbour: ${data.rival.name}`, `${data.rival.boss} has bought the hill across the road, and wants to be first everywhere from now on.`, false);
+    }
   }
   const end = s.outcome as { kind: string; month: number; why: string[] } | null;
   if (end?.kind !== 'won') return s;

@@ -14,6 +14,7 @@ import { setTownRule, whyNotTownRule } from './mood';
 import { handOver, playerRules, setMayor, whyNotMayor } from './mayors';
 import { endContract, flyContracts, sendNext, signContract, whyNotContract, whyNotNext, whyNotRocket } from './contracts';
 import { fly, officeSigns, whyNotFly } from './missions';
+import { nextOutbid, outbid, outbidPrice, rivalIsHere, unfinished } from './rival';
 import { designOf, whyNotDesign } from './rockets';
 import { buildSatellite, whyNotSatellite } from './satellites';
 import { outlookAfter } from './supplies';
@@ -114,6 +115,10 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotVoyage(data, s, a);
     case 'hold':
       return whyNotHold(data, s, a.world);
+    case 'outbid':
+      if (!rivalIsHere(data, s) || unfinished(data, s).length === 0) return `${data.rival.short} needs nothing now.`;
+      if (nextOutbid(data, s) > s.month) return `Once a year is enough. Again in ${monthName(data, nextOutbid(data, s))}.`;
+      return cannotPay(outbidPrice(data, s));
     case 'askInvestors':
       return whyNotAsk(data, s);
     default:
@@ -272,6 +277,9 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'hold':
       startHold(data, s, a.world);
+      break;
+    case 'outbid':
+      outbid(data, s);
       break;
     case 'askInvestors':
       askInvestors(data, s);

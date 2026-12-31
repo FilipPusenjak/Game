@@ -1,6 +1,6 @@
 // Running the company: pads, customers, satellites and research.
 import { bestRocket, rivalOf, rowsNow, freeForWindow, freePads, nextWindow, partsFor, projectOf, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, whyNot, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
-import { sendHelp, signContracts } from './contracts';
+import { holdThemBack, sendHelp, signContracts } from './contracts';
 import { MARS } from './fleet';
 import { buildOnTheMoon, HOPPER } from './moon';
 
@@ -82,6 +82,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   if (!plan.office && s.office) tryTo(data, s, { do: 'office', keep: null });
   if (plan.office) tryTo(data, s, { do: 'office', keep: { now: s.pads.length > 2 ? 1 : 0, window: ships } });
   signContracts(data, s, ships, !!plan.careless, pick);
+  if (!plan.careless) holdThemBack(data, s);
   if (plan.office) return;
   // Fill empty pads, but keep enough free for the ships at the next window.
   for (let i = freePads(s).length; i > 0; i--) {

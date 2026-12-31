@@ -1,14 +1,16 @@
 // After the final test: all towns of one world, what each is for, how they help each other, and the lorries between them.
 import { useState } from 'react';
-import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, peopleOn, priceOfTown, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
+import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, peopleOn, priceOfTown, raceOf, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
 import { data } from '../data';
 import { After, Do, money, More, Panel, Stepper } from '../parts';
 import { Face } from '../scene/Face';
 import { Confetti } from '../scene/moving';
 import { Picture } from '../scene/Picture';
+import { FlagIcon } from '../scene/Vane';
 import type { Play } from '../useGame';
 import { firstName, MayorsPads, NoFace } from './Mayor';
 import { Shared } from './Needs';
+import { endedNow } from './Rival';
 import { MoodFace } from './Town';
 
 /** One pill for every main job, with a sentence about the one that is chosen. */
@@ -161,6 +163,14 @@ export function BeginTown({ play, home, spot, done }: { play: Play; home: World;
 }
 
 /** The great day: the final test is passed, and the game goes on. */
+/** Who was first in the races that ended this month. */
+function RaceLine({ s }: { s: GameState }) {
+  const [id] = endedNow(s);
+  if (!id) return null;
+  const race = raceOf(data, id);
+  return <p className="theirdate"><FlagIcon theirs={s.rival.over[id].first === 'they'} size={24} />{s.rival.over[id].first === 'you' ? `You were first, and ${data.rival.boss} says: “${race.sulk}”` : `${data.rival.short} was first.`}</p>;
+}
+
 export function Celebration({ game: s, towns, close }: { game: GameState; towns: () => void; close: () => void }) {
   const p = s.passed[s.passed.length - 1];
   const world = data.worlds.find(w => w.id === p.world)!;
@@ -179,6 +189,7 @@ export function Celebration({ game: s, towns, close }: { game: GameState; towns:
       <p className="note">{monthName(data, p.month)}, {data.levels.find(l => l.id === s.level)!.name.toLowerCase()} game</p>
       <p>{world.windows.everyMonths} months without a single ship. Humanity has two homes now, and this is only the beginning.</p>
       <ul className="facts">{facts.map(([n, words]) => <li key={words}><b>{n}</b><span>{words}</span></li>)}</ul>
+      <RaceLine s={s} />
       <h3>What is new</h3>
       <ul className="perks">
         {data.worlds.filter(w => w.opens?.some(n => 'passed' in n && n.passed === world.id)).map(w => <li key={w.id}><b>{w.name}.</b> {w.note} The first window opens in {monthName(data, nextWindow(w, p.month + 1))}.</li>)}

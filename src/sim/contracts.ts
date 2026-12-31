@@ -9,6 +9,7 @@ import { cents, moveMoney } from './money';
 import { checkFit, fits, halves, monthsFor, nextBigWindow, padsAreForShips, payPercent } from './missions';
 import { tell } from './news';
 import { freePads, keptForHelp, padsFreeBy } from './pads';
+import { fliesWithThem, takeCustomer, wantIt, wantsCustomers } from './rival';
 import { designOf, rocketStats } from './rockets';
 import { rulesFor } from './rules';
 import type { Contract, ContractOffer, Customer, Design, GameData, GameState, LongContract } from './types';
@@ -123,9 +124,11 @@ export function contractFlown(data: GameData, s: GameState, id: string, words: s
   tell(s, 'good', `${kind.name}: all done`, `All ${kind.flights} rockets have flown, and the bonus of $${Math.round(c.bonus)}M is yours. ${kind.done.says} ${kind.done.gives}.`, true);
 }
 
-/** Walks away from a contract. Rockets that stand on a pad still fly, and are still paid. */
+/** Walks away from a contract. Rockets that stand on a pad still fly, and are still paid. The other company is glad of the customer. */
 export function endContract(data: GameData, s: GameState, id: string): void {
+  const kind = contractOf(data, s.contracts.find(c => c.id === id)!.kind);
   s.contracts = s.contracts.filter(c => c.id !== id);
+  if (wantsCustomers(data, s)) takeCustomer(data, s, kind.customer);
   changeConfidence(s, -data.contracts.lateConfidence, 'You broke a long contract');
 }
 
@@ -134,7 +137,7 @@ export function contractsMonth(data: GameData, s: GameState): void {
   for (const c of s.contracts.filter(x => x.until <= s.month)) {
     const kind = contractOf(data, c.kind);
     endContract(data, s, c.id);
-    tell(s, 'bad', `Too late: ${midSentence(data, kind.name)}`, `Only ${c.flown} of ${kind.flights} rockets flew in time. There is no bonus, and the customer has gone.`, true);
+    tell(s, 'bad', `Too late: ${midSentence(data, kind.name)}`, `Only ${c.flown} of ${kind.flights} rockets flew in time. There is no bonus, and the customer ${fliesWithThem(s, kind.customer) ? `flies with ${data.rival.short} now` : 'has gone'}.`, true);
   }
   refreshContracts(data, s);
 }
@@ -153,7 +156,7 @@ export function refreshContracts(data: GameData, s: GameState): void {
   for (let place = 1; place <= offered; place++) {
     if (s.contractOffers.some(o => o.place === place)) continue;
     const name = `contract${place}`;
-    const open = list.filter(k => met(s, k.needs) && !s.contractOffers.some(o => o.kind === k.id) && !s.contracts.some(c => c.kind === k.id));
+    const open = list.filter(k => met(s, k.needs) && !fliesWithThem(s, k.customer) && !s.contractOffers.some(o => o.kind === k.id) && !s.contracts.some(c => c.kind === k.id));
     // The first one is something the company can do with the rockets it has.
     const easy = place === 1 ? open.filter(k => rocketFor(data, s, k.id)) : [];
     const from = easy.length > 0 ? easy : open;
@@ -166,6 +169,7 @@ export function refreshContracts(data: GameData, s: GameState): void {
       id: `c${s.month}p${place}`, place, kind: kind.id, pay: Math.round((missionOf(data, kind.mission).payMillions * times * share) / 100), bonus: Math.round(kind.bonusMillions * times),
       until: s.month + wholeNumber(openMonthsLow, openMonthsHigh, s.luck, 'contractOpen', s.month, name) - 1,
     }];
+    wantIt(data, s, `c${s.month}p${place}`);
     fresh++;
   }
   if (fresh > 0 && s.month > 1 && s.contracts.length === 0) tell(s, 'plain', 'New long contracts', 'Two customers would like to work with you for years.', false);
