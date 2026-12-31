@@ -92,5 +92,5 @@ export function goalsMonth(data: GameData, s: GameState): void {
     return target === null ? [] : [{ id: g.id, target, from: goalNow(data, s, g), since: s.month, due: s.month + everyMonths, until: s.month + openMonths, luck: roll(s.luck, 'goal', s.month, g.id) }];
   });
   s.suggested = able.sort((a, b) => a.luck - b.luck).slice(0, suggest).map(({ luck, ...g }) => g);
-  if (s.suggested.length) tell(s, 'plain', 'Your investors have a wish', `They suggest ${s.suggested.length} goals until ${monthName(data, s.month + everyMonths)}. You can take one of them, on the Company screen.`, true);
+  if (s.suggested.length) tell(s, 'plain', 'Your investors have a wish', `They suggest ${s.suggested.length} goals until ${monthName(data, s.month + everyMonths)}. You can take one of them, on the Company screen.`, false);
 }

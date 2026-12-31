@@ -8,25 +8,8 @@ import { Rover } from '../scene/moving';
 import type { Play } from '../useGame';
 import { BeginTown } from './Towns';
 
-const RoverPicture = ({ size = 52 }: { size?: number }) => <svg width={size} height={size * 0.7} viewBox="-20 -28 42 34" aria-hidden="true"><Rover /></svg>;
+export const RoverPicture = ({ size = 52 }: { size?: number }) => <svg width={size} height={size * 0.7} viewBox="-20 -28 42 34" aria-hidden="true"><Rover /></svg>;
 const known = (s: GameState, id: string) => s.colonies[id].land.filter(x => x.seen).length - 1;
-
-export function ExploreCard({ game: s, world, open }: { game: GameState; world: World; open: () => void }) {
-  const c = s.colonies[world.id];
-  if (c.land.length === 0 || c.people === 0) return null;
-  const all = vehicles(data, c).length;
-  const home = atHome(data, c).length;
-  const done = c.land.every(x => x.seen);
-  return (
-    <button type="button" className="card feeling" onClick={open} aria-label={`Explore the land around the town ${onOrIn(world)}`}>
-      <RoverPicture />
-      <span>
-        <b>{done ? 'The whole map is known' : all === 0 ? 'Nobody knows what is out there' : home > 0 && !c.roaming && !s.hold ? `${home} ${home === 1 ? 'rover is' : 'rovers are'} waiting` : `${c.trips.length} ${c.trips.length === 1 ? 'team is' : 'teams are'} out`}</b>
-        <small>{all === 0 && !done ? 'Bring a rover on your next ship. ' : `${known(s, world.id)} of ${c.land.length - 1} places known. `}<u>{canHaveTowns(data, s, world.id) ? 'Explore, or begin a town' : 'Explore'}</u></small>
-      </span>
-    </button>
-  );
-}
 
 export function Explore({ play, world, visit, close }: { play: Play; world: World; visit: (id: string) => void; close: () => void }) {
   const s = play.game;

@@ -1,11 +1,11 @@
 // The launch site: what stands on every pad, and the customers who want something flown.
 import { useState } from 'react';
 import {
-  bestRocket, checkFit, endsIfSigned, freeForWindow, freePads, halves, likelyEachMonth, missionOf, monthName, padIsBuilt, payPercent, rocketStats, satelliteStats, shortMonth,
+  bestRocket, checkFit, endsIfSigned, freeForWindow, freePads, halves, likelyEachMonth, missionOf, padIsBuilt, payPercent, rocketStats, satelliteStats, shortMonth,
   type Offer, type Pad,
 } from '../../sim';
 import { data } from '../data';
-import { Do, money, Panel } from '../parts';
+import { Do, money, More, Panel } from '../parts';
 import { RocketPicture } from '../scene/Rocket';
 import { NewPad, Office } from './Earth';
 import type { Play } from '../useGame';
@@ -35,16 +35,15 @@ export function Missions({ play, close, draw }: { play: Play; close: () => void;
   const { missions } = data.settings;
   const pay = payPercent(data, s);
   return (
-    <Panel wide title="Missions" note={free ? `${free} ${free === 1 ? 'pad is' : 'pads are'} free. Choose a job, and the rocket that flies it.` : 'Every pad is busy. You can look, but not sign.'} onClose={close}>
+    <Panel wide title="Missions" note={free ? `${free} ${free === 1 ? 'pad is' : 'pads are'} free. Choose a job.` : 'Every pad is busy, so you cannot sign now.'} onClose={close}>
       <ul className="site">
         {s.pads.map(p => <PadCard key={p.id} play={play} pad={p} />)}
         <li className="pad new"><NewPad play={play} label="New pad" /></li>
       </ul>
       <Office play={play} />
-      <h3>Customers</h3>
-      {pay < 100 && <p className="note">Everyone can fly now, so new jobs pay {pay}% of what they paid at the start. Every person living on {data.worlds[0].name} makes you more famous and wins back {missions.fameForEachPersonPercent}%.</p>}
+      <h3>Customers{pay < 100 && <small> pay {pay}% of the first prices. Each person on {data.worlds[0].name} wins back {missions.fameForEachPersonPercent}%.</small>}</h3>
       <div className="jobs">
-        {[...s.offers].sort((a, b) => a.place - b.place).map(o => <Job key={o.id} play={play} offer={o} draw={draw} />)}
+        {[...s.offers].sort((a, b) => a.place - b.place).map(o => <Job key={o.id} play={play} offer={o} draw={draw} free={free > 0} />)}
       </div>
     </Panel>
   );
@@ -85,7 +84,7 @@ function PadCard({ play, pad }: { play: Play; pad: Pad }) {
   );
 }
 
-function Job({ play, offer, draw }: { play: Play; offer: Offer; draw: () => void }) {
+function Job({ play, offer, draw, free }: { play: Play; offer: Offer; draw: () => void; /** there is a pad for it */ free: boolean }) {
   const s = play.game;
   const kind = missionOf(data, offer.mission);
   const best = bestRocket(data, s, offer);
@@ -97,38 +96,45 @@ function Job({ play, offer, draw }: { play: Play; offer: Offer; draw: () => void
   const { first, rest } = halves(data, offer.pay);
   const ends = endsIfSigned(data, s, offer);
   const intime = freeForWindow(data, s, offer);
-  const each = likelyEachMonth(data, s, offer, stats);
   const last = offer.until === s.month;
   return (
     <article className="job">
       <header>
         <svg width={44} height={44} viewBox="0 0 30 30" aria-hidden="true"><path d={ICONS[kind.id] ?? plain} fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinejoin="round" strokeLinecap="round" /></svg>
-        <h4>{kind.name}</h4>
+        <div><h4>{kind.name}</h4><small>{ends - s.month} months{intime ? '' : <b className="late">, misses the Mars window</b>}</small></div>
+        <p className="keep"><b>{money(offer.pay - stats.price)}</b><small>for you</small></p>
       </header>
-      <p>{kind.note}{kind.done?.science ? ` Brings ${kind.done.science} science if it flies.` : ''}</p>
       <ul className="asks" aria-label={`What the job needs, compared with ${design.name}`}>
         {checks.map(c => <li key={c.words} className={c.ok ? '' : 'no'}>{c.words}</li>)}
       </ul>
-      <div className="pick" role="group" aria-label="Rocket">
-        {s.designs.map(d => {
-          const fine = checkFit(data, s, kind, d.build).every(c => c.ok);
-          return (
-            <button key={d.id} type="button" className={`${d.id === design.id ? 'on' : ''} ${fine ? '' : 'unfit'}`} aria-pressed={d.id === design.id} title={fine ? d.name : `${d.name} does not fit`} onClick={() => setChosen(d.id)}>
-              <RocketPicture parts={d.build} paint={d.paint} height={48} />
-              <span>{d.name}</span>
-            </button>
-          );
-        })}
-      </div>
-      <p className="keep"><b>{money(offer.pay - stats.price)}</b> left for you <small>{money(offer.pay)} from them, {money(stats.price)} for the rocket</small></p>
-      <p><b>{ends - s.month} months</b>, until {monthName(data, ends)}. <span className={intime ? 'fine' : 'late'}>{intime ? 'Back before the Mars window.' : 'This pad misses the Mars window.'}</span></p>
-      <small>About {money(each)} a month. {money(first)} now, {money(rest)} if it flies. {stats.risk} in 100 fail.</small>
-      {best || ok ? (
-        <Do play={play} action={{ do: 'fly', offer: offer.id, design: design.id }} then={() => setChosen(null)}>Fly it with {design.name}</Do>
-      ) : (
+      {likelyEachMonth(data, s, offer, stats) < data.settings.pads.smallJobsMillions && <small className="problem">An empty pad earns more than this job.</small>}
+      {last && <small className="problem">They leave at the end of this month.</small>}
+      {best || ok ? (free && <Do play={play} action={{ do: 'fly', offer: offer.id, design: design.id }} then={() => setChosen(null)}>Fly it with {design.name}</Do>) : (
         <span className="do"><button type="button" className="btn quiet" onClick={draw}>Draw a rocket for it</button><small>None of your rockets can do this.</small></span>
       )}
-      <small className={last ? 'problem' : ''}>{last ? 'They leave at the end of this month.' : `They wait until ${monthName(data, offer.until)}.`}</small>
+      <More label="Details and other rockets">
+        <p>{kind.note}{kind.done?.science ? ` Brings ${kind.done.science} science if it flies.` : ''}</p>
+        <div className="pick" role="group" aria-label="Rocket">
+          {s.designs.map(d => {
+            const fine = checkFit(data, s, kind, d.build).every(c => c.ok);
+            return (
+              <button key={d.id} type="button" className={`${d.id === design.id ? 'on' : ''} ${fine ? '' : 'unfit'}`} aria-pressed={d.id === design.id} title={fine ? d.name : `${d.name} does not fit`} onClick={() => setChosen(d.id)}>
+                <RocketPicture parts={d.build} paint={d.paint} height={48} />
+                <span>{d.name}</span>
+              </button>
+            );
+          })}
+        </div>
+        <dl className="sums">
+          <div><dt>They pay now</dt><dd>{money(first)}</dd></div>
+          <div><dt>And if it flies</dt><dd>{money(rest)}</dd></div>
+          <div><dt>{design.name} costs</dt><dd>{money(-stats.price)}</dd></div>
+          <div><dt>Left each month, about</dt><dd>{money(likelyEachMonth(data, s, offer, stats))}</dd></div>
+          <div><dt>Fails</dt><dd>{stats.risk} in 100</dd></div>
+          <div><dt>Pad free again</dt><dd>{shortMonth(data, ends)}</dd></div>
+          <div><dt>They wait until</dt><dd>{shortMonth(data, offer.until)}</dd></div>
+        </dl>
+      </More>
     </article>
   );
 }

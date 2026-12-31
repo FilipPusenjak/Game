@@ -1,7 +1,8 @@
 // The key screen: every vital good, how much of it still comes from Earth, and how long it lasts.
 import { useMemo } from 'react';
-import { FAR, forecast, goodOf, monthName, nextPossibleLanding, percentFromEarth, type GameData, type GameState, type Plan, type World } from '../../sim';
+import { FAR, forecast, goodOf, monthName, nextPossibleLanding, percentFromEarth, shortMonth, type GameData, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
+import { More } from '../parts';
 import { WaitingLine } from './Staff';
 
 export function Needs({ game: s, world, rules, plan }: { game: GameState; world: World; rules: GameData; plan: Plan }) {
@@ -32,24 +33,24 @@ export function Needs({ game: s, world, rules, plan }: { game: GameState; world:
           const months = g.eachPersonNeeds > 0 ? Math.floor(kept / (g.eachPersonNeeds * c.people)) : 0;
           return (
             <li key={g.id} className={danger ? 'danger' : ''}>
-              <b>{g.name}</b>
-              <strong>{percent}%</strong>
-              <span className="bar" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span>
-              <small>
-                {short
-                  ? `${Math.max(1, Math.round((100 * flow.missing) / flow.need))}% short this month`
-                  : out === null
-                    ? `Lasts more than ${FAR / 12} years with no more ships`
-                    : `Lasts until ${monthName(data, out)}`}
-                {kept >= 0.5 && <span className="kept">. In store: {g.eachPersonNeeds > 0 ? `${months} ${months === 1 ? 'month' : 'months'}` : `${Math.round(kept)} ${g.unit}`}</span>}
-              </small>
+              <details>
+                <summary>
+                  <b>{g.name}</b>
+                  <small>{short ? `${Math.max(1, Math.round((100 * flow.missing) / flow.need))}% short now` : out === null ? `lasts ${FAR / 12}+ years` : `until ${shortMonth(data, out)}`}</small>
+                  <strong>{percent}%</strong>
+                  <span className="bar" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span>
+                </summary>
+                <p>{percent === 0 ? 'Nothing came from Earth this month.' : `${percent}% of what they used this month came from Earth.`} {out === null ? `With no more ships it lasts more than ${FAR / 12} years.` : `With no more ships it lasts until ${monthName(data, out)}.`}{kept >= 0.5 ? ` In store: ${g.eachPersonNeeds > 0 ? `${months} ${months === 1 ? 'month' : 'months'}` : `${Math.round(kept)} ${g.unit}`}.` : ''}</p>
+              </details>
             </li>
           );
         })}
       </ul>
-      <Shared shared={c.shared} />
-      <WaitingLine rules={rules} plan={plan} />
-      <p className="help">Next ship you could send lands in {monthName(data, help)}.</p>
+      <More>
+        <WaitingLine rules={rules} plan={plan} />
+        <Shared shared={c.shared} />
+        <p>The next ship you could send lands in {monthName(data, help)}.</p>
+      </More>
     </section>
   );
 }

@@ -61,6 +61,11 @@ export function Stepper({ label, value, most, onChange, why }: { label: string; 
   );
 }
 
+/** Words and numbers that nobody needs every time. One tap away. */
+export function More({ label = 'More', children }: { label?: ReactNode; children: ReactNode }) {
+  return <details className="more"><summary>{label}</summary><div>{children}</div></details>;
+}
+
 export function Panel({ title, note, onClose, children, wide }: { title: string; note?: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
   return (
     <section className={`card panel ${wide ? 'wide' : ''}`} aria-label={title}>

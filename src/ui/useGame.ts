@@ -1,6 +1,6 @@
 // Holds the game being played, sends decisions to the rules, and saves after every change.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { advance, apply, fingerprint, fromCode, mustStop, newGame, openOld, playsTheSame, replay, STILL_OPEN, toCode, whyNot, type Action, type GameState, type Move } from '../sim';
+import { advance, apply, fingerprint, fromCode, mustStop, newGame, openOld, playsTheSame, replay, STILL_OPEN, toCode, whyNot, type Action, type GameState, type Move, type News } from '../sim';
 import { data, playAt } from './data';
 
 export const SAVE = 'missed-window-save-2';
@@ -49,6 +49,8 @@ export function useGame() {
   const [running, setRunning] = useState(false);
   /** the month when time was last set going, so the screen can show what happened since */
   const [since, setSince] = useState(run.game.month);
+  /** the reports that made the clock stop just now */
+  const [why, setWhy] = useState<News[]>([]);
   const ticks = useRef(0);
   const [fast, setFast] = useState(false);
 
@@ -66,11 +68,17 @@ export function useGame() {
     const timer = setTimeout(() => {
       const next = advance(data, run.game);
       ticks.current += 1;
-      setRun({ ...run, game: next });
+      arrive(next);
       if (mustStop(data, run.game, next) || ticks.current >= LONGEST) setRunning(false);
     }, fast ? TICK.fast : TICK.usual);
     return () => clearTimeout(timer);
   }, [run, running, fast]);
+
+  const arrive = (next: GameState) => {
+    const seen = new Set(run.game.news);
+    setWhy(next.news.filter(n => n.stop && !seen.has(n)));
+    setRun({ ...run, game: next });
+  };
 
   /** Does what the player decided. A decision that is no longer possible, like a second press on the same button, changes nothing. */
   const act = useCallback((action: Action) => {
@@ -84,12 +92,13 @@ export function useGame() {
   };
   const oneMonth = () => {
     setSince(run.game.month);
-    setRun({ ...run, game: advance(data, run.game) });
+    arrive(advance(data, run.game));
   };
   const pause = () => setRunning(false);
   const start = (r: Run) => {
     playAt(r.game.level, r.game);
     setRunning(false);
+    setWhy([]);
     setRun(r);
     setSince(r.game.month);
   };
@@ -105,7 +114,7 @@ export function useGame() {
     return null;
   };
 
-  return { game: run.game, older: !!run.older, moves: run.moves, running, since, fast, setFast, act, go, oneMonth, pause, restart, goBack, code, open };
+  return { game: run.game, older: !!run.older, moves: run.moves, running, since, why, fast, setFast, act, go, oneMonth, pause, restart, goBack, code, open };
 }
 
 export type Play = ReturnType<typeof useGame>;

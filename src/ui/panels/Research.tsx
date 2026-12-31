@@ -1,6 +1,6 @@
 // The tech tree. The player taps an idea, near or far, and the researchers work their way there.
 import { useState, type CSSProperties } from 'react';
-import { midSentence, rivalOf, roadTo, rowsNow, sciencePerMonth, scienceSources, techOf, whenReady, whyNot, type Cargo, type GameState, type Project, type RocketPart, type Tech } from '../../sim';
+import { midSentence, openIdeas, rivalOf, roadTo, rowsNow, sciencePerMonth, scienceSources, techOf, whenReady, whyNot, type Cargo, type GameState, type Project, type RocketPart, type Tech } from '../../sim';
 import { data } from '../data';
 import { Panel } from '../parts';
 import { BuildingIcon } from '../scene/Building';
@@ -79,8 +79,10 @@ export function Research({ play, close }: { play: Play; close: () => void }) {
     setThrough([]);
   };
   const sources = scienceSources(data, s);
+  const [where, setWhere] = useState(false);
+  const ready = openIdeas(data, s).map(t => t.id);
   return (
-    <Panel wide title="Research" onClose={close} note={<><b className="pot"><Flask />{Math.floor(s.science.points)} science</b>, and {sciencePerMonth(data, s)} more every month. {sources.length > 1 ? sources.map(x => `${x.words}: ${x.points < 0 ? '\u2212' : ''}${Math.abs(x.points)}`).join('. ') + '.' : 'Labs, telescopes, rover trips and new rocket parts bring more.'}</>}>
+    <Panel wide title="Research" onClose={close} note={<><b className="pot"><Flask />{Math.floor(s.science.points)} science</b>, +{Math.round(10 * sciencePerMonth(data, s)) / 10} a month. {where ? `${sources.map(x => `${x.words}: ${x.points < 0 ? '\u2212' : ''}${Math.abs(x.points)}`).join('. ')}. Labs, telescopes, rover trips and new rocket parts bring more.` : <button type="button" className="link" onClick={() => setWhere(true)}>Where from?</button>}</>}>
       <nav className="branches" aria-label="Rows of the tree">
         {rows.map(r => <button key={r.id} type="button" className={r.id === row ? 'on' : ''} aria-pressed={r.id === row} style={{ '--row': r.colour } as CSSProperties} onClick={() => { setRow(r.id); setChosen(null); }}>{r.name}</button>)}
       </nav>
@@ -90,7 +92,7 @@ export function Research({ play, close }: { play: Play; close: () => void }) {
             <h3>{r.name}</h3>
             <div className="ideas">
               <Lines list={r.list} lanes={r.lanes} columns={columns} colour={r.colour} />
-              {r.list.map(p => <Idea key={p.tech.id} game={s} at={p} on={chosen === p.tech.id} way={chosen ? roadTo(data, s, chosen, through)?.steps ?? [] : []} choose={() => look(p.tech.id)} />)}
+              {r.list.map(p => <Idea key={p.tech.id} game={s} at={p} ready={ready.includes(p.tech.id)} on={chosen === p.tech.id} way={chosen ? roadTo(data, s, chosen, through)?.steps ?? [] : []} choose={() => look(p.tech.id)} />)}
               {r.list.filter((p, i) => p.tech.fork && r.list[i - 1]?.tech.fork === p.tech.fork).map(p => <i key={p.tech.id} className="or" style={{ '--c': p.column, '--l': p.lane } as CSSProperties}>or</i>)}
             </div>
           </section>
@@ -101,12 +103,12 @@ export function Research({ play, close }: { play: Play; close: () => void }) {
   );
 }
 
-function Idea({ game: s, at: { tech: t, column, lane }, on, way, choose }: { game: GameState; at: Placed; on: boolean; way: string[]; choose: () => void }) {
+function Idea({ game: s, at: { tech: t, column, lane }, ready, on, way, choose }: { game: GameState; at: Placed; /** nothing is missing for it */ ready: boolean; on: boolean; way: string[]; choose: () => void }) {
   const done = s.tech.done.includes(t.id);
   const turn = s.tech.plan.indexOf(t.id);
   const lost = !!rivalOf(data, s, t);
   const { building, part, great } = unlocked(t.id);
-  const state = done ? 'known' : lost ? 'closed' : turn === 0 ? 'current' : turn > 0 ? 'planned' : '';
+  const state = done ? 'known' : lost ? 'closed' : turn === 0 ? 'current' : turn > 0 ? 'planned' : ready ? 'ready' : '';
   const said = done ? 'finished' : lost ? 'closed' : turn === 0 ? 'your researchers work on it now' : turn > 0 ? 'planned' : `${t.science} science`;
   return (
     <button type="button" className={`idea ${state} ${great ? 'gives-great' : building ? 'gives-building' : part ? 'gives-part' : ''} ${on ? 'picked' : ''} ${way.includes(t.id) ? 'way' : ''}`} style={{ '--c': column, '--l': lane } as CSSProperties} aria-pressed={on} aria-label={`${t.name}, ${said}`} onClick={choose}>

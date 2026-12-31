@@ -1,7 +1,7 @@
 // The money: what investors want, how they feel, and what came in and went out last month.
 import { expectedCash, goalNow, goalOf, goalWords, investorOffer, mayKeep, monthName, nextWindow, payoutOn, type GoalTaken } from '../../sim';
 import { data } from '../data';
-import { Do, money, Panel, signed } from '../parts';
+import { Do, money, More, Panel, signed } from '../parts';
 import type { Play } from '../useGame';
 
 export function Company({ play, close }: { play: Play; close: () => void }) {
@@ -13,7 +13,7 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
   const [good, bad] = [s.lastMoney.filter(l => l.amount > 0), s.lastMoney.filter(l => l.amount < 0)];
   const most = Math.max(1, ...s.lastMoney.map(l => Math.abs(l.amount)));
   return (
-    <Panel wide title="Company" note={`If you sign nothing more, you will have about ${money(expectedCash(data, s, window))} when the ${data.worlds[0].name} window opens in ${monthName(data, window)}.`} onClose={close}>
+    <Panel wide title="Company" note={`About ${money(expectedCash(data, s, window))} at the ${data.worlds[0].name} window in ${monthName(data, window)}, if you sign nothing more.`} onClose={close}>
       {s.suggested.length > 0 && (
         <section>
           <h3>Your investors have a wish. Take one, or none.</h3>
@@ -46,7 +46,8 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
           </div>
           {log.length > 0 && <ul className="log">{log.slice(-4).reverse().map((l, i) => <li key={i} className={l.points > 0 ? 'up' : 'down'}><b>{l.points > 0 ? '+' : '\u2212'}{Math.abs(l.points)}</b> {l.why}</li>)}</ul>}
           <Do play={play} action={{ do: 'askInvestors' }}>Ask them for {money(investorOffer(data, s))}</Do>
-          <p className="note">Asking costs {data.investors.askingCosts} points. After your first {payout.firstYearsFree} years, they take {payout.sharePercent === 100 ? 'all' : `${payout.sharePercent}% of the`} cash above {money(mayKeep(data, s))} every January{taken > 0 ? `. That would be ${money(taken)} now` : ''}. So use it. Each person on {data.worlds[0].name} lets you keep {money(payout.moreForEachPersonMillions)} more.</p>
+          <p className="note">Asking costs {data.investors.askingCosts} points.{taken > 0 ? ` In January they take ${money(taken)} that you do not use.` : ''}</p>
+          <More label="When do they take money?"><p>After your first {payout.firstYearsFree} years, they take {payout.sharePercent === 100 ? 'all' : `${payout.sharePercent}% of the`} cash above {money(mayKeep(data, s))} every January. Each person on {data.worlds[0].name} lets you keep {money(payout.moreForEachPersonMillions)} more.</p></More>
         </section>
         <section>
           <h3>Last month</h3>

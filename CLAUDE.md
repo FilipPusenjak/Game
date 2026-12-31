@@ -65,7 +65,7 @@ The owner played it: a good start, but too easy, too much waiting, choices too s
 - **In the end** the game will cover the whole solar system and a big tech tree. Order: Moon and Mars fun first, then the tech tree, then new worlds one at a time.
 - Steps: 1. a living map and fewer stops. 2. the Moon as the road to Mars. 3. happy people and town rules. 4. emergencies on the map. 5. exploring with rovers. 6. Easy, Normal and Hard, and balance. All six are done.
 - **A living map.** People walk, rovers drive, chimneys smoke, rockets are seen landing and leaving. The launch site on Earth is a place to look at, beside the Moon and Mars. Whoever asks their computer for less movement gets a still map.
-- **The clock stops only when the player is needed**, about 40 times a game instead of 100 (about 60 since emergencies, rovers and Moon ships were added). Small news floats past and stays in the list. A line over the map shows what is coming before the next window.
+- **The clock stops only when the player is needed**, about 40 times a game instead of 100 (about 67 since emergencies, rovers and Moon ships were added). Small news floats past and stays in the list. A line over the map shows what is coming before the next window.
 - **Sales office.** It picks customer jobs by itself and keeps 4% of the pay. The player says how many pads it must leave free now and at the next window, or sends it to sleep and picks every job.
 - **The Moon gets a small crew** (10 to 30 people) who need air, food and power and can die. That hurts badly but does not end the game. Flying straight from Earth stays possible, but on the long way to Mars a rocket from Earth carries a quarter less and can use only six in ten of its seats.
 - **How the Moon works.** A supply ship brings the air, food and parts that the crew does not make, every month, for a price. It stops when cash is below zero. A mine digs metal, a fuel works makes fuel, and a factory turns metal into building kits. A rocket yard builds one ship for each window out of 60 t of metal and 80 t of fuel. That ship needs no launch pad, carries 2.5 times as much and has twice the seats. Buildings made from kits cost nothing. What the next ship needs is never used for kits. Hotels, the telescope and the test yard need a crew too. Fuel works no longer help every rocket.
@@ -122,7 +122,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1, 2 and 3 are done. The owner plays before step 4 begins.
+- Steps 1, 2 and 3 are done. Before step 4 come the six steps of "Better before bigger" below.
 - **For step 4:** the company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month, and a company with four towns went bankrupt in 2066. The big money of step 4 has to carry that, or the rise has to stop somewhere.
 
 **How several towns work (step 1).**
@@ -160,6 +160,30 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Rocket yards** on the Moon now also get their crew when a Ceres window opens, and a mayor on the Moon digs what the next ship needs before anything else (`shipsFirst`). Before, a Moon with a mayor sometimes ran out of fuel for years.
 - **Measured** with a scripted player and three saved games over eleven years: Ceres grew to 45 people, earned about $16M a month and cost about $5M, ate only food from Mars, and all four worlds were reached after about seven years. Whoever spends everything on Ceres at once while losing money every month still goes bankrupt, and the screen warns of it. With a mayor and no player, Ceres stayed alive and stood still.
 
+## Better before bigger (agreed after the owner beat the game)
+The owner reached all four worlds beyond Ceres and called it "a good start" that "needs a lot of work": too easy, repetitive, cluttered, and without much look, feel and sound. So the game gets better first. Step 4 of "Beyond Mars" begins after step 6 here. These replace anything above that disagrees.
+
+| Step | What changes | What it mends |
+|---|---|---|
+| 1. A clear screen | One "What now?" card, about half the words, fewer stops | Confusing, repetitive |
+| 2. Sound and feel | Soft music, sounds for launches, building and alarms, a mute button, launches and landings worth watching | Look, feel and sound |
+| 3. Fewer, bigger jobs | Long contracts and special missions, such as a rescue, replace most of the small repeated jobs | Repetitive |
+| 4. A rival company | It races the player to new worlds, takes customers and tries to hire the crew. The first brief said no rivals yet. The owner has now agreed to one | No tension |
+| 5. Great crises | Every few years something big hits several worlds at once, such as a huge solar storm or a year without ships from Earth. About a year of warning, and preparation decides how bad it gets | No tension, too easy |
+| 6. Balance | All three levels again, the late game too. A company that does nothing has to get into real trouble | Too easy |
+
+- Step 1 is done. After step 3 the owner plays for a while first.
+- **What was found before step 1:** a company with Mars, the Moon and Ceres, left almost alone for ten years, survived 14 times out of 14 with more than $500M. The clock stopped about 80 times before the Mars test, often only for a report. Most screens showed 250 to 750 words.
+
+**How the clear screen works (step 1).**
+- **"What now?"** (`Now.tsx`) stands at the top beside the map. It shows the big goal with a bar, why the clock stopped, and at most three things that wait, each with one button that leads to the right place. What is urgent comes first and in red. "Not now" puts a thing off for a year. Several towns with the same trouble share one line. While time runs, the card stands still.
+- `needsYou` in `advice.ts` makes the list and its order. Every line has a `title` of a few words and a longer `text`. `bigGoal` names the next big goal: 100 people on Mars, the final test, a first crew on Ceres, the four worlds beyond, all big projects.
+- **Words wait behind a tap.** `More` in `parts.tsx` folds them away. A new screen shows only names, numbers and buttons, and what is dangerous. It explains the rest behind a tap. Danger is never hidden.
+- Mood, mayor and rovers share one card with three small pictures (`Strip.tsx`).
+- **The clock stops for a decision, a death or a loss, not for a report.** Breakdowns, crop disease, worn-out machines, a wish of the investors and explorers coming home float past and stay in the list. Landings stop it only if there is something to unpack. People who want a job stop it only while the company has fewer than three people with a name. New: it stops when a good will run out before help can come.
+- **Measured:** half the words on a screen (Mars 312 to 143, Missions 575 to 278, Towns 730 to 281). The clock stops 67 times instead of 79 before the Mars test, and 28 times instead of 40 in ten late years.
+- A job that earns less than an empty pad says so.
+
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
@@ -184,7 +208,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $2.5M. They give nothing to a company with $300M or more.
 - **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%. The owner decided to keep it that way, as the reward for good planning.
 - **Help for a new player:** an opening card tells the goal and the first four things to do. The loading screen suggests a first load (`firstShip` in `worlds.json`), and packs enough to outlast a lost ship unless the player changes that.
-- **Left out for now:** births, return trips, sound.
+- **Left out for now:** births, return trips.
 
 ## How the code is organised
 | Folder | What is in it |

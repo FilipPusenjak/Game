@@ -1,4 +1,5 @@
 // Moves the whole game forward by one month.
+import { needsYou } from './advice';
 import { monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
 import { runCompany, startOfMonth } from './company';
@@ -144,8 +145,14 @@ export function mustStop(data: GameData, before: GameState, s: GameState): boole
   if (s.card && !before.card) return true;
   if (s.alarm && !before.alarm) return true;
   const seen = new Set(before.news);
-  return s.news.some(n => n.stop && !seen.has(n)) || (!shortOfCash(data, before) && shortOfCash(data, s));
+  if (s.news.some(n => n.stop && !seen.has(n)) || (!shortOfCash(data, before) && shortOfCash(data, s))) return true;
+  // Something will run out before help can come. That is worth knowing once, as early as possible.
+  const short = runsShort(withTowns(data, s), s);
+  if (short.length === 0) return false;
+  const known = runsShort(withTowns(data, before), before);
+  return short.some(id => !known.includes(id));
 }
+const runsShort = (data: GameData, s: GameState) => needsYou(data, s).filter(n => n.urgent && n.id.startsWith('short')).map(n => n.id);
 
 /** Presses "next month" until something needs the player. */
 export function skip(data: GameData, before: GameState): GameState {

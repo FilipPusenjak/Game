@@ -129,7 +129,7 @@ export function finishMission(data: GameData, s: GameState, pad: Pad): void {
     s.tally.rocketsLost += 1;
     const aboard = !!kind.fit.seats;
     changeConfidence(s, -(aboard ? bad.launchFailureWithPeople : bad.launchFailure), aboard ? 'People died on your rocket' : 'A launch failure');
-    tell(s, 'bad', `${job.rocket.name} was lost`, `${kind.name}: the rocket failed after ${job.endsMonth - job.signed} months of work. ${aboard ? 'Everyone on board died. ' : ''}The other $${Math.round(job.toCome)}M will not be paid.`, true);
+    tell(s, 'bad', `${job.rocket.name} was lost`, `${kind.name}: the rocket failed after ${job.endsMonth - job.signed} months of work. ${aboard ? 'Everyone on board died. ' : ''}The other $${Math.round(job.toCome)}M will not be paid.`, aboard || !s.office);
     return;
   }
   s.tally.jobs += 1;

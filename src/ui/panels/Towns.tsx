@@ -1,8 +1,8 @@
 // After the final test: all towns of one world, what each is for, how they help each other, and the lorries between them.
 import { useState } from 'react';
-import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, styleOf, peopleOn, priceOfTown, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
+import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, peopleOn, priceOfTown, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
 import { data } from '../data';
-import { After, Do, money, Panel, Stepper } from '../parts';
+import { After, Do, money, More, Panel, Stepper } from '../parts';
 import { Face } from '../scene/Face';
 import { Picture } from '../scene/Picture';
 import type { Play } from '../useGame';
@@ -33,20 +33,20 @@ export function Towns({ play, home, visit, mayor, explore, close }: { play: Play
   /** places on other worlds where a crew lives */
   const elsewhere = data.worlds.filter(w => !w.of && w.id !== home.id && w.peopleLiveHere && s.colonies[w.id].people > 0);
   return (
-    <Panel wide title={`Towns on ${home.name}`} note={`${peopleOn(s, home.id)} people live on ${home.name}. ${towns.length > 1 ? 'Towns share food, air and spare parts by themselves, every month.' : 'A second town would share food, air and spare parts with the first one, every month.'}`} onClose={close}>
+    <Panel wide title={`Towns on ${home.name}`} note={`${peopleOn(s, home.id)} people. Towns share food, air and spare parts by themselves.`} onClose={close}>
       <MayorsPads game={s} home={home} />
       <div className="townlist">
         {[...towns, ...elsewhere].map(w => <TownCard key={w.id} play={play} world={w} visit={() => visit(w.id)} mayor={() => mayor(w.id)} />)}
         {more && (
           <article className="job newtown">
             <h4>A new town</h4>
-            <p>{people} people from your first town take a home, a greenhouse, a reactor and an air maker, and begin again somewhere else. At least {stay} stay behind.</p>
-            <p className="note">{money(priceOfTown(data, home.id))} with everything they take along. {home.name} has room for {most} towns.{good === 0 ? ' A rover has to find a good place first.' : ''}</p>
-            <button type="button" className="btn" onClick={explore}>{good > 0 ? `Look at ${good === 1 ? 'the good place' : `${good} good places`}` : 'Explore'}</button>
+            <p>{money(priceOfTown(data, home.id))}, and {people} people from your first town.{good === 0 ? ' A rover has to find a good place first.' : ''}</p>
+            <button type="button" className="btn quiet" onClick={explore}>{good > 0 ? `Look at ${good === 1 ? 'the good place' : `${good} good places`}` : 'Explore'}</button>
+            <More><p>They take a home, a greenhouse, a reactor and an air maker, and begin again somewhere else. At least {stay} stay behind. {home.name} has room for {most} towns.</p></More>
           </article>
         )}
       </div>
-      {towns.filter(w => s.colonies[w.id].people > 0).length > 1 && <Lorries play={play} towns={towns} />}
+      {towns.filter(w => s.colonies[w.id].people > 0).length > 1 && <More label={<b>Send lorries to another town</b>}><Lorries play={play} towns={towns} /></More>}
     </Panel>
   );
 }
@@ -75,24 +75,22 @@ function TownCard({ play, world, visit, mayor }: { play: Play; world: World; vis
       </header>
       {short.length > 0 && c.people > 0 && <p className="problem">Short of {short.join(' and ')}</p>}
       {packed > 0 && c.people > 0 && !m && <p className="problem">{packed} {packed === 1 ? 'crate waits' : 'crates wait'} for a square</p>}
-      <Shared shared={c.shared} />
-      {c.people > 0 && (
-        <button type="button" className="themayor" onClick={mayor}>
-          {m ? <Face look={m.look} size={40} /> : <NoFace size={40} />}
-          <span><b>{m ? `Mayor ${m.name}` : 'No mayor'}</b><small>{m ? `${styleOf(data, m.style).name}, ${m.budget === 0 ? 'no money for ships' : `up to ${money(m.budget)} for ships`}` : 'Choose somebody to look after it'}</small></span>
-          <u>{m ? `Talk to ${firstName(m)}` : 'Choose'}</u>
-        </button>
+      <div className="row">
+        <button type="button" className="btn quiet small" onClick={visit}>Go there</button>
+        {c.people > 0 && <button type="button" className="themayor" onClick={mayor} aria-label={m ? `Talk to ${m.name}` : 'Choose a mayor'}>{m ? <Face look={m.look} size={34} /> : <NoFace size={34} />}<b>{m ? firstName(m) : 'No mayor'}</b></button>}
+      </div>
+      {jobs && (
+        <More label={<>Main job: <b>{job ? job.name : 'none'}</b></>}>
+          <JobChoice chosen={want ?? job?.id ?? null} choose={id => setWant(id === job?.id ? null : id)} />
+          {want ? (
+            <div className="row">
+              <button type="button" className="btn quiet small" onClick={() => { play.act({ do: 'townJob', world: world.id, job: want }); setWant(null); }}>{`Make this the main job`}</button>
+              <small>It takes {months} months to learn.{job ? ` Until then the town has no main job.` : ''}</small>
+            </div>
+          ) : job && job.from > s.month && <small className="note">They learn it until {monthName(data, job.from)}.</small>}
+        </More>
       )}
-      {jobs && <div>
-        <JobChoice chosen={want ?? job?.id ?? null} choose={id => setWant(id === job?.id ? null : id)} />
-        {want ? (
-          <div className="row">
-            <button type="button" className="btn quiet" onClick={() => { play.act({ do: 'townJob', world: world.id, job: want }); setWant(null); }}>{`Make this the main job`}</button>
-            <small>It takes {months} months to learn.{job ? ` Until then the town has no main job.` : ''}</small>
-          </div>
-        ) : job && job.from > s.month && <small className="note">They learn it until {monthName(data, job.from)}.</small>}
-      </div>}
-      <button type="button" className="btn quiet" onClick={visit}>Go there</button>
+      {Object.values(c.shared).some(n => Math.abs(n) >= 0.05) && <More label="What it gives and gets"><Shared shared={c.shared} /></More>}
     </article>
   );
 }
@@ -122,8 +120,7 @@ function Lorries({ play, towns }: { play: Play; towns: World[] }) {
   );
   return (
     <section className="lorries">
-      <h3>Send lorries</h3>
-      <p className="note">People and buildings in crates can move to another town for {money(data.settings.towns.convoyMillions)}. They arrive next month. To move a building that stands, tap it on the map and pack it first.</p>
+      <p className="note">People and crates, for {money(data.settings.towns.convoyMillions)}. They arrive next month. To move a building, tap it on the map and pack it first.</p>
       <div className="row"><Choice which={0} label="From" /><Choice which={1} label="to" /></div>
       <ul className="cargo">
         <li><span><b>{settler.plural}</b><small>{c.people} live in {townName(from)}. {townName(to)} has {Math.max(0, bedsIn(rulesFor(data, s, to.id), there) - there.people)} free beds</small></span><Stepper label={settler.plural} value={load[settler.id] ?? 0} most={c.people} onChange={n => change(settler.id, n)} /></li>

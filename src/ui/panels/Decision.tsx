@@ -1,7 +1,7 @@
 // Something happened, and the player has to say what to do about it.
 import { cardOf, flawOf, goodOf, sureCash, onOrIn, whyNot, withName, worldOf, type CardOption, type GameState } from '../../sim';
 import { data } from '../data';
-import { money } from '../parts';
+import { money, More } from '../parts';
 import { Face } from '../scene/Face';
 import { Picture } from '../scene/Picture';
 import type { Play } from '../useGame';
@@ -80,6 +80,8 @@ function Top({ art, look }: { art: string; look: number | null }) {
 export function StillGoing({ game: s }: { game: GameState }) {
   if (s.changes.length === 0) return null;
   return (
-    <p className="going"><b>Still going on:</b> {s.changes.map(x => x.name + (x.ends === null ? '' : ` (${x.ends - s.month} more ${x.ends - s.month === 1 ? 'month' : 'months'})`)).join(', ')}</p>
+    <More label={`${s.changes.length} ${s.changes.length === 1 ? 'thing is' : 'things are'} still going on`}>
+      <ul className="going">{s.changes.map(x => <li key={x.name}>{x.name}{x.ends === null ? '' : `, ${x.ends - s.month} more ${x.ends - s.month === 1 ? 'month' : 'months'}`}</li>)}</ul>
+    </More>
   );
 }

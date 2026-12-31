@@ -37,23 +37,6 @@ function feel(s: GameState, world: World, plan: Plan) {
   const reasons = moodReasons(rules, worldOf(rules, world.id), c, s.month, plan);
   return { c, level: levelOf(data, c), reasons, target: moodTarget(reasons) };
 }
-const going = (mood: number, target: number) => (target - mood >= 2 ? 'getting better' : mood - target >= 2 ? 'getting worse' : 'not changing');
-
-export function MoodCard({ game: s, world, plan, open }: { game: GameState; world: World; plan: Plan; open: () => void }) {
-  const { c, level, target } = feel(s, world, plan);
-  if (c.people === 0) return null;
-  return (
-    <button type="button" className="card feeling" onClick={open} aria-label={`People ${onOrIn(world)} are ${level.name}. Open the town rules`}>
-      <MoodFace level={level.id} />
-      <span>
-        <b>People are {level.name}</b>
-        <MoodBar mood={c.mood} target={target} />
-        <small>Mood {Math.round(c.mood)}, {going(c.mood, target)}. <u>Town rules</u></small>
-      </span>
-    </button>
-  );
-}
-
 export function Town({ play, world, close }: { play: Play; world: World; close: () => void }) {
   const s = play.game;
   const plan = planMonth(calmRules(data, s, world.id), s.colonies[world.id], s.month);

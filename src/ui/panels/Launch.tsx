@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import {
   billFor, portOf, shipStats, withYards, yardsOn,
   bedsFor, cargoFor, crewAt, flawOf, cargoOf, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
-  greatShip, howMany, peopleToSpare, worldOf, bodyName, townName,
+  greatShip, howMany, peopleToSpare, worldOf, townName,
   type Cargo, type Cover, type GameData, type GameState, type Load, type RocketStats, type ShipPlan, type World,
 } from '../../sim';
 import { data } from '../data';
@@ -13,7 +13,7 @@ import { talents } from './Crew';
 import { ProjectPicture } from '../scene/Projects';
 import { RocketPicture } from '../scene/Rocket';
 import { ownShips } from './Projects';
-import { After, money, Panel, Stepper } from '../parts';
+import { After, money, More, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
 import { firstName, orderInWords, useMayorsPlan } from './Mayor';
 import { bodyId, noteOf, spotWords, whatItNeeds } from '../words';
@@ -59,7 +59,7 @@ export function Launch({ play, world, towns = [], draft, setDraft, close }: { pl
   const mayorsWish = useMayorsPlan(s)[world.id];
 
   return (
-    <Panel wide title={`Load for ${townName(world)}`} note={near ? `Ships can leave in any month, and take ${world.travelMonths === 1 ? 'a month' : `${world.travelMonths} months`}. Air, food and spare parts follow by themselves, for a price.` : fed ? `The window closes at the end of this month, and the next one opens in ${monthName(data, nextWindow(world, s.month + 1))}. Ships take ${world.travelMonths} months.${from ? ` People come from ${from}, where ${peopleToSpare(data, s, world.peopleFrom!)} can leave now.` : ''} Food and spare parts follow by themselves.` : `The window closes at the end of this month. The next ships could land in ${monthName(data, help)}. Food and spare parts pack themselves.`} onClose={close}>
+    <Panel wide title={`Load for ${townName(world)}`} note={near ? 'Ships can leave in any month. Food and spare parts follow by themselves.' : fed ? `Open this month only. Ships take ${world.travelMonths} months.${from ? ` ${peopleToSpare(data, s, world.peopleFrom!)} people can leave ${from} now.` : ''}` : `Open this month only. The next ships could land in ${monthName(data, help)}. Food and spare parts pack themselves.`} onClose={close}>
       {towns.length > 1 && (
         <div className="pills towns" role="group" aria-label="Which town?">
           {towns.map(w => <button key={w.id} type="button" className={w.id === world.id ? 'on' : ''} aria-pressed={w.id === world.id} onClick={() => w.id !== world.id && setDraft(freshDraft(s.month, w.id))}>{townName(w)}<small>{s.flights.some(f => f.world === w.id && !f.road && f.launched === s.month) ? 'sent' : s.mayors[w.id]?.budget ? `${firstName(s.mayors[w.id])} sends` : `${s.colonies[w.id].people} people`}</small></button>)}
@@ -96,7 +96,7 @@ export function Launch({ play, world, towns = [], draft, setDraft, close }: { pl
       {!alive && world.firstShip && (
         <section className="check">
           <h3>{fed ? 'A good first load' : 'A good first ship'}</h3>
-          <ul>{Object.entries(world.firstShip).map(([id, n]) => <li key={id}>{n} {(n === 1 ? cargoOf(data, id).name : cargoOf(data, id).plural).toLowerCase()}</li>)}</ul>
+          <ul>{Object.entries(world.firstShip).map(([id, n]) => <li key={id}>{cargoOf(data, id).plural}: {n}</li>)}</ul>
           <p className="note">{fed ? world.road?.first : 'The rest of the space fills with food and spare parts.'}</p>
           <button type="button" className="btn quiet" onClick={() => setDraft({ ...draft, ships: firstShips(rules, s, world, draft.ships[0] ?? { design: 1, load: {} }) })}>Load this</button>
         </section>
@@ -219,6 +219,25 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
   const refit = (id: number, from?: string) => change({ design: id, crew: [], load: onlyWhatFits(shipStats(rules, s, world, { design: id, from }), rules, ship.load), ...(from ? { from } : {}) });
   const why = Object.values(ship.load).some(n => n > 0) ? whyNotShip(rules, s, world, full) : null;
   const usable = s.designs.filter(d => world.ship.mustHave.every(x => rocketStats(rules, s, d.build).can.includes(x)));
+  const inside = (c: Cargo) => (c.type !== 'people' || stats.seats > 0) && (!c.big || stats.can.includes('big'));
+  const fits = items.filter(c => inside(c) || (ship.load[c.id] ?? 0) > 0);
+  const tooBig = items.filter(c => c.big && !fits.includes(c));
+  /** what every town needs, and what only this world can have */
+  const basic = (c: Cargo) => c.type === 'people' || !!c.beds || Object.keys(c.makes ?? {}).length > 0 || c.onlyTo.length === 1;
+  const others = fits.filter(c => !basic(c));
+  const loaded = others.reduce((n, c) => n + (ship.load[c.id] ?? 0), 0);
+  const row = (c: Cargo) => {
+    const n = ship.load[c.id] ?? 0;
+    const room = Math.floor((stats.carries - own) / c.tonnes) + n;
+    const most = inside(c) ? Math.min(room, c.type === 'people' ? stats.seats : 99) : 0;
+    return (
+      <li key={c.id}>
+        <span className="pic">{c.type === 'people' ? <Person /> : <BuildingIcon kind={c.id} size={34} />}</span>
+        <span title={noteOf(c, world.id)}><b>{c.plural}</b><small>{c.tonnes} t, {kits[c.id] ? (kits[c.id] === n ? 'made from kits' : `${kits[c.id]} from kits`) : c.type === 'people' && world.peopleFrom ? `from ${worldOf(data, world.peopleFrom).name}` : `${money(c.priceMillions)} each`}</small></span>
+        <Stepper label={c.name} value={n} most={most} why="No room left" onChange={x => set(c.id, x)} />
+      </li>
+    );
+  };
   const supplies = Object.entries(full.load).filter(([id]) => cargoOf(rules, id).type === 'supplies');
   return (
     <article className="ship">
@@ -231,9 +250,13 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
               {usable.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </label>}
-          <p>{free ? 'The flight is free. It ' : port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{free ? ', people too' : ''}{port || free ? '' : ` as far as ${bodyName(data, world)}`}</p>
-          <p>{stats.seats > 0 ? `${stats.seats} seats${!port && !free && world.ship.seatsTimes < 1 ? ' (a long flight needs more room)' : ''}` : 'No seats'}{stats.can.includes('big') ? ', takes big buildings' : ''}</p>
-          <p>{free ? 'It is never lost' : `${stats.landRisk} in 100 are lost`}</p>
+          <ul className="chips">
+            <li>{free ? 'Free flight' : port ? 'Built there' : money(stats.price)}</li>
+            <li>carries {stats.carries} t</li>
+            {stats.seats > 0 && <li>{stats.seats} seats</li>}
+            {stats.can.includes('big') && <li>big buildings</li>}
+            <li>{free ? 'never lost' : `${stats.landRisk} in 100 lost`}</li>
+          </ul>
           {remove && <button type="button" className="link" onClick={remove}>Leave this ship out</button>}
         </div>
       </div>
@@ -245,9 +268,9 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
         </div>
       )}
       {port && (
-        <p className="note">
-          Built from {Object.entries(port.uses).map(([id, n]) => `${n} t of ${nameOf(id)}`).join(' and ')}. Buildings come out of the {nameOf(port.madeOf)} while there are any ({Math.floor(s.colonies[ship.from!].materials[port.madeOf])} t). Everything else comes up from Earth for {money(port.freightMillions)} a tonne.
-        </p>
+        <More label="What it is built from">
+          <p>{Object.entries(port.uses).map(([id, n]) => `${n} t of ${nameOf(id)}`).join(' and ')}. Buildings come out of the {nameOf(port.madeOf)} while there are any ({Math.floor(s.colonies[ship.from!].materials[port.madeOf])} t). Everything else comes up from Earth for {money(port.freightMillions)} a tonne.</p>
+        </More>
       )}
       <div className="hold" role="img" aria-label={`${total} of ${stats.carries} tonnes used`}>
         <i className="own" style={{ width: `${Math.min(100, (100 * own) / stats.carries)}%` }} />
@@ -255,22 +278,15 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
         <span>{total} of {stats.carries} t</span>
       </div>
       <ul className="cargo">
-        {items.map(c => {
-          const n = ship.load[c.id] ?? 0;
-          const no = c.type === 'people' && stats.seats === 0 ? 'No seats on this rocket' : c.big && !stats.can.includes('big') ? 'Too big. Needs a wide nose' : null;
-          if (no && n === 0) return <li key={c.id} className="no"><span className="pic">{c.type === 'people' ? <Person /> : <BuildingIcon kind={c.id} size={34} />}</span><span><b>{c.plural}</b><small>{no}</small></span></li>;
-          const room = Math.floor((stats.carries - own) / c.tonnes) + n;
-          const most = Math.min(room, c.type === 'people' ? stats.seats : 99);
-          return (
-            <li key={c.id}>
-              <span className="pic">{c.type === 'people' ? <Person /> : <BuildingIcon kind={c.id} size={34} />}</span>
-              <span title={noteOf(c, world.id)}><b>{c.plural}</b><small>{c.tonnes} t, {kits[c.id] ? (kits[c.id] === n ? 'made from kits' : `${kits[c.id]} from kits`) : c.type === 'people' && world.peopleFrom ? `from ${worldOf(data, world.peopleFrom).name}` : `${money(c.priceMillions)} each`}</small></span>
-              <Stepper label={c.name} value={n} most={most} why="No room left" onChange={x => set(c.id, x)} />
-            </li>
-          );
-        })}
+        {fits.filter(basic).map(row)}
         {supplies.length > 0 && <li className="auto"><span className="pic"><Sack /></span><span><b>Packed for you</b><small>{supplies.map(([id, n]) => `${n} t of ${cargoOf(rules, id).plural.toLowerCase()}`).join(', ')}</small></span></li>}
       </ul>
+      {others.length > 0 && (
+        <More label={<>Everything else ({others.length}){loaded > 0 && <b>, {loaded} on board</b>}</>}>
+          <ul className="cargo">{others.map(row)}</ul>
+        </More>
+      )}
+      {tooBig.length > 0 && <small className="note">Too big for this rocket: {tooBig.map(c => c.plural.toLowerCase()).join(', ')}.</small>}
       {stats.seats > 0 && able.length > 0 && (
         <div className="aboard">
           <b>Crew on board</b>

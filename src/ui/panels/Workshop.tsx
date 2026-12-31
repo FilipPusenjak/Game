@@ -20,7 +20,7 @@ export function Workshop({ play, close, tab, setTab }: { play: Play; close: () =
     <Panel
       wide
       title="Workshop"
-      note={tab === 'rockets' ? 'Rockets are drawn once and built for every flight. A part that has never flown is riskier, and gets safer each time.' : 'Draw a satellite of your own, choose a rocket that can lift it, and send it up.'}
+      note={tab === 'rockets' ? 'Tap a part to change it. New parts are riskier until they have flown.' : 'Draw a satellite, and choose a rocket that can lift it.'}
       onClose={close}
     >
       <div className="tabs" role="tablist">
@@ -76,12 +76,12 @@ function Rockets({ play }: { play: Play }) {
                 {partsFor(data, s, slot).map(p => (
                   <button key={p.id} type="button" className={draft.build[slot] === p.id ? 'part on' : 'part'} aria-pressed={draft.build[slot] === p.id} onClick={() => setDraft({ ...draft, build: { ...draft.build, [slot]: p.id } })}>
                     <b>{p.name}</b>
-                    <span>{p.note}</span>
                     <small>{facts(p).join(', ')}</small>
-                    <small className={(s.flown[p.id] ?? 0) === 0 ? 'untried' : ''}>{record(s, p)}</small>
+                    {record(s, p) && <small className={(s.flown[p.id] ?? 0) === 0 ? 'untried' : ''}>{record(s, p)}</small>}
                   </button>
                 ))}
               </div>
+              <p className="note">{partsFor(data, s, slot).find(p => p.id === draft.build[slot])?.note}</p>
             </fieldset>
           ))}
         </div>
@@ -105,7 +105,7 @@ function facts(p: RocketPart): string[] {
 
 const record = (s: GameState, p: RocketPart) => {
   const n = s.flown[p.id] ?? 0;
-  return n === 0 ? 'Never flown' : n >= data.settings.rocket.newPartRisk.length ? 'Well tried' : `Flown ${n === 1 ? 'once' : `${n} times`}`;
+  return n === 0 ? 'Never flown' : n >= data.settings.rocket.newPartRisk.length ? '' : `Flown ${n === 1 ? 'once' : `${n} times`}`;
 };
 
 function Stats({ now, before }: { now: RocketStats; before?: RocketStats }) {

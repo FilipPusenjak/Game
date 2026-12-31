@@ -1,7 +1,7 @@
 // People with a name: who wants to join, who does what, and who is waiting.
-import { crewAt, flawOf, holderOf, jobOf, levelAt, monthName, placesOn, townName, worldOf, type CrewJob, type GameState, type Person } from '../../sim';
+import { crewAt, flawOf, holderOf, jobOf, levelAt, monthName, onOrIn, placesOn, worldOf, type CrewJob, type GameState, type Person } from '../../sim';
 import { data } from '../data';
-import { Do, Panel } from '../parts';
+import { Do, More, Panel } from '../parts';
 import { Face } from '../scene/Face';
 import type { Play } from '../useGame';
 
@@ -16,7 +16,7 @@ export function Crew({ play, close }: { play: Play; close: () => void }) {
   const flying = s.crew.filter(p => p.flying);
   const places = [null, ...new Set(data.crew.jobs.map(j => j.on).filter((x): x is string => x !== null))];
   return (
-    <Panel wide title="Crew" note="Everybody has a talent and a flaw. A talent helps only in the right job. People learn a job by doing it for three years. ★★ is great, ★ is fair." onClose={close}>
+    <Panel wide title="Crew" note="★★ is great at a job, ★ is fair. People learn a job in three years." onClose={close}>
       {s.applicants.length > 0 && (
         <>
           <h3>They want to join. Choose one.</h3>
@@ -40,7 +40,7 @@ export function Crew({ play, close }: { play: Play; close: () => void }) {
             {here.length === 0 ? <p className="note">{place === null ? 'Nobody with a name works for you yet.' : `None of your crew live there yet. Send them with a ship when a window opens.`}</p> : (
               <>
                 <div className="posts">{data.crew.jobs.filter(j => j.on === place).map(j => <Post key={j.id} play={play} job={j} here={here} />)}</div>
-                {spare.length > 0 && <p className="note">Without a job here: {spare.map(p => `${p.name} (${talents(p).join(', ').toLowerCase()}. ${flawOf(data, p.flaw).name})`).join('; ')}</p>}
+                {spare.length > 0 && <More label={`${spare.length} without a job here`}><ul className="spare">{spare.map(p => <li key={p.id}><Face look={p.look} size={40} /><span><b>{p.name}</b><small>{talents(p).join(', ')}. {flawOf(data, p.flaw).name}</small></span></li>)}</ul></More>}
               </>
             )}
           </section>
@@ -82,11 +82,10 @@ function Post({ play, job, here }: { play: Play; job: CrewJob; here: Person[] })
         {who ? <Face look={who.look} size={58} /> : <span className="nobody">?</span>}
         <div>
           <h4>{job.name}</h4>
-          <p>{who ? <><b>{who.name}</b>{who.where !== null && s.towns.length > 0 && worldOf(data, who.where).peopleLiveHere && <> in {townName(worldOf(data, who.where))}</>}<br /><span className={levelAt(who, job.id) ? 'fine' : 'late'}>{effect(levelAt(who, job.id))}</span></> : 'Nobody'}</p>
+          <p>{who ? <><b>{who.name}</b>{who.where !== null && s.towns.length > 0 && worldOf(data, who.where).peopleLiveHere && <> {onOrIn(worldOf(data, who.where))}</>}<br /><span className={levelAt(who, job.id) ? 'fine' : 'late'}>{effect(levelAt(who, job.id))}</span></> : 'Nobody'}</p>
         </div>
       </div>
-      <p>{job.note}</p>
-      {who && <small>{flawOf(data, who.flaw).name}: {flawOf(data, who.flaw).note}</small>}
+      <p title={who ? `${flawOf(data, who.flaw).name}: ${flawOf(data, who.flaw).note}` : undefined}>{job.note}</p>
       {others.length > 0 && (
         <div className="pick" role="group" aria-label={`Give the job of ${job.name.toLowerCase()} to`}>
           {others.map(p => (

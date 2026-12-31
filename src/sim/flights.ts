@@ -209,7 +209,7 @@ export function landFlights(files: GameData, s: GameState): void {
         'good',
         flight.road ? (first ? `${townName(world)} has its first ${arrived} people` : `Lorries have arrived ${onOrIn(world)}`) : first ? `Touchdown. ${arrived} people are living ${onOrIn(world)}` : `${landed === 1 ? 'A ship has' : `${landed} ships have`} landed ${onOrIn(world)}`,
         first ? `${world.peopleFrom ? `They came from ${worldOf(data, world.peopleFrom).name}, and it looks after them.` : 'For now everything they need came from Earth.'}${unpack}` : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${!world.peopleLiveHere ? '' : c.people > 0 ? `${c.people} people live there now.` : 'Nobody lives there yet.'}${unpack}`.trim(),
-        !s.mayors[world.id],
+        first || unpack !== '',
       );
     }
     for (const [good, n] of Object.entries(wasted)) {

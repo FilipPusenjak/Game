@@ -1,7 +1,7 @@
 // Beside the launch site: who fills the pads, and what each one is doing.
 import { freePads, matters, padIsBuilt, satelliteIncome, shortMonth } from '../../sim';
 import { data } from '../data';
-import { After, Do, money, Stepper } from '../parts';
+import { After, Do, money, More, Stepper } from '../parts';
 import { padWork } from '../scene/Spaceport';
 import type { Play } from '../useGame';
 
@@ -14,13 +14,15 @@ export function Office({ play }: { play: Play }) {
     <section className="office">
       <label className="switch">
         <input type="checkbox" role="switch" checked={!!office} onChange={() => set(office ? null : officeAtStart ?? { now: 1, window: 2 })} />
-        <span><b>Sales office</b> <small>{office ? `Picks the best jobs by itself and keeps ${officeFeePercent}% of the pay.` : 'Asleep. You pick every job, and the clock stops for each one.'}</small></span>
+        <span><b>Sales office</b> <small>{office ? `Picks jobs by itself for ${officeFeePercent}% of the pay.` : 'Asleep. You pick every job.'}</small></span>
       </label>
       {office && (
-        <ul className="keepfree">
-          <li><span>Pads it leaves for you</span><Stepper label="pads left for you" value={office.now} most={pads.length} onChange={now => set({ ...office, now })} /></li>
-          <li><span>{data.worlds.some((w, i) => i > 0 && !w.of && w.windows.everyMonths > 1 && matters(play.game, w)) ? 'Free at the next window' : `Free when the ${data.worlds[0].name} window opens`}</span><Stepper label="pads free at the window" value={office.window} most={pads.length} onChange={window => set({ ...office, window })} /></li>
-        </ul>
+        <More label={`Leaves ${office.now} ${office.now === 1 ? 'pad' : 'pads'} for you, ${office.window} free at a window`}>
+          <ul className="keepfree">
+            <li><span>Pads it leaves for you</span><Stepper label="pads left for you" value={office.now} most={pads.length} onChange={now => set({ ...office, now })} /></li>
+            <li><span>{data.worlds.some((w, i) => i > 0 && !w.of && w.windows.everyMonths > 1 && matters(play.game, w)) ? 'Free at the next window' : `Free when the ${data.worlds[0].name} window opens`}</span><Stepper label="pads free at the window" value={office.window} most={pads.length} onChange={window => set({ ...office, window })} /></li>
+          </ul>
+        </More>
       )}
     </section>
   );
@@ -32,7 +34,7 @@ export function NewPad({ play, label }: { play: Play; label: string }) {
   if (play.game.pads.length < most) return <><Do play={play} action={{ do: 'buildPad' }} quiet>{label}, {money(priceMillions)}</Do><After play={play} action={{ do: 'buildPad' }} /></>;
   const yard = data.cargo.find(c => c.port);
   const from = data.worlds.find(w => w.id === yard?.onlyTo[0]);
-  return <p className="note">All {most} pads are built, and this launch site has no room for more.{yard && from ? ` Ships from a ${yard.name.toLowerCase()} on ${from.name} need no pad.` : ''}</p>;
+  return <p className="note">All {most} pads are built.{yard && from ? ` Ships from a ${yard.name.toLowerCase()} on ${from.name} need none.` : ''}</p>;
 }
 
 export function EarthCard({ play, jobs, satellite }: { play: Play; jobs: () => void; satellite: () => void }) {

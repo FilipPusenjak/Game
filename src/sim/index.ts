@@ -13,7 +13,7 @@ export { copyGame, newGame } from './game';
 export { apply, tryTo, whyNot } from './actions';
 export { advance, finishMonth, mustStop, skip } from './month';
 export { fingerprint, fromCode, playsTheSame, replay, STILL_OPEN, toCode } from './replay';
-export { needsYou, type Need } from './advice';
+export { bigGoal, needsYou, type BigGoal, type Need } from './advice';
 export { cashAhead, expectedCash, type CashAhead } from './cash';
 export { usualMonthlyNet } from './company';
 export { freePads, padIsBuilt, padsFreeBy } from './pads';

@@ -148,6 +148,9 @@ export function crewDeaths(data: GameData, s: GameState, worldId: string, dead: 
   lose(data, s, gone.map(p => p.id), how);
 }
 
+/** Below this many people with a name, the clock stops when somebody wants to join. Later they simply wait. */
+const FEW = 3;
+
 /** At the start of a month: people learn, leave, annoy the investors, and new ones knock on the door. */
 export function crewMonth(data: GameData, s: GameState): void {
   const { learnMonths } = data.crew.hiring;
@@ -170,5 +173,5 @@ export function crewMonth(data: GameData, s: GameState): void {
   });
   if (!isHiringMonth(data, s.month)) return;
   s.applicants = applicants(data, s);
-  tell(s, 'plain', `${s.applicants.length} people want to work for you`, 'You can hire one of them.', true);
+  tell(s, 'plain', `${s.applicants.length} people want to work for you`, 'You can hire one of them. They wait until the next ones come.', s.crew.length < FEW);
 }

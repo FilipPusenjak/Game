@@ -1,7 +1,7 @@
 // The card beside the map of a world with a small crew, such as the Moon or Ceres: what it digs up, the ships it can build and the explorers it can send.
-import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, howMany, isCrewed, monthName, nextFar, nextWindow, peopleToSpare, windowOpen, percentFromEarth, portOf, rulesFor, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
+import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, howMany, isCrewed, monthName, nextFar, nextWindow, peopleToSpare, windowOpen, percentFromEarth, portOf, rulesFor, shortMonth, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
-import { money } from '../parts';
+import { money, More } from '../parts';
 import { explorersInWords, PORT } from './Sky';
 import { WaitingLine, yardNews } from './Staff';
 
@@ -33,7 +33,7 @@ function Steps({ game: s, world }: { game: GameState; world: World }) {
   return <><h3>{world.road!.title}</h3><ul className="ticks">{steps.map(x => <li key={x.cargo} className={x.done ? 'done' : ''}>{x.words}</li>)}</ul></>;
 }
 
-export function OutpostCard({ game: s, world, plan, send, plans, sky }: { game: GameState; world: World; plan: Plan; send: () => void; plans: number; /** opens the map of the solar system */ sky: () => void }) {
+export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameState; world: World; plan: Plan; send: () => void; /** opens the map of the solar system */ sky: () => void }) {
   const c = s.colonies[world.id];
   const rules = rulesFor(data, s, world.id);
   const name = world.name[0].toUpperCase() + world.name.slice(1);
@@ -77,8 +77,8 @@ export function OutpostCard({ game: s, world, plan, send, plans, sky }: { game: 
   return (
     <section className="card needs outpost">
       <h2>{c.people} people on {world.name}</h2>
-      <p className={beds < c.people ? 'problem' : 'note'}>{beds < c.people ? `Only ${beds} have a bed. The others cannot work.` : `${beds - c.people} beds free.`} {dark > 0 && power.need > 0 ? `${dark} ${dark === 1 ? 'machine has' : 'machines have'} no power.` : ''}</p>
-      <WaitingLine rules={rules} plan={plan} />
+      {beds < c.people && <p className="problem">Only {beds} have a bed. The others cannot work.</p>}
+      {dark > 0 && power.need > 0 && <p className="problem">{dark} {dark === 1 ? 'machine has' : 'machines have'} no power.</p>}
       <ul className="stocks">
         {(near ? data.materials : kept(s, world)).map(x => {
           const have = Math.round(c.materials[x.id]);
@@ -87,35 +87,31 @@ export function OutpostCard({ game: s, world, plan, send, plans, sky }: { game: 
           return (
             <li key={x.id} title={x.note}>
               <b>{x.name}</b>
+              <small>{more === 0 ? '' : `${more > 0 ? '+' : '\u2212'}${Math.abs(more)} a month`}</small>
               <strong>{have} t</strong>
               <span className="bar" aria-hidden="true">
                 <i style={{ width: `${(100 * have) / x.most}%`, background: COLOURS[x.id] }} />
                 {need !== undefined && <em style={{ left: `${(100 * need) / x.most}%` }} />}
               </span>
-              <small>{more === 0 ? 'Nothing more comes in' : `${more > 0 ? '+' : '−'}${Math.abs(more)} t a month`}{need !== undefined ? `. A ship takes ${need} t` : ''}</small>
             </li>
           );
         })}
       </ul>
       {standingYards > 0 && (
         <p className={ready > 0 ? 'ready ok' : 'ready'}>
-          {yards === 0 ? yardTrouble : ready === 0 ? 'Not enough metal and fuel for a ship yet.' : `${ready === 1 ? 'One ship can' : `${ready} ships can`} leave from here when the ${far.name} window opens in ${monthName(data, opens)}.`}
-          {plans > 0 && ready > 0 ? ' Choose it on the Load screen.' : ''}
+          {yards === 0 ? yardTrouble : ready === 0 ? 'Not enough metal and fuel for a ship yet.' : `${ready === 1 ? 'One ship' : `${ready} ships`} ready for the ${far.name} window in ${shortMonth(data, opens)}.`}
         </p>
       )}
-      {lines.length > 0 && <ul className="gives">{lines.map((l, i) => <li key={i} className={l.later ? 'later' : ''}>{l.text}{l.later && <small>from {l.later}</small>}</li>)}</ul>}
-      {world.id === PORT && (
-        <div className="port">
-          <p>{explorersInWords(s)}</p>
-          <button type="button" className="btn quiet" onClick={sky}>Choose a new world</button>
-        </div>
-      )}
-      <p className="line">
-        {home ? 'Supplies' : 'Supplies from Earth'}: <b>{money(bill)} a month</b>
-        {home ? <small>{bought.map(g => `${g.name}: ${Math.round(100 * (c.freight?.[g.id] ?? 0))}% from ${home.name}`).join('. ')}. The rest comes from Earth and costs far more.</small> : <small>{bought.map(g => `${g.name} ${percentFromEarth(plan.flows[g.id])}%`).join(', ')} from Earth</small>}
-      </p>
+      {world.id === PORT && <p className="ready">{explorersInWords(s)} <button type="button" className="link" onClick={sky}>Choose a new world</button></p>}
       {!near && <Steps game={s} world={world} />}
-      {near || isOpenNow ? <button type="button" className="btn" onClick={send}>{near ? 'Send a ship here' : 'Load a ship'}</button> : <p className="note">{next}</p>}
+      {near || isOpenNow ? <button type="button" className="btn quiet" onClick={send}>{near ? 'Send a ship here' : 'Load a ship'}</button> : <p className="note">Next {world.name} window: {monthName(data, nextWindow(world, s.month + 1))}.</p>}
+      <More label={`Pays and helps, ${money(bill)} a month for supplies`}>
+        {lines.length > 0 && <ul className="gives">{lines.map((l, i) => <li key={i} className={l.later ? 'later' : ''}>{l.text}{l.later && <small>from {l.later}</small>}</li>)}</ul>}
+        <WaitingLine rules={rules} plan={plan} />
+        <p>{home ? `${bought.map(g => `${g.name}: ${Math.round(100 * (c.freight?.[g.id] ?? 0))}% from ${home.name}`).join('. ')}. The rest comes from Earth and costs far more.` : `${bought.map(g => `${g.name} ${percentFromEarth(plan.flows[g.id])}%`).join(', ')} from Earth.`}</p>
+        {port && <p>A ship built here takes {Object.entries(port.uses).map(([id, n]) => `${n} t of ${data.materials.find(m => m.id === id)!.name.toLowerCase()}`).join(' and ')}. The black lines above show it.</p>}
+        <p>{beds >= c.people ? `${beds - c.people} beds free.` : ''}</p>
+      </More>
     </section>
   );
 }

@@ -23,22 +23,6 @@ export function orderInWords(name: string, order: MayorsOrder): string {
   return `At the end of this month ${name} sends for ${loadInWords(data, order.list)}, for ${money(order.price)}.`;
 }
 
-/** Who looks after this town, beside the map. */
-export function MayorCard({ game: s, world, open }: { game: GameState; world: World; open: () => void }) {
-  const m = s.mayors[world.id];
-  if (s.passed.length === 0 || s.colonies[world.id].people === 0) return null;
-  const last = m?.diary[m.diary.length - 1];
-  return (
-    <button type="button" className="card feeling mayor" onClick={open} aria-label={m ? `${m.name} is mayor ${ofTown(world)}` : `Choose a mayor for this town`}>
-      {m ? <Face look={m.look} size={52} /> : <NoFace size={52} />}
-      <span>
-        <b>{m ? `Mayor ${m.name}` : 'No mayor yet'}</b>
-        <small>{!m ? <>A mayor builds, orders ships and handles small emergencies. <u>Choose one</u></> : last ? <>{monthName(data, last.month)}: {last.text}</> : `${styleOf(data, m.style).name}. ${firstName(m)} is looking around.`}</small>
-      </span>
-    </button>
-  );
-}
-
 export const NoFace = ({ size }: { size: number }) => (
   <svg className="icon" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
     <circle cx={50} cy={50} r={47} fill="none" stroke="#b79a86" strokeWidth={5} strokeDasharray="12 9" />

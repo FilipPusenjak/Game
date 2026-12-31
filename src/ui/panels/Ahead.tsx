@@ -50,7 +50,7 @@ export function Floating({ game: s }: { game: GameState }) {
   const count = useRef(0);
   const [list, setList] = useState<Bubble[]>([]);
   useEffect(() => {
-    const fresh = s.news.filter(n => !seen.current.has(n) && !n.stop && n.month === s.month);
+    const fresh = s.news.filter(n => !seen.current.has(n) && !n.stop && n.month >= s.month - 1);
     seen.current = new Set(s.news);
     if (fresh.length === 0) return;
     const more = fresh.map(news => ({ key: ++count.current, news }));

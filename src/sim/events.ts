@@ -35,6 +35,6 @@ export function runEvents(data: GameData, s: GameState): void {
       first.outUntil = ends;
     }
     s.events.push({ id: kind.id, ends });
-    tell(s, 'bad', `${kind.name} on ${worldOf(data, kind.world).name}`, `${kind.ifWatched && watchedBy(data, s, kind.ifWatched.by) ? kind.ifWatched.note : kind.note} It should be over by ${monthName(data, ends)}.`, !!kind.hits);
+    tell(s, 'bad', `${kind.name} on ${worldOf(data, kind.world).name}`, `${kind.ifWatched && watchedBy(data, s, kind.ifWatched.by) ? kind.ifWatched.note : kind.note} It should be over by ${monthName(data, ends)}.`, false);
   }
 }

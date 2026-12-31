@@ -140,5 +140,5 @@ function comeHome(data: GameData, s: GameState, v: Voyage): void {
   const free = !c.machines.some(m => m.spot === v.spot);
   c.machines.push({ id: v.id, cargo: v.ship, arrived: s.month, spot: free ? v.spot : null, perks: '', outUntil: 0, hitBy: null, repair: null });
   settle(data, worldOf(data, v.from), c);
-  tell(s, 'good', `${v.people} explorers are home again`, `They came back from ${placeOf(data, v.to)!.name}, with beards, stories and a box of stones. Their ship can fly again.`, true);
+  tell(s, 'good', `${v.people} explorers are home again`, `They came back from ${placeOf(data, v.to)!.name}, with beards, stories and a box of stones. Their ship can fly again.`, false);
 }
