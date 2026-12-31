@@ -592,7 +592,7 @@ export interface Project {
   /** the material out of which this world can then make its own buildings */
   builds?: string;
   earnsMillions?: number;
-  /** a ship of its own, which leaves once at every window of the first world */
+  /** a ship of its own, which leaves once at every window of the first world. "carries" is everything on board, people too */
   ship?: { name: string; paint: number; build: Record<string, string>; carries: number; seats: number };
   /** what the investors, the people and the researchers get out of the great day */
   confidence: number;

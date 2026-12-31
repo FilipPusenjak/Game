@@ -1,7 +1,7 @@
 // Big projects: paid month by month, only one at a time, and what they bring when they are finished.
 import { describe, expect, test } from 'vitest';
-import { advance, apply, billFor, gameData, isFinished, rulesFor, shipStats, usualMonthlyNet, whyNot, whyStill, worldOf, type GameState } from '../src/sim';
-import { calm, town } from './helpers';
+import { advance, apply, billFor, checkData, gameData, isFinished, loadTonnes, rulesFor, shipStats, usualMonthlyNet, whyNot, whyNotShip, whyStill, worldOf, type GameState } from '../src/sim';
+import { calm, change, town } from './helpers';
 
 const data = calm;
 const all = (s: GameState): GameState => ({ ...s, tech: { ...s.tech, done: data.technology.map(t => t.id) } });
@@ -119,7 +119,18 @@ describe('the Mars Express', () => {
   test('only the cargo is paid', () => {
     const s = built(atWindow(ready()), 'marsExpress');
     expect(billFor(data, s, [ship])).toMatchObject({ rockets: 0, freight: 0 });
-    expect(shipStats(data, s, worldOf(data, 'mars'), ship)).toMatchObject({ carries: 30, seats: 40 });
+    expect(shipStats(data, s, worldOf(data, 'mars'), ship)).toMatchObject({ seats: 40 });
+  });
+  test('it keeps its promise: every seat taken, and 30 t of cargo on top', () => {
+    const s = built(atWindow(ready()), 'marsExpress');
+    const mars = worldOf(data, 'mars');
+    const full = { settler: 40, habitat: 3, spareParts: 6 };
+    expect(loadTonnes(data, full)).toBe(70);
+    expect(whyNotShip(data, s, mars, { ...ship, load: full })).toBeNull();
+    expect(whyNotShip(data, s, mars, { ...ship, load: { ...full, spareParts: 7 } })).toMatch(/carries 70 t/);
+    expect(whyNotShip(data, s, mars, { ...ship, load: { settler: 41 } })).toMatch(/40 seats/);
+    const wrong = change(d => { d.projects.find(p => p.id === 'marsExpress')!.ship!.carries = 30; });
+    expect(checkData(wrong).join()).toMatch(/never fly full/);
   });
   test('it goes only to Mars, and never during the final test', () => {
     const s = built(ready(), 'marsExpress');

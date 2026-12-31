@@ -193,7 +193,7 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
               {usable.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </label>}
-          <p>{free ? 'Costs nothing, ' : port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{port || free ? '' : ` as far as ${world.name}`}</p>
+          <p>{free ? 'The flight is free. It ' : port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{free ? ', people too' : ''}{port || free ? '' : ` as far as ${world.name}`}</p>
           <p>{stats.seats > 0 ? `${stats.seats} seats${!port && !free && world.ship.seatsTimes < 1 ? ' (a long flight needs more room)' : ''}` : 'No seats'}{stats.can.includes('big') ? ', takes big buildings' : ''}</p>
           <p>{free ? 'It is never lost' : `${stats.landRisk} in 100 are lost`}</p>
           {remove && <button type="button" className="link" onClick={remove}>Leave this ship out</button>}

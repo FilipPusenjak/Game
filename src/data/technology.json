@@ -112,7 +112,7 @@
       "plasmaIdea"
     ],
     "name": "The Mars Express",
-    "note": "On the Moon: a ship that takes 40 people to Mars at every window, for nothing.",
+    "note": "On the Moon: a ship that takes 40 people and 30 t of cargo to Mars at every window. The flight is free.",
     "science": 80,
     "needs": [
       {

@@ -3,7 +3,7 @@
     "id": "marsExpress",
     "name": "The Mars Express",
     "note": "A ship as big as a street. It never lands: it swings from the Moon to Mars and back for ever.",
-    "done": "It takes 40 people and 30 tonnes to Mars at every window, for nothing. Choose it when you load your ships.",
+    "done": "It takes 40 people and 30 tonnes of cargo to Mars at every window, and the flight is free. Choose it when you load your ships.",
     "world": "moon",
     "needs": [
       {
@@ -26,12 +26,12 @@
         "shield": "airBrakes",
         "legs": "strongLegs"
       },
-      "carries": 30,
+      "carries": 70,
       "seats": 40
     },
     "says": [
-      "Takes 40 people and 30 t to Mars at every window",
-      "Costs nothing, and is never lost",
+      "Takes 40 people and 30 t of cargo to Mars at every window",
+      "The flight is free, and the ship is never lost",
       "Rests during the final test"
     ],
     "effects": [],

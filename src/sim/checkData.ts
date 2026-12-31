@@ -142,6 +142,8 @@ export function checkData(data: GameData): string[] {
     effects('projects.json', p.id, p.effects);
     if (!Array.isArray(p.says) || p.says.length === 0) say('projects.json', p.id, '"says" must tell the player what it does.');
     for (const x of Object.keys({ ...p.uses, ...p.digs, ...(p.builds ? { [p.builds]: 1 } : {}) })) mustExist('projects.json', p.id, x, data.materials, 'material');
+    const person = data.cargo.find(c => c.type === 'people');
+    if (p.ship && person && p.ship.seats * person.tonnes > p.ship.carries) say('projects.json', p.id, `its ship has ${p.ship.seats} seats but carries only ${p.ship.carries} t. People weigh ${person.tonnes} t each, so it could never fly full.`);
     for (const [slot, id] of Object.entries(p.ship?.build ?? {})) if (!data.rocketParts.some(x => x.id === id && x.slot === slot)) say('projects.json', p.id, `its ship has no such ${slot}: "${id}".`);
   }
   for (const w of data.worlds) {
