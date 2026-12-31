@@ -132,16 +132,16 @@ These replace anything above or below that disagrees.
 ## Balance targets
 | Player | Easy | Normal | Hard |
 |---|---|---|---|
-| Careful (does everything well) | 90% or more | 70 to 85% | 35 to 55% |
+| Careful (does everything well) | 90% or more | 70% or more | 35 to 55% |
 | Everyday (good work, no plan for the town) | 70 to 90% | 25 to 45% | under 15% |
 | Beginner (picks at random) | 40 to 60% | under 15% | about 0% |
 
 On Normal, a company that ignores Mars until late wins under 30%. Stockpiling without factories, or never holding: about 0%. Every game must end. For the careful player, leaving out one part of the game (the Moon, good squares, own rockets, research, a happy town) should cost about 5 to 25 points. Measured differences below 10 points are often only chance.
 
 Measured after the Moon was mended (Normal 100 games, the others 60; Easy, Normal, Hard): careful 97, 94, 57. Everyday 98, 38, 0. Beginner on Normal 1.
-The broken Moon had done much of the work of making the game hard. On Hard a person on the Moon now costs more, which brought the careful player back from 93 to 57. On Normal nothing that was tried (a weaker or dearer Moon ship, cheaper hotels, dearer people on the Moon, less unused cash) held the careful player back without hurting the everyday player more, so the owner should decide.
+The broken Moon had done much of the work of making the game hard. On Hard a person on the Moon now costs more, which brought the careful player back from 93 to 57. On Normal nothing that was tried (a weaker or dearer Moon ship, cheaper hotels, dearer people on the Moon, less unused cash) held the careful player back without hurting the everyday player more. **The owner decided to keep Normal as it is**, because the game will go on past the Moon and Mars: Mars does not have to be the hardest part. The upper limit of 85% for the careful player is gone. Look at the difficulty of Normal again when the first new world is added.
 Before that, on Normal the careful player fell from 71 to 54 without the Moon, 53 with a neglected town, 45 with only the first rockets, and 21 without research. This was not measured again.
-Still outside the targets: the careful player on Normal (94, should be 85 at most), the everyday player on Easy (98, should be 90 at most), research (it matters more than 25 points), and good squares (they matter too little).
+Still outside the targets: the everyday player on Easy (98, should be 90 at most), research (it matters more than 25 points), and good squares (they matter too little).
 It finishes about 26 of the 45 ideas.
 
 ## Build steps
