@@ -72,7 +72,7 @@ export function canReach(data: GameData, s: GameState, worldId: string): number[
 
 export function whyNotExplore(data: GameData, s: GameState, worldId: string, machine: string, spot: number): string | null {
   const c = s.colonies[worldId];
-  const { teamPeople, stayHome } = data.settings.exploring;
+  const { teamPeople, stayHome } = rulesFor(data, s, worldId).settings.exploring;
   if (s.hold) return 'Nobody leaves town during the final test.';
   if (!c.land[spot]) return 'There is no such place.';
   if (c.land[spot].seen) return 'You know this place already.';
@@ -81,7 +81,7 @@ export function whyNotExplore(data: GameData, s: GameState, worldId: string, mac
   if (m.repair) return `The ${midSentence(data, cargoOf(data, m.cargo).name)} needs repairs first.`;
   if (c.trips.some(t => t.machine === machine)) return 'That team is still out.';
   if (!canReach(data, s, worldId).includes(spot)) return c.trips.some(t => t.spot === spot) ? 'A team is already on the way there.' : 'It is too far. Explore the land before it first.';
-  if (c.people - peopleOut(data, c) - teamPeople < stayHome) return `At least ${stayHome} people must stay in town.`;
+  if (teamPeople > 0 && c.people - peopleOut(rulesFor(data, s, worldId), c) - teamPeople < stayHome) return `At least ${stayHome} people must stay in town.`;
   return null;
 }
 

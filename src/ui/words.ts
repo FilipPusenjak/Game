@@ -13,7 +13,7 @@ export function whatItMakes(kind: Cargo): string[] {
   if (kind.port) out.push(`Builds one ship for every window, out of ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
   if (kind.throws) out.push(`Throws ${Object.entries(kind.throws.brings).map(([id, n]) => { const g = data.goods.find(x => x.id === id)!; return g.unit === 't' ? `${n} t of ${g.name.toLowerCase()}` : `${g.name.toLowerCase()} for ${n} people`; }).join(' and ')} to ${data.worlds[0].name} every month, out of ${Object.entries(kind.throws.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
   out.push(...(kind.says ?? []));
-  if (kind.scouts) out.push(`Takes ${data.settings.exploring.teamPeople} people out to explore`);
+  if (kind.scouts) out.push('Goes out to explore');
   if (kind.teams) out.push('One more team in an emergency');
   if (kind.cheers) out.push(`Lifts the mood of ${kind.cheers.people} people by ${Math.round(kind.cheers.points)}`);
   if (kind.thinks) out.push(`Brings ${round(kind.thinks)} science a month`);

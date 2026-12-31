@@ -1,5 +1,5 @@
 // Running the company: pads, customers, satellites and research.
-import { bestRocket, rivalOf, freeForWindow, freePads, nextWindow, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
+import { bestRocket, rivalOf, freeForWindow, freePads, nextWindow, partsFor, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
 import { MARS } from './fleet';
 import { buildOnTheMoon, HOPPER } from './moon';
 
@@ -47,7 +47,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   if (plan.drawsRockets && s.month === 1) tryTo(data, s, { do: 'design', id: 3, paint: 2, ...HOPPER });
   if (plan.drawsRockets && s.month === 1) CHEAP.forEach((d, i) => tryTo(data, s, { do: 'design', id: s.designs.length + 1, paint: 3 + i, ...d }));
   // New parts are no use until somebody draws them.
-  if (s.tech.done.includes('boosters')) for (const d of s.designs) if (d.build.legs === 'legs') tryTo(data, s, { do: 'design', ...d, build: { ...d.build, legs: 'homingLegs' } });
+  if (plan.drawsRockets) useNewParts(data, s);
   if (s.cash < plan.askBelow) tryTo(data, s, { do: 'askInvestors' });
 
   // Pads pay for themselves in about a year, so they come first.
@@ -86,6 +86,22 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
     if (plan.careless) choices = [choices[pick(choices.length)]];
     const best = choices.reduce((a, b) => (b.each > a.each ? b : a));
     if (!tryTo(data, s, { do: 'fly', offer: best.offer.id, design: best.design.id })) break;
+  }
+}
+
+/** What takes the place of an old part on ships that can land on Mars, the best last. */
+const BETTER: Record<string, Record<string, string[]>> = {
+  nose: { crewCabin: ['greatCabin'] },
+  engines: { methane: ['atomic', 'plasma'], atomic: ['plasma'] },
+  shield: { thickShield: ['airBrakes'] },
+  legs: { simpleLegs: ['homingLegs'] },
+};
+function useNewParts(data: GameData, s: GameState): void {
+  for (const d of s.designs) {
+    if (d.build.shield === 'noShield') continue;
+    const build = { ...d.build };
+    for (const [slot, old] of Object.entries(BETTER)) for (const id of old[build[slot]] ?? []) if (partsFor(data, s, slot).some(p => p.id === id)) build[slot] = id;
+    if (JSON.stringify(build) !== JSON.stringify(d.build)) tryTo(data, s, { do: 'design', ...d, build });
   }
 }
 

@@ -52,6 +52,24 @@
     ]
   },
   {
+    "id": "foldingNose",
+    "slot": "nose",
+    "name": "Folding nose",
+    "note": "It opens like a flower. 24 seats, and big buildings fit too.",
+    "tonnes": -12,
+    "priceMillions": 26,
+    "risk": 0.5,
+    "seats": 24,
+    "can": [
+      "big"
+    ],
+    "needs": [
+      {
+        "tech": "foldingNoseIdea"
+      }
+    ]
+  },
+  {
     "id": "shortTank",
     "slot": "tank",
     "name": "Short tank",
@@ -152,6 +170,22 @@
     ]
   },
   {
+    "id": "plasma",
+    "slot": "engines",
+    "name": "Plasma engines",
+    "note": "A thin blue flame that never gets tired. The strongest there is.",
+    "lift": 1.85,
+    "tonnes": 0,
+    "priceMillions": 44,
+    "risk": 1.5,
+    "can": [],
+    "needs": [
+      {
+        "tech": "plasmaIdea"
+      }
+    ]
+  },
+  {
     "id": "noShield",
     "slot": "shield",
     "name": "No heat shield",
@@ -189,6 +223,24 @@
       "heatShield"
     ],
     "needs": []
+  },
+  {
+    "id": "airBrakes",
+    "slot": "shield",
+    "name": "Air brakes",
+    "note": "Big flaps that slow the ship down in thin air. Light and very safe.",
+    "tonnes": -4,
+    "priceMillions": 10,
+    "risk": 0,
+    "landRisk": 0,
+    "can": [
+      "heatShield"
+    ],
+    "needs": [
+      {
+        "tech": "airBrakeIdea"
+      }
+    ]
   },
   {
     "id": "noLegs",

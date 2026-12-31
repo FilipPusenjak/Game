@@ -44,7 +44,7 @@ const ROAD: Load[] = [
   { catapult: 1, solarField: 1 },
 ];
 /** Good questions to answer first, then what a town of a hundred people needs. */
-const WISHES = ['betterCrops', 'boosters', 'smallReactors', 'robots', 'lightHulls', 'flatPacks', 'greatCabins', 'schoolIdea', 'deepStores', 'heatWellIdea', 'bigDockIdea', 'steelIdea', 'marsElectronics'];
+const WISHES = ['betterCrops', 'boosters', 'smallReactors', 'robots', 'lightHulls', 'flatPacks', 'greatCabins', 'orbitFilling', 'schoolIdea', 'deepStores', 'heatWellIdea', 'bigDockIdea', 'steelIdea', 'marsElectronics'];
 const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, moon: ROAD, moonCushion: 50, moonAfter: 1, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: WISHES };
 const CAREFUL: FleetPlan = { margin: 1.3, people: 118, factories: true, stormPower: 0.55, cover: 'next', coverWhenSmall: 60, goodSpots: true, safe: true, fun: true };
 

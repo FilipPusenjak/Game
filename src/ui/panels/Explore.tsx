@@ -1,6 +1,6 @@
 // Sending rovers out to explore the land around a town.
 import { useState } from 'react';
-import { atHome, findOf, landformOf, tripMonths, tripRisk, vehicles, whyNot, type GameState, type World } from '../../sim';
+import { atHome, findOf, landformOf, rulesFor, tripMonths, tripRisk, vehicles, whyNot, type GameState, type World } from '../../sim';
 import { data } from '../data';
 import { Do, Panel } from '../parts';
 import { FindMark, LandMap } from '../scene/Land';
@@ -31,7 +31,7 @@ export function Explore({ play, world, close }: { play: Play; world: World; clos
   const s = play.game;
   const c = s.colonies[world.id];
   const [spot, setSpot] = useState<number | null>(null);
-  const { teamPeople } = data.settings.exploring;
+  const { teamPeople } = rulesFor(data, s, world.id).settings.exploring;
   const all = vehicles(data, c);
   const free = atHome(data, c);
   const found = c.land.filter(x => x.seen && x.find).map(x => findOf(data, x.find!));
@@ -51,7 +51,7 @@ export function Explore({ play, world, close }: { play: Play; world: World; clos
                 <>
                   <p>{form.note}</p>
                   <p className="numbers"><b>{tripMonths(data, world.id, spot!)} months</b> there and back<br /><b className={risk >= 20 ? 'no' : ''}>{risk} times in 100</b> the team gets into trouble</p>
-                  {rover ? <Do play={play} action={{ do: 'explore', world: world.id, machine: rover.id, spot: spot! }} then={() => setSpot(null)}>Send {teamPeople} people</Do> : <p className="note">You need a rover. It fits on almost any ship to {world.name}.</p>}
+                  {rover ? <Do play={play} action={{ do: 'explore', world: world.id, machine: rover.id, spot: spot! }} then={() => setSpot(null)}>{teamPeople ? `Send ${teamPeople} people` : 'Send the rover'}</Do> : <p className="note">You need a rover. It fits on almost any ship to {world.name}.</p>}
                 </>
               )}
             </section>
@@ -65,7 +65,7 @@ export function Explore({ play, world, close }: { play: Play; world: World; clos
                   return <li key={m.id}><RoverPicture size={44} /><span>{m.repair ? 'Broken' : trip ? `${landformOf(data, c.land[trip.spot].form).name}, home in ${Math.max(1, trip.back - s.month)} ${trip.back - s.month <= 1 ? 'month' : 'months'}` : 'At home'}</span></li>;
                 })}
               </ul>
-              <p className="note">The {teamPeople} people on a team can not work in town while they are out.</p>
+              <p className="note">{teamPeople ? `The ${teamPeople} people on a team can not work in town while they are out.` : 'They drive alone, so everybody stays at work and nobody can be hurt.'}</p>
               <button type="button" className={c.roaming ? 'btn quiet on' : 'btn quiet'} aria-pressed={c.roaming} disabled={!!whyNot(data, s, { do: 'roam', world: world.id, on: !c.roaming })} onClick={() => play.act({ do: 'roam', world: world.id, on: !c.roaming })}>{c.roaming ? 'Stop choosing by yourselves' : 'Let the teams choose'}</button>
               <p className="note">{c.roaming ? 'They always take the safest place next.' : 'Then they leave by themselves, always to the safest place.'}</p>
             </section>

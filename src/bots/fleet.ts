@@ -222,7 +222,7 @@ export function planFleet(rules: GameData, s: GameState, fromEarth: number, from
     const { runsOut } = outlookAfter(rules, s, world, full);
     return rules.goods.every(g => g.whenShort.rule === 'machinesBreak' || runsOut[g.id] === null || runsOut[g.id]! >= help || runsOut[g.id]! < s.month + world.travelMonths) ? full : null;
   };
-  const most = Math.max(0, Math.min(plan.people - here, first ? 10 : 200, fromEarth * 16 + fromMoon * 32));
+  const most = Math.max(0, Math.min(plan.people - here, first ? 10 : 200, fromEarth * 40 + fromMoon * 120));
   // A careful player with a small town first looks for a fleet that may lose any one ship.
   const tries = [plan.margin, 1, 0.6].map(margin => ({ margin, safe: false }));
   if (plan.safe && !first && here < 45 && ships > 1) tries.unshift(...tries.map(t => ({ ...t, safe: true })));

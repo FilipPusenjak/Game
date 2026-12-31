@@ -27,6 +27,18 @@ function nose(kind: string, y: number, paint: (typeof PAINTS)[0]): ReactNode {
       </>
     );
   }
+  if (kind === 'foldingNose') {
+    return (
+      <>
+        <path d={`M${-HALF} ${y}l-8 -12v-28h64v28l-8 12z`} fill={body} />
+        <path d={`M8 ${y}v-40h24v28l-8 12z`} fill={shade} />
+        <path d={`M-32 ${y - 40}C-32 ${y - 72} -13 ${y - 92} -2 ${y - 98}V${y - 40}z`} fill={body} />
+        <path d={`M32 ${y - 40}C32 ${y - 72} 13 ${y - 92} 2 ${y - 98}V${y - 40}z`} fill={shade} />
+        <path d={`M-32 ${y - 40}h64M0 ${y - 98}v58M-17 ${y - 40}q-1 -26 10 -46M17 ${y - 40}q1 -26 -10 -46`} fill="none" stroke={stripe} strokeWidth={4} strokeLinecap="round" />
+        {[-14, 14].map(x => <circle key={x} cx={x} cy={y - 23} r={6} fill="#69c3dd" stroke="#3a2230" strokeWidth={2.5} />)}
+      </>
+    );
+  }
   if (kind === 'crewCabin') {
     return (
       <>
@@ -51,6 +63,7 @@ function engines(kind: string): ReactNode {
   if (kind === 'hydrogen') return bell(0, 24, 22, '#5b7f95');
   if (kind === 'methane') return [-15, 0, 15].map(x => bell(x, 10, 14, '#6b5360'));
   if (kind === 'atomic') return [<rect key="r" x={-14} y={0} width={28} height={9} fill="#ffd36b" />, <path key="b" d="M-10 9h20l8 18h-36z" fill="#4d5a46" />];
+  if (kind === 'plasma') return [<path key="a" d="M-18 0h36l-5 12h-26z" fill="#46506e" />, <path key="b" d="M-13 12h26l3 6h-32z" fill="#8fa0c8" />, <path key="c" d="M-10 18h20l-10 14z" fill="#6fd6ff" />, <path key="d" d="M-5 18h10l-5 8z" fill="#fff" />];
   return [-17, -6, 6, 17].map(x => bell(x, 7, 9, '#8a5a3c'));
 }
 
@@ -61,7 +74,7 @@ function legs(kind: string, stripe: string): ReactNode {
   return null;
 }
 
-const NOSE_TALL: Record<string, number> = { slimNose: 86, wideNose: 100, crewCabin: 76, greatCabin: 100 };
+const NOSE_TALL: Record<string, number> = { slimNose: 86, wideNose: 100, crewCabin: 76, greatCabin: 100, foldingNose: 98 };
 
 export function rocketHeight(parts: Record<string, string>): number {
   return (TANK[parts.tank] ?? 112) + (NOSE_TALL[parts.nose] ?? 86);
@@ -76,6 +89,7 @@ export function Rocket({ parts, paint }: { parts: Record<string, string>; paint:
       {legs(parts.legs, p.stripe)}
       {engines(parts.engines)}
       {shield > 0 && <path d={`M${-HALF} 0v${-tall}h${shield}v${tall}z`} transform={`translate(${-shield + 3} 0)`} fill="#3a3340" />}
+      {parts.shield === 'airBrakes' && [-1, 1].map(k => <path key={k} d={`M${k * HALF} ${-tall * 0.62}l${k * 17} -20v26l${-k * 17} 16zM${k * HALF} ${-tall * 0.3}l${k * 17} -14v24l${-k * 17} 10z`} fill={k < 0 ? '#8d94a8' : '#6d7488'} />)}
       <rect x={-HALF} y={-tall} width={HALF * 2} height={tall} fill={p.body} />
       <rect x={8} y={-tall} width={HALF - 8} height={tall} fill={p.shade} />
       <rect x={-HALF} y={-tall + 8} width={HALF * 2} height={12} fill={p.stripe} />

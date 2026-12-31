@@ -1,8 +1,20 @@
 [
   {
-    "id": "boosters",
+    "id": "airBrakeIdea",
     "row": "rocketIdeas",
     "after": [],
+    "name": "Air brakes",
+    "note": "A new part for the workshop: big flaps that slow the ship down in thin air. Landings are far safer.",
+    "science": 12,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "boosters",
+    "row": "rocketIdeas",
+    "after": [
+      "airBrakeIdea"
+    ],
     "fork": "rocketRoad",
     "name": "Rockets that fly home",
     "note": "A new part for the workshop: legs with a brain. The rocket comes back, and costs a third less.",
@@ -13,7 +25,9 @@
   {
     "id": "giantTanks",
     "row": "rocketIdeas",
-    "after": [],
+    "after": [
+      "airBrakeIdea"
+    ],
     "fork": "rocketRoad",
     "name": "Giant tanks",
     "note": "A new part for the workshop: a tank that carries far more than any other.",
@@ -35,16 +49,59 @@
     "effects": []
   },
   {
+    "id": "orbitFilling",
+    "row": "rocketIdeas",
+    "after": [
+      "boosters",
+      "giantTanks"
+    ],
+    "name": "Filling up in orbit",
+    "note": "Ships meet a flying petrol station on the way. Rockets from Earth carry 20% more to Mars.",
+    "science": 26,
+    "needs": [],
+    "effects": [
+      {
+        "change": "mars.ship.carriesTimes",
+        "times": 1.2
+      }
+    ]
+  },
+  {
+    "id": "foldingNoseIdea",
+    "row": "rocketIdeas",
+    "after": [
+      "greatCabins",
+      "orbitFilling"
+    ],
+    "name": "Folding nose",
+    "note": "A new part for the workshop: a nose that opens like a flower. It takes people and big buildings at the same time.",
+    "science": 36,
+    "needs": [],
+    "effects": []
+  },
+  {
     "id": "atomicEngines",
     "row": "rocketIdeas",
     "after": [
       "greatCabins",
-      "boosters",
-      "giantTanks"
+      "orbitFilling"
     ],
     "name": "Atomic engines",
     "note": "A new part for the workshop: engines that lift half as much again.",
     "science": 36,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "plasmaIdea",
+    "row": "rocketIdeas",
+    "after": [
+      "foldingNoseIdea",
+      "atomicEngines"
+    ],
+    "name": "Plasma engines",
+    "note": "A new part for the workshop: a thin blue flame that never gets tired. The strongest engines there are, and one day the way to far worlds.",
+    "science": 46,
     "needs": [],
     "effects": []
   },
@@ -103,6 +160,24 @@
     ]
   },
   {
+    "id": "dustBrushes",
+    "row": "powerIdeas",
+    "after": [
+      "brightPanels",
+      "smallReactors"
+    ],
+    "name": "Dust brushes",
+    "note": "Little brushes run over every solar field, day and night. In a dust storm they still make 60% of their power.",
+    "science": 26,
+    "needs": [],
+    "effects": [
+      {
+        "change": "solarField.stormAtLeast",
+        "to": 0.6
+      }
+    ]
+  },
+  {
     "id": "heatWellIdea",
     "row": "powerIdeas",
     "after": [
@@ -119,8 +194,7 @@
     "id": "fusionIdea",
     "row": "powerIdeas",
     "after": [
-      "brightPanels",
-      "smallReactors",
+      "dustBrushes",
       "heatWellIdea"
     ],
     "name": "Fusion plant",
@@ -128,6 +202,21 @@
     "science": 36,
     "needs": [],
     "effects": []
+  },
+  {
+    "id": "recycling",
+    "row": "foodIdeas",
+    "after": [],
+    "name": "Recycling",
+    "note": "Every drop is used again and again. People need a fifth less air and water.",
+    "science": 12,
+    "needs": [],
+    "effects": [
+      {
+        "change": "air.eachPersonNeeds",
+        "times": 0.8
+      }
+    ]
   },
   {
     "id": "fishIdea",
@@ -143,6 +232,7 @@
     "id": "betterCrops",
     "row": "foodIdeas",
     "after": [
+      "recycling",
       "fishIdea"
     ],
     "fork": "cropRoad",
@@ -161,6 +251,7 @@
     "id": "hardyCrops",
     "row": "foodIdeas",
     "after": [
+      "recycling",
       "fishIdea"
     ],
     "fork": "cropRoad",
@@ -304,6 +395,25 @@
     "effects": []
   },
   {
+    "id": "cleverRovers",
+    "row": "machineIdeas",
+    "after": [],
+    "name": "Clever rovers",
+    "note": "Rovers drive alone. Nobody has to go out with them, and they stay out of trouble.",
+    "science": 12,
+    "needs": [],
+    "effects": [
+      {
+        "change": "settings.exploring.teamPeople",
+        "to": 0
+      },
+      {
+        "change": "settings.exploring.riskTimes",
+        "to": 0
+      }
+    ]
+  },
+  {
     "id": "printShopIdea",
     "row": "machineIdeas",
     "after": [],
@@ -317,6 +427,7 @@
     "id": "robots",
     "row": "machineIdeas",
     "after": [
+      "cleverRovers",
       "printShopIdea"
     ],
     "fork": "machineRoad",
@@ -335,6 +446,7 @@
     "id": "toughMachines",
     "row": "machineIdeas",
     "after": [
+      "cleverRovers",
       "printShopIdea"
     ],
     "fork": "machineRoad",
@@ -406,9 +518,26 @@
     ]
   },
   {
-    "id": "bigDiggers",
+    "id": "moonHolidays",
     "row": "moonIdeas",
     "after": [],
+    "name": "Moon holidays",
+    "note": "Everybody wants to jump six times as high. Moon hotels earn 40% more.",
+    "science": 12,
+    "needs": [],
+    "effects": [
+      {
+        "change": "moonHotel.earnsMillions",
+        "times": 1.4
+      }
+    ]
+  },
+  {
+    "id": "bigDiggers",
+    "row": "moonIdeas",
+    "after": [
+      "moonHolidays"
+    ],
     "fork": "moonRoad",
     "name": "Big diggers",
     "note": "Mines and fuel works bring in 40% more.",
@@ -428,7 +557,9 @@
   {
     "id": "lightHulls",
     "row": "moonIdeas",
-    "after": [],
+    "after": [
+      "moonHolidays"
+    ],
     "fork": "moonRoad",
     "name": "Light hulls",
     "note": "A ship built on the Moon takes a third less metal and fuel.",
