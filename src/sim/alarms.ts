@@ -2,7 +2,7 @@
 // player sends teams, and after every hour the trouble grows and spreads. What kinds
 // there are, and how they behave, is in emergencies.json.
 import { crewDeaths } from './crew';
-import { cargoOf, midSentence, worldOf } from './data';
+import { bodyOf, cargoOf, midSentence, onOrIn, worldOf } from './data';
 import { met } from './conditions';
 import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
@@ -32,7 +32,7 @@ export function startAlarm(data: GameData, s: GameState): void {
   if (s.card) return; // one thing at a time: it comes next month
   const { gapLow, gapHigh, fewestPeople } = data.settings.emergencies;
   const could = data.worlds.filter(w => s.colonies[w.id].people >= fewestPeople && standing(s.colonies[w.id]).length > 2);
-  const list = data.emergencies.flatMap(e => could.filter(w => e.often > 0 && e.worlds.includes(w.id) && met(s, e.needs) && placesFor(data, s, e, w.id).length > 0).map(w => ({ e, world: w.id })));
+  const list = data.emergencies.flatMap(e => could.filter(w => e.often > 0 && e.worlds.includes(bodyOf(w)) && met(s, e.needs) && placesFor(data, s, e, w.id).length > 0).map(w => ({ e, world: w.id })));
   if (list.length === 0) return;
   s.nextAlarm = s.month + wholeNumber(gapLow, gapHigh, s.luck, 'alarmGap', s.month, 'gap');
   let left = roll(s.luck, 'alarm', s.month, 'pick') * list.reduce((n, x) => n + x.e.often, 0);
@@ -59,7 +59,7 @@ export function begin(data: GameData, s: GameState, e: Emergency, worldId: strin
   s.alarm = a;
   for (const spot of troubled(a)) a.at[spot].trapped = trap(s, wholeNumber(e.trapped.low, e.trapped.high, s.luck, 'trapped', s.month, `${spot}`));
   const world = worldOf(data, worldId);
-  tell(s, 'bad', `${e.name} on ${world.name}`, s.quiet ? '' : e.text, true);
+  tell(s, 'bad', `${e.name} ${onOrIn(world)}`, s.quiet ? '' : e.text, true);
 }
 
 /** At most a third of the town can be in danger at the same time. */
@@ -112,7 +112,7 @@ export function giveOrder(data: GameData, s: GameState, spot: number, order: Ord
   a.teams -= 1;
   const name = nameAt(data, s, spot);
   if (happens(danger, s.luck, 'teamDies', s.month, `${a.hour}/${spot}/${order}/${a.teams}`)) {
-    die(data, s, 1, `${e.name} on ${worldOf(data, a.world).name}.`);
+    die(data, s, 1, `${e.name} ${onOrIn(worldOf(data, a.world))}.`);
     say(s, `A team lost somebody at the ${name}.`);
   }
   if (order === 'fight') x.strength -= 1;
@@ -124,7 +124,7 @@ export function giveOrder(data: GameData, s: GameState, spot: number, order: Ord
   if (order === 'seal') {
     if (x.trapped > 0) {
       say(s, `${x.trapped} ${x.trapped === 1 ? 'person was' : 'people were'} still inside the ${name}.`);
-      die(data, s, x.trapped, `${e.name} on ${worldOf(data, a.world).name}.`);
+      die(data, s, x.trapped, `${e.name} ${onOrIn(worldOf(data, a.world))}.`);
       x.trapped = 0;
     }
     x.strength = 0;
@@ -189,7 +189,7 @@ export function nextHour(data: GameData, s: GameState): void {
     }
     if (happens(e.growsPercent, s.luck, 'grows', s.month, `${a.hour}/${spot}`)) x.strength += 1;
     if (x.strength > STRONGEST && e.wrecks) {
-      if (x.trapped > 0) die(data, s, x.trapped, `${e.name} on ${world.name}.`);
+      if (x.trapped > 0) die(data, s, x.trapped, `${e.name} ${onOrIn(world)}.`);
       say(s, `The ${name} is gone${x.trapped > 0 ? `, with ${x.trapped} ${x.trapped === 1 ? 'person' : 'people'} inside` : ''}.`);
       a.lost.push(name);
       delete a.at[spot];
@@ -202,7 +202,7 @@ export function nextHour(data: GameData, s: GameState): void {
     x.worst = Math.max(x.worst, x.strength);
     if (x.strength === STRONGEST && x.trapped > 0) {
       x.trapped -= 1;
-      die(data, s, 1, `${e.name} on ${world.name}.`);
+      die(data, s, 1, `${e.name} ${onOrIn(world)}.`);
       say(s, `Somebody died in the ${name}.`);
     }
   }

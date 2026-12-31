@@ -1,6 +1,6 @@
 // The key screen: every vital good, how much of it still comes from Earth, and how long it lasts.
 import { useMemo } from 'react';
-import { FAR, forecast, monthName, nextPossibleLanding, percentFromEarth, type GameData, type GameState, type Plan, type World } from '../../sim';
+import { FAR, forecast, goodOf, monthName, nextPossibleLanding, percentFromEarth, type GameData, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
 import { WaitingLine } from './Staff';
 
@@ -12,8 +12,8 @@ export function Needs({ game: s, world, rules, plan }: { game: GameState; world:
     const flight = s.flights.find(f => f.world === world.id);
     return (
       <section className="card needs">
-        <h2>{flight ? `The first ship is on its way` : `Nobody lives here yet`}</h2>
-        <p>{flight ? `It lands in ${monthName(data, flight.lands)}.` : 'This card will show every good people need to live, and how much of it still comes from Earth.'}</p>
+        <h2>{flight ? (flight.road ? 'The first people are on the road' : 'The first ship is on its way') : c.deaths > 0 ? 'Nobody is left here' : 'Nobody lives here yet'}</h2>
+        <p>{flight ? `${flight.road ? 'They arrive' : 'It lands'} in ${monthName(data, flight.lands)}.` : 'This card will show every good people need to live, and how much of it still comes from Earth.'}</p>
       </section>
     );
   }
@@ -47,8 +47,26 @@ export function Needs({ game: s, world, rules, plan }: { game: GameState; world:
           );
         })}
       </ul>
+      <Shared shared={c.shared} />
       <WaitingLine rules={rules} plan={plan} />
       <p className="help">Next ship you could send lands in {monthName(data, help)}.</p>
     </section>
+  );
+}
+
+/** What other towns gave this one last month, or got from it. */
+export function Shared({ shared }: { shared: Record<string, number> }) {
+  const list = Object.entries(shared).filter(([, n]) => Math.abs(n) >= 0.05).map(([id, n]) => {
+    const g = goodOf(data, id);
+    const much = Math.abs(n) >= 10 ? Math.round(Math.abs(n)) : Math.round(Math.abs(n) * 10) / 10;
+    return { gets: n > 0, words: g.eachPersonNeeds > 0 ? `${g.name.toLowerCase()} for ${Math.max(1, Math.round(Math.abs(n) / g.eachPersonNeeds))} people` : `${much} ${g.unit} of ${g.name.toLowerCase()}` };
+  });
+  if (list.length === 0) return null;
+  const say = (gets: boolean) => list.filter(x => x.gets === gets).map(x => x.words).join(' and ');
+  return (
+    <p className="line shared">
+      {say(true) && <span>From other towns: <b>{say(true)}</b></span>}
+      {say(false) && <span>To other towns: <b>{say(false)}</b></span>}
+    </p>
   );
 }

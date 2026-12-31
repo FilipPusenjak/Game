@@ -1,6 +1,6 @@
 // Holds the game being played, sends decisions to the rules, and saves after every change.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { advance, apply, fingerprint, fromCode, mustStop, newGame, playsTheSame, replay, STILL_OPEN, toCode, whyNot, type Action, type GameState, type Move } from '../sim';
+import { advance, apply, fingerprint, fromCode, mustStop, newGame, openOld, playsTheSame, replay, STILL_OPEN, toCode, whyNot, type Action, type GameState, type Move } from '../sim';
 import { data, playAt } from './data';
 
 export const SAVE = 'missed-window-save-2';
@@ -28,12 +28,13 @@ function load(): Run {
     if (saved) {
       const run = JSON.parse(saved) as Run;
       if (run.version === VERSION) {
-        playAt(run.game.level);
+        playAt(run.game.level, run.game);
         return run;
       }
       if (STILL_OPEN.includes(run.version)) {
         const rules = playAt(run.game.level);
-        return { ...run, version: VERSION, older: !!run.older || !playsTheSame(rules, run.game, run.moves) };
+        const game = openOld(rules, run.game);
+        return { ...run, game, version: VERSION, older: !!run.older || !playsTheSame(rules, game, run.moves) };
       }
     }
   } catch {
@@ -44,6 +45,7 @@ function load(): Run {
 
 export function useGame() {
   const [run, setRun] = useState<Run>(load);
+  playAt(run.game.level, run.game);
   const [running, setRunning] = useState(false);
   /** the month when time was last set going, so the screen can show what happened since */
   const [since, setSince] = useState(run.game.month);
@@ -86,7 +88,7 @@ export function useGame() {
   };
   const pause = () => setRunning(false);
   const start = (r: Run) => {
-    playAt(r.game.level);
+    playAt(r.game.level, r.game);
     setRunning(false);
     setRun(r);
     setSince(r.game.month);

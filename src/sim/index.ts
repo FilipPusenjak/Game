@@ -1,9 +1,11 @@
 // The only door into the rules. The screens and the bots import from here and nowhere deeper.
 export * from './types';
-export { gameData, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
+export { gameData, bodyName, bodyOf, goesTo, onOrIn, townName, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
 export { calmRules, rulesFor, withEffects } from './rules';
 export { atLevel, levelNamed } from './levels';
-export { met, settlers, stillNeeds } from './conditions';
+export { met, peopleOn, placesOn, settlers, stillNeeds } from './conditions';
+export { canHaveTowns, priceOfTown, townJobOf, townsOn, whyNotHere, withoutTowns, withTowns } from './towns';
+export { openOld } from './oldSaves';
 export { checkData } from './checkData';
 export { copyGame, newGame } from './game';
 export { apply, tryTo, whyNot } from './actions';
@@ -31,6 +33,6 @@ export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, wh
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
 export { levelOf, moodReasons, moodTarget, type Reason } from './mood';
 export { builtOn, dangerOf, emergencyOf, teamsIn, threatened, troubled } from './alarms';
-export { atHome, canReach, easiest, findOf, landformOf, landMap, peopleOut, stepsTo, townSpot, tripMonths, tripRisk, vehicles } from './exploring';
+export { atHome, canReach, easiest, findOf, landformOf, landMap, peopleOut, stepsBetween, stepsTo, townSpot, tripMonths, tripRisk, vehicles } from './exploring';
 export { rehearseHold, type Rehearsal } from './hold';
 export { investorOffer, mayKeep, payoutOn, whyNotAsk } from './investors';

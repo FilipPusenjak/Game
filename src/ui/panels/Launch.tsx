@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import {
   billFor, portOf, shipStats, withYards, yardsOn,
   bedsFor, cargoFor, crewAt, flawOf, cargoOf, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
-  greatShip, howMany,
+  greatShip, howMany, bodyName, townName,
   type Cargo, type Cover, type GameData, type GameState, type Load, type RocketStats, type ShipPlan, type World,
 } from '../../sim';
 import { data } from '../data';
@@ -15,7 +15,7 @@ import { RocketPicture } from '../scene/Rocket';
 import { ownShips } from './Projects';
 import { After, money, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
-import { noteOf, spotWords, whatItNeeds } from '../words';
+import { bodyId, noteOf, spotWords, whatItNeeds } from '../words';
 
 export interface Draft {
   month: number;
@@ -25,7 +25,7 @@ export interface Draft {
 }
 export const freshDraft = (month: number, world: string): Draft => ({ month, world, cover: 'afterNext', ships: [{ design: 1, load: {} }] });
 
-export function Launch({ play, world, draft, setDraft, close }: { play: Play; world: World; draft: Draft; setDraft: (d: Draft) => void; close: () => void }) {
+export function Launch({ play, world, towns = [], draft, setDraft, close }: { play: Play; world: World; /** other towns that this window could serve */ towns?: World[]; draft: Draft; setDraft: (d: Draft) => void; close: () => void }) {
   const s = play.game;
   const rules = rulesFor(data, s, world.id);
   const pads = freePads(s).length;
@@ -52,7 +52,12 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
   const alive = s.colonies[world.id].people + peopleOnBoard(rules, packed.ships) > 0;
 
   return (
-    <Panel wide title={`Load for ${world.name}`} note={near ? `Ships can leave in any month, and take ${world.travelMonths === 1 ? 'a month' : `${world.travelMonths} months`}. Air, food and spare parts follow by themselves, for a price.` : `The window closes at the end of this month. The next ships could land in ${monthName(data, help)}. Food and spare parts pack themselves.`} onClose={close}>
+    <Panel wide title={`Load for ${townName(world)}`} note={near ? `Ships can leave in any month, and take ${world.travelMonths === 1 ? 'a month' : `${world.travelMonths} months`}. Air, food and spare parts follow by themselves, for a price.` : `The window closes at the end of this month. The next ships could land in ${monthName(data, help)}. Food and spare parts pack themselves.`} onClose={close}>
+      {towns.length > 1 && (
+        <div className="pills towns" role="group" aria-label="Which town?">
+          {towns.map(w => <button key={w.id} type="button" className={w.id === world.id ? 'on' : ''} aria-pressed={w.id === world.id} onClick={() => w.id !== world.id && setDraft(freshDraft(s.month, w.id))}>{townName(w)}<small>{s.flights.some(f => f.world === w.id && !f.road && f.launched === s.month) ? 'sent' : `${s.colonies[w.id].people} people`}</small></button>)}
+        </div>
+      )}
       <div className="loading">
       <div className="ships">
         {draft.ships.map((ship, i) => (
@@ -143,7 +148,7 @@ function WhatIsWhat({ items, world }: { items: Cargo[]; world: string }) {
         {items.filter(c => c.type === 'machine').map(c => (
           <li key={c.id}>
             <BuildingIcon kind={c.id} size={44} />
-            <span><b>{c.name}</b> {noteOf(c, world)} {whatItNeeds(c)}{whatItNeeds(c) && '.'} {(c.spots ?? []).filter(r => !r.bad && (!r.only || r.only === world)).map(r => `${spotWords(r, world)}.`).join(' ')}</span>
+            <span><b>{c.name}</b> {noteOf(c, world)} {whatItNeeds(c)}{whatItNeeds(c) && '.'} {(c.spots ?? []).filter(r => !r.bad && (!r.only || r.only === bodyId(world))).map(r => `${spotWords(r, world)}.`).join(' ')}</span>
           </li>
         ))}
       </ul>
@@ -193,7 +198,7 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
               {usable.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </label>}
-          <p>{free ? 'The flight is free. It ' : port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{free ? ', people too' : ''}{port || free ? '' : ` as far as ${world.name}`}</p>
+          <p>{free ? 'The flight is free. It ' : port ? '' : `${money(stats.price)}, `}{port ? 'Carries' : 'carries'} {stats.carries} t{free ? ', people too' : ''}{port || free ? '' : ` as far as ${bodyName(data, world)}`}</p>
           <p>{stats.seats > 0 ? `${stats.seats} seats${!port && !free && world.ship.seatsTimes < 1 ? ' (a long flight needs more room)' : ''}` : 'No seats'}{stats.can.includes('big') ? ', takes big buildings' : ''}</p>
           <p>{free ? 'It is never lost' : `${stats.landRisk} in 100 are lost`}</p>
           {remove && <button type="button" className="link" onClick={remove}>Leave this ship out</button>}

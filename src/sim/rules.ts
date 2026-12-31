@@ -2,11 +2,12 @@
 // technology, storms and places have on them. Effects are written in the data as
 // { "change": "greenhouse.makes.food", "to": 15 }, with "to", "times" or "plus".
 import { crewEffects, crewKey } from './crew';
-import { eventOf, techOf } from './data';
+import { bodyOf, eventOf, techOf } from './data';
 import { townEffects, townKey } from './mood';
 import { helpEffects, helpKey, outpostEffects, outpostKey } from './outposts';
 import { projectEffects, projectKey } from './projects';
 import { satellitePart, watchedBy, working } from './satellites';
+import { keepAsRules, withTowns } from './towns';
 import type { Effect, GameData, GameState } from './types';
 
 const original = new WeakMap<GameData, GameData>();
@@ -14,7 +15,7 @@ const known = new WeakMap<GameData, Map<string, GameData>>();
 
 /** The data files as they apply in this game now. Give a world to include what is special about it. */
 export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
-  const base = original.get(data) ?? data;
+  const base = withTowns(original.get(data) ?? data, s);
   const parts = [...new Set(working(s).flatMap(b => Object.values(b.build)))].filter(id => satellitePart(base, id).effects.length > 0).sort();
   const now = s.events.map(e => {
     const kind = eventOf(base, e.id);
@@ -25,17 +26,33 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
   if (!rules) {
+    const here = base.worlds.find(w => w.id === worldId);
+    const body = here ? bodyOf(here) : worldId;
     const effects = s.tech.done.flatMap(id => [...techOf(base, id).effects]);
-    effects.push(...crewEffects(base, s, worldId), ...s.changes.filter(x => !x.on || x.on === worldId).flatMap(x => x.effects));
+    effects.push(...crewEffects(base, s, body), ...s.changes.filter(x => !x.on || x.on === body).flatMap(x => x.effects));
     effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);
-    for (const w of base.worlds) if (w.id === worldId) effects.push(...w.localEffects);
-    for (const { kind, seen } of now) if (kind.world === worldId) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));
+    if (here) effects.push(...here.localEffects);
+    for (const { kind, seen } of now) if (kind.world === body) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));
+    effects.push(...alsoInTowns(base, effects));
     rules = effects.length === 0 ? base : withEffects(base, effects, worldId);
-    if (rules !== base) original.set(rules, base);
+    if (rules !== base) {
+      original.set(rules, base);
+      keepAsRules(rules);
+    }
     sets.set(key, rules);
   }
   return rules;
+}
+
+/** What changes a world changes every town on it as well. Only good memories stay where they were made. */
+function alsoInTowns(data: GameData, effects: Effect[]): Effect[] {
+  const towns = data.worlds.filter(w => w.of);
+  if (towns.length === 0) return [];
+  return effects.flatMap(e => {
+    const [first, ...rest] = e.change.split('.');
+    return rest[0] === 'moodPlus' ? [] : towns.filter(w => w.of === first).map(w => ({ ...e, change: [w.id, ...rest].join('.') }));
+  });
 }
 
 /** The same, but as if no storm or disease were going on. Used for planning ahead. */

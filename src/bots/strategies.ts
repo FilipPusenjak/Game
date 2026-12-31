@@ -88,7 +88,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
   let firstSeen: number | null = null;
   let window = 0;
 
-  while (!s.outcome && window <= LAST_WINDOW) {
+  while (!s.outcome && s.passed.length === 0 && window <= LAST_WINDOW) {
     // Time stands still for these, so they come before anything else.
     if (s.alarm) answerAlarm(data, s, !!bot.company.careless);
     decide(data, s, !!bot.company.careless, pick);
@@ -138,5 +138,5 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
     if (diary) for (const n of s.news.slice(told)) if (n.tone === 'bad') diary.push(`  ${n.month}: ${n.title}. ${n.text}`);
   }
   const { people, deaths } = s.colonies[MARS];
-  return { end: s.outcome?.kind ?? 'unfinished', month: s.month, windows: windowNumber(data, s), people, deaths, holds, firstOdds, firstSeen };
+  return { end: s.passed.length > 0 ? 'won' : s.outcome?.kind ?? 'unfinished', month: s.month, windows: windowNumber(data, s), people, deaths, holds, firstOdds, firstSeen };
 }

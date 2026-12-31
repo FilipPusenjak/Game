@@ -2,7 +2,7 @@
 // and never what to buy.
 import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
-import { eventOf, goodOf } from './data';
+import { eventOf, goodOf, onOrIn } from './data';
 import { levelOf } from './mood';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
@@ -10,6 +10,7 @@ import { investorOffer, payoutOn, whyNotAsk } from './investors';
 import { forecast } from './outlook';
 import { freePads, padsFreeBy } from './pads';
 import { openIdeas } from './science';
+import { sistersCanHelp } from './towns';
 import type { GameData, GameState } from './types';
 
 export interface Need {
@@ -29,18 +30,19 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     const c = s.colonies[world.id];
     const { levels } = data.settings.mood;
     const level = levels.indexOf(levelOf(data, c));
-    if (c.people > 0 && level < 2) add(`mood/${world.id}`, level === 0, 'town', `People on ${world.name} are ${levels[level].name}. ${levels[level].note}.`);
+    if (c.people > 0 && level < 2) add(`mood/${world.id}`, level === 0, 'town', `People ${onOrIn(world)} are ${levels[level].name}. ${levels[level].note}.`);
     if (world.windows.everyMonths === 1) {
-      if (c.people > 0 && c.shortNow.length > 0) add('short', false, 'world', `${goodOf(data, c.shortNow[0]).name} on ${world.name} is running short, so some machines stand still.`);
+      if (c.people > 0 && c.shortNow.length > 0) add('short', false, 'world', `${goodOf(data, c.shortNow[0]).name} ${onOrIn(world)} is running short, so some machines stand still.`);
       continue;
     }
     const flying = s.flights.filter(f => f.world === world.id);
+    const passed = s.passed.some(p => p.world === world.id);
     const holding = s.hold?.world === world.id;
     const open = windowOpen(world, s.month);
     const next = nextWindow(world, s.month + 1);
     const free = freePads(s).length;
 
-    if (open && !holding && !flying.some(f => f.launched === s.month)) {
+    if (open && !holding && !world.of && !passed && !flying.some(f => f.launched === s.month)) {
       const canHold = whyNotHold(data, s, world.id) === null;
       add('window', true, free > 0 ? 'load' : 'missions', `The ${world.name} window is open this month only. ${free === 0 ? 'Every launch pad is busy.' : `You have ${free} free ${free === 1 ? 'pad' : 'pads'}.`}${canHold ? ' You could also hold every ship back.' : ''}`);
     }
@@ -48,16 +50,17 @@ export function needsYou(data: GameData, s: GameState): Need[] {
       const { runsOut } = forecast(data, s, world, { flights: flying });
       // Ships on the way have already been counted, so help means the next one that could still be sent.
       const help = nextPossibleLanding(world, s);
-      const short = data.goods.filter(g => runsOut[g.id] !== null && runsOut[g.id]! <= help).sort((a, b) => runsOut[a.id]! - runsOut[b.id]!);
+      const short = data.goods.filter(g => runsOut[g.id] !== null && runsOut[g.id]! <= help && !(s.towns.length > 0 && runsOut[g.id]! > s.month && sistersCanHelp(data, s, world.id, g.id))).sort((a, b) => runsOut[a.id]! - runsOut[b.id]!);
       if (short.length > 0) {
         const { id } = short[0];
         const now = runsOut[id]! <= s.month;
         const more = short.length > 1 ? ` ${short.length - 1} more will run short too.` : '';
-        const when = now ? `${goodOf(data, id).name} on ${world.name} is running short now.` : `${goodOf(data, id).name} on ${world.name} should last until ${monthName(data, runsOut[id]!)}.`;
-        add('short', true, open && !holding && free > 0 ? 'load' : 'world', `${when} The next ship you could send lands in ${monthName(data, help)}.${more}`);
+        const when = now ? `${goodOf(data, id).name} ${onOrIn(world)} is running short now.` : `${goodOf(data, id).name} ${onOrIn(world)} should last until ${monthName(data, runsOut[id]!)}.`;
+        add(world.of ? `short/${world.id}` : 'short', true, open && !holding && free > 0 ? 'load' : 'world', `${when} The next ship you could send lands in ${monthName(data, help)}.${more}`);
       }
     }
-    if (!open && !holding && padsFreeBy(s, next) === 0) add('padsBusy', next - s.month <= 6, 'missions', `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
+    if (world.of) continue;
+    if (!open && !holding && !passed && padsFreeBy(s, next) === 0) add('padsBusy', next - s.month <= 6, 'missions', `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
     for (const e of s.events) if (eventOf(data, e.id).world === world.id && c.people > 0) add(e.id, false, 'world', `${eventOf(data, e.id).name} on ${world.name} until ${monthName(data, e.ends)}.`);
   }
 

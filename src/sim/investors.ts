@@ -1,7 +1,7 @@
 // Investors: how much they trust you decides how much money they give.
 import { isJanuary, januariesSoFar, monthName, windowOpen } from './calendar';
 import { percentFromEarth, planMonth } from './colony';
-import { met, settlers } from './conditions';
+import { met, placesOn, settlers } from './conditions';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
 import { outpostsInJanuary } from './outposts';
@@ -58,8 +58,10 @@ export function investorsWatch(data: GameData, s: GameState): void {
     v.deathsCounted = deaths;
   }
   for (const world of data.worlds) {
-    if (world.windows.everyMonths === 1 || !windowOpen(world, s.month) || s.hold?.world === world.id) continue;
-    if (s.flights.some(f => f.world === world.id && f.launched === s.month)) continue;
+    if (world.of || world.windows.everyMonths === 1 || !windowOpen(world, s.month) || s.hold?.world === world.id) continue;
+    // A world that can live alone may be left alone.
+    if (s.passed.some(p => p.world === world.id)) continue;
+    if (s.flights.some(f => placesOn(s, world.id).includes(f.world) && f.launched === s.month)) continue;
     changeConfidence(s, -bad.emptyWindow, `No ship used the ${world.name} window`);
     if (!s.quiet && s.colonies[world.id].people > 0) s.warnings.push({ month: s.month, text: `the ${world.name} window closed and you had sent no ship.` });
   }

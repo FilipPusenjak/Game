@@ -3,9 +3,11 @@ import { crewMonth } from './crew';
 import { missionOf } from './data';
 import { halves, refreshOffers } from './missions';
 import { rocketStats } from './rockets';
+import { withoutTowns } from './towns';
 import type { Colony, GameData, GameState, Stock } from './types';
 
-export function newGame(data: GameData, luck: string): GameState {
+export function newGame(files: GameData, luck: string): GameState {
+  const data = withoutTowns(files);
   const { start, pads, rocket } = data.settings;
   const s: GameState = {
     level: data.level,
@@ -49,6 +51,9 @@ export function newGame(data: GameData, luck: string): GameState {
     warnings: [],
     news: [],
     outcome: null,
+    passed: [],
+    towns: [],
+    townJobs: {},
   };
   for (let id = 1; id <= pads.atStart; id++) s.pads.push({ id, readyMonth: 1, job: null });
   // The first pad is already busy with a job that was signed before the game began. It never fails.

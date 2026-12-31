@@ -9,7 +9,7 @@ import { exploreMonth } from './exploring';
 import { settlers } from './conditions';
 import { crewMonth } from './crew';
 import { worldOf } from './data';
-import { landFlights } from './flights';
+import { landFlights, peopleIn } from './flights';
 import { runEvents } from './events';
 import { copyGame } from './game';
 import { whyBankrupt } from './explain';
@@ -21,6 +21,7 @@ import { throwThings } from './outposts';
 import { projectsMonth } from './projects';
 import { scienceMonth } from './science';
 import { rulesFor } from './rules';
+import { shareGoods, withTowns } from './towns';
 import { cents } from './money';
 import { tell } from './news';
 import type { GameData, GameState } from './types';
@@ -34,7 +35,8 @@ export function advance(data: GameData, before: GameState): GameState {
 }
 
 /** The same, but changes the game it is given. Used for trial runs, where speed matters. */
-export function finishMonth(data: GameData, s: GameState): void {
+export function finishMonth(files: GameData, s: GameState): void {
+  let data = withTowns(files, s);
   onTheirOwn(data, s);
   answerForThem(data, s);
   runCompany(rulesFor(data, s), s);
@@ -44,8 +46,10 @@ export function finishMonth(data: GameData, s: GameState): void {
     runColony(rules, s, worldOf(rules, id));
   }
   throwThings(data, s);
+  shareGoods(data, s);
   projectsMonth(data, s);
   investorsWatch(data, s);
+  if (!s.outcome) checkSomebodyLeft(data, s);
   if (!s.outcome) checkBankruptcy(data, s);
 
   const net = cents(s.money.reduce((sum, l) => sum + l.amount, 0));
@@ -55,13 +59,18 @@ export function finishMonth(data: GameData, s: GameState): void {
   if (s.outcome) return;
 
   s.month += 1;
+  data = withTowns(files, s); // a new main job may help from today
   startOfMonth(data, s);
   crewMonth(data, s);
   landFlights(data, s);
   scienceMonth(data, s);
   runEvents(data, s);
   finishHold(data, s);
-  if (s.outcome) return;
+  restOfMorning(data, s);
+}
+
+/** What else happens on the first day of a month, once the final test is judged. */
+export function restOfMorning(data: GameData, s: GameState): void {
   drawCard(data, s);
   exploreMonth(data, s);
   startAlarm(data, s);
@@ -69,6 +78,18 @@ export function finishMonth(data: GameData, s: GameState): void {
   investorsJudge(data, s);
   goalsMonth(data, s);
   remindAboutWindows(data, s);
+}
+
+/** Once a world has passed the final test, a dead town is terrible, but only the last one ends the game. */
+function checkSomebodyLeft(data: GameData, s: GameState): void {
+  if (s.passed.length === 0 || data.worlds.some(w => s.colonies[w.id].people > 0)) return;
+  if (s.flights.some(f => f.ships.some(x => peopleIn(data, x.load) > 0))) return;
+  s.outcome = {
+    kind: 'colonyDied',
+    month: s.month,
+    title: 'Nobody is left away from Earth',
+    why: ['The last town is empty. Humanity has only one home again.', ...s.news.filter(n => n.tone === 'bad' && n.month >= s.month - 3).slice(-2).map(n => `${n.title}. ${n.text}`)],
+  };
 }
 
 function checkBankruptcy(data: GameData, s: GameState): void {
@@ -93,7 +114,7 @@ function checkBankruptcy(data: GameData, s: GameState): void {
 
 function remindAboutWindows(data: GameData, s: GameState): void {
   for (const world of data.worlds) {
-    if (world.windows.everyMonths === 1) continue;
+    if (world.windows.everyMonths === 1 || world.of) continue;
     if (windowOpen(world, s.month)) {
       const next = nextWindow(world, s.month + 1);
       tell(s, 'plain', `The ${world.name} window is open`, `It closes at the end of this month. The next one opens in ${monthName(data, next)}.`, true);

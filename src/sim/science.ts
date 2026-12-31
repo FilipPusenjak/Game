@@ -3,7 +3,7 @@
 import { thinkers } from './colony';
 import { met, stillNeeds } from './conditions';
 import { satellitePart, working } from './satellites';
-import { techOf, midSentence, worldOf } from './data';
+import { onOrIn, techOf, midSentence, worldOf } from './data';
 import { rulesFor } from './rules';
 import { tell } from './news';
 import type { GameData, GameState, Tech } from './types';
@@ -110,7 +110,7 @@ export function scienceSources(files: GameData, s: GameState): Source[] {
     const kinds = thinkers(rulesFor(files, s, world.id), s.colonies[world.id], s.month);
     for (const id of new Set(kinds.map(k => k.id))) {
       const same = kinds.filter(k => k.id === id);
-      add(`${same.length === 1 ? same[0].name : same[0].plural} on ${world.name}`, same.map(k => k.thinks!), same[0].nextOneTimes);
+      add(`${same.length === 1 ? same[0].name : same[0].plural} ${onOrIn(world)}`, same.map(k => k.thinks!), same[0].nextOneTimes);
     }
   }
   const jobs = working(s).flatMap(b => Object.values(b.build)).map(id => satellitePart(everywhere, id)).filter(p => p.thinks);

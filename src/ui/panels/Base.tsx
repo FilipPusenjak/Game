@@ -1,5 +1,5 @@
 // Unpacking crates and looking at buildings: the card beside the map.
-import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World } from '../../sim';
+import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World, goesTo } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { whyIdle } from '../scene/WorldMap';
@@ -85,7 +85,7 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
   const perks = perksAt(rules, world, others, placing.cargo, spot);
   const kind = asBuilt(rules, { cargo: placing.cargo, perks: perks.map(r => item.spots!.indexOf(r)).join() });
   // Special ground is scarce, so say who else could use it.
-  const better = perks.some(r => r.on) ? [] : rules.cargo.filter(x => (x.onlyTo.length === 0 || x.onlyTo.includes(world.id)) && !stillNeeds(rules, play.game, x.needs) && x.spots?.some(r => r.on === c.map[spot] && !r.bad));
+  const better = perks.some(r => r.on) ? [] : rules.cargo.filter(x => goesTo(x, world) && !stillNeeds(rules, play.game, x.needs) && x.spots?.some(r => r.on === c.map[spot] && !r.bad));
   const nearby = neighbours(rules, world, play.game, placing, spot);
   const action = { do: 'place' as const, world: world.id, machine: placing.machine, spot };
   const problem = whyNot(data, play.game, action);
@@ -111,7 +111,7 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
 export function MakeList({ play, world, rules, material }: { play: Play; world: World; rules: GameData; material: string }) {
   const s = play.game;
   const have = Math.floor(s.colonies[world.id].materials[material]);
-  const kinds = rules.cargo.filter(x => x.kit && (x.onlyTo.length === 0 || x.onlyTo.includes(world.id)) && !stillNeeds(rules, s, x.needs));
+  const kinds = rules.cargo.filter(x => x.kit && goesTo(x, world) && (!x.scouts || s.colonies[world.id].land.length > 0) && !stillNeeds(rules, s, x.needs));
   return (
     <>
       <h3>Make a building here</h3>
@@ -137,6 +137,7 @@ export function BuildingCard({ play, world, rules, plan, machine, why, move, clo
   const c = s.colonies[world.id];
   const kind = asBuilt(rules, machine);
   const perks = perksAt(rules, world, { ...c, machines: c.machines.filter(m => m.id !== machine.id) }, machine.cargo, machine.spot!);
+  const packIt = { do: 'pack' as const, world: world.id, machine: machine.id };
   const wears = kind.wearsOutAfterMonths ? machine.arrived + kind.wearsOutAfterMonths : null;
   return (
     <section className="card choice">
@@ -159,7 +160,10 @@ export function BuildingCard({ play, world, rules, plan, machine, why, move, clo
       {perks.length > 0 && <Perks rules={perks} world={world} />}
       {kind.builds && <MakeList play={play} world={world} rules={rules} material={kind.builds} />}
       {wears !== null && <p className="note">Worn out in {monthName(data, wears)}. Only a ship can replace it.</p>}
-      <button type="button" className="btn quiet" onClick={move}>Move it</button>
+      <div className="row">
+        <button type="button" className="btn quiet" onClick={move}>Move it</button>
+        {s.towns.length > 0 && !world.supplyLine && !kind.wearsOutAfterMonths && !whyNot(data, s, packIt) && <button type="button" className="btn quiet" onClick={() => { play.act(packIt); close(); }}>Pack it for another town</button>}
+      </div>
     </section>
   );
 }

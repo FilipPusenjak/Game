@@ -22,12 +22,13 @@ export const landMap = (data: GameData, worldId: string) => landAround(data, wor
 /** The town stands in the middle. */
 export const townSpot = ({ wide, deep }: { wide: number; deep: number }) => Math.floor(deep / 2) * wide + Math.floor(wide / 2);
 
-/** How many squares it is from the town. */
-export function stepsTo(data: GameData, worldId: string, spot: number): number {
-  const { wide, deep } = landMap(data, worldId);
-  const home = townSpot({ wide, deep });
-  return Math.abs((spot % wide) - (home % wide)) + Math.abs(Math.floor(spot / wide) - Math.floor(home / wide));
+/** How many squares it is from one place to another. */
+export function stepsBetween(data: GameData, worldId: string, a: number, b: number): number {
+  const { wide } = landMap(data, worldId);
+  return Math.abs((a % wide) - (b % wide)) + Math.abs(Math.floor(a / wide) - Math.floor(b / wide));
 }
+/** How many squares it is from the town. */
+export const stepsTo = (data: GameData, worldId: string, spot: number): number => stepsBetween(data, worldId, spot, townSpot(landMap(data, worldId)));
 
 export function drawLand(data: GameData, world: World, luck: string): Land[] {
   const around = landAround(data, world);
@@ -128,7 +129,7 @@ function comeHome(data: GameData, s: GameState, world: World, t: Trip): void {
   else if (find?.brings) {
     tell(s, 'good', `Found: ${midSentence(data, find.name)}`, `${find.brings.says} ${learnt}`, false);
     carry(data, s, { ...find.brings, science: 0 }, find.id, null, world.id);
-  } else tell(s, 'plain', 'A team is back', s.quiet ? '' : `${landformOf(data, form).name} on ${world.name}, and nothing else. Now it is on your map. ${learnt}`, false);
+  } else tell(s, 'plain', 'A team is back', s.quiet ? '' : `${landformOf(data, form).name}, and nothing else. Now it is on your map. ${learnt}`, false);
   if (c.land.every(x => x.seen)) {
     tell(s, 'good', `You know all the land around ${world.name}`, 'There are no white spots left on the map.', false);
     changeConfidence(s, data.settings.exploring.allSeenConfidence, `Explored all the land around ${world.name}`);

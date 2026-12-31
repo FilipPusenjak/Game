@@ -1,6 +1,6 @@
 // The ground of a world: which squares are ice or high ground, and what a
 // building gains or loses from where it stands.
-import { cargoOf } from './data';
+import { bodyOf, cargoOf } from './data';
 import { wholeNumber } from './luck';
 import type { Cargo, Colony, GameData, Machine, SpotRule, World } from './types';
 
@@ -58,7 +58,7 @@ function rulesAt(world: World, c: Colony, stands: Map<number, string>, item: Car
   const ground = c.map[spot];
   const near = beside(world, spot);
   const holds = (r: SpotRule) =>
-    (r.only === undefined || r.only === world.id) &&
+    (r.only === undefined || r.only === bodyOf(world)) &&
     (r.on === undefined || ground === r.on) &&
     (r.notOn === undefined || ground !== r.notOn) &&
     (r.beside === undefined || near.some(i => c.map[i] === r.beside || stands.get(i) === r.beside));

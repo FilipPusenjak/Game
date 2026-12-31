@@ -1,5 +1,5 @@
 // The land around a town: white spots, what has been found, and the rovers on their way.
-import { canReach, findOf, landMap, townSpot, type GameState, type World } from '../../sim';
+import { bodyOf, canHaveTowns, canReach, findOf, landMap, onOrIn, townName, townSpot, type GameState, type World } from '../../sim';
 import { data } from '../data';
 import { Box, Building } from './Building';
 import { at, points, TILE, type Shades } from './iso';
@@ -67,7 +67,10 @@ export function LandMap({ game: s, world, chosen, choose }: { game: GameState; w
   const c = s.colonies[world.id];
   const { wide, deep } = landMap(data, world.id);
   const home = townSpot({ wide, deep });
-  const looks = LOOK[world.id] ?? LOOK.mars;
+  const looks = LOOK[bodyOf(world)] ?? LOOK.mars;
+  const towns = s.towns.filter(t => t.of === world.id);
+  /** once new towns can begin, every place that a rover has seen is worth a look */
+  const settling = canHaveTowns(data, s, world.id);
   const lookAt = (i: number) => looks[c.land[i].form] ?? looks.flatLand;
   const reach = new Set(canReach(data, s, world.id));
   const order = c.land.map((_, i) => i).sort((a, b) => (a % wide) + Math.floor(a / wide) - (b % wide) - Math.floor(b / wide) || a - b);
@@ -76,7 +79,7 @@ export function LandMap({ game: s, world, chosen, choose }: { game: GameState; w
   const height = ((wide + deep) * TILE.h) / 2;
   const [ha, hb] = middleOf(home);
   return (
-    <svg className="map land" viewBox={`${(-deep * TILE.w) / 2 - 6} -46 ${width + 12} ${height + 46 + 34}`} role="group" aria-label={`The land around ${world.name === 'the Moon' ? 'the town on the Moon' : `the town on ${world.name}`}`}>
+    <svg className="map land" viewBox={`${(-deep * TILE.w) / 2 - 6} -46 ${width + 12} ${height + 46 + 34}`} role="group" aria-label={`The land around the town ${onOrIn(world)}`}>
       {order.map(i => {
         const x = i % wide;
         const y = Math.floor(i / wide);
@@ -86,7 +89,8 @@ export function LandMap({ game: s, world, chosen, choose }: { game: GameState; w
         const shades: Shades = [look.tops[(x * 7 + y * 13) % 3], ...look.sides];
         const face = points([at(x, y, z), at(x + 1, y, z), at(x + 1, y + 1, z), at(x, y + 1, z)]);
         const [a, b] = middleOf(i);
-        const can = reach.has(i) || (seen && !!find);
+        const town = i === home ? townName(world) : towns.find(t => t.spot === i)?.name;
+        const can = reach.has(i) || (seen && !!find) || (settling && seen);
         const name = data.exploring.landforms.find(f => f.id === form)!.name;
         return (
           <g
@@ -94,7 +98,7 @@ export function LandMap({ game: s, world, chosen, choose }: { game: GameState; w
             className={can ? 'tile can' : 'tile'}
             role={can ? 'button' : undefined}
             tabIndex={can ? 0 : undefined}
-            aria-label={can ? `${seen && find ? findOf(data, find).name : name}, row ${y + 1}, square ${x + 1}` : undefined}
+            aria-label={can ? `${town && settling ? town : seen && find ? findOf(data, find).name : name}, row ${y + 1}, square ${x + 1}` : undefined}
             onClick={() => can && choose(i)}
             onKeyDown={e => {
               if (can && (e.key === 'Enter' || e.key === ' ')) {
@@ -105,8 +109,8 @@ export function LandMap({ game: s, world, chosen, choose }: { game: GameState; w
           >
             <Box x={x} y={y} w={1} d={1} z={-30} h={30 + z} c={shades} />
             <polygon points={face} fill="none" stroke="#fff" strokeOpacity={0.12} />
-            {i === home ? (
-              <><path d={`M${a - 40} ${b + 8}q40 16 80 0`} fill="none" stroke={look.dark} strokeWidth={2} strokeDasharray="3 6" /><Building kind="habitat" x={x} y={y} z={z} /><path d={`M${a + 30} ${b}v-34`} stroke="#fffaf4" strokeWidth={3} strokeLinecap="round" /><path d={`M${a + 31} ${b - 34}l16 5 -16 6z`} fill="#e4572e" /></>
+            {town ? (
+              <><path d={`M${a - 40} ${b + 8}q40 16 80 0`} fill="none" stroke={look.dark} strokeWidth={2} strokeDasharray="3 6" /><Building kind="habitat" x={x} y={y} z={z} /><path d={`M${a + 30} ${b}v-34`} stroke="#fffaf4" strokeWidth={3} strokeLinecap="round" /><path d={`M${a + 31} ${b - 34}l16 5 -16 6z`} fill={i === home ? '#e4572e' : '#2f8fb5'} /></>
             ) : <Form form={form} look={look} a={a} b={b} />}
             {!seen && (
               <g className="unknown">
@@ -116,9 +120,14 @@ export function LandMap({ game: s, world, chosen, choose }: { game: GameState; w
             )}
             {reach.has(i) && <polygon points={points([at(x + 0.07, y + 0.07, z), at(x + 0.93, y + 0.07, z), at(x + 0.93, y + 0.93, z), at(x + 0.07, y + 0.93, z)])} className="open" />}
             {chosen === i && <polygon points={face} className="picked" />}
-            {seen && find && <g transform={`translate(${a - 17} ${b - 42})`} className="nohit"><FindMark find={find} /></g>}
+            {seen && find && !town && <g transform={`translate(${a - 17} ${b - 42})`} className="nohit"><FindMark find={find} /></g>}
           </g>
         );
+      })}
+      {towns.length > 0 && [{ spot: home, name: townName(world) }, ...towns].map(t => {
+        const [a, b] = middleOf(t.spot);
+        const long = t.name.length * 7.4 + 20;
+        return <g key={t.name} transform={`translate(${a} ${b + 21})`} className="nohit"><rect x={-long / 2} y={-11} width={long} height={22} rx={11} fill="#3a2230" opacity={0.88} /><text y={4.5} textAnchor="middle" fontSize={13} fontWeight={800} fill="#fffaf4">{t.name}</text></g>;
       })}
       {c.trips.map(t => {
         const [a, b] = middleOf(t.spot);

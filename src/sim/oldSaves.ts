@@ -1,0 +1,20 @@
+// Opens a game that an older version saved, when only a few things have been added since.
+import { copyGame, newGame } from './game';
+import { restOfMorning } from './month';
+import { withTowns } from './towns';
+import type { GameData, GameState } from './types';
+
+/** Fills in what the older version did not know. A game that was won back then goes on where it stopped. */
+export function openOld(data: GameData, saved: GameState): GameState {
+  const usual = newGame(data, saved.luck);
+  const s = copyGame({ ...usual, ...saved });
+  for (const c of Object.values(s.colonies)) c.shared ??= {};
+  const end = s.outcome as { kind: string; month: number; why: string[] } | null;
+  if (end?.kind !== 'won') return s;
+  const world = data.worlds.find(w => w.independence)!;
+  const alive = s.colonies[world.id].people;
+  s.outcome = null;
+  s.passed = [{ world: world.id, month: end.month, alive, of: Math.max(alive, Number(/ of (\d+) /.exec(end.why[0] ?? '')?.[1] ?? alive)) }];
+  restOfMorning(withTowns(data, s), s);
+  return s;
+}

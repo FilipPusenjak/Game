@@ -1,5 +1,5 @@
 // How people in a town feel, why, and the rules the player sets for their days.
-import { calmRules, levelOf, moodReasons, moodTarget, planMonth, rulesFor, whyNot, worldOf, type GameState, type Plan, type World } from '../../sim';
+import { calmRules, levelOf, moodReasons, moodTarget, onOrIn, planMonth, rulesFor, whyNot, worldOf, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
 import { Panel } from '../parts';
 import type { Play } from '../useGame';
@@ -42,7 +42,7 @@ export function MoodCard({ game: s, world, plan, open }: { game: GameState; worl
   const { c, level, target } = feel(s, world, plan);
   if (c.people === 0) return null;
   return (
-    <button type="button" className="card feeling" onClick={open} aria-label={`People on ${world.name} are ${level.name}. Open the town rules`}>
+    <button type="button" className="card feeling" onClick={open} aria-label={`People ${onOrIn(world)} are ${level.name}. Open the town rules`}>
       <MoodFace level={level.id} />
       <span>
         <b>People are {level.name}</b>
@@ -60,7 +60,7 @@ export function Town({ play, world, close }: { play: Play; world: World; close: 
   const { levels } = data.settings.mood;
   const most = Math.max(...reasons.map(r => Math.abs(r.points)));
   return (
-    <Panel title={`Life on ${world.name}`} note="Every month the mood moves a little towards what life is like now." onClose={close} wide>
+    <Panel title={`Life ${onOrIn(world)}`} note="Every month the mood moves a little towards what life is like now." onClose={close} wide>
       <div className="town">
         <section className="feel">
           <div className="big">

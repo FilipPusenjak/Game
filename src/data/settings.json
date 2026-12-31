@@ -292,5 +292,17 @@
     "riskEachStep": 3,
     "riskTimes": 1,
     "allSeenConfidence": 8
+  },
+  "towns": {
+    "note": "Towns on the same world share food, air and spare parts by themselves. Lorries take people and crates.",
+    "askBelowMonths": 4,
+    "giveAboveMonths": 8,
+    "askBelowShare": 0.4,
+    "giveAboveShare": 0.6,
+    "mostTimes": 1.25,
+    "convoyMillions": 2,
+    "convoyMonths": 1,
+    "stay": 8,
+    "newJobMonths": 6
   }
 }

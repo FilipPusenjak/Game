@@ -67,13 +67,14 @@
         "times": 1.33
       },
       {
-        "change": "mars.moodPlus",
+        "change": "world.moodPlus",
         "plus": 3
       }
     ],
     "confidence": 12,
     "cheers": 15,
-    "science": 15
+    "science": 15,
+    "everyTown": true
   },
   {
     "id": "greenValley",

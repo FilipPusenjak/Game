@@ -14,6 +14,8 @@ export type Condition =
   /** jobs flown for customers, or satellites of your own, since the start */
   | { jobs: number }
   | { satellites: number }
+  /** so many towns with people in them on this world */
+  | { towns: number; on: string }
   /** only on a card about a trip: so many others of the same kind are at home */
   | { helpers: number };
 
@@ -62,6 +64,23 @@ export interface Settings {
   };
   packing: { extraMonths: number; worksShareOfTime: number };
   moving: { monthsOut: number };
+  towns: {
+    /** a town whose store holds less than this many months gets help from the others on its world, and those with more than that many give it */
+    askBelowMonths: number;
+    giveAboveMonths: number;
+    /** the same as a share of a full store, whichever is less */
+    askBelowShare: number;
+    giveAboveShare: number;
+    /** the most that comes in a month, compared with what the town uses in one */
+    mostTimes: number;
+    /** lorries that bring people and crates from one town to another */
+    convoyMillions: number;
+    convoyMonths: number;
+    /** so many people must stay in the town that sends them */
+    stay: number;
+    /** how long a town needs before a new main job helps */
+    newJobMonths: number;
+  };
   mood: MoodRules;
   exploring: {
     teamPeople: number;
@@ -330,6 +349,8 @@ export interface Landform {
   patches?: number;
   tilesLow?: number;
   tilesHigh?: number;
+  /** what the ground is like for a new town, and what that is good for */
+  town?: { words: string; map: World['map']; mood?: { words: string; points: number } };
 }
 export interface Find {
   id: string;
@@ -430,9 +451,46 @@ export interface TownRule {
   options: { id: string; name: string; note: string; mood: number; effects: Effect[] }[];
 }
 
+/** What a town is there for. */
+export interface TownJob {
+  id: string;
+  name: string;
+  note: string;
+  /** changes to the rules of that town only */
+  effects: Effect[];
+  /** how people like to live there because of it */
+  mood?: { words: string; points: number };
+}
+
+/** How new towns begin on a world, once people have shown that they can live without Earth. */
+export interface NewTowns {
+  /** what the town that was there first is called, as soon as there are others */
+  first: string;
+  /** the most towns there can be, together with the first one */
+  most: number;
+  /** steps between two towns */
+  apart: number;
+  /** people who move there from the first town, and how many must stay behind */
+  people: number;
+  stay: number;
+  /** the price on top of what the load costs */
+  millions: number;
+  months: number;
+  load: Load;
+  /** names to choose from. The player can write another one */
+  names: string[];
+}
+
 export interface World {
   id: string;
   name: string;
+  /** for a town that the player founded: the world it stands on. Such a town follows all the rules of a world */
+  of?: string;
+  /** more reasons to like or dislike life there: its main job, and the land it stands on */
+  feels?: { words: string; points: number }[];
+  /** what the first town is called, once it is no longer the only one */
+  town?: string;
+  towns?: NewTowns;
   note: string;
   colour: string;
   travelMonths: number;
@@ -463,7 +521,7 @@ export interface World {
   upkeepMillions: { fixed: number; perPerson: number };
   earnsMillions: { perPerson: number; firstPeople: number };
   /** the final test: hold back every ship for one whole gap between windows. Null where it does not apply. */
-  independence: { peopleToHold: number; aliveToWin: number } | null;
+  independence: { peopleToHold: number; aliveToWin: number; prize: { confidence: number; cheers: number; science: number } } | null;
   localEffects: Effect[];
   incomeName: string;
   /** whether flights there count as a cost or as an investment for the yearly letter */
@@ -590,6 +648,8 @@ export interface Project {
   /** materials of that world used up every month */
   uses?: Record<string, number>;
   effects: Effect[];
+  /** true if it changes every town on that world, and not only the one where it was built */
+  everyTown?: boolean;
   says: string[];
   /** materials it makes every month once it is finished */
   digs?: Record<string, number>;
@@ -762,6 +822,7 @@ export interface GameData {
   terrain: Terrain[];
   rocketParts: RocketPart[];
   townRules: TownRule[];
+  townJobs: TownJob[];
   emergencies: Emergency[];
   exploring: Exploring;
 }
@@ -862,6 +923,8 @@ export interface Flight {
   launched: number;
   lands: number;
   ships: Ship[];
+  /** true for lorries from another town */
+  road?: boolean;
 }
 
 export interface Machine {
@@ -927,6 +990,8 @@ export interface Colony {
   roaming: boolean;
   /** the next month in which unhappy people may stop working */
   nextStrike: number;
+  /** goods that came from other towns last month, or went to them if it is below zero */
+  shared: Record<string, number>;
 }
 
 /** "investment" is money spent on things that last, and "raised" comes from investors. Neither counts as profit or loss. */
@@ -954,10 +1019,30 @@ export interface MonthRecord {
 }
 
 export interface Outcome {
-  kind: 'won' | 'bankrupt' | 'colonyDied';
+  kind: 'bankrupt' | 'colonyDied';
   month: number;
   title: string;
   why: string[];
+}
+
+/** A town that the player founded. */
+export interface Town {
+  /** the name of its own world in the rules */
+  id: string;
+  of: string;
+  name: string;
+  /** where it stands on the land around the first town, and what the land is like there */
+  spot: number;
+  form: string;
+  founded: number;
+}
+
+/** A world that lived through a whole gap between windows without Earth. */
+export interface Passed {
+  world: string;
+  month: number;
+  alive: number;
+  of: number;
 }
 
 /** Launch pads that the sales office leaves for the player. */
@@ -988,7 +1073,7 @@ export interface GameState {
   nextAlarm: number;
   nextCard: number;
   /** old decisions that will come back */
-  coming: { month: number; card: string | null; who: number | null; says: string }[];
+  coming: { month: number; card: string | null; who: number | null; says: string; world?: string }[];
   /** changes to the rules that came from decisions */
   changes: { key: string; name: string; effects: Effect[]; ends: number | null; on?: string }[];
   fallen: { name: string; look: number; month: number; how: string }[];
@@ -1038,6 +1123,12 @@ export interface GameState {
   warnings: { month: number; text: string }[];
   news: News[];
   outcome: Outcome | null;
+  /** worlds that have passed the final test. The game goes on after it */
+  passed: Passed[];
+  /** towns besides the first one on each world */
+  towns: Town[];
+  /** the main job of each town, and the month from which it helps */
+  townJobs: Record<string, { job: string; from: number }>;
 }
 
 // ---------- everything a player can decide ----------
@@ -1071,6 +1162,11 @@ export type Action =
   | { do: 'roam'; world: string; on: boolean }
   | { do: 'handOver' }
   | { do: 'hold'; world: string }
+  /** begins a new town on a place that a rover has seen */
+  | { do: 'found'; world: string; spot: number; name: string; job: string | null }
+  | { do: 'townJob'; world: string; job: string }
+  /** sends people and crates by road to another town on the same world */
+  | { do: 'convoy'; from: string; to: string; load: Load }
   | { do: 'askInvestors' };
 
 export type Move = { month: number; action: Action };

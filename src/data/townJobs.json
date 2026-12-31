@@ -1,0 +1,93 @@
+[
+  {
+    "id": "foodTown",
+    "name": "Food",
+    "note": "40% more from greenhouses, fish ponds and glass forests, and much more room to store it. What people do not eat goes to the other towns.",
+    "effects": [
+      {
+        "change": "greenhouse.makes.food",
+        "times": 1.4
+      },
+      {
+        "change": "fishPond.makes.food",
+        "times": 1.4
+      },
+      {
+        "change": "glassForest.makes.food",
+        "times": 1.4
+      },
+      {
+        "change": "world.stores.food",
+        "times": 1.5
+      }
+    ]
+  },
+  {
+    "id": "factoryTown",
+    "name": "Factories",
+    "note": "Half as many spare parts and building kits again, and a quarter fewer breakdowns. What is left over goes to the other towns.",
+    "effects": [
+      {
+        "change": "workshop.makes.parts",
+        "times": 1.5
+      },
+      {
+        "change": "printShop.makes.parts",
+        "times": 1.5
+      },
+      {
+        "change": "steelworks.digs.kits",
+        "times": 1.5
+      },
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 0.75
+      }
+    ]
+  },
+  {
+    "id": "miningTown",
+    "name": "Mining",
+    "note": "Rare metals bring $0.12M a month for every one of the first 60 people, however they feel. Nobody likes the dust, and 15% more things break.",
+    "effects": [
+      {
+        "change": "world.earnsMillions.perPerson",
+        "plus": 0.12
+      },
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 1.15
+      }
+    ],
+    "mood": {
+      "words": "Dust from the mines",
+      "points": -6
+    }
+  },
+  {
+    "id": "touristTown",
+    "name": "Tourists",
+    "note": "60% more money from the first 60 people. A happy town earns even more, and nobody visits a miserable one.",
+    "effects": [
+      {
+        "change": "world.earnsMillions.perPerson",
+        "times": 1.6
+      }
+    ]
+  },
+  {
+    "id": "scienceTown",
+    "name": "Science",
+    "note": "Labs bring 60% more science, and further labs in the town help nearly as much as the first.",
+    "effects": [
+      {
+        "change": "lab.thinks",
+        "times": 1.6
+      },
+      {
+        "change": "lab.nextOneTimes",
+        "to": 0.9
+      }
+    ]
+  }
+]

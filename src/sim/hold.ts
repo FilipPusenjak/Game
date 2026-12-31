@@ -5,6 +5,9 @@ import { bestRocket } from './missions';
 import { freePads } from './pads';
 import { goodOf, worldOf } from './data';
 import { copyGame } from './game';
+import { changeConfidence } from './investors';
+import { cheerUp } from './mood';
+import { learn } from './science';
 import { finishMonth } from './month';
 import { tell } from './news';
 import type { GameData, GameState } from './types';
@@ -12,6 +15,7 @@ import type { GameData, GameState } from './types';
 export function whyNotHold(data: GameData, s: GameState, worldId: string): string | null {
   const world = worldOf(data, worldId);
   if (!world.independence) return `${world.name} does not need to live alone.`;
+  if (s.passed.some(p => p.world === worldId)) return `${world.name} has shown already that it can live alone.`;
   if (s.hold) return `You are already holding every ship back until ${monthName(data, s.hold.ends)}.`;
   if (!windowOpen(world, s.month)) return `You can only decide this when a window is open. The next is in ${monthName(data, nextWindow(world, s.month))}.`;
   if (s.flights.some(f => f.world === worldId)) return 'Ships are already on their way.';
@@ -39,13 +43,12 @@ export function finishHold(data: GameData, s: GameState): void {
   const world = worldOf(data, worldId);
   const alive = s.colonies[worldId].people;
   s.hold = null;
-  if (alive >= world.independence!.aliveToWin) {
-    s.outcome = {
-      kind: 'won',
-      month: s.month,
-      title: `${world.name} survived without Earth`,
-      why: [`${alive} of ${peopleAtStart} people are alive after ${s.month - started} months without a single ship.`, 'Humanity now has two homes.'],
-    };
+  const { aliveToWin, prize } = world.independence!;
+  if (alive >= aliveToWin) {
+    s.passed = [...s.passed, { world: worldId, month: s.month, alive, of: peopleAtStart }];
+    changeConfidence(s, prize.confidence, `${world.name} survived without Earth`);
+    for (const w of data.worlds) cheerUp(data, s, w, prize.cheers);
+    tell(s, 'good', `${world.name} survived without Earth`, `${alive} of ${peopleAtStart} people are alive after ${s.month - started} months without a single ship. Humanity now has two homes. ${learn(s, prize.science)}`, true);
   } else {
     tell(s, 'bad', `${world.name} was not ready`, `Only ${alive} of ${peopleAtStart} people lived through it. It needed ${world.independence!.aliveToWin}. The window is open again, so you can send help and try again later.`, true);
   }
@@ -74,6 +77,7 @@ export function rehearseHold(data: GameData, s: GameState, worldId: string, tria
     t.luck = `rehearsal ${i} of ${s.month}`;
     t.card = null;
     startHold(data, t, worldId);
+    const passed = t.passed.length;
     let cause = '';
     const recent: Record<string, number> = {};
     while (t.hold && !t.outcome) {
@@ -81,7 +85,7 @@ export function rehearseHold(data: GameData, s: GameState, worldId: string, tria
       finishMonth(data, t);
       if (!cause) cause = causeOfTrouble(data, t, worldId, recent);
     }
-    if (t.outcome?.kind === 'won') result.won++;
+    if (t.passed.length > passed) result.won++;
     else {
       if (t.outcome?.kind === 'bankrupt') result.bankrupt++;
       if (cause) blame[cause] = (blame[cause] ?? 0) + 1;

@@ -1,7 +1,7 @@
 // Buildings that help the whole company just by standing somewhere, such as fuel works on the Moon.
 import { isCrewed, keptForShips, landInStore } from './colony';
 import { stillNeeds } from './conditions';
-import { cargoOf, worldOf } from './data';
+import { onOrIn, cargoOf, goesTo, worldOf } from './data';
 import { addCrate } from './flights';
 import { changeConfidence } from './investors';
 import { takeMaterials } from './ports';
@@ -15,7 +15,7 @@ function helpers(base: GameData) {
   let list = known.get(base);
   if (!list) {
     list = base.worlds
-      .map(w => ({ world: w.id, kinds: new Map(base.cargo.filter(c => c.whileRunning && (c.onlyTo.length === 0 || c.onlyTo.includes(w.id))).map(c => [c.id, c])) }))
+      .map(w => ({ world: w.id, kinds: new Map(base.cargo.filter(c => c.whileRunning && goesTo(c, w)).map(c => [c.id, c])) }))
       .filter(x => x.kinds.size > 0);
     known.set(base, list);
   }
@@ -85,9 +85,9 @@ export function whyNotMake(files: GameData, s: GameState, worldId: string, cargo
   const c = s.colonies[worldId];
   const kind = data.cargo.find(x => x.id === cargo);
   if (!world || !c) return 'There is no such place.';
-  if (!kind?.kit || (kind.onlyTo.length > 0 && !kind.onlyTo.includes(worldId))) return 'That cannot be made here.';
+  if (!kind?.kit || !goesTo(kind, world) || (kind.scouts && c.land.length === 0)) return 'That cannot be made here.';
   const { builds, name, always } = makerOn(data, s, worldId) ?? {};
-  if (!builds || !name) return `Nothing on ${world.name} can make buildings.`;
+  if (!builds || !name) return `Nothing ${onOrIn(world)} can make buildings.`;
   if (!always && !c.machines.some(m => cargoOf(data, m.cargo).builds && isCrewed(cargoOf(data, m.cargo), c, m) && helpsNow(cargoOf(data, m.cargo), m, s.month))) return `The ${name.toLowerCase()} is not working.`;
   const missing = stillNeeds(data, s, kind.needs);
   if (missing) return `Needs ${missing} first.`;

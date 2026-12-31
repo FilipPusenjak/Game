@@ -1,8 +1,8 @@
 // Looks ahead: how long would each good last if no more ships came?
 // It repeats an ordinary month with average luck. Nothing here changes the real game.
-import { mendBroken, partsGood, planMonth, useStores } from './colony';
+import { addToStore, mendBroken, partsGood, planMonth, useStores } from './colony';
 import { copyColony } from './game';
-import { eventOf } from './data';
+import { bodyOf, eventOf } from './data';
 import { unload } from './flights';
 import { placeAll } from './map';
 import { calmRules, rulesFor } from './rules';
@@ -48,6 +48,8 @@ export function lookAhead(now: GameData, world: World, from: Colony, month: numb
       placeAll(data, world, c);
     }
     if (c.people === 0) continue;
+    // What other towns gave last month, they will probably give again.
+    for (const good in c.shared) if (c.shared[good] > 0) addToStore(c.stores[good], world.stores[good] ?? 0, 'local', c.shared[good]);
     const plan = planMonth(data, c, m, upTime, freePower);
     for (const good of data.goods) {
       const flow = plan.flows[good.id];
@@ -69,7 +71,7 @@ export function lookAhead(now: GameData, world: World, from: Colony, month: numb
 
 /** Looks ahead from the game as it is, knowing when today's troubles should end. */
 export function forecast(files: GameData, s: GameState, world: World, options: LookOptions = {}, from: Colony = s.colonies[world.id], month = s.month): Outlook {
-  const here = s.events.filter(e => eventOf(files, e.id).world === world.id);
+  const here = s.events.filter(e => eventOf(files, e.id).world === bodyOf(world));
   const after = here.length ? { month: Math.max(...here.map(e => e.ends)), rules: calmRules(files, s, world.id) } : undefined;
   return lookAhead(rulesFor(files, s, world.id), world, from, month, { ...options, after });
 }

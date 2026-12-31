@@ -22,6 +22,7 @@ export function checkData(data: GameData): string[] {
     ['terrain.json', data.terrain],
     ['rocketParts.json', data.rocketParts],
     ['townRules.json', data.townRules],
+    ['townJobs.json', data.townJobs],
     ['emergencies.json', data.emergencies],
     ['exploring.json', data.exploring.landforms],
     ['exploring.json', data.exploring.finds],
@@ -54,12 +55,13 @@ export function checkData(data: GameData): string[] {
       if ('tech' in n) mustExist(file, thing, n.tech, data.technology, 'technology');
       else if ('people' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('mood' in n) mustExist(file, thing, n.on, data.worlds, 'world');
+      else if ('towns' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('running' in n) {
         mustExist(file, thing, n.running, data.cargo, 'cargo');
         if (n.on) mustExist(file, thing, n.on, data.worlds, 'world');
       }
       else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
-      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" or "mood" with "on", "running", "crew", "jobs", "satellites", "after" or "helpers".');
+      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "crew", "jobs", "satellites", "after" or "helpers".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -135,6 +137,20 @@ export function checkData(data: GameData): string[] {
     for (const x of Object.keys({ ...c.digs, ...c.usesUp, ...c.port?.uses, ...c.throws?.uses, ...(c.builds ? { [c.builds]: 1 } : {}), ...(c.port ? { [c.port.madeOf]: 1 } : {}) })) mustExist('cargo.json', c.id, x, data.materials, 'material');
     if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
   }
+  for (const j of data.townJobs) {
+    if (!j.note) say('townJobs.json', j.id, '"note" must tell the player what it does.');
+    effects('townJobs.json', j.id, j.effects);
+  }
+  for (const w of data.worlds) {
+    if (!w.towns) continue;
+    for (const k of ['most', 'apart', 'people', 'stay', 'millions', 'months']) number('worlds.json', w.id, w.towns, k);
+    for (const x of Object.keys(w.towns.load)) mustExist('worlds.json', w.id, x, data.cargo, 'cargo');
+    const beds = Object.entries(w.towns.load).reduce((n, [id, count]) => n + (data.cargo.find(c => c.id === id)?.beds ?? 0) * count, 0);
+    if (beds < w.towns.people) say('worlds.json', w.id, `a new town begins with ${w.towns.people} people and only ${beds} beds.`);
+    if (w.towns.names.length < w.towns.most) say('worlds.json', w.id, 'there are too few names for its towns.');
+    for (const f of data.exploring.landforms) if (!f.town) say('exploring.json', f.id, `towns can begin on ${w.name}, so it needs "town" with "words" and a "map".`);
+  }
+  for (const f of data.exploring.landforms) for (const x of Object.keys(f.town?.map.ground ?? {})) mustExist('exploring.json', f.id, x, data.terrain, 'kind of ground');
   for (const p of data.projects) {
     for (const k of ['months', 'millionsEachMonth', 'people', 'confidence', 'cheers', 'science']) number('projects.json', p.id, p, k);
     mustExist('projects.json', p.id, p.world, data.worlds, 'world');

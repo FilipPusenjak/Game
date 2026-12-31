@@ -1,6 +1,6 @@
 // The map of a world: its ground, the buildings on it, and the squares you can choose.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { builtOn, cargoOf, emergencyOf, eventOf, threatened, portOf, spotWorth, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
+import { bodyOf, builtOn, cargoOf, emergencyOf, eventOf, threatened, portOf, spotWorth, townName, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
 import { data } from '../data';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
@@ -24,7 +24,7 @@ const LOOK: Record<string, Record<string, Ground>> = {
     iceField: { tops: ['#bfe3ee', '#b6dfeb', '#c8e8f1'], sides: ['#7fb2c6', '#6a9db2'], high: -6 },
   },
 };
-const groundOf = (world: World, kind: string): Ground => LOOK[world.id]?.[kind] ?? LOOK[world.id]?.openGround ?? LOOK.mars.openGround;
+const groundOf = (world: World, kind: string): Ground => LOOK[bodyOf(world)]?.[kind] ?? LOOK[bodyOf(world)]?.openGround ?? LOOK.mars.openGround;
 
 const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
   broken: { mark: '!', fill: '#c22f1c', words: 'broken' },
@@ -86,7 +86,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const width = ((wide + deep) * TILE.w) / 2;
   const height = ((wide + deep) * TILE.h) / 2;
   const middle = ((wide - deep) * TILE.w) / 4;
-  const storm = game.events.some(e => eventOf(data, e.id).world === world.id && !eventOf(data, e.id).hits);
+  const storm = game.events.some(e => eventOf(data, e.id).world === bodyOf(world) && !eventOf(data, e.id).hits);
   const lifting = useLifting(game, world.id);
   // A yard with enough metal and fuel shows the ship it could send.
   const port = portOf(data, game, world.id);
@@ -98,7 +98,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const ghostAt = placing ? (over !== null && worth?.[over] !== null ? over : chosen) : null;
 
   return (
-    <svg className={`map ${placing ? 'placing' : ''}`} viewBox={`${(-deep * TILE.w) / 2 - 6} ${-HEAD} ${width + 12} ${height + HEAD + FOOT}`} role="group" aria-label={`Map of ${world.name}`} onPointerLeave={() => setOver(null)}>
+    <svg className={`map ${placing ? 'placing' : ''}`} viewBox={`${(-deep * TILE.w) / 2 - 6} ${-HEAD} ${width + 12} ${height + HEAD + FOOT}`} role="group" aria-label={`Map of ${townName(world)}`} onPointerLeave={() => setOver(null)}>
       <GreatWorks game={game} world={world} behind />
       {order.map(i => {
         const x = i % wide;
@@ -161,7 +161,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
                     {!still && game.month - c.parked.landed <= 1 ? (
                       <>
                         <g className="lands"><g transform="scale(0.36)"><Flame /><Rocket parts={c.parked.build} paint={c.parked.paint} /></g></g>
-                        <GroundCloud fill={world.id === 'moon' ? '#dedbe2' : '#f0b48c'} />
+                        <GroundCloud fill={bodyOf(world) === 'moon' ? '#dedbe2' : '#f0b48c'} />
                       </>
                     ) : <g transform="scale(0.36)"><Rocket parts={c.parked.build} paint={c.parked.paint} /></g>}
                   </g>

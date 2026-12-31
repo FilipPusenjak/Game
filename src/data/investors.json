@@ -123,6 +123,39 @@
       ],
       "eachGoodFromEarthAtMost": 0,
       "world": "mars"
+    },
+    {
+      "id": "secondTown",
+      "name": "A second town on Mars",
+      "points": 10,
+      "needs": [
+        {
+          "towns": 2,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "fourTowns",
+      "name": "Four towns on Mars",
+      "points": 10,
+      "needs": [
+        {
+          "towns": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "people200",
+      "name": "200 people on Mars",
+      "points": 10,
+      "needs": [
+        {
+          "people": 200,
+          "on": "mars"
+        }
+      ]
     }
   ],
   "goals": {

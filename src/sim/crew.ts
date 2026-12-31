@@ -1,6 +1,6 @@
 // People with a name: hiring them, giving them a job, sending them to another world and losing them.
 import { isJanuary } from './calendar';
-import { worldOf } from './data';
+import { bodyOf, worldOf } from './data';
 import { changeConfidence } from './investors';
 import { happens, roll } from './luck';
 import { tell } from './news';
@@ -69,9 +69,11 @@ function isHiringMonth(data: GameData, month: number): boolean {
 
 /** Takes the job they are best at, if nobody is doing it. */
 export function settleIn(data: GameData, s: GameState, p: Person): void {
-  const open = data.crew.jobs.filter(j => j.on === p.where && !holderOf(s, j.id) && levelAt(p, j.id) > 0).sort((a, b) => levelAt(p, b.id) - levelAt(p, a.id));
+  const open = data.crew.jobs.filter(j => j.on === bodyWhere(data, p) && !holderOf(s, j.id) && levelAt(p, j.id) > 0).sort((a, b) => levelAt(p, b.id) - levelAt(p, a.id));
   if (open.length > 0) giveJob(s, p, open[0].id);
 }
+/** The world they are on, whichever town they live in. Null for Earth. */
+const bodyWhere = (data: GameData, p: Person) => (p.where === null ? null : bodyOf(worldOf(data, p.where)));
 function giveJob(s: GameState, p: Person, job: string | null): void {
   p.job = job;
   p.since = s.month;
@@ -94,7 +96,7 @@ export function whyNotAssign(data: GameData, s: GameState, id: number, job: stri
   if (job === null) return p.job ? null : 'They have no job now.';
   const kind = data.crew.jobs.find(j => j.id === job);
   if (!kind) return 'There is no such job.';
-  if (kind.on !== p.where) return `This job is on ${kind.on === null ? 'Earth' : worldOf(data, kind.on).name}.`;
+  if (kind.on !== bodyWhere(data, p)) return `This job is on ${kind.on === null ? 'Earth' : worldOf(data, kind.on).name}.`;
   return p.job === job ? 'They are doing it already.' : null;
 }
 export function assign(s: GameState, id: number, job: string | null): void {

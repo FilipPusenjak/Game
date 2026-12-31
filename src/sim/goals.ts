@@ -1,7 +1,7 @@
 // Goals that investors suggest. The player takes one or none. Missing one never ends the game.
 import { monthName } from './calendar';
 import { percentFromEarth, planMonth } from './colony';
-import { met } from './conditions';
+import { met, peopleOn, placesOn } from './conditions';
 import { changeConfidence } from './investors';
 import { roll } from './luck';
 import { standing } from './map';
@@ -22,7 +22,7 @@ export function goalNow(data: GameData, s: GameState, g: Goal): number {
   const c = g.world ? s.colonies[g.world] : undefined;
   switch (g.measure) {
     case 'people':
-      return c!.people;
+      return peopleOn(s, g.world!);
     case 'fromEarth': {
       if (c!.people === 0) return 100;
       const flow = planMonth(rulesFor(data, s, g.world), c!, s.month).flows[g.good!];
@@ -31,7 +31,7 @@ export function goalNow(data: GameData, s: GameState, g: Goal): number {
     case 'satellites':
       return working(s).length;
     case 'buildings':
-      return standing(c!).length;
+      return placesOn(s, g.world!).reduce((n, id) => n + standing(s.colonies[id]).length, 0);
     case 'jobs':
       return s.tally.jobs;
     case 'losses':

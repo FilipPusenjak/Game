@@ -210,6 +210,7 @@ footer .after { margin-top: 0; }
 .ahead .gone { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: rgb(255 250 244 / 0.75); transition: width 0.4s linear; }
 .ahead .now { position: absolute; top: -5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--red); border: 4px solid var(--card); transition: left 0.4s linear; }
 .ahead .mark { position: absolute; top: -9px; margin-left: -14px; width: 28px; height: 28px; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; box-shadow: 0 2px 0 rgb(58 34 48 / 0.2); }
+.ahead .mark.ship { padding: 0; border: 0; place-content: center; }
 .ahead .mark.window { color: var(--red); }
 .ahead .mark.tech { color: #1f6f9c; }
 .floating { position: absolute; z-index: 3; left: 50%; top: 92px; transform: translateX(-50%); list-style: none; margin: 0; padding: 0; display: grid; justify-items: center; gap: 6px; pointer-events: none; width: max-content; max-width: 92%; }
@@ -225,6 +226,32 @@ footer .after { margin-top: 0; }
 .planets i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset -6px -4px 0 rgb(0 0 0 / 0.16); }
 .planets i.blue { background: #4fa9d8; }
 .planets .count { position: static; margin-left: 2px; }
+.sisters { position: relative; z-index: 2; display: flex; flex: none; gap: 6px; margin: 16px 8px 0; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.sisters button { display: flex; align-items: center; gap: 7px; flex: none; border: 0; border-radius: 12px; background: rgb(255 250 244 / 0.55); padding: 5px 13px; min-height: 38px; font: 600 0.98rem Fredoka, sans-serif; }
+.sisters button.on { background: var(--ink); color: #fff; }
+.sisters small { color: inherit; opacity: 0.75; font-size: 0.88rem; }
+.sisters .count { position: static; min-width: 20px; line-height: 20px; background: var(--red); }
+.sisters .alert { width: 11px; height: 11px; border-radius: 50%; background: #ffb52e; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pills button { border: 2px solid var(--line); border-radius: 12px; background: #fff; min-height: 40px; padding: 5px 13px; font: 600 0.98rem Fredoka, sans-serif; }
+.pills button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.pills small { display: block; font-family: 'Nunito Sans', sans-serif; font-weight: 400; color: inherit; opacity: 0.8; line-height: 1.1; }
+.pills.towns { margin-bottom: 14px; }
+.jobchoice { display: grid; gap: 7px; }
+.townlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 14px; margin-top: 6px; }
+.townlist .job header { display: flex; align-items: center; gap: 12px; }
+.townlist .btn { justify-self: start; align-self: end; }
+.townlist .row { margin-top: 8px; align-items: center; }
+.townlist .row small { flex: 1 1 140px; }
+.newtown { border-style: dashed; border-color: #dcb799; background: none; }
+.shared { display: grid; gap: 2px; font-size: 0.92rem; }
+.lorries { display: grid; gap: 10px; justify-items: start; border-top: 2px solid var(--line); margin-top: 22px; }
+.lorries p, .lorries .row { margin: 0; }
+.lorries .cargo { width: min(100%, 520px); }
+.lorries .cargo li { grid-template-columns: 1fr auto; }
+.begin { display: grid; gap: 8px; border-top: 2px solid var(--line); padding-top: 10px; margin-top: 4px; }
+.begin .row { margin: 0; }
+.begin input { flex: 1 1 130px; min-width: 0; }
 .app.at-moon { background: linear-gradient(#2b2347, #575080 78%, #6d6694); }
 .app.at-moon .go .link, .app.at-moon .go small { color: #fffaf4; }
 .gives { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 7px; }
@@ -572,6 +599,7 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .rail button { font-size: 0.68rem; padding: 6px 0; }
   .rail button:disabled { display: none; }
   .planets { position: static; margin-top: 6px; }
+  .sisters { margin: 0 0 10px; }
   .ahead { margin: 18px 14px 14px; }
   .floating { position: fixed; top: 150px; }
   .dot { right: calc(50% - 20px); top: 3px; }

@@ -3,7 +3,7 @@ import { monthName, windowOpen } from './calendar';
 import { whyColonyDied, whyShort } from './explain';
 import { crewDeaths } from './crew';
 import { changeConfidence } from './investors';
-import { cargoOf, eventOf, midSentence } from './data';
+import { onOrIn, bodyName, cargoOf, eventOf, midSentence, townName } from './data';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
 import { tell } from './news';
@@ -21,7 +21,7 @@ export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, ...freshMood(data) };
+  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, ...freshMood(data) };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -253,7 +253,7 @@ function supplyLine(data: GameData, s: GameState, world: World, c: Colony): void
   const line = world.supplyLine;
   if (!line) return;
   if (s.cash <= 0) {
-    if (s.monthsBelowZero <= 1) tell(s, 'bad', `Nobody is paying for ${world.name}`, `Your cash is below zero, so no supplies went to ${world.name} this month. The crew lives from its stores.`, true);
+    if (s.monthsBelowZero <= 1) tell(s, 'bad', `Nobody is paying for ${townName(world)}`, `Your cash is below zero, so no supplies went to ${townName(world)} this month. The crew lives from its stores.`, true);
     return;
   }
   let bill = 0;
@@ -325,7 +325,7 @@ function removeWornOut(data: GameData, s: GameState, world: World, c: Colony): v
   for (const id of new Set(gone.map(m => m.cargo))) {
     const n = gone.filter(m => m.cargo === id).length;
     const kind = cargoOf(data, id);
-    tell(s, 'bad', `Worn out on ${world.name}`, `${n} ${n === 1 ? kind.name.toLowerCase() : kind.plural.toLowerCase()} reached the end of ${n === 1 ? 'its' : 'their'} life. Only a new ship can replace ${n === 1 ? 'it' : 'them'}.`, true);
+    tell(s, 'bad', `Worn out ${onOrIn(world)}`, `${n} ${n === 1 ? kind.name.toLowerCase() : kind.plural.toLowerCase()} reached the end of ${n === 1 ? 'its' : 'their'} life. Only a new ship can replace ${n === 1 ? 'it' : 'them'}.`, true);
   }
 }
 
@@ -371,13 +371,13 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
     const name = midSentence(data, cargoOf(data, m.cargo).name);
     if (!mended) stuck.push(m);
     else if (!justBroke.has(m)) continue;
-    else if (tonnes > small.tonnes) tell(s, 'bad', `Serious breakdown on ${world.name}`, `A ${name} is out for ${months} months. The repair used ${tonnes} t of ${good.name.toLowerCase()}.`, true);
-    else tell(s, 'plain', `Breakdown on ${world.name}`, `A ${name} is out for ${months} ${months === 1 ? 'month' : 'months'}.`, false);
+    else if (tonnes > small.tonnes) tell(s, 'bad', `Serious breakdown ${onOrIn(world)}`, `A ${name} is out for ${months} months. The repair used ${tonnes} t of ${good.name.toLowerCase()}.`, true);
+    else tell(s, 'plain', `Breakdown ${onOrIn(world)}`, `A ${name} is out for ${months} ${months === 1 ? 'month' : 'months'}.`, false);
   }
   const newlyStuck = stuck.filter(m => justBroke.has(m)).length;
   if (newlyStuck > 0) {
     const names = [...new Set(stuck.map(m => midSentence(data, cargoOf(data, m.cargo).name)))].join(', ');
-    tell(s, 'bad', `No ${good.name.toLowerCase()} on ${world.name}`, `${stuck.length} broken ${stuck.length === 1 ? 'machine' : 'machines'} cannot be mended (${names}). They stay broken until more parts arrive or are made.`, stuck.length === newlyStuck);
+    tell(s, 'bad', `No ${good.name.toLowerCase()} ${onOrIn(world)}`, `${stuck.length} broken ${stuck.length === 1 ? 'machine' : 'machines'} cannot be mended (${names}). They stay broken until more parts arrive or are made.`, stuck.length === newlyStuck);
   }
 }
 
@@ -436,17 +436,17 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
     const without = Math.min(c.people, Math.ceil(flow.missing / good.eachPersonNeeds));
     if (months <= rule.graceMonths) {
       const deadline = s.month + rule.graceMonths - months + 1;
-      tell(s, 'bad', `${without} of ${c.people} people have no ${good.name.toLowerCase()}`, s.quiet ? '' : `${whyShort(data, s, world, c, plan, good)} If this goes on, people start to die in ${monthName(data, deadline)}.`, true);
+      tell(s, 'bad', `${without} of ${c.people} people ${world.of || world.town ? `${onOrIn(world)} ` : ''}have no ${good.name.toLowerCase()}`, s.quiet ? '' : `${whyShort(data, s, world, c, plan, good)} If this goes on, people start to die in ${monthName(data, deadline)}.`, true);
       continue;
     }
     const dead = Math.min(c.people, Math.ceil((without * rule.shareDyingPercent) / 100));
     c.people -= dead;
     c.deaths += dead;
-    crewDeaths(data, s, world.id, dead, c.people, `${world.name} ran out of ${good.name.toLowerCase()}.`);
-    tell(s, 'bad', `${dead} ${dead === 1 ? 'person has' : 'people have'} died on ${world.name}`, `They ran out of ${good.name.toLowerCase()}. ${c.people === 0 ? 'Nobody is left alive.' : `${c.people} ${c.people === 1 ? 'is' : 'are'} alive.`}`, true);
-    if (c.people === 0 && !world.independence) {
-      changeConfidence(s, -data.investors.bad.smallCrewDied, `Everyone on ${world.name} died`);
-      tell(s, 'bad', `Nobody is left on ${world.name}`, `The machines have stopped. ${s.quiet ? '' : whyColonyDied(data, s, world, c, plan, good.id, dead).slice(0, 2).join(' ')} You can send a new crew.`, true);
+    crewDeaths(data, s, world.id, dead, c.people, `${townName(world)} ran out of ${good.name.toLowerCase()}.`);
+    tell(s, 'bad', `${dead} ${dead === 1 ? 'person has' : 'people have'} died ${onOrIn(world)}`, `They ran out of ${good.name.toLowerCase()}. ${c.people === 0 ? 'Nobody is left alive.' : `${c.people} ${c.people === 1 ? 'is' : 'are'} alive.`}`, true);
+    if (c.people === 0 && (!world.independence || s.passed.some(p => p.world === world.id))) {
+      changeConfidence(s, -data.investors.bad.smallCrewDied, `Everyone ${onOrIn(world)} died`);
+      tell(s, 'bad', `Nobody is left ${onOrIn(world)}`, `The machines have stopped. ${s.quiet ? '' : whyColonyDied(data, s, world, c, plan, good.id, dead).slice(0, 2).join(' ')} You can send a new crew.`, true);
     } else if (c.people === 0) {
       s.outcome = {
         kind: 'colonyDied',
@@ -496,5 +496,5 @@ export function colonyMoney(data: GameData, world: World, c: Colony, month: numb
 export function payForColony(data: GameData, s: GameState, world: World): void {
   const { cost, income } = colonyMoney(data, world, s.colonies[world.id], s.month);
   moveMoney(s, world.incomeName, income, 'income');
-  moveMoney(s, `Supporting ${world.name}`, -cost, 'cost');
+  moveMoney(s, `Supporting ${bodyName(data, world)}`, -cost, 'cost');
 }

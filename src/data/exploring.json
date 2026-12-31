@@ -5,7 +5,41 @@
       "id": "flatLand",
       "name": "Flat land",
       "note": "Easy to drive on. Old machines from Earth came down here.",
-      "riskTimes": 0.6
+      "riskTimes": 0.6,
+      "town": {
+        "words": "Flat and wide. The most room to build, but not much of anything else.",
+        "map": {
+          "wide": 9,
+          "deep": 6,
+          "ground": {
+            "highGround": {
+              "patches": 1,
+              "tilesLow": 3,
+              "tilesHigh": 4
+            },
+            "iceField": {
+              "patches": 1,
+              "tilesLow": 3,
+              "tilesHigh": 4
+            },
+            "metalGround": {
+              "patches": 1,
+              "tilesLow": 2,
+              "tilesHigh": 3
+            },
+            "boulders": {
+              "patches": 1,
+              "tilesLow": 1,
+              "tilesHigh": 1
+            },
+            "landingSite": {
+              "patches": 1,
+              "tilesLow": 1,
+              "tilesHigh": 1
+            }
+          }
+        }
+      }
     },
     {
       "id": "craters",
@@ -14,7 +48,41 @@
       "riskTimes": 1,
       "patches": 2,
       "tilesLow": 3,
-      "tilesHigh": 4
+      "tilesHigh": 4,
+      "town": {
+        "words": "Full of ice. Good for water, for food and for many people.",
+        "map": {
+          "wide": 7,
+          "deep": 6,
+          "ground": {
+            "highGround": {
+              "patches": 1,
+              "tilesLow": 3,
+              "tilesHigh": 4
+            },
+            "iceField": {
+              "patches": 2,
+              "tilesLow": 5,
+              "tilesHigh": 7
+            },
+            "metalGround": {
+              "patches": 1,
+              "tilesLow": 2,
+              "tilesHigh": 3
+            },
+            "boulders": {
+              "patches": 3,
+              "tilesLow": 1,
+              "tilesHigh": 1
+            },
+            "landingSite": {
+              "patches": 1,
+              "tilesLow": 1,
+              "tilesHigh": 1
+            }
+          }
+        }
+      }
     },
     {
       "id": "hills",
@@ -23,7 +91,41 @@
       "riskTimes": 1.2,
       "patches": 2,
       "tilesLow": 2,
-      "tilesHigh": 4
+      "tilesHigh": 4,
+      "town": {
+        "words": "Sun on top and iron below. Good for power and factories.",
+        "map": {
+          "wide": 7,
+          "deep": 6,
+          "ground": {
+            "highGround": {
+              "patches": 1,
+              "tilesLow": 8,
+              "tilesHigh": 9
+            },
+            "iceField": {
+              "patches": 1,
+              "tilesLow": 2,
+              "tilesHigh": 3
+            },
+            "metalGround": {
+              "patches": 2,
+              "tilesLow": 3,
+              "tilesHigh": 4
+            },
+            "boulders": {
+              "patches": 3,
+              "tilesLow": 1,
+              "tilesHigh": 1
+            },
+            "landingSite": {
+              "patches": 1,
+              "tilesLow": 1,
+              "tilesHigh": 1
+            }
+          }
+        }
+      }
     },
     {
       "id": "canyons",
@@ -32,7 +134,50 @@
       "riskTimes": 2,
       "patches": 2,
       "tilesLow": 2,
-      "tilesHigh": 3
+      "tilesHigh": 3,
+      "town": {
+        "words": "Little room, but warm ground and the best view there is. People love to live here, and to visit.",
+        "map": {
+          "wide": 7,
+          "deep": 5,
+          "ground": {
+            "highGround": {
+              "patches": 1,
+              "tilesLow": 3,
+              "tilesHigh": 4
+            },
+            "iceField": {
+              "patches": 1,
+              "tilesLow": 3,
+              "tilesHigh": 4
+            },
+            "metalGround": {
+              "patches": 1,
+              "tilesLow": 2,
+              "tilesHigh": 3
+            },
+            "warmGround": {
+              "patches": 2,
+              "tilesLow": 2,
+              "tilesHigh": 3
+            },
+            "boulders": {
+              "patches": 3,
+              "tilesLow": 1,
+              "tilesHigh": 1
+            },
+            "landingSite": {
+              "patches": 1,
+              "tilesLow": 1,
+              "tilesHigh": 1
+            }
+          }
+        },
+        "mood": {
+          "words": "The view over the canyon",
+          "points": 8
+        }
+      }
     }
   ],
   "lands": [

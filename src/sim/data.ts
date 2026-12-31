@@ -17,6 +17,7 @@ import levels from '../data/levels.json';
 import science from '../data/science.json';
 import settings from '../data/settings.json';
 import technology from '../data/technology.json';
+import townJobs from '../data/townJobs.json';
 import townRules from '../data/townRules.json';
 import worlds from '../data/worlds.json';
 import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './types';
@@ -24,7 +25,7 @@ import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './typ
 /** The level with no changes of its own is the one that the data files describe. */
 const level = levels.find(l => l.effects.length === 0)!.id;
 
-export const gameData = { level, levels, settings, choices, crew, missions, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, emergencies, exploring } as unknown as GameData;
+export const gameData = { level, levels, settings, choices, crew, missions, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, emergencies, exploring } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 
@@ -39,6 +40,16 @@ function find<T extends { id: string }>(list: T[], id: string, what: string): T 
   return item;
 }
 export const worldOf = (data: GameData, id: string): World => find(data.worlds, id, 'world');
+/** The world that a town stands on. For a world itself, that is its own name. */
+export const bodyOf = (world: World): string => world.of ?? world.id;
+export const bodyName = (data: GameData, world: World): string => worldOf(data, bodyOf(world)).name;
+/** What a place is called when it matters which town it is. */
+export const townName = (world: World): string => world.town ?? world.name;
+/** "on Mars", or "in Port Ares" if there are several towns. */
+export const onOrIn = (world: World): string => (world.of || world.town ? `in ${townName(world)}` : `on ${world.name}`);
+/** Whether something can be sent to or built on this world. */
+export const goesTo = (cargo: Cargo, world: World): boolean => cargo.onlyTo.length === 0 || cargo.onlyTo.includes(bodyOf(world));
+
 export const cargoOf = (data: GameData, id: string): Cargo => find(data.cargo, id, 'cargo');
 export const goodOf = (data: GameData, id: string): Good => find(data.goods, id, 'good');
 export const techOf = (data: GameData, id: string): Tech => find(data.technology, id, 'technology');

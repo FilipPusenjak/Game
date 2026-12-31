@@ -3,6 +3,7 @@ import { apply } from './actions';
 import { newGame } from './game';
 import { atLevel, levelNamed } from './levels';
 import { advance } from './month';
+import { withoutTowns } from './towns';
 import type { Action, GameData, GameState, Move } from './types';
 
 /** Plays the decisions back up to the start of the given month. */
@@ -20,11 +21,11 @@ export function replay(data: GameData, luck: string, moves: Move[], untilMonth: 
  * Raise this by one whenever a change to the code (not the data files) makes the same decisions
  * play out differently. 2: workers, power and repairs go where they are needed. 3 and 4: the redesign.
  */
-const RULES = 21;
+const RULES = 22;
 
 /** A short number that changes whenever the data files or the rules change. Older saves and codes are then refused. */
 export function fingerprint(data: GameData): string {
-  const text = JSON.stringify(data) + Object.keys(newGame(data, '')).join() + RULES;
+  const text = JSON.stringify(withoutTowns(data)) + Object.keys(newGame(data, '')).join() + RULES;
   let n = 7;
   for (let i = 0; i < text.length; i++) n = (n * 31 + text.charCodeAt(i)) % 1000000007;
   return String(n);
@@ -34,7 +35,7 @@ export function fingerprint(data: GameData): string {
  * Versions before this one whose saved games still open, because only small things have changed since.
  * Empty this list when a change would break them: new goods, new kinds of decisions, or other names.
  */
-export const STILL_OPEN = ['614446538', '29801502', '542310616'];
+export const STILL_OPEN = ['614446538', '29801502', '542310616', '726240332'];
 
 /** Whether playing the decisions back ends in this very game. If not, it cannot go back in time or be shared as a code. */
 export function playsTheSame(data: GameData, game: GameState, moves: Move[]): boolean {

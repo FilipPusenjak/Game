@@ -1,6 +1,6 @@
 // Big projects: works that take years, are paid month by month, and are never forgotten.
 // Only one is built at a time, and nothing is built while ships are held back.
-import { stillNeeds } from './conditions';
+import { placesOn, stillNeeds } from './conditions';
 import { changeConfidence } from './investors';
 import { cents, moveMoney } from './money';
 import { cheerUp } from './mood';
@@ -23,7 +23,8 @@ export const projectsOn = (data: GameData, s: GameState, worldId: string) => dat
 
 export const projectKey = (data: GameData, s: GameState) => finished(data, s).map(p => p.id).join();
 /** What the finished ones change on a world. */
-export const projectEffects = (data: GameData, s: GameState, worldId: string): Effect[] => finished(data, s).filter(p => p.world === worldId).flatMap(p => p.effects);
+export const projectEffects = (data: GameData, s: GameState, worldId: string): Effect[] =>
+  finished(data, s).filter(p => p.world === worldId || (p.everyTown && placesOn(s, p.world).includes(worldId))).flatMap(p => p.effects);
 
 /** A finished project that is a ship of its own. It leaves once at every window, for nothing. */
 export const greatShip = (data: GameData, s: GameState, id?: string) => finished(data, s).find(p => p.id === id && p.ship);

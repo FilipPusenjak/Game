@@ -40,7 +40,12 @@
     "localEffects": [],
     "independence": {
       "peopleToHold": 100,
-      "aliveToWin": 75
+      "aliveToWin": 75,
+      "prize": {
+        "confidence": 20,
+        "cheers": 15,
+        "science": 20
+      }
     },
     "incomeName": "Mars TV and research",
     "upkeepMillions": {
@@ -52,7 +57,34 @@
       "firstPeople": 60
     },
     "spendingIs": "cost",
-    "moodPlus": 0
+    "moodPlus": 0,
+    "towns": {
+      "first": "First Landing",
+      "most": 4,
+      "apart": 2,
+      "people": 12,
+      "stay": 30,
+      "millions": 40,
+      "months": 2,
+      "load": {
+        "habitat": 1,
+        "airMaker": 1,
+        "reactor": 1,
+        "greenhouse": 1,
+        "packedFood": 5,
+        "spareParts": 4
+      },
+      "names": [
+        "Port Ares",
+        "Red Harbour",
+        "Olympus",
+        "Dustville",
+        "New Lagos",
+        "Aurora",
+        "Long Shadow",
+        "Little Iceland"
+      ]
+    }
   },
   {
     "id": "moon",

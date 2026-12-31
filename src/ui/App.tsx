@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  bedsIn, checkData, crates, freePads, monthName, cashAhead, needsYou, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
+  bedsIn, bodyOf, checkData, crates, freePads, monthName, cashAhead, peopleOn, placesOn, townName, townsOn, needsYou, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
   type Idle,
 } from '../sim';
 import { data } from './data';
@@ -16,6 +16,7 @@ import { Menu } from './panels/Menu';
 import { OutpostCard } from './panels/Moon';
 import { MoodCard, Town } from './panels/Town';
 import { Explore, ExploreCard } from './panels/Explore';
+import { Celebration, Towns } from './panels/Towns';
 import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
 import { ProjectCard } from './panels/Projects';
@@ -33,7 +34,7 @@ const HOME = data.worlds[0].id;
 const EARTH = 'earth';
 const mistakes = checkData(data);
 
-export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -58,20 +59,33 @@ function Game() {
   const [spot, setSpot] = useState<number | null>(null);
   const [bench, setBench] = useState<Tab>('rockets');
   /** the world on the map */
-  const [place, setPlace] = useState(s.month < worldOf(data, HOME).windows.firstMonth ? EARTH : HOME);
+  const [chosen, setPlace] = useState(s.month < worldOf(data, HOME).windows.firstMonth ? EARTH : HOME);
+  // Going back in time or starting again can take a town away.
+  const place = chosen === EARTH || data.worlds.some(w => w.id === chosen) ? chosen : HOME;
   const earth = place === EARTH;
   /** the luck number of the game whose opening card was closed */
   const [welcomed, setWelcomed] = useState('');
   const [answered, setAnswered] = useState<Answered | null>(null);
   /** the month of the decision that the player wants to think about */
   const [waitWith, setWaitWith] = useState(0);
+  /** the month in which the player closed the celebration */
+  const [cheered, setCheered] = useState(0);
   const view = worldOf(data, earth ? HOME : place);
+  const body = bodyOf(view);
+  const sisters = townsOn(data, s, body);
+  const homes = townsOn(data, s, HOME);
+  const passed = s.passed.some(p => p.world === HOME);
   const c = s.colonies[view.id];
   const viewRules = rulesFor(data, s, view.id);
   const leaving = useLeaving(s);
   const plan = useMemo(() => planMonth(viewRules, c, s.month), [viewRules, c, s.month]);
   const idle = useMemo(() => new Map<string, Idle>(plan.idle.map(i => [i.machine.id, i.why])), [plan]);
-  const canLoad = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && !s.flights.some(f => f.world === HOME && f.launched === s.month);
+  /** towns that no ship has left for in this window */
+  const unsent = homes.filter(w => !s.flights.some(f => f.world === w.id && !f.road && f.launched === s.month));
+  const canLoad = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && unsent.length > 0;
+  /** the town that the loading screen is about: the one being loaded, the one on the map, or the first that still waits */
+  const loading = homes.find(w => draft.month === s.month && draft.world === w.id) ?? unsent.find(w => w.id === view.id) ?? unsent[0] ?? worldOf(data, HOME);
+  const loadWorld = worldOf(rulesFor(data, s, loading.id), loading.id);
   const clear = () => {
     setPlacing(null);
     setSpot(null);
@@ -81,6 +95,7 @@ function Game() {
     setScreen(screen === x ? null : x);
   };
   const shut = () => setScreen(null);
+  const packed = (id: string) => placesOn(s, id).reduce((n, x) => n + crates(s.colonies[x]).length, 0);
   const waiting = Object.values(s.colonies).reduce((n, x) => n + crates(x).length, 0);
   const visit = (id: string) => {
     shut();
@@ -99,7 +114,7 @@ function Game() {
     const old = last.current;
     last.current = s;
     if (s.month !== old.month + 1) return;
-    const there = data.worlds.find(w => s.colonies[w.id].parked?.landed === s.month && old.colonies[w.id].parked?.landed !== s.month);
+    const there = data.worlds.find(w => s.colonies[w.id].parked?.landed === s.month && old.colonies[w.id]?.parked?.landed !== s.month);
     if (there) visit(there.id);
   });
   // A building that was just placed or moved away is no longer waiting for a square.
@@ -114,20 +129,35 @@ function Game() {
   };
 
   return (
-    <div className={`app at-${place} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
-      <TopBar play={play} rules={rules} canLoad={canLoad} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
-      <Rail screen={screen} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (earth || place === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
+    <div className={`app at-${earth ? EARTH : body} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
+      <TopBar play={play} canLoad={canLoad} sent={unsent.length < homes.length} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
+      <Rail screen={screen} passed={passed} open={open} canLoad={canLoad} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (earth || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
       <main>
         <nav className="planets" aria-label="Worlds">
           <button type="button" className={earth ? 'on' : ''} aria-pressed={earth} onClick={() => visit(EARTH)}><i className="blue" />Earth</button>
-          {[...data.worlds].reverse().map(w => (
-            <button key={w.id} type="button" className={w.id === place ? 'on' : ''} aria-pressed={w.id === place} onClick={() => visit(w.id)}>
+          {data.worlds.filter(w => !w.of).reverse().map(w => (
+            <button key={w.id} type="button" className={!earth && w.id === body ? 'on' : ''} aria-pressed={!earth && w.id === body} onClick={() => visit(w.id)}>
               <i style={{ background: w.colour }} />{w.name[0].toUpperCase() + w.name.slice(1)}
-              {crates(s.colonies[w.id]).length > 0 && w.id !== place && <b className="count" aria-label="crates to unpack">{crates(s.colonies[w.id]).length}</b>}
+              {(earth || w.id !== body) && packed(w.id) > 0 && <b className="count" aria-label="crates to unpack">{packed(w.id)}</b>}
             </button>
           ))}
         </nav>
         <Ahead game={s} />
+        {!earth && sisters.length > 1 && (
+          <nav className="sisters" aria-label={`Towns on ${worldOf(data, body).name}`}>
+            {sisters.map(w => {
+              const x = s.colonies[w.id];
+              const crowd = crates(x).length;
+              return (
+                <button key={w.id} type="button" className={w.id === place ? 'on' : ''} aria-pressed={w.id === place} onClick={() => visit(w.id)}>
+                  {townName(w)} <small>{x.people}</small>
+                  {x.people > 0 && x.shortNow.length > 0 && <i className="alert" role="img" aria-label="something runs short" />}
+                  {crowd > 0 && x.people > 0 && w.id !== place && <b className="count" aria-label="crates to unpack">{crowd}</b>}
+                </button>
+              );
+            })}
+          </nav>
+        )}
         <Floating game={s} />
         {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
         {!earth && !alarm && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
@@ -144,39 +174,41 @@ function Game() {
         {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
         {!earth && !alarm && view.peopleLiveHere && <MoodCard game={s} world={view} plan={plan} open={() => open('town')} />}
         {!earth && !alarm && view.peopleLiveHere && <ExploreCard game={s} world={view} open={() => open('explore')} />}
-        {earth || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => open('send')} plans={canLoad ? 1 : 0} /> : view.peopleLiveHere ? <Needs game={s} world={world} rules={rules} plan={plan} /> : null}
+        {earth || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => open('send')} plans={canLoad ? 1 : 0} /> : view.peopleLiveHere ? <Needs game={s} world={worldOf(viewRules, view.id)} rules={viewRules} plan={plan} /> : null}
         {!earth && !alarm && <ProjectCard play={play} world={view} />}
         <News play={play} />
       </aside>
       <AlarmOver play={play} />
-      {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month)) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
+      {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month && !(cheered !== s.month && s.passed.some(p => p.month === s.month)))) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
       {welcomed !== s.luck && s.month === 1 && play.moves.length === 0 && <Welcome play={play} close={() => setWelcomed(s.luck)} />}
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
+      {!s.outcome && !screen && !play.running && cheered !== s.month && s.passed.some(p => p.month === s.month) && <Celebration game={s} towns={() => { setCheered(s.month); open('towns'); }} close={() => setCheered(s.month)} />}
       {screen === 'company' && <Company play={play} close={shut} />}
       {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} />}
       {screen === 'workshop' && <Workshop play={play} close={shut} tab={bench} setTab={setBench} />}
       {screen === 'crew' && <Crew play={play} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}
-      {screen === 'hold' && <HoldPanel play={play} world={world} close={shut} />}
-      {screen === 'send' && !earth && view.id !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
+      {screen === 'towns' && passed && <Towns play={play} home={worldOf(data, HOME)} visit={visit} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
+      {screen === 'hold' && !passed && <HoldPanel play={play} world={world} close={shut} />}
+      {screen === 'send' && !earth && body !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
       {screen === 'town' && !earth && c.people > 0 && <Town play={play} world={view} close={shut} />}
-      {screen === 'explore' && !earth && c.people > 0 && <Explore play={play} world={view} close={shut} />}
+      {screen === 'explore' && !earth && c.people > 0 && <Explore play={play} world={view} visit={visit} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
-      {screen === 'load' && canLoad && <Launch play={play} world={world} draft={draft.month === s.month && draft.world === HOME ? draft : freshDraft(s.month, HOME)} setDraft={setDraft} close={shut} />}
+      {screen === 'load' && canLoad && <Launch key={loading.id} play={play} world={loadWorld} towns={homes} draft={draft.month === s.month && draft.world === loading.id ? draft : freshDraft(s.month, loading.id)} setDraft={setDraft} close={shut} />}
     </div>
   );
 }
 
-function TopBar({ play, rules, canLoad, openLoad, waiting, busy, calls, decide }: { busy: boolean; calls: string; play: Play; rules: typeof data; canLoad: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
+function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }: { busy: boolean; calls: string; play: Play; canLoad: boolean; /** a ship has left in this window already */ sent: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
   const s = play.game;
   const world = data.worlds[0];
-  const c = s.colonies[HOME];
+  const people = peopleOn(s, HOME);
   const { eachMonth, nextPay, runsOut } = useMemo(() => cashAhead(data, s), [s]);
   const open = windowOpen(world, s.month);
   const wait = nextWindow(world, s.month) - s.month;
-  const beds = bedsIn(rules, c);
+  const beds = placesOn(s, HOME).reduce((n, id) => n + bedsIn(rulesFor(data, s, id), s.colonies[id]), 0);
   const [asking, setAsking] = useState(0);
-  const missed = canLoad && freePads(s).length > 0;
+  const missed = canLoad && !sent && freePads(s).length > 0;
   const go = () => {
     if (missed && asking !== s.month) setAsking(s.month);
     else {
@@ -198,8 +230,8 @@ function TopBar({ play, rules, canLoad, openLoad, waiting, busy, calls, decide }
           <span>{open ? `${world.name} window` : `to the ${world.name} window`}</span>
         </div>
         <div>
-          <b>{c.people} {c.people === 1 ? 'person' : 'people'}</b>
-          <span className={beds < c.people ? 'worry' : ''}>{beds < c.people ? `only ${beds} beds` : `${beds - c.people} ${beds - c.people === 1 ? 'bed' : 'beds'} free`}</span>
+          <b>{people} {people === 1 ? 'person' : 'people'}</b>
+          <span className={beds < people ? 'worry' : ''}>{beds < people ? `only ${beds} beds` : `${beds - people} ${beds - people === 1 ? 'bed' : 'beds'} free`}</span>
         </div>
       </div>
       {!busy && <div className="go">
@@ -237,10 +269,11 @@ const ICONS: Record<string, string> = {
   crew: 'M14 4a5.5 5.5 0 1 0 .01 0M4 25a10 9 0 0 1 20 0z',
   research: 'M10 3h8M12 3v8L5 23a2 2 0 0 0 2 3h14a2 2 0 0 0 2 -3L16 11V3M8 18h12',
   hold: 'M14 3l10 4v7c0 6 -4 10 -10 12C8 24 4 20 4 14V7zM9 14l4 4 7 -8',
+  towns: 'M2 25h24M4 25v-9l5 -5 5 5v9M14 13l5 -6 5 6v12M8 25v-4h2v4M18 25v-6h2v6',
   menu: 'M4 7h20M4 14h20M4 21h20',
 };
 
-function Rail({ screen, open, home, canLoad, free, hiring, wish, idleLab }: { screen: Screen | null; open: (s: Screen) => void; home: () => void; canLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
+function Rail({ screen, passed, open, home, canLoad, free, hiring, wish, idleLab }: { screen: Screen | null; /** the final test is behind us */ passed: boolean; open: (s: Screen) => void; home: () => void; canLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
   const item = (id: Screen | 'home', name: string, dot = false, disabled = false) => (
     <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id) ? 'on' : ''} disabled={disabled} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
       <svg width={28} height={28} viewBox="0 0 28 28" aria-hidden="true"><path d={ICONS[id]} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" /></svg>
@@ -257,7 +290,7 @@ function Rail({ screen, open, home, canLoad, free, hiring, wish, idleLab }: { sc
       {item('crew', 'Crew', hiring)}
       {item('research', 'Research', idleLab)}
       {item('company', 'Company', wish)}
-      {item('hold', 'Final test')}
+      {passed ? item('towns', 'Towns') : item('hold', 'Final test')}
       {item('menu', 'Game')}
     </nav>
   );

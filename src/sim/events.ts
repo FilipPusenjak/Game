@@ -1,7 +1,7 @@
 // Dust storms, crop disease and anything else in events.json. Each can strike a
 // world at most once between two windows, in a month that luck picks.
 import { monthName } from './calendar';
-import { met } from './conditions';
+import { met, placesOn } from './conditions';
 import { eventOf, worldOf } from './data';
 import { happens, wholeNumber } from './luck';
 import { standing } from './map';
@@ -28,7 +28,7 @@ export function runEvents(data: GameData, s: GameState): void {
     const ends = s.month + wholeNumber(kind.monthsLow, kind.monthsHigh, s.luck, 'eventLength', gapStarts, kind.id);
     if (kind.hits) {
       const { cargo } = kind.hits;
-      const list = standing(s.colonies[kind.world]).filter(m => m.cargo === cargo);
+      const list = placesOn(s, kind.world).flatMap(id => standing(s.colonies[id])).filter(m => m.cargo === cargo);
       const first = list[wholeNumber(0, list.length - 1, s.luck, 'eventHits', gapStarts, kind.id)];
       if (!first) continue;
       first.hitBy = kind.id;

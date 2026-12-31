@@ -1,5 +1,5 @@
 // People with a name: who wants to join, who does what, and who is waiting.
-import { crewAt, flawOf, holderOf, jobOf, levelAt, monthName, type CrewJob, type GameState, type Person } from '../../sim';
+import { crewAt, flawOf, holderOf, jobOf, levelAt, monthName, placesOn, townName, worldOf, type CrewJob, type GameState, type Person } from '../../sim';
 import { data } from '../data';
 import { Do, Panel } from '../parts';
 import { Face } from '../scene/Face';
@@ -31,7 +31,7 @@ export function Crew({ play, close }: { play: Play; close: () => void }) {
         </>
       )}
       {places.map(place => {
-        const here = crewAt(s, place);
+        const here = place === null ? crewAt(s, null) : placesOn(s, place).flatMap(id => crewAt(s, id));
         const name = place === null ? 'On Earth' : `On ${data.worlds.find(w => w.id === place)!.name}`;
         const spare = here.filter(p => !p.job);
         return (
@@ -82,7 +82,7 @@ function Post({ play, job, here }: { play: Play; job: CrewJob; here: Person[] })
         {who ? <Face look={who.look} size={58} /> : <span className="nobody">?</span>}
         <div>
           <h4>{job.name}</h4>
-          <p>{who ? <><b>{who.name}</b><br /><span className={levelAt(who, job.id) ? 'fine' : 'late'}>{effect(levelAt(who, job.id))}</span></> : 'Nobody'}</p>
+          <p>{who ? <><b>{who.name}</b>{who.where !== null && s.towns.length > 0 && worldOf(data, who.where).peopleLiveHere && <> in {townName(worldOf(data, who.where))}</>}<br /><span className={levelAt(who, job.id) ? 'fine' : 'late'}>{effect(levelAt(who, job.id))}</span></> : 'Nobody'}</p>
         </div>
       </div>
       <p>{job.note}</p>

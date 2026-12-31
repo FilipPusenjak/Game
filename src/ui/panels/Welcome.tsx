@@ -19,9 +19,9 @@ export function Welcome({ play, close }: { play: Play; close: () => void }) {
       <div className="scenery"><Picture art="won" /></div>
       <h2>A second home</h2>
       <p className="story">
-        Build a town on {home.name} that can live without Earth. One day you will hold every ship back for {home.windows.everyMonths} months. If {aliveToWin} people are alive after that, you win.
+        Build a town on {home.name} that can live without Earth. One day you will hold every ship back for {home.windows.everyMonths} months. If {aliveToWin} people are alive after that, you have done it, and the rest of {home.name} is yours to settle.
       </p>
-      <p className="note">You lose if the money runs out, or if everybody on {home.name} dies.</p>
+      <p className="note">The game is lost if the money runs out, or if everybody on {home.name} dies.</p>
       <div className="howhard" role="group" aria-label="How hard should it be?">
         {data.levels.map(l => (
           <button key={l.id} type="button" className={l.id === level ? 'on' : ''} aria-pressed={l.id === level} onClick={() => play.restart(luck, l.id)}>{l.name}</button>

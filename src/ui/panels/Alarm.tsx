@@ -1,6 +1,6 @@
 // The card beside the map while something is going wrong in a town. Time stands still, and the player sends teams.
 import { useEffect, useRef, useState } from 'react';
-import { builtOn, cargoOf, dangerOf, emergencyOf, threatened, troubled, whyNot, worldOf, type Order } from '../../sim';
+import { builtOn, cargoOf, dangerOf, emergencyOf, threatened, troubled, whyNot, worldOf, type Order, onOrIn, townName } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import type { Play } from '../useGame';
@@ -40,10 +40,10 @@ export function AlarmCard({ play, spot, choose }: { play: Play; spot: number | n
   };
 
   return (
-    <section className="card alarm" role="dialog" aria-label={`${e.name} on ${world.name}`}>
+    <section className="card alarm" role="dialog" aria-label={`${e.name} ${onOrIn(world)}`}>
       <header>
         <h2>{e.title}</h2>
-        <span className="hour">Hour {a.hour}</span>
+        <span className="hour">{(world.of || world.town) && `${townName(world)}, `}Hour {a.hour}</span>
       </header>
       {a.hour === 1 && a.teams === a.teamsEachHour && at === null ? <p>{e.text} {worst}</p> : a.says.length > 0 ? <ul className="says">{a.says.map((x, i) => <li key={i}>{x}</li>)}</ul> : at === null || a.teams === 0 ? <p>{a.teams > 0 ? 'Choose a building on the map.' : 'Every team is busy. Let an hour pass.'}</p> : null}
       <p className="teams" aria-label={`${a.teams} of ${a.teamsEachHour} teams free`}>

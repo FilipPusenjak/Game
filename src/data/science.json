@@ -165,6 +165,28 @@
           "on": "mars"
         }
       ]
+    },
+    {
+      "id": "secondTown",
+      "name": "A second town on Mars",
+      "science": 12,
+      "needs": [
+        {
+          "towns": 2,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "smallCountry",
+      "name": "200 people live on Mars",
+      "science": 15,
+      "needs": [
+        {
+          "people": 200,
+          "on": "mars"
+        }
+      ]
     }
   ]
 }

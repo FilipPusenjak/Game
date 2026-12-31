@@ -1,6 +1,6 @@
 // The final test: holding every ship back, the odds, the months alone, and how a game ends.
 import { useEffect, useMemo, useState } from 'react';
-import { crewAt, forecast, goodOf, monthName, rehearseHold, whyNot, type GameState, type Rehearsal, type World } from '../../sim';
+import { crewAt, forecast, goodOf, monthName, peopleOn, placesOn, rehearseHold, whyNot, type GameState, type Rehearsal, type World } from '../../sim';
 import { data } from '../data';
 import { Panel } from '../parts';
 import { Face } from '../scene/Face';
@@ -21,7 +21,7 @@ export function HoldPanel({ play, world, close }: { play: Play; world: World; cl
   const look = useMemo(() => forecast(data, s, world, { flights: s.flights }), [s, world]);
   const share = odds ? Math.floor((100 * odds.won) / odds.trials) : 0;
   return (
-    <Panel wide title="The final test" note={`When a window opens, send nothing. ${world.name} is then alone for ${months} months. If ${aliveToWin} people are alive when the next window opens, you win.`} onClose={close}>
+    <Panel wide title="The final test" note={`When a window opens, send nothing. ${world.name} is then alone for ${months} months. If ${aliveToWin} people are alive when the next window opens, ${world.name} has passed, and the game goes on with more towns.`} onClose={close}>
       <div className="halves">
         <section className="dials">
           {problem ? (
@@ -111,18 +111,19 @@ export function TheEnd({ play }: { play: Play }) {
   const s = play.game;
   const end = s.outcome!;
   const home = data.worlds[0];
-  const c = s.colonies[home.id];
+  const places = placesOn(s, home.id);
+  const deaths = places.reduce((n, id) => n + s.colonies[id].deaths, 0);
   const [hidden, setHidden] = useState(false);
   if (hidden) return null;
   const years = Math.floor(end.month / 12);
   const facts: [string | number, string][] = [
     [years, years === 1 ? 'year' : 'years'],
-    [c.people, `people on ${home.name}`],
+    [peopleOn(s, home.id), `people on ${home.name}`],
     [s.tally.jobs, 'jobs flown'],
     [s.tally.rocketsLost, s.tally.rocketsLost === 1 ? 'rocket lost' : 'rockets lost'],
-    [c.deaths, c.deaths === 1 ? 'death' : 'deaths'],
+    [deaths, deaths === 1 ? 'death' : 'deaths'],
   ];
-  const there = crewAt(s, home.id);
+  const there = places.flatMap(id => crewAt(s, id));
   return (
     <section className={`card decision end ${end.kind}`} role="dialog" aria-label={end.title}>
       <div className="scenery"><Picture art={end.kind} /></div>

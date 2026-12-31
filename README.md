@@ -1,6 +1,6 @@
 # Missed Window
 
-You run a private space company. Grow a colony on Mars until it can live through 26 months without a single ship from Earth.
+You run a private space company. Grow a colony on Mars until it can live through 26 months without a single ship from Earth. Then fill Mars with towns.
 
 ## Playing it
 The game is at https://missed-window.vercel.app. Every change pushed to GitHub is put online there by itself, about a minute later. Your saved game stays in your own browser.
@@ -20,6 +20,7 @@ Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 10. **Rovers.** They come on a ship. Send a team to look at the land around the town. Dangerous places hide the best things.
 11. **Emergencies.** Now and then there is a fire or a leak. Time stands still, and you send teams, hour by hour.
 12. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
+13. **More towns.** Once Mars has passed the test, the same game goes on. Open the map of the land around your town, tap a place that a rover has seen, and begin a town there. Craters have ice, hills have sun and metal, canyons are small but people love them. Give every town a main job: food, factories, mining, tourists or science. Towns share food, air and spare parts by themselves, but not power. Lorries take people and crates from one to another.
 
 **Watch your cash.** Customers pay half when you sign and half when the rocket has flown, but the bills come every month. The number under your cash is what really comes in or goes out each month, and beside it stands the next payment. Every big purchase says how much it leaves you. If cash is short, ask your investors on the Company screen before it is gone.
 
@@ -108,6 +109,6 @@ Some numbers you can change with `effects`:
 After a change like this, run `npm run bots` to see whether the game became too easy or too hard.
 
 ## Where the numbers are
-All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json` (the ideas in the tree), `projects.json` (the six big projects), `science.json` (where science comes from, and the rows of the tree), `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
+All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `townJobs.json` (the main jobs of towns), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json` (the ideas in the tree), `projects.json` (the six big projects), `science.json` (where science comes from, and the rows of the tree), `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).

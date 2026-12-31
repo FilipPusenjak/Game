@@ -1,6 +1,6 @@
 // Says in plain English why something is short, and why a game was lost.
 import { monthName } from './calendar';
-import { cargoOf, eventOf, goodOf } from './data';
+import { onOrIn, bodyOf, cargoOf, eventOf, goodOf } from './data';
 import type { Colony, GameData, GameState, Good, World } from './types';
 import type { Plan } from './colony';
 
@@ -14,9 +14,9 @@ export function whyShort(data: GameData, s: GameState, world: World, c: Colony, 
   const name = good.name.toLowerCase();
   const makes = (cargo: string) => !!cargoOf(data, cargo).makes && good.id in cargoOf(data, cargo).makes!;
   const makers = c.machines.filter(m => m.spot !== null && makes(m.cargo));
-  const troubles = s.events.filter(e => eventOf(data, e.id).world === world.id).map(e => eventOf(data, e.id).name.toLowerCase());
+  const troubles = s.events.filter(e => eventOf(data, e.id).world === bodyOf(world)).map(e => eventOf(data, e.id).name.toLowerCase());
   const during = troubles.length ? ` There was a ${troubles.join(' and a ')} at the time.` : '';
-  if (makers.length === 0) return `Nothing on ${world.name} was making ${name}, and the supplies from Earth were used up.${during}`;
+  if (makers.length === 0) return `Nothing ${onOrIn(world)} was making ${name}, and the supplies from Earth were used up.${during}`;
   const stopped = plan.idle.filter(i => makes(i.machine.cargo) && i.why !== 'spare');
   if (stopped.length === 0) return `All ${makers.length} buildings that make ${name} were running, but they covered only ${Math.floor((100 * plan.flows[good.id].made) / plan.flows[good.id].need)}% of what was needed, and the store was empty.${during}`;
   const count = (why: keyof typeof REASONS) => stopped.filter(i => i.why === why).length;

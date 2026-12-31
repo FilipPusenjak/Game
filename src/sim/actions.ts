@@ -23,10 +23,12 @@ import { moveMoney, spend } from './money';
 import { makeBuilding, whyNotMake } from './outposts';
 import { startProject, whyNotProject } from './projects';
 import { startResearch, whyNotResearch } from './science';
+import { convoy, found, setTownJob, whyNotConvoy, whyNotFound, whyNotTownJob, withTowns } from './towns';
 import type { Action, GameData, GameState, ShipPlan } from './types';
 
 /** Says in plain English why a decision is not allowed, or null if it is fine. */
-export function whyNot(data: GameData, s: GameState, a: Action): string | null {
+export function whyNot(files: GameData, s: GameState, a: Action): string | null {
+  const data = withTowns(files, s);
   if (s.outcome) return 'The game is over.';
   const urgent = a.do === 'order' || a.do === 'nextHour' || a.do === 'handOver';
   if (s.alarm && !urgent) return 'There is an emergency. Deal with it first.';
@@ -86,6 +88,12 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       return whyNotStaff(data, s.colonies[a.world], a.machine, a.wish);
     case 'townRule':
       return whyNotTownRule(data, s, a.world, a.rule, a.option);
+    case 'found':
+      return whyNotFound(data, s, a);
+    case 'townJob':
+      return whyNotTownJob(data, s, a.world, a.job);
+    case 'convoy':
+      return whyNotConvoy(data, s, a.from, a.to, a.load);
     case 'hold':
       return whyNotHold(data, s, a.world);
     case 'askInvestors':
@@ -111,7 +119,8 @@ export function tryTo(data: GameData, s: GameState, a: Action): boolean {
   return true;
 }
 
-function carryOut(data: GameData, s: GameState, a: Action): void {
+function carryOut(files: GameData, s: GameState, a: Action): void {
+  const data = withTowns(files, s);
   switch (a.do) {
     case 'fly':
       fly(data, s, a.offer, a.design);
@@ -208,6 +217,15 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
     }
     case 'townRule':
       setTownRule(s, a.world, a.rule, a.option);
+      break;
+    case 'found':
+      found(data, s, a);
+      break;
+    case 'townJob':
+      setTownJob(data, s, a.world, a.job);
+      break;
+    case 'convoy':
+      convoy(data, s, a.from, a.to, a.load);
       break;
     case 'hold':
       startHold(data, s, a.world);

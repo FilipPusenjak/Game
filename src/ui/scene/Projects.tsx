@@ -1,7 +1,7 @@
 // The big projects, drawn around the map. While one is being built it grows, and its plan shines through.
 import type { ReactNode } from 'react';
 import { data } from '../data';
-import { isFinished, monthsBuilt, projectsOn, type GameState, type World } from '../../sim';
+import { bodyOf, isFinished, monthsBuilt, projectsOn, type GameState, type World } from '../../sim';
 import { at, points, type Point } from './iso';
 import { Box } from './shapes';
 
@@ -171,7 +171,7 @@ export function GreatWorks({ game: s, world, behind }: { game: GameState; world:
   const { wide, deep } = world.map;
   return (
     <g className="nohit">
-      {projectsOn(data, s, world.id).filter(p => ART[p.id] && !!ART[p.id].behind === behind && monthsBuilt(s, p.id) > 0).map(p => {
+      {projectsOn(data, s, bodyOf(world)).filter(p => (!world.of || p.everyTown) && ART[p.id] && !!ART[p.id].behind === behind && monthsBuilt(s, p.id) > 0).map(p => {
         const art = ART[p.id];
         const [x, y, w, h] = art.box;
         const [a, b] = art.spot(wide, deep);

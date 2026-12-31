@@ -24,17 +24,19 @@ describe('holding every ship back', () => {
   test('a colony that makes everything wins, exactly 26 months later and not before', () => {
     let s = apply(calm, ready(), hold);
     for (let i = 0; i < 25; i++) s = advance(calm, s);
-    expect(s.outcome).toBeNull();
+    expect(s.passed).toEqual([]);
     s = advance(calm, s);
-    expect(s.outcome).toMatchObject({ kind: 'won', month: 218 });
+    expect(s.passed).toMatchObject([{ world: 'mars', month: 218 }]);
+    expect(s.outcome).toBeNull();
   });
   test('75 alive wins, 74 does not and the game goes on', () => {
-    for (const [people, kind] of [[75, 'won'], [74, undefined]] as const) {
+    for (const [people, passes] of [[75, true], [74, false]] as const) {
       const s = apply(calm, ready(), hold);
       s.colonies.mars.people = people;
       const end = run(calm, s);
-      expect(end.outcome?.kind).toBe(kind);
-      if (!kind) {
+      expect(end.outcome).toBeNull();
+      expect(end.passed.length).toBe(passes ? 1 : 0);
+      if (!passes) {
         expect(end.month).toBe(218);
         expect(whyNot(calm, end, ship as never)).toMatch(/launch pad/);
       }
@@ -60,7 +62,7 @@ describe('the odds', () => {
     const weak = (luck: string) => town(100, luck, rich, { ...TOWN, greenhouse: 4, waterPlant: 3, workshop: 1 }, { ...FULL, food: [150, 0], parts: [5, 0], air: [100, 0] });
     const said = rehearseHold(rich, weak('x'), 'mars', 300).won / 300;
     let won = 0;
-    for (let i = 0; i < 300; i++) if (run(rich, apply(rich, { ...weak(`game${i}`), quiet: true }, hold)).outcome?.kind === 'won') won++;
+    for (let i = 0; i < 300; i++) if (run(rich, apply(rich, { ...weak(`game${i}`), quiet: true }, hold)).passed.length > 0) won++;
     expect(said).toBeGreaterThan(0.05);
     expect(said).toBeLessThan(0.95);
     expect(Math.abs(said - won / 300)).toBeLessThan(0.13);

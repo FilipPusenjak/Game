@@ -1,0 +1,182 @@
+// After the final test: all towns of one world, what each is for, how they help each other, and the lorries between them.
+import { useState } from 'react';
+import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, peopleOn, priceOfTown, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
+import { data } from '../data';
+import { After, Do, money, Panel, Stepper } from '../parts';
+import { Picture } from '../scene/Picture';
+import type { Play } from '../useGame';
+import { Shared } from './Needs';
+import { MoodFace } from './Town';
+
+/** One pill for every main job, with a sentence about the one that is chosen. */
+export function JobChoice({ chosen, choose, disabled }: { chosen: string | null; choose: (id: string) => void; disabled?: boolean }) {
+  const now = data.townJobs.find(j => j.id === chosen);
+  return (
+    <div className="jobchoice">
+      <div className="pills" role="group" aria-label="Main job">
+        {data.townJobs.map(j => <button key={j.id} type="button" className={j === now ? 'on' : ''} aria-pressed={j === now} disabled={disabled} onClick={() => choose(j.id)}>{j.name}</button>)}
+      </div>
+      <small>{now ? sayJob(now) : 'No main job yet. Choose what this town should be good at.'}</small>
+    </div>
+  );
+}
+const sayJob = (j: TownJob) => `${j.note}${j.mood ? ` Mood ${j.mood.points > 0 ? '+' : '\u2212'}${Math.abs(j.mood.points)}.` : ''}`;
+
+export function Towns({ play, home, visit, explore, close }: { play: Play; home: World; visit: (id: string) => void; explore: () => void; close: () => void }) {
+  const s = play.game;
+  const towns = townsOn(data, s, home.id);
+  const { most, people, stay } = home.towns!;
+  const good = s.colonies[home.id].land.filter((_, i) => !whyNotHere(data, s, home.id, i)).length;
+  const more = towns.length < most;
+  return (
+    <Panel wide title={`Towns on ${home.name}`} note={`${peopleOn(s, home.id)} people live on ${home.name}. ${towns.length > 1 ? 'Towns share food, air and spare parts by themselves, every month.' : 'A second town would share food, air and spare parts with the first one, every month.'}`} onClose={close}>
+      <div className="townlist">
+        {towns.map(w => <TownCard key={w.id} play={play} world={w} visit={() => visit(w.id)} />)}
+        {more && (
+          <article className="job newtown">
+            <h4>A new town</h4>
+            <p>{people} people from your first town take a home, a greenhouse, a reactor and an air maker, and begin again somewhere else. At least {stay} stay behind.</p>
+            <p className="note">{money(priceOfTown(data, home.id))} with everything they take along. {home.name} has room for {most} towns.{good === 0 ? ' A rover has to find a good place first.' : ''}</p>
+            <button type="button" className="btn" onClick={explore}>{good > 0 ? `Look at ${good === 1 ? 'the good place' : `${good} good places`}` : 'Explore'}</button>
+          </article>
+        )}
+      </div>
+      {towns.filter(w => s.colonies[w.id].people > 0).length > 1 && <Lorries play={play} towns={towns} />}
+    </Panel>
+  );
+}
+
+function TownCard({ play, world, visit }: { play: Play; world: World; visit: () => void }) {
+  const s = play.game;
+  const c = s.colonies[world.id];
+  const rules = rulesFor(data, s, world.id);
+  const beds = bedsIn(rules, c);
+  const job = townJobOf(data, s, world.id);
+  const [want, setWant] = useState<string | null>(null);
+  const coming = s.flights.find(f => f.world === world.id && f.road);
+  const packed = crates(c).length;
+  const short = c.shortNow.map(id => data.goods.find(g => g.id === id)!.name.toLowerCase());
+  const months = data.settings.towns.newJobMonths;
+  return (
+    <article className="job towncard">
+      <header>
+        <MoodFace level={levelOf(data, c).id} size={44} />
+        <div>
+          <h4>{world.of || world.town ? townName(world) : 'Your first town'}</h4>
+          <p className="note">{c.people === 0 ? (coming ? `The first people arrive in ${monthName(data, coming.lands)}` : 'Nobody lives here') : `${c.people} people, ${beds} beds, ${levelOf(data, c).name}`}</p>
+        </div>
+      </header>
+      {short.length > 0 && c.people > 0 && <p className="problem">Short of {short.join(' and ')}</p>}
+      {packed > 0 && c.people > 0 && <p className="problem">{packed} {packed === 1 ? 'crate waits' : 'crates wait'} for a square</p>}
+      <Shared shared={c.shared} />
+      <div>
+        <JobChoice chosen={want ?? job?.id ?? null} choose={id => setWant(id === job?.id ? null : id)} />
+        {want ? (
+          <div className="row">
+            <button type="button" className="btn quiet" onClick={() => { play.act({ do: 'townJob', world: world.id, job: want }); setWant(null); }}>{`Make this the main job`}</button>
+            <small>It takes {months} months to learn.{job ? ` Until then the town has no main job.` : ''}</small>
+          </div>
+        ) : job && job.from > s.month && <small className="note">They learn it until {monthName(data, job.from)}.</small>}
+      </div>
+      <button type="button" className="btn quiet" onClick={visit}>Go there</button>
+    </article>
+  );
+}
+
+/** People and crates can move by road. Everything that fills a store moves by itself. */
+function Lorries({ play, towns }: { play: Play; towns: World[] }) {
+  const s = play.game;
+  const [ids, setIds] = useState<[string, string]>([towns[0].id, towns[1].id]);
+  const [load, setLoad] = useState<Load>({});
+  const [from, to] = ids.map(id => towns.find(w => w.id === id) ?? towns[0]);
+  const c = s.colonies[from.id];
+  const there = s.colonies[to.id];
+  const settler = data.cargo.find(x => x.type === 'people')!;
+  const waiting = [...new Set(crates(c).map(m => m.cargo))].filter(id => !cargoOf(data, id).wearsOutAfterMonths);
+  const change = (id: string, n: number) => setLoad({ ...load, [id]: n });
+  const pick = (which: 0 | 1, id: string) => {
+    const other = ids[1 - which];
+    // Choosing the town on the other side turns the lorries round.
+    const next: [string, string] = other === id ? [ids[1], ids[0]] : which === 0 ? [id, other] : [other, id];
+    setIds(next);
+    setLoad({});
+  };
+  const real = Object.fromEntries(Object.entries(load).filter(([, n]) => n > 0));
+  const action = { do: 'convoy' as const, from: from.id, to: to.id, load: real };
+  const Choice = ({ which, label }: { which: 0 | 1; label: string }) => (
+    <label>{label} <select value={ids[which]} onChange={e => pick(which, e.target.value)}>{towns.filter(w => s.colonies[w.id].people > 0).map(w => <option key={w.id} value={w.id}>{townName(w)}</option>)}</select></label>
+  );
+  return (
+    <section className="lorries">
+      <h3>Send lorries</h3>
+      <p className="note">People and buildings in crates can move to another town for {money(data.settings.towns.convoyMillions)}. They arrive next month. To move a building that stands, tap it on the map and pack it first.</p>
+      <div className="row"><Choice which={0} label="From" /><Choice which={1} label="to" /></div>
+      <ul className="cargo">
+        <li><span><b>{settler.plural}</b><small>{c.people} live in {townName(from)}. {townName(to)} has {Math.max(0, bedsIn(rulesFor(data, s, to.id), there) - there.people)} free beds</small></span><Stepper label={settler.plural} value={load[settler.id] ?? 0} most={c.people} onChange={n => change(settler.id, n)} /></li>
+        {waiting.map(id => <li key={id}><span><b>{cargoOf(data, id).plural}</b><small>{crates(c).filter(m => m.cargo === id).length} in crates</small></span><Stepper label={cargoOf(data, id).name} value={load[id] ?? 0} most={crates(c).filter(m => m.cargo === id).length} onChange={n => change(id, n)} /></li>)}
+      </ul>
+      <Do play={play} action={action} then={() => setLoad({})}>Send them to {townName(to)}</Do>
+    </section>
+  );
+}
+
+/** What the player sees on the land map about beginning a town on a place. */
+export function BeginTown({ play, home, spot, done }: { play: Play; home: World; spot: number; done: (id: string) => void }) {
+  const s = play.game;
+  const { names, people, months } = home.towns!;
+  const free = names.filter(n => !s.towns.some(t => t.name === n));
+  const [name, setName] = useState(free[0] ?? '');
+  const [job, setJob] = useState<string | null>(null);
+  const why = whyNotHere(data, s, home.id, spot);
+  const form = data.exploring.landforms.find(f => f.id === s.colonies[home.id].land[spot].form)!;
+  if (why) return <p className="note">{why}</p>;
+  const action = { do: 'found' as const, world: home.id, spot, name, job };
+  return (
+    <div className="begin">
+      <h3>Begin a town here?</h3>
+      <p>{form.town!.words}</p>
+      <label htmlFor="townname">Name</label>
+      <div className="row">
+        <input id="townname" value={name} maxLength={18} onChange={e => setName(e.target.value)} />
+        {free.length > 1 && <button type="button" className="btn quiet" onClick={() => setName(free[(free.indexOf(name) + 1) % free.length])}>Another name</button>}
+      </div>
+      <JobChoice chosen={job} choose={id => setJob(id === job ? null : id)} />
+      <Do play={play} action={action} then={() => done(`${home.id}-${s.towns.filter(t => t.of === home.id).length + 2}`)}>Begin it for {money(priceOfTown(data, home.id))}</Do>
+      <small>{people} people leave {home.town ?? 'your first town'} and arrive after {months} months.</small>
+      <After play={play} action={action} />
+    </div>
+  );
+}
+
+/** The great day: the final test is passed, and the game goes on. */
+export function Celebration({ game: s, towns, close }: { game: GameState; towns: () => void; close: () => void }) {
+  const p = s.passed[s.passed.length - 1];
+  const world = data.worlds.find(w => w.id === p.world)!;
+  const years = Math.floor(p.month / 12);
+  const title = `${world.name} survived without Earth`;
+  const facts: [string | number, string][] = [
+    [p.alive, `of ${p.of} people alive`],
+    [years, 'years'],
+    [s.tally.jobs, 'jobs flown'],
+    [s.tally.rocketsLost, s.tally.rocketsLost === 1 ? 'rocket lost' : 'rockets lost'],
+  ];
+  return (
+    <section className="card decision end won" role="dialog" aria-label={title}>
+      <div className="scenery"><Picture art="won" /></div>
+      <h2>{title}</h2>
+      <p className="note">{monthName(data, p.month)}, {data.levels.find(l => l.id === s.level)!.name.toLowerCase()} game</p>
+      <p>{world.windows.everyMonths} months without a single ship. Humanity has two homes now, and this is only the beginning.</p>
+      <ul className="facts">{facts.map(([n, words]) => <li key={words}><b>{n}</b><span>{words}</span></li>)}</ul>
+      <h3>What is new</h3>
+      <ul className="perks">
+        {canHaveTowns(data, s, world.id) && <li><b>More towns.</b> Begin up to {world.towns!.most - 1} new ones on places that your rovers have seen. Every kind of land gives another map.</li>}
+        <li><b>Main jobs.</b> Every town can be best at one thing: {data.townJobs.map(j => j.name.toLowerCase()).join(', ')}.</li>
+        <li><b>Less to fear.</b> Investors no longer mind a window without ships to {world.name}. The game ends only if you go bankrupt, or if nobody is left alive away from Earth.</li>
+      </ul>
+      <div className="row">
+        <button type="button" className="btn" onClick={towns}>Plan a second town</button>
+        <button type="button" className="btn quiet" onClick={close}>Look around</button>
+      </div>
+    </section>
+  );
+}

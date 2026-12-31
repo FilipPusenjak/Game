@@ -1,6 +1,6 @@
 // Yards on another world that build ships out of what is dug up there.
 import { planMonth, type Idle, type Plan } from './colony';
-import { cargoOf, worldOf } from './data';
+import { bodyOf, cargoOf, worldOf } from './data';
 import { greatShip } from './projects';
 import { partOf, rocketStats, type RocketStats } from './rockets';
 import { rulesFor } from './rules';
@@ -41,11 +41,13 @@ export function portOf(files: GameData, s: GameState, worldId: string): Port | u
 
 /** Why these ships cannot be built where the player wants them, or null. */
 export function whyNotBuild(files: GameData, s: GameState, target: World, ships: ShipPlan[]): string | null {
+  /** what left from there this month already, for another town */
+  const gone = (from: string) => s.flights.filter(f => f.launched === s.month).flatMap(f => f.ships).filter(x => x.from === from).length;
   for (const from of new Set(ships.flatMap(x => x.from ?? []))) {
     const own = greatShip(files, s, from)?.ship;
     if (own) {
-      if (target.id !== files.worlds[0].id) return `${own.name} flies only to ${files.worlds[0].name}.`;
-      if (ships.filter(x => x.from === from).length > 1) return `There is only one of ${own.name}.`;
+      if (bodyOf(target) !== files.worlds[0].id) return `${own.name} flies only to ${files.worlds[0].name}.`;
+      if (ships.filter(x => x.from === from).length + gone(from) > 1) return `There is only one of ${own.name}.`;
       continue;
     }
     if (!files.worlds.some(w => w.id === from)) return 'There is no such place.';
@@ -56,6 +58,8 @@ export function whyNotBuild(files: GameData, s: GameState, target: World, ships:
     const standing = s.colonies[from].machines.filter(m => m.spot !== null && cargoOf(files, m.cargo).port).length;
     if (standing === 0) return `There is no yard on ${name} that could build a ship.`;
     if (yards.length === 0) return `The yard on ${name} ${NOT_WORKING[yardsThen(files, s, from, s.month).idle[0]?.why ?? 'noWorkers']}, so it cannot build a ship.`;
+    const used = files.worlds.find(w => w.id === from)!.windows.everyMonths < target.windows.everyMonths ? gone(from) : 0;
+    if (used > 0 && wanted + used > yards.length) return `The ${yards.length === 1 ? 'yard' : 'yards'} on ${name} built ${used === 1 ? 'a ship' : `${used} ships`} for this window already.`;
     if (wanted > yards.length) return `${name} has ${yards.length} working ${yards.length === 1 ? 'yard' : 'yards'}, and each builds one ship for a window.`;
     for (const [id, n] of Object.entries(yards[0].uses)) {
       const have = Math.floor(s.colonies[from].materials[id]);

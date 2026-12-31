@@ -1,8 +1,8 @@
 // Things that happen and ask for a decision. What they say and do is in choices.json.
 // A decision can change the rules for a while or for ever, and can come back later.
-import { stillNeeds, met } from './conditions';
+import { stillNeeds, met, placesOn } from './conditions';
 import { crewAt, crewDeaths } from './crew';
-import { worldOf } from './data';
+import { onOrIn, worldOf } from './data';
 import { endTrouble } from './exploring';
 import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
@@ -19,7 +19,7 @@ export const cardOf = (data: GameData, id: string): Card => {
   return card;
 };
 
-const peopleFor = (s: GameState, card: Card) => (card.who ? crewAt(s, card.who === 'earth' ? null : card.who) : []);
+const peopleFor = (s: GameState, card: Card) => (!card.who ? [] : card.who === 'earth' ? crewAt(s, null) : placesOn(s, card.who).flatMap(id => crewAt(s, id)));
 
 /** Puts the name of the person it is about into the words. */
 export function withName(s: GameState, words: string, who = s.card?.who ?? null): string {
@@ -89,13 +89,13 @@ export function carry(data: GameData, s: GameState, r: Result, name: string, who
     const dead = Math.min(r.dead, c.people - 1);
     c.people -= dead;
     c.deaths += dead;
-    crewDeaths(data, s, world.id, dead, c.people, `A trip on ${world.name} went wrong.`);
+    crewDeaths(data, s, world.id, dead, c.people, `A trip ${onOrIn(world)} went wrong.`);
   }
   if (r.who === 'leaves') s.crew = s.crew.filter(p => p.id !== who);
   if (r.later) {
     const { card, percent, low, high, otherwise } = r.later;
     const comes = happens(percent, s.luck, 'later', s.month, name);
-    if (comes || otherwise) s.coming = [...s.coming, { month: s.month + wholeNumber(low, high, s.luck, 'laterMonth', s.month, name), card: comes ? card : null, who, says: otherwise ?? '' }];
+    if (comes || otherwise) s.coming = [...s.coming, { month: s.month + wholeNumber(low, high, s.luck, 'laterMonth', s.month, name), card: comes ? card : null, who, says: otherwise ?? '', ...(world.of ? { world: world.id } : {}) }];
   }
 }
 
@@ -114,7 +114,7 @@ export function drawCard(data: GameData, s: GameState): void {
   const due = s.coming.find(x => x.month <= s.month);
   if (due) {
     s.coming = s.coming.filter(x => x !== due);
-    if (due.card) s.card = { id: due.card, who: due.who };
+    if (due.card) s.card = { id: due.card, who: due.who, ...(due.world ? { world: due.world } : {}) };
     else tell(s, 'plain', 'An answer at last', withName(s, due.says, due.who), false);
     return;
   }

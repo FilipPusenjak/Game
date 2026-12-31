@@ -1,6 +1,6 @@
 // How people in a town feel, why, and what the player's town rules do about it.
 // Every month the mood moves a little towards what life there is like now.
-import { worldOf } from './data';
+import { onOrIn, bodyOf, worldOf } from './data';
 import { changeConfidence } from './investors';
 import { asBuilt } from './map';
 import { tell } from './news';
@@ -46,6 +46,7 @@ export function moodReasons(data: GameData, world: World, c: Colony, month: numb
   };
   add('Life in a small town', base);
   add('Good memories and great works', world.moodPlus);
+  for (const f of world.feels ?? []) add(f.words, f.points);
   add('A big town wants more', -bigTown.points * Math.min(1, c.people / bigTown.people));
   add('Not enough beds', -noBeds * Math.max(0, 1 - plan.beds / c.people));
   for (const g of data.goods) {
@@ -97,9 +98,9 @@ export function moodMonth(data: GameData, s: GameState, world: World, c: Colony,
   const target = moodTarget(reasons);
   c.mood += Math.max(-moveEachMonth, Math.min(moveEachMonth, target - c.mood));
   noteLevel(data, s, world, c, reasons);
-  if (world.id === strike.world && c.level === levels[0].id && s.month >= c.nextStrike) {
+  if (bodyOf(world) === strike.world && c.level === levels[0].id && s.month >= c.nextStrike) {
     c.nextStrike = s.month + strike.gapMonths;
-    s.coming = [...s.coming, { month: s.month + 1, card: strike.card, who: null, says: '' }];
+    s.coming = [...s.coming, { month: s.month + 1, card: strike.card, who: null, says: '', ...(world.of ? { world: world.id } : {}) }];
   }
 }
 
@@ -111,11 +112,11 @@ function noteLevel(data: GameData, s: GameState, world: World, c: Colony, reason
   if (should === at || (should < at && c.mood > levels[at].from - 2)) return;
   const next = levels[should];
   c.level = next.id;
-  if (should < at && next.confidence) changeConfidence(s, next.confidence, `People on ${world.name} are ${next.name}`);
+  if (should < at && next.confidence) changeConfidence(s, next.confidence, `People ${onOrIn(world)} are ${next.name}`);
   if (s.quiet) return;
   const why = reasons.slice(1).filter(r => (should < at ? r.points < 0 : r.points > 0)).sort((a, b) => (should < at ? a.points - b.points : b.points - a.points)).slice(0, 2).map(r => r.words);
   const says = why.length ? ` ${should < at ? 'The worst of it' : 'They like it here'}: ${why.map(x => x[0].toLowerCase() + x.slice(1)).join(' and ')}.` : '';
-  tell(s, should < at ? 'bad' : 'good', `People on ${world.name} are ${next.name}`, `${next.note}.${says}`, should === 0);
+  tell(s, should < at ? 'bad' : 'good', `People ${onOrIn(world)} are ${next.name}`, `${next.note}.${says}`, should === 0);
 }
 
 /** What people feel at once after something happened. */
@@ -131,7 +132,7 @@ export function whyNotTownRule(data: GameData, s: GameState, worldId: string, ru
   if (!c) return 'There is no such place.';
   const r = data.townRules.find(x => x.id === rule);
   if (!r || !r.options.some(o => o.id === option)) return 'There is no such rule.';
-  if (c.people === 0) return `Nobody lives on ${worldOf(data, worldId).name} yet.`;
+  if (c.people === 0) return `Nobody lives ${onOrIn(worldOf(data, worldId))} yet.`;
   return c.rules[rule] === option ? 'That is already the rule.' : null;
 }
 

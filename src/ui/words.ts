@@ -1,13 +1,18 @@
 // How numbers from the rules are said on the screen.
-import { asBuilt, type Cargo, type GameData, type Machine, type SpotRule } from '../sim';
+import { asBuilt, bodyOf, type Cargo, type GameData, type Machine, type SpotRule } from '../sim';
 import { data } from './data';
 
 const round = (x: number) => (Math.abs(x) >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
 
+/** The world that a town stands on. What is true on a world is true in all its towns. */
+export const bodyId = (id: string): string => {
+  const world = data.worlds.find(w => w.id === id);
+  return world ? bodyOf(world) : id;
+};
 /** What a building is, on this world. Some things are not true everywhere: only Mars has dust storms. */
-export const noteOf = (kind: Cargo, world: string): string => kind.noteOn?.[world] ?? kind.note;
+export const noteOf = (kind: Cargo, world: string): string => kind.noteOn?.[bodyId(world)] ?? kind.note;
 /** What a square does for a building, in the words of this world. */
-export const spotWords = (r: SpotRule, world: string): string => r.wordsOn?.[world] ?? r.words;
+export const spotWords = (r: SpotRule, world: string): string => r.wordsOn?.[bodyId(world)] ?? r.words;
 
 /** What a building does where it stands, such as "Feeds 25 people". */
 export function whatItMakes(kind: Cargo, world: string): string[] {
@@ -17,7 +22,7 @@ export function whatItMakes(kind: Cargo, world: string): string[] {
   for (const [id, n] of Object.entries(kind.digs ?? {})) out.push(used.length ? `Turns ${used.join(' and ')} into ${round(n)} t of ${material(id)} a month` : `Brings in ${round(n)} t of ${material(id)} a month`);
   if (kind.port) out.push(`Builds one ship for every window, out of ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
   if (kind.throws) out.push(`Throws ${Object.entries(kind.throws.brings).map(([id, n]) => { const g = data.goods.find(x => x.id === id)!; return g.unit === 't' ? `${n} t of ${g.name.toLowerCase()}` : `${g.name.toLowerCase()} for ${n} people`; }).join(' and ')} to ${data.worlds[0].name} every month, out of ${Object.entries(kind.throws.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
-  out.push(...(kind.saysOn?.[world] ?? kind.says ?? []));
+  out.push(...(kind.saysOn?.[bodyId(world)] ?? kind.says ?? []));
   if (kind.scouts) out.push('Goes out to explore');
   if (kind.teams) out.push('One more team in an emergency');
   if (kind.cheers) out.push(`Lifts the mood of ${kind.cheers.people} people by ${Math.round(kind.cheers.points)}`);

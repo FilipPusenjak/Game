@@ -103,6 +103,19 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
+- Step 1 is done.
+
+**How several towns work (step 1).**
+- **The test is passed, and the month goes on.** A card celebrates it and says what is new. Investors, people and researchers enjoy it (`prize` in `worlds.json`). An unused window costs no confidence any more. If everybody in a town dies it costs confidence, and the game ends only when nobody lives away from Earth and nobody is on the way.
+- **For the rules, a town that the player founds is a world of its own**: a copy of Mars with its own map, name and main job, but the same windows, storms, research and prices. `withTowns` in `src/sim/towns.ts` adds these copies to the data. So whatever works for the first town works for every other one, and nothing had to be written twice. What belongs to the whole world (storms, cards, crew, conditions, goals) looks at `bodyOf`.
+- **Beginning a town** needs a place that a rover has seen, at least two steps from every other town. Twelve people leave the first town with a home, an air maker, a reactor and a greenhouse, for about $92M, and arrive after two months. Mars has room for four towns.
+- **The land decides the map:** flat land is large and plain, craters have ice, hills have sun and metal, canyons are small but warm, and people love the view (`town` in `exploring.json`).
+- **Main jobs** are in `townJobs.json`: food, factories, mining, tourists, science. They change the rules of one town only. A new town knows its job at once. Changing it takes six months. The first town can have one too.
+- **Towns share by themselves** every month: whoever has plenty of food, air or spare parts in store sends some to a town that has little. Power cannot be sent. What came from Earth still counts as coming from Earth.
+- **Lorries** take people and buildings in crates to another town for $2M. Machines that wear out (air makers, reactors) cannot move.
+- **Ships** can go to any town, one load for each town in every window. Named crew count for all of Mars, wherever they live.
+- Only the first town sends rovers out. The Moon still has one town. The rules allow more there later (`towns` in `worlds.json`).
+- The computer players stop when the test is passed, so the win rates still describe the first hour. The first hour was not changed: games played with the old and the new rules were the same, month by month.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -119,8 +132,8 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Moon flights and the Moon town use the same code as Mars**, with different numbers and their own buildings. Only a world with a final test (`independence` in `worlds.json`) can end the game when everybody there dies. Fame, and the cash investors let you keep, count people on Mars only.
 - **What is true on one world only.** The Moon has no air, so it has no wind, no dust storms and no dusty solar fields. The owner found texts that said otherwise. In the data files `only`, `noteOn`, `wordsOn` and `saysOn` give a world its own rules and words, and `on` ties a card, or what it changes, to one world. A test looks for storms where there are none.
 - **Luck:** customer launches fail, Mars ships are lost, machines break, crops get diseased, great dust storms hit. The first Mars ship always lands. Storms and disease are in `events.json`.
-- **Win:** hold every ship back with 100 or more people on Mars, and have 75 or more alive when the next window opens. Fewer than 75 but more than none: the game continues.
-- **Lose:** cash below zero at the end of three months in a row, or everyone on Mars dead.
+- **Passing the test:** hold every ship back with 100 or more people on Mars, and have 75 or more alive when the next window opens. Fewer than 75 but more than none: the game continues, and the player can try again. After passing, the same game goes on.
+- **Lose:** cash below zero at the end of three months in a row, or everyone on Mars dead. After passing the test: nobody left alive away from Earth.
 - The odds of surviving a hold are worked out by playing the next 26 months many times with different luck, company money included. The real luck is never revealed.
 - Helpers do sums and give warnings. The player chooses factories, people, projects and when to hold.
 - **The money shown is the money that moves.** Customers pay half at the end of a job, so a company with a rocket on every pad still loses cash each month until one flies. The owner went bankrupt before the second window while the screen showed a plus, because it spread that payment over the months. Now the number under the cash is this month's real change, with the next payment beside it. `cashAhead` in `src/sim/cash.ts` plays the coming year: it warns when cash runs out within twelve months, stops the clock at six, and every big purchase shows what it leaves. `usualMonthlyNet` is the average, and only the computer players use it.
@@ -133,7 +146,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings and rockets; `panels` are the cards |
 | `src/bots` | Computer players. They use the same decisions a person has |
