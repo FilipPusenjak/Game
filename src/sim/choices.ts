@@ -65,7 +65,7 @@ export function carry(data: GameData, s: GameState, r: Result, name: string, who
   for (const [good, n] of Object.entries(r.goods ?? {})) {
     const store = c.stores[good];
     const room = world.stores[good] ?? 0;
-    if (n > 0) store.local = Math.min(room, store.earth + store.local + n) - store.earth;
+    if (n > 0) store.local = Math.max(store.local, Math.min(room, store.earth + store.local + n) - store.earth);
     else {
       const local = Math.min(store.local, -n);
       store.local -= local;

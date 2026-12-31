@@ -9,11 +9,11 @@ import { placeAll } from './map';
 import { forecast } from './outlook';
 import { cargoOf } from './data';
 import { greatShip } from './projects';
-import type { GameData, GameState, Load, Ship, ShipPlan, World } from './types';
+import type { Colony, GameData, GameState, Load, Ship, ShipPlan, World } from './types';
 
 const MOST = 128;
 
-/** "next" lasts until the next ship could land. "afterNext" lasts even if that one is lost too. */
+/** "next" lasts until the next ship could land. "afterNext" lasts even if that one is lost too, or any one of the ships that leave now. */
 export type Cover = 'next' | 'afterNext';
 
 export interface Packed {
@@ -28,24 +28,29 @@ export function packSupplies(data: GameData, s: GameState, world: World, plans: 
   const kinds = data.goods.filter(g => g.packWith).map(g => ({ good: g, item: cargoOf(data, g.packWith!) }));
   const own: ShipPlan[] = plans.map(p => ({ design: p.design, ...(p.from ? { from: p.from } : {}), ...(p.crew?.length ? { crew: p.crew } : {}), load: Object.fromEntries(Object.entries(p.load).filter(([id, n]) => n > 0 && cargoOf(data, id).type !== 'supplies')) as Load }));
   const landing = s.month + world.travelMonths;
-  const onArrival = forecast(data, s, world, { months: world.travelMonths, flights: s.flights, upTime: worksShareOfTime }).end;
-  for (const p of own) unload(data, world, onArrival, p.load, landing);
-  placeAll(data, world, onArrival);
+  const before = forecast(data, s, world, { months: world.travelMonths, flights: s.flights, upTime: worksShareOfTime }).end;
+  const after = (ships: ShipPlan[]) => {
+    const c = copyColony(before);
+    for (const p of ships) unload(data, world, c, p.load, landing);
+    placeAll(data, world, c);
+    return c;
+  };
+  const onArrival = after(own);
   const allowed = cargoFor(data, s, world);
-  const target = nextWindow(world, s.month + 1) + world.travelMonths + extraMonths + (cover === 'afterNext' ? world.windows.everyMonths : 0);
+  const help = nextWindow(world, s.month + 1) + world.travelMonths;
+  const target = help + extraMonths + (cover === 'afterNext' ? world.windows.everyMonths : 0);
 
-  const wanted: Load = {};
-  for (const { good, item } of kinds) {
-    if (!allowed.includes(item) || onArrival.people === 0) continue;
+  /** The fewest tonnes with which this good lasts until then, for a colony where these ships have landed. */
+  const fewest = ({ good, item }: (typeof kinds)[number], from: Colony, until: number, rest: Load): number => {
     const enough = (n: number) => {
-      const c = copyColony(onArrival);
-      unload(data, world, c, { ...wanted, [item.id]: n }, landing);
+      const c = copyColony(from);
+      unload(data, world, c, { ...rest, [item.id]: n }, landing);
       // A store that is already full of supplies from Earth cannot take any more.
       if (c.stores[good.id].earth >= (world.stores[good.id] ?? 0) - 0.5) return true;
-      const month = forecast(data, s, world, { months: target - landing + 1, upTime: worksShareOfTime, until: good.id }, c, landing).runsOut[good.id];
-      return month === null || month >= target;
+      const month = forecast(data, s, world, { months: until - landing + 1, upTime: worksShareOfTime, until: good.id }, c, landing).runsOut[good.id];
+      return month === null || month >= until;
     };
-    if (enough(0)) continue;
+    if (enough(0)) return 0;
     let few = 0;
     let many = 1;
     while (many < MOST && !enough(many)) [few, many] = [many, many * 2];
@@ -54,14 +59,31 @@ export function packSupplies(data: GameData, s: GameState, world: World, plans: 
       if (enough(middle)) many = middle;
       else few = middle;
     }
+    return many;
+  };
+
+  const wanted: Load = {};
+  for (const kind of kinds) {
+    if (!allowed.includes(kind.item) || onArrival.people === 0) continue;
+    const n = fewest(kind, onArrival, target, wanted);
     // Luck with breakdowns varies a lot, so some goods are packed with a little extra.
-    wanted[item.id] = Math.ceil(many * (good.packTimes ?? 1));
+    if (n > 0) wanted[kind.item.id] = Math.ceil(n * (kind.good.packTimes ?? 1));
   }
 
   // Tonne by tonne onto the ship with the most room, so that losing one ship never loses it all.
   const room = own.map(p => (designOf(s, p.design) ? shipStats(data, s, world, p).carries - loadTonnes(data, p.load) : 0));
   const packed: Load = {};
   const left = { ...wanted };
+  const roomiest = (tonnes: number, not = -1) => {
+    let ship = -1;
+    for (let i = 0; i < room.length; i++) if (i !== not && room[i] >= tonnes && (ship < 0 || room[i] > room[ship])) ship = i;
+    return ship;
+  };
+  const pack = (id: string, ship: number) => {
+    room[ship] -= cargoOf(data, id).tonnes;
+    packed[id] = (packed[id] ?? 0) + 1;
+    own[ship].load[id] = (own[ship].load[id] ?? 0) + 1;
+  };
   while (true) {
     let next: string | null = null;
     let least = 1;
@@ -70,14 +92,30 @@ export function packSupplies(data: GameData, s: GameState, world: World, plans: 
       if (left[id] > 0 && share < least) [next, least] = [id, share];
     }
     if (!next) break;
-    const { tonnes } = cargoOf(data, next);
-    let ship = -1;
-    for (let i = 0; i < room.length; i++) if (room[i] >= tonnes && (ship < 0 || room[i] > room[ship])) ship = i;
+    const ship = roomiest(cargoOf(data, next).tonnes);
     if (ship < 0) break;
-    room[ship] -= tonnes;
     left[next] -= 1;
-    packed[next] = (packed[next] ?? 0) + 1;
-    own[ship].load[next] = (own[ship].load[next] ?? 0) + 1;
+    pack(next, ship);
+  }
+
+  // A ship that is lost takes people with it, and then nobody may be left to run the new machines. The other ships pack for that.
+  if (cover === 'afterNext' && own.length > 1) {
+    const flight = planned(s, world, own).id;
+    own.forEach((plan, i) => {
+      if (alwaysLands(world, flight, i) || greatShip(data, s, plan.from)) return;
+      for (const kind of kinds) {
+        if (!allowed.includes(kind.item)) continue;
+        const rest = after(own.filter((_, k) => k !== i));
+        const more = rest.people === 0 ? 0 : fewest(kind, rest, help, {});
+        if (more === 0) continue;
+        wanted[kind.item.id] = (wanted[kind.item.id] ?? 0) + more;
+        for (let n = 0; n < more; n++) {
+          const ship = roomiest(kind.item.tonnes, i);
+          if (ship < 0) break;
+          pack(kind.item.id, ship);
+        }
+      }
+    });
   }
   return { ships: own, wanted, packed };
 }

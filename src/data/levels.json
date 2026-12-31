@@ -10,7 +10,7 @@
       },
       {
         "change": "settings.company.riseEachJanuaryMillions",
-        "to": 0.7
+        "to": 0.8
       },
       {
         "change": "settings.missions.fameForEachPersonPercent",
@@ -38,7 +38,7 @@
       },
       {
         "change": "mars.upkeepMillions.perPerson",
-        "to": 0.08
+        "to": 0.15
       },
       {
         "change": "investors.payout.moreForEachPersonMillions",
@@ -47,6 +47,10 @@
       {
         "change": "settings.work.handsTimes",
         "to": 0.75
+      },
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "to": 2.5
       }
     ]
   },
@@ -63,11 +67,11 @@
     "effects": [
       {
         "change": "settings.missions.payTimes",
-        "times": 0.92
+        "times": 0.98
       },
       {
         "change": "settings.company.riseEachJanuaryMillions",
-        "to": 1.3
+        "to": 1.1
       },
       {
         "change": "settings.emergencies.gapLow",
@@ -79,7 +83,7 @@
       },
       {
         "change": "settings.breakdowns.percentEachMonth",
-        "to": 2.4
+        "to": 3.4
       },
       {
         "change": "mars.ship.carriesTimes",
@@ -87,7 +91,7 @@
       },
       {
         "change": "mars.upkeepMillions.perPerson",
-        "to": 0.16
+        "to": 0.22
       }
     ]
   }

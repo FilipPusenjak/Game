@@ -27,7 +27,7 @@
   },
   "missions": {
     "note": "Customers pay half when they sign and half when the rocket has flown. Each offer is the base pay times a number between luckLow and luckHigh. Prices hold for fullPayYears, then fall every January, but each person living on Mars wins some of that back.",
-    "payTimes": 1,
+    "payTimes": 1.12,
     "open": 3,
     "openMonthsLow": 3,
     "openMonthsHigh": 6,
@@ -62,15 +62,15 @@
   },
   "breakdowns": {
     "note": "Chance each month that a running machine breaks. Most breaks are small.",
-    "percentEachMonth": 2,
+    "percentEachMonth": 2.8,
     "small": {
       "sharePercent": 80,
-      "tonnes": 0.5,
+      "tonnes": 0.8,
       "monthsOutLow": 1,
       "monthsOutHigh": 3
     },
     "serious": {
-      "tonnes": 1.5,
+      "tonnes": 3,
       "monthsOutLow": 3,
       "monthsOutHigh": 6
     }
@@ -175,7 +175,7 @@
   "mood": {
     "note": "How people feel, from 0 to 100. Every month it moves towards what their life is like now.",
     "start": 60,
-    "base": 51,
+    "base": 45,
     "moveEachMonth": 4,
     "bigTown": {
       "points": 15,

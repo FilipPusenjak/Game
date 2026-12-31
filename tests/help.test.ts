@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { advance, apply, bestSpot, expectedCash, fromCode, gameData as data, needsYou, newGame, outlookAfter, packSupplies, replay, toCode, whyNot, worldOf, type Action, type GameState, type Move } from '../src/sim';
+import { advance, apply, bestSpot, expectedCash, fromCode, gameData as data, needsYou, newGame, outlookAfter, packSupplies, worstLoss, replay, toCode, whyNot, worldOf, type Action, type GameState, type Move, type ShipPlan } from '../src/sim';
 import { colony } from './helpers';
 
 const go = (s: GameState, n: number) => {
@@ -135,4 +135,15 @@ test('the first load that the game suggests fits, and lasts until help can come 
   expect(whyNot(data, s, { do: 'launch', world: 'mars', ships })).toBeNull();
   const { runsOut } = outlookAfter(data, s, world, ships);
   for (const good of ['air', 'food', 'power']) expect(runsOut[good] ?? 999, good).toBeGreaterThanOrEqual(10 + 26 + 7);
+});
+
+test('enough is packed to outlast the loss of any one ship that leaves now, also when it takes the crew for the new machines with it', () => {
+  const s: GameState = { ...newGame(data, 'a'), month: 36 };
+  const world = worldOf(data, 'mars');
+  s.colonies.mars = { ...colony(5, { habitat: 1, airMaker: 2, reactor: 2 }, { air: [400, 0], food: [85, 0], parts: [4, 0] }), flightsSent: 1 };
+  const plans: ShipPlan[] = [{ design: 1, load: { settler: 7, reactor: 1 } }, { design: 2, load: { waterPlant: 1, greenhouse: 1 } }];
+  expect(worstLoss(data, s, world, packSupplies(data, s, world, plans, 'next').ships)?.good).toBe('food');
+  const safe = packSupplies(data, s, world, plans, 'afterNext');
+  expect(safe.packed).toEqual(safe.wanted);
+  expect(worstLoss(data, s, world, safe.ships)).toBeNull();
 });

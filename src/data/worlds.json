@@ -32,7 +32,7 @@
     "stores": {
       "air": 400,
       "food": 1200,
-      "parts": 60
+      "parts": 40
     },
     "eachPersonBrings": {
       "air": 3
@@ -45,10 +45,10 @@
     "incomeName": "Mars TV and research",
     "upkeepMillions": {
       "fixed": 1,
-      "perPerson": 0.1
+      "perPerson": 0.2
     },
     "earnsMillions": {
-      "perPerson": 0.4,
+      "perPerson": 0.2,
       "firstPeople": 60
     },
     "spendingIs": "cost",

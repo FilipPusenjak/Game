@@ -55,7 +55,7 @@
     },
     "localAtMostPercent": 75,
     "packWith": "spareParts",
-    "packTimes": 1.6,
+    "packTimes": 1.1,
     "says": "Makes # t of spare parts a month"
   }
 ]

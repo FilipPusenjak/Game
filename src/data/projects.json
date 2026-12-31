@@ -10,8 +10,8 @@
         "tech": "marsExpressIdea"
       }
     ],
-    "months": 20,
-    "millionsEachMonth": 12,
+    "months": 14,
+    "millionsEachMonth": 14,
     "people": 12,
     "uses": {
       "metal": 3
@@ -50,8 +50,8 @@
         "tech": "secondSunIdea"
       }
     ],
-    "months": 18,
-    "millionsEachMonth": 12,
+    "months": 12,
+    "millionsEachMonth": 14,
     "people": 40,
     "says": [
       "Solar fields make twice as much power",
@@ -86,8 +86,8 @@
         "tech": "greenValleyIdea"
       }
     ],
-    "months": 20,
-    "millionsEachMonth": 11,
+    "months": 14,
+    "millionsEachMonth": 13,
     "people": 40,
     "says": [
       "Everybody needs only half as much food from your farms",
@@ -123,8 +123,8 @@
         "tech": "glassCityIdea"
       }
     ],
-    "months": 22,
-    "millionsEachMonth": 12,
+    "months": 15,
+    "millionsEachMonth": 14,
     "people": 60,
     "says": [
       "Buildings break down 40% less often",
@@ -160,8 +160,8 @@
         "tech": "giantPrinterIdea"
       }
     ],
-    "months": 18,
-    "millionsEachMonth": 11,
+    "months": 12,
+    "millionsEachMonth": 14,
     "people": 50,
     "digs": {
       "kits": 12
@@ -187,8 +187,8 @@
         "tech": "moonLiftIdea"
       }
     ],
-    "months": 20,
-    "millionsEachMonth": 12,
+    "months": 14,
+    "millionsEachMonth": 14,
     "people": 12,
     "uses": {
       "metal": 4

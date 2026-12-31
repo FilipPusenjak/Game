@@ -32,7 +32,7 @@ The owner found the first version dull to look at and thin on real choices. Thes
 - Named crew are some of the people on a ship, not extra. Going to Mars is for ever. They can die with a ship or with the colony, and are remembered.
 - **Hard choices.** Every 9 to 15 months something happens and time stops until the player decides. Two or three answers each. Sure costs and the chance of luck are shown; what may come back later is only hinted at. Some answers change the rules for a while or for ever, and some come back months later. The last answer on a card is always possible. None come during the final test, so the odds shown stay true.
 - **Either-or research.** Some ideas answer a question that has two answers. Choosing one closes the other for ever.
-- **Food and spare parts pack themselves.** The player chooses people and buildings, and whether to pack enough to outlast a lost ship.
+- **Food and spare parts pack themselves.** The player chooses people and buildings, and whether to pack enough to outlast a lost ship. That means the next one, and also any one of the ships that leave now: if the crew for a new greenhouse is lost, the others still have food.
 - **People need beds.** Whoever has no bed cannot work.
 - **Crop disease** starts in one greenhouse and spreads only to greenhouses beside it.
 - **Time runs by itself** after "Go on" and stops only when there is something to decide.
@@ -67,7 +67,7 @@ These replace anything above or below that disagrees.
 - **Pick a goal, near or far.** The player taps any idea and the researchers walk there by themselves, finishing everything on the way. More goals can wait behind it. The clock stops only when there is no goal left. If a question lies on the way, the player answers it first.
 - **Six rows:** Rockets, Power, Food and water, People, Machines, the Moon. A line means that the idea before it is needed. If two lines lead to an idea, either one is enough.
 - **One question in each row** has two answers, and choosing one closes the other for ever. Everything else stays open.
-- **Big projects** stand at the end of each row. They also need an idea from another row, cost a lot, and are seen growing on the map. Most games finish one or two.
+- **Big projects** stand at the end of each row. They also need an idea from another row, cost a lot, and are seen growing on the map. Most won games finish one.
 - About 45 ideas. White gloves and Quick pads are gone. Where an idea stands on the screen follows from what comes before what, so a new idea in the data file finds its own place.
 
 | Row | First | Then, the question | Then | Then | Last | Big project |
@@ -79,9 +79,9 @@ These replace anything above or below that disagrees.
 | Machines | Clever rovers, Print shop | Robots *or* Tough machines | Deep stores | Steelworks | Mars electronics | The giant printer (needs Fusion plant) |
 | The Moon | Moon holidays | Big diggers *or* Light hulls | Catapult, Big dock | Helium mine | | The Moon lift (needs Print shop) |
 
-- Steps: 1. science, the lab and the tree screen, with the ideas that were there before. 2. the other new buildings. 3. the new rocket parts and the remaining ideas. 4. the six big projects. 5. balance, phone check, guides. Steps 1 to 4 are done.
+- Steps: 1. science, the lab and the tree screen, with the ideas that were there before. 2. the other new buildings. 3. the new rocket parts and the remaining ideas. 4. the six big projects. 5. balance, phone check, guides. All five are done.
 - **New kinds of building rules.** A school or a clinic changes the rules of its own town only (`helpsHere`). A steelworks turns rock into building kits, and the player taps it to make a building without a ship (`builds`, and the decision `make`). A catapult sends goods to Mars every month and rests during the final test (`throws`). Underground homes are safe from every emergency (`safe`). `says` holds words for the card where the numbers do not explain themselves.
-- **Big projects** are in `projects.json`. When its idea is finished, a card beside the map lets the player begin. It is paid every month (Moon projects also use up metal), needs a number of people who live there, and takes 18 to 22 months. Only one is built at a time. It may rest, and nothing built is lost. No work is done during the final test. When it is finished, investors, people and researchers all enjoy it. The Mars Express is chosen on the loading screen: one ship at every window, 40 people and 30 t, free, never lost, and it needs no launch pad. What a project does is written as `effects` on its own world, or as `digs`, `builds`, `earnsMillions` or `ship`.
+- **Big projects** are in `projects.json`. When its idea is finished, a card beside the map lets the player begin. It is paid every month (Moon projects also use up metal), needs a number of people who live there, and takes 12 to 15 months. Only one is built at a time. It may rest, and nothing built is lost. No work is done during the final test. When it is finished, investors, people and researchers all enjoy it. The Mars Express is chosen on the loading screen: one ship at every window, 40 people and 30 t, free, never lost, and it needs no launch pad. What a project does is written as `effects` on its own world, or as `digs`, `builds`, `earnsMillions` or `ship`.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -90,7 +90,7 @@ These replace anything above or below that disagrees.
 - **Workers and power go where they are needed.** First nobody goes short this month (if power is short, homes go dark before the machines that make air and food), then every need is met without using up the stores, then whatever Mars makes least of gets the next machine. A machine with no crew is shown as "not needed now" if Mars already makes enough of that good.
 - **Repairs** go first to machines whose good Mars cannot make enough of, then to the most important ones.
 - **Spare parts leave Earth last.** Mars workshops can cover at most 75% of any repair until a late research project (Mars electronics). This keeps the final gamble real.
-- **The first 60 people on Mars earn a little** (TV and research). Mars still loses money for years.
+- **The first 60 people on Mars earn a little** (TV and research), as much as each person costs. Everything else Mars needs still costs money, so it loses money for years. (With the tech tree Mars had become a gold mine, and nearly every game was won.)
 - **Moon flights and the Moon town use the same code as Mars**, with different numbers and their own buildings. Only a world with a final test (`independence` in `worlds.json`) can end the game when everybody there dies. Fame, and the cash investors let you keep, count people on Mars only.
 - **Luck:** customer launches fail, Mars ships are lost, machines break, crops get diseased, great dust storms hit. The first Mars ship always lands. Storms and disease are in `events.json`.
 - **Win:** hold every ship back with 100 or more people on Mars, and have 75 or more alive when the next window opens. Fewer than 75 but more than none: the game continues.
@@ -131,6 +131,11 @@ These replace anything above or below that disagrees.
 | Beginner (picks at random) | 40 to 60% | under 15% | about 0% |
 
 On Normal, a company that ignores Mars until late wins under 30%. Stockpiling without factories, or never holding: about 0%. Every game must end. For the careful player, leaving out one part of the game (the Moon, good squares, own rockets, research, a happy town) should cost about 5 to 25 points. Measured differences below 10 points are often only chance.
+
+Measured after the tech tree (100 games each; Easy, Normal, Hard): careful 100, 71, 46. Everyday 95, 28, 3. Beginner 49, 0, 0.
+On Normal the careful player falls from 71 to 54 without the Moon, 53 with a neglected town, 45 with only the first rockets, and 21 without research.
+Still outside the targets: the everyday player on Easy (95, should be 90 at most), research (it matters more than 25 points), and good squares (71 with or without them, so they matter too little).
+It finishes about 26 of the 45 ideas.
 
 ## Build steps
 1. The company. 2. First Mars ship and the key screen. 3. Things go wrong. 4. Made on Mars. 5. Hold the ships, and the bot script.

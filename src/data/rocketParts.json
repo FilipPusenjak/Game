@@ -106,10 +106,10 @@
     "id": "giantTank",
     "slot": "tank",
     "name": "Giant tank",
-    "note": "It hardly fits through the door.",
-    "tonnes": 96,
-    "priceMillions": 32,
-    "risk": 1.5,
+    "note": "As wide as a house, and simple to build. It carries far more than a long tank and costs less.",
+    "tonnes": 120,
+    "priceMillions": 16,
+    "risk": 1,
     "can": [],
     "needs": [
       {

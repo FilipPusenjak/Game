@@ -5,7 +5,7 @@
     "after": [],
     "name": "Air brakes",
     "note": "A new part for the workshop: big flaps that slow the ship down in thin air. Landings are far safer.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": []
   },
@@ -18,7 +18,7 @@
     "fork": "rocketRoad",
     "name": "Rockets that fly home",
     "note": "A new part for the workshop: legs with a brain. The rocket comes back, and costs a third less.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": []
   },
@@ -31,7 +31,7 @@
     "fork": "rocketRoad",
     "name": "Giant tanks",
     "note": "A new part for the workshop: a tank that carries far more than any other.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": []
   },
@@ -44,7 +44,7 @@
     ],
     "name": "Great cabins",
     "note": "A new part for the workshop: a cabin with 40 seats.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": []
   },
@@ -57,7 +57,7 @@
     ],
     "name": "Filling up in orbit",
     "note": "Ships meet a flying petrol station on the way. Rockets from Earth carry 20% more to Mars.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": [
       {
@@ -75,7 +75,7 @@
     ],
     "name": "Folding nose",
     "note": "A new part for the workshop: a nose that opens like a flower. It takes people and big buildings at the same time.",
-    "science": 36,
+    "science": 60,
     "needs": [],
     "effects": []
   },
@@ -88,7 +88,7 @@
     ],
     "name": "Atomic engines",
     "note": "A new part for the workshop: engines that lift half as much again.",
-    "science": 36,
+    "science": 60,
     "needs": [],
     "effects": []
   },
@@ -101,7 +101,7 @@
     ],
     "name": "Plasma engines",
     "note": "A new part for the workshop: a thin blue flame that never gets tired. The strongest engines there are, and one day the way to far worlds.",
-    "science": 46,
+    "science": 80,
     "needs": [],
     "effects": []
   },
@@ -113,7 +113,7 @@
     ],
     "name": "The Mars Express",
     "note": "On the Moon: a ship that takes 40 people to Mars at every window, for nothing.",
-    "science": 64,
+    "science": 80,
     "needs": [
       {
         "tech": "bigDockIdea"
@@ -127,7 +127,7 @@
     "after": [],
     "name": "Power bank",
     "note": "A new building that saves sunlight for bad days. It keeps the lights on in a dust storm.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": []
   },
@@ -140,7 +140,7 @@
     "fork": "powerRoad",
     "name": "Bright panels",
     "note": "Solar fields make 40% more power and look after themselves.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -162,7 +162,7 @@
     "fork": "powerRoad",
     "name": "Light reactors",
     "note": "A reactor weighs 7 tonnes instead of 12, and lasts three years longer.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -184,7 +184,7 @@
     ],
     "name": "Dust brushes",
     "note": "Little brushes run over every solar field, day and night. In a dust storm they still make 60% of their power.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": [
       {
@@ -202,7 +202,7 @@
     ],
     "name": "Heat well",
     "note": "A new building: a deep hole that brings up heat. On warm ground it makes more power than a reactor, for ever.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": []
   },
@@ -215,7 +215,7 @@
     ],
     "name": "Fusion plant",
     "note": "A new building: a small star in a bottle. One is enough for a whole town.",
-    "science": 36,
+    "science": 60,
     "needs": [],
     "effects": []
   },
@@ -227,7 +227,7 @@
     ],
     "name": "The second sun",
     "note": "On Mars: a mirror in the sky that sends sunlight day and night. Solar fields make twice as much power.",
-    "science": 64,
+    "science": 80,
     "needs": [
       {
         "tech": "orbitFilling"
@@ -241,7 +241,7 @@
     "after": [],
     "name": "Recycling",
     "note": "Every drop is used again and again. People need a fifth less air and water.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": [
       {
@@ -256,7 +256,7 @@
     "after": [],
     "name": "Fish ponds",
     "note": "A new building: fish, and people who like to sit beside them. Food that also makes everybody happier.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": []
   },
@@ -270,7 +270,7 @@
     "fork": "cropRoad",
     "name": "Better crops",
     "note": "Greenhouses grow half as much food again.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -289,7 +289,7 @@
     "fork": "cropRoad",
     "name": "Hardy crops",
     "note": "A fifth more food, half the workers, and disease never spreads.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -315,7 +315,7 @@
     ],
     "name": "Deep drill",
     "note": "A new building that finds water anywhere, far below the dust. No ice needed.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": []
   },
@@ -327,7 +327,7 @@
     ],
     "name": "Glass forest",
     "note": "A new building: real trees under glass. Air, food and joy from one place.",
-    "science": 36,
+    "science": 60,
     "needs": [],
     "effects": []
   },
@@ -339,7 +339,7 @@
     ],
     "name": "The green valley",
     "note": "On Mars: a whole canyon with a glass roof. It feeds half of your town.",
-    "science": 64,
+    "science": 80,
     "needs": [
       {
         "tech": "heatWellIdea"
@@ -353,7 +353,7 @@
     "after": [],
     "name": "Clinic",
     "note": "A new building with two doctors. Fewer people die, and healthy people work more.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": []
   },
@@ -363,7 +363,7 @@
     "after": [],
     "name": "School",
     "note": "A new building where people learn to run machines. More of them can work.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": []
   },
@@ -377,7 +377,7 @@
     "fork": "homeRoad",
     "name": "Homes of red rock",
     "note": "Homes are built out of Mars itself. They weigh half as much and have 2 more beds.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -400,7 +400,7 @@
     "fork": "homeRoad",
     "name": "Flat packs",
     "note": "Greenhouses, water plants and workshops weigh a quarter less. Some screws are left over.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -426,7 +426,7 @@
     ],
     "name": "Town square",
     "note": "A new building: a square with a fountain. Big towns stay happy.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": []
   },
@@ -438,7 +438,7 @@
     ],
     "name": "Underground homes",
     "note": "A new building with 30 beds, deep under the dust. No fire and no falling stone gets there.",
-    "science": 36,
+    "science": 60,
     "needs": [],
     "effects": []
   },
@@ -450,7 +450,7 @@
     ],
     "name": "The glass city",
     "note": "On Mars: one dome over the whole town. Fewer breakdowns, more work done, happy people.",
-    "science": 64,
+    "science": 80,
     "needs": [
       {
         "tech": "steelIdea"
@@ -464,7 +464,7 @@
     "after": [],
     "name": "Clever rovers",
     "note": "Rovers drive alone. Nobody has to go out with them, and they stay out of trouble.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": [
       {
@@ -483,7 +483,7 @@
     "after": [],
     "name": "Print shop",
     "note": "A new building: a small workshop that prints spare parts. Light enough for any ship.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": []
   },
@@ -497,7 +497,7 @@
     "fork": "machineRoad",
     "name": "Robots",
     "note": "They fetch, lift and clean. Everybody gets 15% more work done.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -516,7 +516,7 @@
     "fork": "machineRoad",
     "name": "Tough machines",
     "note": "Buildings break down 40% less often.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -534,7 +534,7 @@
     ],
     "name": "Deep stores",
     "note": "The spare parts store is three times as big, and buildings break down a sixth less often.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": [
       {
@@ -555,7 +555,7 @@
     ],
     "name": "Steelworks",
     "note": "A new building that melts Mars rock into steel. Then Mars can make its own buildings, without any ship.",
-    "science": 36,
+    "science": 60,
     "needs": [],
     "effects": []
   },
@@ -567,7 +567,7 @@
     ],
     "name": "Mars electronics",
     "note": "Mars can make every kind of spare part. Nothing has to come from Earth any more.",
-    "science": 46,
+    "science": 80,
     "needs": [
       {
         "people": 100,
@@ -589,7 +589,7 @@
     ],
     "name": "The giant printer",
     "note": "On Mars: a crane as tall as a church that prints whole buildings, without any ship.",
-    "science": 64,
+    "science": 80,
     "needs": [
       {
         "tech": "fusionIdea"
@@ -603,7 +603,7 @@
     "after": [],
     "name": "Moon holidays",
     "note": "Everybody wants to jump six times as high. Moon hotels earn 40% more.",
-    "science": 12,
+    "science": 20,
     "needs": [],
     "effects": [
       {
@@ -621,7 +621,7 @@
     "fork": "moonRoad",
     "name": "Big diggers",
     "note": "Mines and fuel works bring in 40% more.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -643,7 +643,7 @@
     "fork": "moonRoad",
     "name": "Light hulls",
     "note": "A ship built on the Moon takes a third less metal and fuel.",
-    "science": 18,
+    "science": 30,
     "needs": [],
     "effects": [
       {
@@ -665,7 +665,7 @@
     ],
     "name": "Catapult",
     "note": "A new building for the Moon: it throws spare parts and air to Mars every month, without a rocket.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": []
   },
@@ -678,7 +678,7 @@
     ],
     "name": "Big dock",
     "note": "A new building for the Moon. Ships built there carry 40% more and have half as many seats again.",
-    "science": 26,
+    "science": 45,
     "needs": [],
     "effects": []
   },
@@ -691,7 +691,7 @@
     ],
     "name": "Helium mine",
     "note": "A new building for the Moon. It sweeps up the best fuel for fusion, and everybody wants to buy it.",
-    "science": 36,
+    "science": 60,
     "needs": [],
     "effects": []
   },
@@ -703,7 +703,7 @@
     ],
     "name": "The Moon lift",
     "note": "On the Moon: a cable into space. Moon ships hardly need fuel, and visitors pay for the ride.",
-    "science": 64,
+    "science": 80,
     "needs": [
       {
         "tech": "printShopIdea"

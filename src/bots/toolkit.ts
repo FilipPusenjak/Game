@@ -4,6 +4,8 @@ import { MARS } from './fleet';
 import { buildOnTheMoon, HOPPER } from './moon';
 
 export interface CompanyPlan {
+  /** how much of the loss until the next window it keeps in the bank, from 0 to 1 */
+  lean: number;
   /** pads to work towards */
   pads: number;
   /** satellites to keep in the sky, in the order it wants them */
@@ -36,12 +38,18 @@ export function nextFlightCost(rules: GameData, s: GameState, ships: number): nu
   return ships * 85 + 0 * rules.worlds.length * s.month;
 }
 
+/** A company that loses money every month must keep enough to reach the next window, when it can act again. */
+export function reserve(data: GameData, s: GameState, share: number): number {
+  const net = usualMonthlyNet(data, s);
+  return net < 0 ? -net * share * (nextWindow(worldOf(data, MARS), s.month + 1) - s.month) : 0;
+}
+
 /** One month of running the company. "ships" is how many it means to send at the next window. */
 export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, ships: number, pick: (n: number) => number): void {
   const world = worldOf(data, MARS);
   const toWindow = nextWindow(world, s.month + 1) - s.month;
   const income = Math.max(0, usualMonthlyNet(rulesFor(data, s, MARS), s)) * toWindow;
-  const saving = Math.max(0, nextFlightCost(data, s, ships) - income);
+  const saving = Math.max(0, nextFlightCost(data, s, ships) - income) + reserve(data, s, plan.lean);
   const canSpend = (price: number) => s.cash - price >= plan.cushion + saving;
 
   if (plan.drawsRockets && s.month === 1) tryTo(data, s, { do: 'design', id: 3, paint: 2, ...HOPPER });
@@ -53,7 +61,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   // Pads pay for themselves in about a year, so they come first.
   if (s.pads.length < plan.pads && toWindow > 1 && canSpend(data.settings.pads.priceMillions)) tryTo(data, s, { do: 'buildPad' });
   if (s.tech.plan.length === 0 && plan.research.length > 0) pickAGoal(data, s, plan.research, !!plan.careless, pick);
-  buildGreatThings(data, s, !!plan.careless, canSpend, pick);
+  buildGreatThings(data, s, !!plan.careless, plan.cushion, pick);
   // The Moon waits until the first ship has left for Mars.
   if (toWindow > 1 && windowNumber(data, s) >= plan.moonAfter) buildOnTheMoon(data, s, plan.moon, price => canSpend(price + plan.moonCushion));
   const coming = s.pads.flatMap(p => (p.job?.kind === 'satellite' ? [p.job.satellite] : []));
@@ -93,6 +101,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
 /** What takes the place of an old part on ships that can land on Mars, the best last. */
 const BETTER: Record<string, Record<string, string[]>> = {
   nose: { crewCabin: ['greatCabin'] },
+  tank: { longTank: ['giantTank'] },
   engines: { methane: ['atomic', 'plasma'], atomic: ['plasma'] },
   shield: { thickShield: ['airBrakes'] },
   legs: { simpleLegs: ['homingLegs'] },
@@ -114,12 +123,12 @@ export function windowNumber(data: GameData, s: GameState): number {
 }
 
 /** Begins a big project when there is money to spare, and lets it rest when there is not. */
-function buildGreatThings(data: GameData, s: GameState, careless: boolean, canSpend: (price: number) => boolean, pick: (n: number) => number): void {
+function buildGreatThings(data: GameData, s: GameState, careless: boolean, cushion: number, pick: (n: number) => number): void {
   if (s.projects.now) {
-    if (!canSpend(projectOf(data, s.projects.now).millionsEachMonth)) tryTo(data, s, { do: 'project', project: null });
+    if (s.cash < cushion + 2 * projectOf(data, s.projects.now).millionsEachMonth) tryTo(data, s, { do: 'project', project: null });
     return;
   }
-  const open = data.projects.filter(p => s.colonies[p.world].people >= p.people && canSpend(p.millionsEachMonth * 4) && !whyNot(data, s, { do: 'project', project: p.id }));
+  const open = data.projects.filter(p => s.colonies[p.world].people >= p.people && s.cash > cushion + p.millionsEachMonth * 6 && !whyNot(data, s, { do: 'project', project: p.id }));
   if (open.length > 0) tryTo(data, s, { do: 'project', project: open[careless ? pick(open.length) : 0].id });
 }
 

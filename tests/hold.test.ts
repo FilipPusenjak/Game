@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { advance, apply, gameData as data, rehearseHold, whyNot, type GameData, type GameState } from '../src/sim';
 import { playGame, strategies } from '../src/bots/strategies';
-import { calm, FULL, TOWN, town } from './helpers';
+import { calm, change, FULL, TOWN, town } from './helpers';
 
 const ready = town;
 const hold = { do: 'hold', world: 'mars' } as const;
@@ -55,11 +55,12 @@ describe('the odds', () => {
     expect(rehearseHold(data, { ...ready(), luck: 'different' }, 'mars', 30)).toEqual(odds);
   });
   test('are honest: they match what really happens across many games', () => {
-    // A weak colony, so that the odds are far from both 0 and 100.
-    const weak = (luck: string) => town(100, luck, data, { ...TOWN, greenhouse: 4, waterPlant: 3, workshop: 1 }, { ...FULL, food: [150, 0], parts: [5, 0], air: [100, 0] });
-    const said = rehearseHold(data, weak('x'), 'mars', 300).won / 300;
+    // A weak colony, so that the odds are far from both 0 and 100. Its company has no customers, so investors leave it its money.
+    const rich = change(d => (d.investors.payout.sharePercent = 0));
+    const weak = (luck: string) => town(100, luck, rich, { ...TOWN, greenhouse: 4, waterPlant: 3, workshop: 1 }, { ...FULL, food: [150, 0], parts: [5, 0], air: [100, 0] });
+    const said = rehearseHold(rich, weak('x'), 'mars', 300).won / 300;
     let won = 0;
-    for (let i = 0; i < 300; i++) if (run(data, apply(data, { ...weak(`game${i}`), quiet: true }, hold)).outcome?.kind === 'won') won++;
+    for (let i = 0; i < 300; i++) if (run(rich, apply(rich, { ...weak(`game${i}`), quiet: true }, hold)).outcome?.kind === 'won') won++;
     expect(said).toBeGreaterThan(0.05);
     expect(said).toBeLessThan(0.95);
     expect(Math.abs(said - won / 300)).toBeLessThan(0.13);
