@@ -1,10 +1,10 @@
 // The map of a world: its ground, the buildings on it, and the squares you can choose.
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { bodyOf, builtOn, cargoOf, emergencyOf, eventOf, threatened, portOf, spotWorth, townName, whyNotPlace, type GameState, type Ship, type Idle, type World } from '../../sim';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { bodyOf, builtOn, cargoOf, emergencyOf, eventOf, threatened, portOf, spotWorth, townName, whyNotPlace, type GameState, type Machine, type Ship, type Idle, type World } from '../../sim';
 import { data } from '../data';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
-import { Alive, Feeling, Flame, GroundCloud, Trouble, useStill, Walker, walks, type Step } from './moving';
+import { Alive, Feeling, Flame, GroundCloud, Takeoff, Trouble, useStill, Walker, walks, type Step } from './moving';
 import { GreatWorks } from './Projects';
 import { Rocket } from './Rocket';
 
@@ -66,9 +66,27 @@ function useLifting(s: GameState, world: string): Ship[] {
     const fresh = s.flights.filter(f => !old.flights.some(o => o.id === f.id)).flatMap(f => f.ships.filter(x => x.from === world));
     if (fresh.length === 0) return;
     setList(fresh);
-    setTimeout(() => setList([]), 3400);
+    setTimeout(() => setList([]), 4600);
   }, [s, world]);
   return list;
+}
+
+/** Buildings that were put on this map a moment ago. They come down with a bounce. */
+function useNew(world: string, machines: Machine[]): Set<string> {
+  const before = useRef({ world, machines });
+  const [fresh, setFresh] = useState<Set<string>>(() => new Set());
+  useLayoutEffect(() => {
+    const old = before.current;
+    before.current = { world, machines };
+    if (old.world !== world || old.machines === machines) return;
+    const spots = new Map(old.machines.map(m => [m.id, m.spot]));
+    const list = machines.filter(m => m.spot !== null && spots.get(m.id) !== m.spot).map(m => m.id);
+    if (list.length === 0) return;
+    setFresh(new Set(list));
+    const timer = setTimeout(() => setFresh(new Set()), 900);
+    return () => clearTimeout(timer);
+  }, [world, machines]);
+  return fresh;
 }
 
 const HEAD = 92;
@@ -97,6 +115,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const middle = ((wide - deep) * TILE.w) / 4;
   const storm = game.events.some(e => eventOf(data, e.id).world === bodyOf(world) && !eventOf(data, e.id).hits);
   const lifting = useLifting(game, world.id);
+  const fresh = useNew(world.id, c.machines);
   // A yard with enough metal and fuel shows the ship it could send.
   const port = portOf(data, game, world.id);
   const ready = port ? Math.min(...Object.entries(port.uses).map(([id, n]) => Math.floor(c.materials[id] / n))) : 0;
@@ -179,11 +198,12 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             )}
             {value !== null && value !== undefined && <polygon points={face} className={`spot ${value > 0.05 ? 'good' : value < -0.05 ? 'poor' : 'fine'}`} />}
             {chosen === i && <polygon points={face} className="chosen" />}
-            {m && m.id !== placing?.machine && <g opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={c.trips.some(t => t.machine === m.id) ? 'emptyPlace' : m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}{!alarm && !!cargoOf(data, m.cargo).beds && c.people > 0 && <Feeling level={c.level} x={x} y={y} z={z} n={i} />}</g>}
+            {m && fresh.has(m.id) && <g transform={`translate(${a} ${b})`}><GroundCloud fill={DUST[bodyOf(world)] ?? DUST.moon} /></g>}
+            {m && m.id !== placing?.machine && <g className={fresh.has(m.id) ? 'pops' : undefined} style={fresh.has(m.id) ? { transformOrigin: `${a}px ${b + 14}px` } : undefined} opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={c.trips.some(t => t.machine === m.id) ? 'emptyPlace' : m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}{!alarm && !!cargoOf(data, m.cargo).beds && c.people > 0 && <Feeling level={c.level} x={x} y={y} z={z} n={i} />}</g>}
             {m && yards.includes(m.id) && m.id !== placing?.machine && (
               <g transform={`translate(${a + 4} ${b + 2}) scale(0.42)`} className="nohit">
                 {lifting[yards.indexOf(m.id)] && !still ? (
-                  <><GroundCloud fill="#e3e0e6" /><g className="lift"><Flame /><Rocket parts={lifting[yards.indexOf(m.id)].build} paint={lifting[yards.indexOf(m.id)].paint} /></g></>
+                  <Takeoff dust="#e3e0e6"><Flame /><Rocket parts={lifting[yards.indexOf(m.id)].build} paint={lifting[yards.indexOf(m.id)].paint} /></Takeoff>
                 ) : yards.indexOf(m.id) < ready ? <Rocket parts={shown.build} paint={shown.paint} /> : null}
               </g>
             )}

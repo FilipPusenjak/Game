@@ -26,7 +26,7 @@ export { cardOf, sureCash, withName } from './choices';
 export { crewAt, flawOf, holderOf, jobOf, levelAt } from './crew';
 export * from './calendar';
 export { planMonth, percentFromEarth, colonyMoney, isCrewed, supplyBill, type Flow, type Idle, type Plan } from './colony';
-export { bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, nextPossibleLanding, peopleIn, planPrice, whyNotShip } from './flights';
+export { bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, neverArrives, nextPossibleLanding, peopleIn, planPrice, whyNotShip } from './flights';
 export { forecast, lookAhead, FAR, type Outlook } from './outlook';
 export { packSupplies, outlookAfter, worstLoss, type Cover, type Packed } from './supplies';
 export { asBuilt, bedsIn, beside, bestSpot, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';

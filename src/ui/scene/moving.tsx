@@ -1,5 +1,5 @@
 // Everything on the map that moves: people, rovers, smoke, and rockets coming and going.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Colony, World } from '../../sim';
 import { at } from './iso';
 
@@ -251,7 +251,27 @@ export const Flame = () => (
   </g>
 );
 
+/** When a rocket that lifts off passes each height, in seconds. Its smoke stays there for a while. */
+const TRAIL = [[22, 0.81], [55, 1.16], [88, 1.4], [121, 1.59], [154, 1.75], [187, 1.88], [220, 2.0], [253, 2.11], [286, 2.21], [319, 2.29], [352, 2.37], [385, 2.45], [418, 2.52], [451, 2.58], [484, 2.64], [517, 2.69], [550, 2.74]];
+
+/** A rocket on the map that leaves: fire on the ground, dust, and smoke along its way. */
+export const Takeoff = ({ dust, lost = false, children }: { dust: string; lost?: boolean; children: ReactNode }) => (
+  <>
+    <ellipse className="fire-below" rx={58} ry={27} fill="#ffb52e" />
+    <GroundCloud fill={dust} />
+    {TRAIL.filter(([high]) => !lost || high < 230).map(([high, when], i) => <circle key={high} className="trail" cx={[-5, 4, -2, 6][i % 4]} cy={26 - high} r={15 + ((i * 5) % 4) * 2} fill={dust} style={{ animationDelay: `${when + 0.12}s` }} />)}
+    <g className={lost ? 'lift lost' : 'lift'}>{children}</g>
+  </>
+);
+
 /** Dust or steam that rolls away from the ground. */
 export const GroundCloud = ({ fill }: { fill: string }) => (
   <g className="roll">{[[-46, 0, 16], [-24, 6, 20], [4, 8, 22], [30, 5, 18], [50, 0, 14]].map(([x, y, r]) => <ellipse key={x} cx={x} cy={y} rx={r} ry={r * 0.6} fill={fill} />)}</g>
+);
+
+/** Bits of coloured paper for the great moments. */
+export const Confetti = () => (
+  <div className="confetti" aria-hidden="true">
+    {Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, background: SUITS[i % SUITS.length], animationDelay: `${(i % 9) * 0.16}s`, '--x': `${((i * 23) % 60) - 30}px`, '--r': `${200 + ((i * 71) % 500)}deg` } as CSSProperties} />)}
+  </div>
 );

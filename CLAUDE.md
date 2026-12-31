@@ -172,7 +172,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 | 5. Great crises | Every few years something big hits several worlds at once, such as a huge solar storm or a year without ships from Earth. About a year of warning, and preparation decides how bad it gets | No tension, too easy |
 | 6. Balance | All three levels again, the late game too. A company that does nothing has to get into real trouble | Too easy |
 
-- Step 1 is done. After step 3 the owner plays for a while first.
+- Steps 1 and 2 are done. After step 3 the owner plays for a while first.
 - **What was found before step 1:** a company with Mars, the Moon and Ceres, left almost alone for ten years, survived 14 times out of 14 with more than $500M. The clock stopped about 80 times before the Mars test, often only for a report. Most screens showed 250 to 750 words.
 
 **How the clear screen works (step 1).**
@@ -183,6 +183,16 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - **The clock stops for a decision, a death or a loss, not for a report.** Breakdowns, crop disease, worn-out machines, a wish of the investors and explorers coming home float past and stay in the list. Landings stop it only if there is something to unpack. People who want a job stop it only while the company has fewer than three people with a name. New: it stops when a good will run out before help can come.
 - **Measured:** half the words on a screen (Mars 312 to 143, Missions 575 to 278, Towns 730 to 281). The clock stops 67 times instead of 79 before the Mars test, and 28 times instead of 40 in ten late years.
 - A job that earns less than an empty pad says so.
+
+**How sound and feel works (step 2).**
+- **Nothing is recorded.** The game makes every note and noise itself, in the browser (`src/ui/sound`), so it stays one small file. `tunes.ts` writes the music, `effects.ts` holds the instruments and all sounds, `player.ts` is the loudspeaker with its settings, and `listen.ts` decides what is heard when.
+- **The music is slow and soft, and rests often.** Earth, the Moon, Mars, Ceres and the map of the solar system each have their own. An emergency, the final test and the end of a game change it. The melody steps aside when it would rub against the chord. A test guards that.
+- **At most three sounds for one month or decision**, the most important first. An emergency drowns out everything else. Music becomes softer under loud sounds. Browsers allow sound only after the first tap, so the opening card is silent.
+- **Big scenes** (`scene/Show.tsx`) fill the screen for about eight seconds, and any tap or key ends them. `scene/shows.ts` decides when: ships that leave for Mars or Ceres and ships that land there, once for each window, the first flight to the Moon, explorers that leave and arrive, and lost ships. Towns with a mayor show only their first landing and lost ships. The ship that breaks up on the screen is always the one that the rules lost (`neverArrives` in `flights.ts`).
+- **Small movements on the maps:** rockets leave smoke behind, new buildings come down with a bounce, and money that is spent or earned floats up beside the cash.
+- **The loudspeaker button** at the top turns all sound off. The Game menu has the volume of music and of sounds, and a choice for the big scenes: every window, only the first, or never. These wishes stay in the browser under their own key, not in the saved game.
+- Whoever asks their computer for less movement gets no big scenes and still maps, but keeps the sound.
+- The loudness was measured, not heard, by the one who built it. The owner's ears decide.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -215,7 +225,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 |---|---|
 | `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
-| `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings and rockets; `panels` are the cards |
+| `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |
 | `scripts` | `npm run bots` (win rates) and `npm run check-data` (finds mistakes in the data files) |
 | `tests` | Automatic checks, run with `npm test` |

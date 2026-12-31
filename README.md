@@ -5,6 +5,8 @@ You run a private space company. Grow a colony on Mars until it can live through
 ## Playing it
 The game is at https://missed-window.vercel.app. Every change pushed to GitHub is put online there by itself, about a minute later. Your saved game stays in your own browser.
 
+The game has music and sounds. They begin with your first tap. The loudspeaker at the top turns them off, and **Game** has the volume and a choice of how often you watch ships leave and land. Any tap ends such a scene.
+
 ## How to play, in one minute
 Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 

@@ -4,6 +4,7 @@ import { monthName, windowOpen } from '../../sim';
 import { data } from '../data';
 import { money, Panel } from '../parts';
 import type { Play } from '../useGame';
+import { SoundSettings } from './Sound';
 
 const world = data.worlds[0];
 
@@ -49,6 +50,7 @@ export function Menu({ play, close }: { play: Play; close: () => void }) {
   };
   return (
     <Panel title="This game" note={`${data.levels.find(l => l.id === play.game.level)!.name} game, luck number ${play.game.luck}. The same number and the same decisions give exactly the same game.`} onClose={close}>
+      <SoundSettings />
       {!play.game.outcome && play.game.month > world.windows.firstMonth && (
         <details>
           <summary>Go back in time</summary>

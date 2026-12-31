@@ -15,7 +15,7 @@ const ball = (r: number, c: string) => <circle r={r} fill={c} />;
 /** How each place is drawn. One that is not on this list still gets a ball in its own colour. */
 const LOOKS: Record<string, Look> = {
   mercury: { at: [152, 226], r: 21, draw: <>{ball(21, '#b3937a')}{crater(-8, -6, 5, '#94745c')}{crater(4, 8, 6, '#94745c')}{crater(7, -9, 3, '#94745c')}{night(21)}</> },
-  venus: { at: [246, 448], r: 32, draw: <>{ball(32, '#e6bd6e')}<path d="M-30 -9q14 -8 28 -2t30 -4M-32 5q18 -7 32 0t30 -1M-26 18q12 -6 25 -1t24 -4" fill="none" stroke="#f8e0a8" strokeWidth={6} strokeLinecap="round" />{night(32)}</> },
+  venus: { at: [246, 448], r: 32, draw: <>{ball(32, '#e6bd6e')}<path d="M-25 -9q12 -8 24 -2t26 -3M-28 5q16 -7 28 0t27 -1M-21 18q10 -6 21 -1t20 -3" fill="none" stroke="#f8e0a8" strokeWidth={6} strokeLinecap="round" />{night(32)}</> },
   earthPlace: { at: [358, 222], r: 35, draw: <>{ball(35, '#4f9fd6')}<path d="M-26 -14q10 -14 24 -12t8 12 -10 8 -4 12 -10 -2 -8 -18zM4 8q12 -8 20 0t-4 20 -14 -4 -2 -16zM10 -26q8 0 12 8l-8 2z" fill="#6fae58" /><path d="M-14 -31q14 -6 28 0" stroke="#fff" strokeWidth={5} strokeLinecap="round" fill="none" />{night(35)}</> },
   moonPlace: { at: [424, 168], r: 14, draw: <>{ball(14, '#cfccd5')}{crater(-4, -4, 3.4, '#a5a1ae')}{crater(4, 5, 3, '#a5a1ae')}{night(14)}</> },
   marsPlace: { at: [476, 462], r: 29, draw: <>{ball(29, '#d9663c')}<path d="M-26 6q14 -9 26 0t24 -3q-2 12 -14 16t-26 -1 -10 -12z" fill="#b54a28" /><path d="M-10 -27q10 -4 20 0q-3 7 -10 7t-10 -7z" fill="#fff" />{night(29)}</> },

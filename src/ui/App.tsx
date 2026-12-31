@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
-  type Idle, type Need,
+  type GameState, type Idle, type Need,
 } from '../sim';
 import { data } from './data';
 import { Ahead, Floating } from './panels/Ahead';
@@ -27,13 +27,16 @@ import { nextGoal, PORT, PortCard, SkyCard, skyIsOpen } from './panels/Sky';
 import { Research } from './panels/Research';
 import { Crew } from './panels/Crew';
 import { Missions } from './panels/Missions';
+import { MuteButton } from './panels/Sound';
 import { Workshop, type Tab } from './panels/Workshop';
 import { money, signed } from './parts';
 import { Face } from './scene/Face';
 import { SolarSystem } from './scene/SolarSystem';
 import { Spaceport, useLeaving } from './scene/Spaceport';
 import { WorldMap } from './scene/WorldMap';
+import { BigShow } from './scene/Show';
 import { useGame, type Play } from './useGame';
+import { useStage } from './useStage';
 
 const HOME = data.worlds[0].id;
 /** The launch site. It is a place to look at, not a world with rules of its own. */
@@ -94,6 +97,7 @@ function Game() {
   const c = s.colonies[view.id];
   const viewRules = rulesFor(data, s, view.id);
   const leaving = useLeaving(s);
+  const [show, endShow] = useStage(play, away ? place : body);
   const plan = useMemo(() => planMonth(viewRules, c, s.month), [viewRules, c, s.month]);
   const idle = useMemo(() => new Map<string, Idle>(plan.idle.map(i => [i.machine.id, i.why])), [plan]);
   /** towns that no ship has left for in this window */
@@ -239,6 +243,7 @@ function Game() {
       {welcomed !== s.luck && s.month === 1 && play.moves.length === 0 && <Welcome play={play} close={() => setWelcomed(s.luck)} />}
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
       {!s.outcome && !screen && !play.running && cheered !== s.month && s.passed.some(p => p.month === s.month) && <Celebration game={s} towns={() => { setCheered(s.month); open('towns'); }} close={() => setCheered(s.month)} />}
+      {show && <BigShow key={show.key} show={show} end={endShow} />}
       {screen === 'company' && <Company play={play} close={shut} />}
       {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} />}
       {screen === 'workshop' && <Workshop play={play} close={shut} tab={bench} setTab={setBench} />}
@@ -256,6 +261,24 @@ function Game() {
   );
 }
 
+/** Money that has just moved: what the player spent, or what a customer paid. It shows beside the cash for a moment. */
+function useGain(s: GameState): { key: number; amount: number } | null {
+  const before = useRef(s);
+  const [gain, setGain] = useState<{ key: number; amount: number } | null>(null);
+  useEffect(() => {
+    const old = before.current;
+    before.current = s;
+    if (old.luck !== s.luck || old.level !== s.level) return;
+    const paid = old.pads.reduce((n, p) => n + (p.job?.kind === 'mission' && p.job.endsMonth <= s.month && !s.news.some(x => x.month === s.month && x.title === `${p.job!.kind === 'mission' ? p.job!.rocket.name : ''} was lost`) ? p.job.toCome : 0), 0);
+    const amount = s.month === old.month ? s.cash - old.cash : s.month === old.month + 1 && s.tally.jobs > old.tally.jobs ? paid : 0;
+    if (Math.abs(amount) < 1) return;
+    const key = performance.now();
+    setGain({ key, amount });
+    setTimeout(() => setGain(g => (g?.key === key ? null : g)), 1700);
+  }, [s]);
+  return gain;
+}
+
 function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }: { busy: boolean; calls: string; play: Play; canLoad: boolean; /** a ship has left in this window already, or mayors send all of them */ sent: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
   const s = play.game;
   const { world } = nextFar(data, s.month, w => matters(s, w));
@@ -265,6 +288,7 @@ function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }:
   const wait = nextWindow(world, s.month) - s.month;
   const beds = placesOn(s, HOME).reduce((n, id) => n + bedsIn(rulesFor(data, s, id), s.colonies[id]), 0);
   const [asking, setAsking] = useState(0);
+  const gain = useGain(s);
   const missed = canLoad && !sent && freePads(s).length > 0;
   const go = () => {
     if (missed && asking !== s.month) setAsking(s.month);
@@ -277,7 +301,8 @@ function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }:
     <header className="top">
       <div className="card facts">
         <h1>{monthName(data, s.month)}</h1>
-        <div className={s.cash < 0 || runsOut !== null ? 'worry' : ''}>
+        <div className={s.cash < 0 || runsOut !== null ? 'cash worry' : 'cash'}>
+          {gain && <i key={gain.key} className={gain.amount > 0 ? 'gain up' : 'gain'} aria-hidden="true">{signed(gain.amount)}</i>}
           <b>{money(s.cash)}</b>
           <span>{signed(eachMonth)} a month</span>
           {runsOut !== null && s.cash >= 0 ? <span className="pay worry">Runs out in {shortMonth(data, runsOut)}</span> : nextPay && <span className="pay">+{money(nextPay.millions)} in {shortMonth(data, nextPay.month)}</span>}
@@ -290,6 +315,7 @@ function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }:
           <b>{people} {people === 1 ? 'person' : 'people'}</b>
           <span className={beds < people ? 'worry' : ''}>{beds < people ? `only ${beds} beds` : `${beds - people} ${beds - people === 1 ? 'bed' : 'beds'} free`}</span>
         </div>
+        <MuteButton />
       </div>
       {!busy && <div className="go">
         {asking === s.month && missed ? (

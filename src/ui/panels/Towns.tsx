@@ -4,6 +4,7 @@ import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, 
 import { data } from '../data';
 import { After, Do, money, More, Panel, Stepper } from '../parts';
 import { Face } from '../scene/Face';
+import { Confetti } from '../scene/moving';
 import { Picture } from '../scene/Picture';
 import type { Play } from '../useGame';
 import { firstName, MayorsPads, NoFace } from './Mayor';
@@ -173,7 +174,7 @@ export function Celebration({ game: s, towns, close }: { game: GameState; towns:
   ];
   return (
     <section className="card decision end won" role="dialog" aria-label={title}>
-      <div className="scenery"><Picture art="won" /></div>
+      <div className="scenery"><Picture art="won" /><Confetti /></div>
       <h2>{title}</h2>
       <p className="note">{monthName(data, p.month)}, {data.levels.find(l => l.id === s.level)!.name.toLowerCase()} game</p>
       <p>{world.windows.everyMonths} months without a single ship. Humanity has two homes now, and this is only the beginning.</p>

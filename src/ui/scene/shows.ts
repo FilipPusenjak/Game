@@ -1,0 +1,97 @@
+// Which moments fill the screen: a ship that leaves, a ship that lands, an explorer that reaches a new world.
+import { bodyOf, cargoOf, monthName, neverArrives, onOrIn, peopleIn, placeOf, townName, worldOf, type Flight, type GameState, type Ship } from '../../sim';
+import { data } from '../data';
+
+export interface ShowShip {
+  name: string;
+  build: Record<string, string>;
+  paint: number;
+  lost: boolean;
+  /** true for a robot ship that leaves from a dock */
+  explorer?: boolean;
+}
+
+export type Show = { key: string; title: string; words: string } & (
+  | { kind: 'launch'; from: string; to: string; ships: ShowShip[] }
+  | { kind: 'landing'; at: string; ships: ShowShip[]; /** buildings that stand there already */ town: string[]; people: number; first: boolean }
+  | { kind: 'arrival'; to: string }
+);
+
+const EARTH = data.solarSystem.places.find(p => !p.world && !p.trip)!.id;
+/** The picture of a world on the map of the solar system. */
+export const pictureOf = (body: string) => data.solarSystem.places.find(p => p.world === body)?.id ?? EARTH;
+
+const drawn = (x: Ship, lost = false): ShowShip => ({ name: x.name, build: x.build, paint: x.paint, lost });
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const aboard = (f: Flight) => f.ships.reduce((n, x) => n + peopleIn(data, x.load), 0);
+const boxes = (ships: Ship[]) => ships.reduce((n, x) => n + Object.entries(x.load).reduce((m, [id, k]) => m + (cargoOf(data, id).type === 'machine' ? k : 0), 0), 0);
+const sentence = (...parts: string[]) => {
+  const text = parts.filter(Boolean).join(' and ');
+  return text && `${text}.`;
+};
+
+/** What to show for the change from one moment to the next, or null. "running" is true while the clock goes on by itself. */
+export function showFor(a: GameState, b: GameState, wish: 'big' | 'first' | 'never', running: boolean): Show | null {
+  if (wish === 'never' || running || a === b || a.luck !== b.luck || a.level !== b.level) return null;
+  if (b.month === a.month) return leaving(a, b, wish);
+  return b.month === a.month + 1 ? arriving(a, b, wish) : null;
+}
+
+/** Ships to a world with rare windows are always worth a look. The road to the Moon is open every month, so only the first one is. */
+const rare = (world: string) => worldOf(data, world).windows.everyMonths > 1;
+
+function leaving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null {
+  if (b.voyages.length > a.voyages.length) {
+    const v = b.voyages[b.voyages.length - 1];
+    return {
+      kind: 'launch', key: `${b.luck}.${b.month}.${v.ship}`, from: bodyOf(worldOf(data, v.from)), to: v.to, ships: [{ name: '', build: {}, paint: 0, lost: false, explorer: true }],
+      title: `An explorer leaves for ${placeOf(data, v.to)!.name}`,
+      words: `${v.people > 0 ? `${count(v.people, 'person', 'people')} on board. ` : ''}It arrives in ${monthName(data, v.arrives)}.`,
+    };
+  }
+  const f = b.flights[b.flights.length - 1];
+  if (b.flights.length <= a.flights.length || f.road) return null;
+  const world = worldOf(data, f.world);
+  const body = bodyOf(world);
+  const before = (x: Flight) => !x.road && bodyOf(worldOf(data, x.world)) === body;
+  const first = !a.flights.some(before) && !data.worlds.some(w => bodyOf(w) === body && a.colonies[w.id]?.flightsSent > 0);
+  // One show for each window, however many towns get a ship.
+  if (!first && (wish === 'first' || !rare(f.world) || a.flights.some(x => before(x) && x.launched === b.month))) return null;
+  const from = f.ships.find(x => x.from && data.worlds.some(w => w.id === x.from))?.from;
+  const same = f.ships.filter(x => (from ? x.from === from : !x.from || !data.worlds.some(w => w.id === x.from)));
+  const people = aboard(f);
+  return {
+    kind: 'launch', key: `${b.luck}.${f.id}`, from: from ? bodyOf(worldOf(data, from)) : 'earth', to: pictureOf(body), ships: (same.length > 0 ? same : f.ships).slice(0, 3).map(x => drawn(x)),
+    title: `${f.ships.length === 1 ? `${f.ships[0].name} is` : `${f.ships.length} ships are`} on the way to ${townName(world)}`,
+    words: `${sentence(people > 0 ? count(people, 'person', 'people') : '', boxes(f.ships) > 0 ? count(boxes(f.ships), 'crate', 'crates') : '')} Landing in ${monthName(data, f.lands)}.`.trim(),
+  };
+}
+
+function arriving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null {
+  const there = Object.keys(b.reached).find(p => a.reached[p] === undefined);
+  if (there) return { kind: 'arrival', key: `${b.luck}.${b.month}.${there}`, to: there, title: placeOf(data, there)!.name, words: 'Your explorer is the first to see it.' };
+  const landing = a.flights.filter(f => f.lands === b.month && !f.road).map(f => {
+    const world = worldOf(data, f.world);
+    const ships = f.ships.map((x, i) => drawn(x, neverArrives(world, b.luck, f, i)));
+    const first = data.worlds.every(w => bodyOf(w) !== bodyOf(world) || (a.colonies[w.id]?.parked ?? null) === null);
+    return { f, world, ships, lost: ships.filter(x => x.lost), first, mine: !b.mayors[world.id] };
+  }).filter(x => x.first || x.lost.length > 0 || (wish === 'big' && x.mine && rare(x.world.id)));
+  // The first ship ever, then a ship that is lost, then the rest.
+  const it = landing.find(x => x.first) ?? landing.find(x => x.lost.length > 0) ?? landing[0];
+  if (!it) return null;
+  const { f, world, ships, lost, first } = it;
+  const safe = f.ships.filter((_, i) => !ships[i].lost);
+  const people = safe.reduce((n, x) => n + peopleIn(data, x.load), 0);
+  const died = aboard(f) - people;
+  const c = b.colonies[world.id];
+  // A lost ship is never left out of the picture.
+  const seen = [...ships].sort((x, y) => Number(y.lost) - Number(x.lost)).slice(0, 3);
+  return {
+    kind: 'landing', key: `${b.luck}.${f.id}.down`, at: bodyOf(world), ships: ships.filter(x => seen.includes(x)), people, first: first && safe.length > 0,
+    town: [...new Set(c.machines.filter(m => m.spot !== null).map(m => m.cargo))].slice(0, 8),
+    title: lost.length > 0 ? `${lost.length === 1 ? `${lost[0].name} is` : `${lost.length} ships are`} lost` : first && people > 0 ? `The first people ${onOrIn(world)}` : `${ships.length === 1 ? `${ships[0].name} has` : `${ships.length} ships have`} landed ${onOrIn(world)}`,
+    words: lost.length > 0
+      ? `${died > 0 ? `${count(died, 'person', 'people')} died.` : 'Nobody was on board.'}${safe.length > 0 ? ` The other ${safe.length === 1 ? 'ship' : `${safe.length} ships`} landed safely.` : ''}`
+      : sentence(people > 0 ? count(people, 'person', 'people') : '', boxes(safe) > 0 ? count(boxes(safe), 'crate', 'crates') : ''),
+  };
+}

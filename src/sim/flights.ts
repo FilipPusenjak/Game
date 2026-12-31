@@ -170,6 +170,9 @@ export const shipName = (flight: Flight, i: number) => `${flight.id}/ship${i + 1
 /** The first ship ever sent to a world always lands, if the data says so. */
 export const alwaysLands = (world: World, flightId: string, i: number) => world.ship.firstShipAlwaysLands && i === 0 && flightId === `${world.id}/flight1`;
 
+/** Whether a ship does not arrive. Nobody may ask before the month in which it lands. */
+export const neverArrives = (world: World, luck: string, flight: Flight, i: number) => !alwaysLands(world, flight.id, i) && happens(flight.ships[i].risk, luck, 'shipLost', flight.lands, shipName(flight, i));
+
 export function landFlights(files: GameData, s: GameState): void {
   for (const flight of s.flights.filter(f => f.lands === s.month)) {
     const data = rulesFor(files, s, flight.world);
@@ -181,7 +184,7 @@ export function landFlights(files: GameData, s: GameState): void {
     const lost: string[] = [];
     let killed = 0;
     flight.ships.forEach((ship, i) => {
-      if (!alwaysLands(world, flight.id, i) && happens(ship.risk, s.luck, 'shipLost', s.month, shipName(flight, i))) {
+      if (neverArrives(world, s.luck, flight, i)) {
         lost.push(ship.name);
         killed += peopleIn(data, ship.load);
         lose(data, s, ship.crew ?? [], `${ship.name} was lost on the way to ${townName(world)}.`);

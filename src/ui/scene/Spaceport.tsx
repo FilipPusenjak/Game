@@ -4,7 +4,7 @@ import { missionOf, padIsBuilt, satelliteStats, shortMonth, type GameState, type
 import { data } from '../data';
 import { Box } from './Building';
 import { at, points } from './iso';
-import { Flame, GroundCloud, Rover, useStill, walk, Walker, type Step } from './moving';
+import { Flame, Rover, Takeoff, useStill, walk, Walker, type Step } from './moving';
 import { Rocket } from './Rocket';
 
 /** Where each pad stands: the squares of the launch site. */
@@ -44,7 +44,7 @@ export function useLeaving(s: GameState): Leaving[] {
     });
     if (fresh.length === 0) return;
     setList(l => [...l, ...fresh]);
-    setTimeout(() => setList(l => l.filter(x => !fresh.includes(x))), 3400);
+    setTimeout(() => setList(l => l.filter(x => !fresh.includes(x))), 4600);
   }, [s]);
   return list;
 }
@@ -55,7 +55,7 @@ export function Spaceport({ game: s, leaving, choose }: { game: GameState; leavi
   const height = ((WIDE + DEEP) * 55) / 2;
   const squares = Array.from({ length: WIDE * DEEP }, (_, i) => [i % WIDE, Math.floor(i / WIDE)] as [number, number]).sort((a, b) => a[0] + a[1] - b[0] - b[1] || a[0] - b[0]);
   return (
-    <svg className="map" viewBox={`${(-DEEP * 106) / 2 - 6} -150 ${width + 12} ${height + 206}`} role="group" aria-label="The launch site on Earth">
+    <svg className={leaving.length > 0 ? 'map trembles' : 'map'} viewBox={`${(-DEEP * 106) / 2 - 6} -150 ${width + 12} ${height + 206}`} role="group" aria-label="The launch site on Earth">
       <g className="clouds">{[[-150, -96, 1], [120, -124, 0.8], [330, -70, 1.15]].map(([x, y, k]) => <g key={x} transform={`translate(${x} ${y}) scale(${k})`} fill="#fff" opacity={0.75}><ellipse rx={52} ry={15} /><ellipse cx={-14} cy={-11} rx={26} ry={15} /><ellipse cx={18} cy={-8} rx={22} ry={12} /></g>)}</g>
       {squares.map(([x, y]) => {
         const n = SPOTS.findIndex(p => p[0] === x && p[1] === y);
@@ -83,8 +83,7 @@ export function Spaceport({ game: s, leaving, choose }: { game: GameState; leavi
             {!pad && n >= 0 && n < data.settings.pads.most && <polygon points={points([at(x + 0.08, y + 0.08), at(x + 0.92, y + 0.08), at(x + 0.92, y + 0.92), at(x + 0.08, y + 0.92)])} fill="none" stroke="#fff" strokeWidth={3} strokeDasharray="8 8" opacity={0.55} />}
             {!still && leaving.filter(l => l.pad === n && n >= 0).map(l => (
               <g key={l.key} transform={`translate(${a} ${b + 2})`} className="nohit">
-                <GroundCloud fill="#fffaf4" />
-                <g className={l.lost ? 'lift lost' : 'lift'}><g transform={`scale(${SCALE})`}><Flame /><Rocket parts={l.rocket.build} paint={l.rocket.paint} /></g></g>
+                <Takeoff dust="#fffaf4" lost={l.lost}><g transform={`scale(${SCALE})`}><g transform="scale(1 1.35)"><Flame /></g><Rocket parts={l.rocket.build} paint={l.rocket.paint} /></g></Takeoff>
                 {l.lost && <g className="burst" transform="translate(0 -210)"><circle r={34} fill="#ffb52e" /><circle r={20} fill="#fff2c9" />{[[-34, 8], [28, -20], [10, 34], [-20, -30]].map(([dx, dy]) => <circle key={dx} cx={dx} cy={dy} r={13} fill="#8a7a78" />)}</g>}
               </g>
             ))}
