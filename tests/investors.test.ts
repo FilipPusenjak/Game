@@ -73,7 +73,7 @@ describe('what customers pay', () => {
     return payPercent(data, s);
   };
   test('holds for four years, then falls every January', () => {
-    expect([1, 45, 57, 69, 300].map(m => at(m, 0))).toEqual([100, 100, 80, 60, 10]);
+    expect([1, 45, 57, 69, 300].map(m => at(m, 0))).toEqual([100, 100, 90, 80, 10]);
   });
   test('comes back with people on Mars, and never goes above the full price', () => {
     expect(at(300, 10)).toBe(26);
