@@ -1,6 +1,7 @@
 // Running the company: pads, customers, satellites and research.
 import { bestRocket, rivalOf, rowsNow, freeForWindow, freePads, nextWindow, partsFor, projectOf, rocketStats, rulesFor, satelliteStats, tryTo, usualMonthlyNet, whyNot, windowOpen, worldOf, type GameData, type GameState, type Load } from '../sim';
 import { holdThemBack, sendHelp, signContracts } from './contracts';
+import { getReady } from './crises';
 import { MARS } from './fleet';
 import { buildOnTheMoon, HOPPER } from './moon';
 
@@ -59,6 +60,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   if (plan.drawsRockets) useNewParts(data, s);
   if (s.cash < plan.askBelow) tryTo(data, s, { do: 'askInvestors' });
 
+  getReady(data, s, !!plan.careless, plan.cushion, pick);
   // Pads pay for themselves in about a year, so they come first.
   if (s.pads.length < plan.pads && toWindow > 1 && canSpend(data.settings.pads.priceMillions)) tryTo(data, s, { do: 'buildPad' });
   if (s.tech.plan.length === 0 && plan.research.length > 0) pickAGoal(data, s, plan.research, !!plan.careless, pick);

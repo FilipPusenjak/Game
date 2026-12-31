@@ -33,6 +33,12 @@ export function openOld(data: GameData, saved: GameState): GameState {
       else tell(s, 'plain', `A neighbour: ${data.rival.name}`, `${data.rival.boss} has bought the hill across the road, and wants to be first everywhere from now on.`, false);
     }
   }
+  if (saved.crisis === undefined) {
+    // Great crises came later. The first warning leaves a little time to settle in.
+    s.crisis = null;
+    s.crisesOver = [];
+    s.nextCrisis = Math.max(usual.nextCrisis, s.month + 8);
+  }
   const end = s.outcome as { kind: string; month: number; why: string[] } | null;
   if (end?.kind !== 'won') return s;
   const world = data.worlds.find(w => w.independence)!;

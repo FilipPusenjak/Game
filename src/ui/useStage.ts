@@ -22,7 +22,7 @@ export function useStage(play: Play, place: string): [Show | null, () => void] {
     if (next || game.luck !== was.game.luck) setShow(next);
     soundsOf(was.game, game, was.running && !running)
       // The big scene brings its own sound.
-      .filter(x => !next || !['launch', 'land', 'triumph', 'loss', 'coins'].includes(x))
+      .filter(x => !next || !['launch', 'land', 'triumph', 'loss', 'coins', 'bigCrisis'].includes(x))
       .forEach((x, i) => sound(x, { after: i * 0.55, loud: (x === 'launch' && place !== 'earth' ? 0.45 : 1) * (fast && running ? 0.6 : 1) }));
   }, [game, running]);
   const mood = moodOf(game, place);

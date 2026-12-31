@@ -19,6 +19,9 @@ export function checkData(data: GameData): string[] {
     ['specials.json', data.specials.list],
     ['rival.json', data.rival.races],
     ['rival.json', data.rival.luck],
+    ['crises.json', data.crises.list],
+    ['crises.json', data.crises.twists],
+    ['crises.json', data.crises.list.flatMap(x => x.measures)],
     ['specials.json', data.specials.list.flatMap(x => x.ways)],
     ['satelliteParts.json', data.satelliteParts],
     ['choices.json', data.choices.map(c => ({ id: c.id, name: c.title }))],
@@ -74,6 +77,10 @@ export function checkData(data: GameData): string[] {
       else if ('seen' in n) mustExist(file, thing, n.seen, data.solarSystem.places, 'place');
       else if ('rivalOn' in n) mustExist(file, thing, n.rivalOn, [...data.worlds, ...data.solarSystem.places], 'world');
       else if ('contract' in n) mustExist(file, thing, n.contract, data.contracts.list, 'long contract');
+      else if ('material' in n) {
+        mustExist(file, thing, n.material, data.materials, 'material');
+        mustExist(file, thing, n.on, data.worlds, 'world');
+      }
       else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n) && !('rivalHired' in n) && !('rivalFirst' in n) && !('racing' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "after" or "helpers".');
     }
   };
@@ -97,6 +104,10 @@ export function checkData(data: GameData): string[] {
     for (const g of Object.keys({ ...r.goods, ...r.goodsTimes })) mustExist(file, thing, g, data.goods, 'good');
     for (const x of [r.stops?.cargo, r.destroys?.cargo]) if (x !== undefined) mustExist(file, thing, x, data.cargo, 'cargo');
     if (r.later) mustExist(file, thing, r.later.card, data.choices, 'choice');
+    for (const [w, list] of Object.entries(r.materials ?? {})) {
+      mustExist(file, thing, w, data.worlds, 'world');
+      for (const m of Object.keys(list)) mustExist(file, thing, m, data.materials, 'material');
+    }
     if (r.bet?.race) mustExist(file, thing, r.bet.race, data.rival.races, 'race');
     if (r.ends && !JSON.stringify(data.choices).includes(`"name":${JSON.stringify(r.ends)}`)) say(file, thing, `nothing is called "${r.ends}", so it cannot end.`);
   };
@@ -149,6 +160,38 @@ export function checkData(data: GameData): string[] {
     for (const [x, label] of [[r.won, '"won"'], [r.lost, '"lost"']] as const) {
       if (!x?.says) say('rival.json', r.id, `${label} must say what happens.`);
       else result('rival.json', r.id, x, label);
+    }
+  }
+  for (const k of ['first', 'gapLow', 'gapHigh', 'leaderMonths', 'wellFrom', 'badBelow', 'twistLow', 'twistHigh']) number('crises.json', k, data.crises, k);
+  number('crises.json', 'warnMonths', data.crises, 'warnMonths', 3);
+  for (const k of ['start', 'eachYear', 'most', 'times']) number('crises.json', 'force', data.crises.force, k);
+  for (const [r, label] of [[data.crises.well, '"well"'], [data.crises.badly, '"badly"']] as const) result('crises.json', label, r, label);
+  for (const x of data.crises.twists) number('crises.json', x.id, x, 'often');
+  for (const c of data.crises.list) {
+    number('crises.json', c.id, c, 'often');
+    number('crises.json', c.id, c, 'months', 1);
+    number('crises.json', c.id, c.rival, 'months');
+    needs('crises.json', c.id, c.needs);
+    mustExist('crises.json', c.id, c.card, data.choices, 'choice');
+    mustExist('crises.json', c.id, c.leader, data.crew.jobs, 'crew job');
+    if (c.blow.effects) {
+      effects('crises.json', c.id, c.blow.effects);
+      if (c.blow.effects.some(e => !e.says)) say('crises.json', c.id, 'everything in "effects" needs "says", a few words for the player.');
+    }
+    if (c.measures.reduce((n, m) => n + m.points, 0) < 100) say('crises.json', c.id, 'the points of all measures together must reach 100, or nobody could ever be ready.');
+    for (const m of c.measures) {
+      number('crises.json', m.id, m, 'points', 1);
+      needs('crises.json', m.id, [...(m.needs ?? []), ...(m.shows ?? [])]);
+      if (m.now) result('crises.json', m.id, m.now, '"now"');
+      if ((m.months ?? 0) >= data.crises.warnMonths) say('crises.json', m.id, 'it takes longer than everybody knows about the crisis.');
+      const { have } = m;
+      if (!have) continue;
+      if ('building' in have) mustExist('crises.json', m.id, have.building, data.cargo, 'cargo');
+      if ('good' in have) mustExist('crises.json', m.id, have.good, data.goods, 'good');
+      if ('material' in have) mustExist('crises.json', m.id, have.material, data.materials, 'material');
+      if ('satellite' in have) mustExist('crises.json', m.id, have.satellite, data.satelliteParts, 'satellite part');
+      if ('tech' in have) for (const t of have.tech) mustExist('crises.json', m.id, t, data.technology, 'technology');
+      if ('met' in have) needs('crises.json', m.id, have.met);
     }
   }
   for (const m of data.missions) {

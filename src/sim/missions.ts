@@ -7,7 +7,7 @@ import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
-import { freePads, keptForHelp, padsFreeBy } from './pads';
+import { noPad, freePads, keptForHelp, padsFreeBy } from './pads';
 import { learn } from './science';
 import { contractFlown } from './contracts';
 import { countFlight, designOf, rocketStats, type RocketStats } from './rockets';
@@ -79,7 +79,7 @@ export const padsAreForShips = (data: GameData, s: GameState, month = s.month): 
 export function whyNotFly(data: GameData, s: GameState, offerId: string, designId: number): string | null {
   const offer = s.offers.find(o => o.id === offerId);
   if (!offer) return 'That customer has gone.';
-  if (freePads(s).length === 0) return 'Every launch pad is busy.';
+  if (freePads(s).length === 0) return noPad(data, s);
   const design = designOf(s, designId);
   if (!design) return 'That rocket does not exist.';
   const stats = rocketStats(data, s, design.build);

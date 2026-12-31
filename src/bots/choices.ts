@@ -12,6 +12,9 @@ export function worth(data: GameData, r: Result | undefined, deep = true): numbe
   }
   if (r.stops) total -= r.stops.count * r.stops.months * 2;
   if (r.destroys) total -= 60;
+  // A month less of a great crisis, and food for the crews that nobody can reach.
+  total += (r.shortens ?? 0) * 10 + (r.fills ?? 0) * 8;
+  for (const list of Object.values(r.materials ?? {})) for (const n of Object.values(list)) total += n * 0.4;
   if (r.goodsTimes) total -= 30;
   if (r.who === 'leaves') total -= 40;
   if (r.who === 'crosses') total -= 50;

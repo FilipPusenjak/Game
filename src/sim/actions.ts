@@ -8,6 +8,8 @@ import { goodOf, missionOf, worldOf } from './data';
 import { choose, whyNotChoose } from './choices';
 import { takeGoal, whyNotGoal } from './goals';
 import { assign, hire, whyNotAssign, whyNotHire } from './crew';
+import { beginMeasure } from './crises';
+import { lead, whyNotLead, whyNotPrepare } from './crisis';
 import { copyGame } from './game';
 import { settle, whyNotPlace } from './map';
 import { setTownRule, whyNotTownRule } from './mood';
@@ -119,6 +121,10 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       if (!rivalIsHere(data, s) || unfinished(data, s).length === 0) return `${data.rival.short} needs nothing now.`;
       if (nextOutbid(data, s) > s.month) return `Once a year is enough. Again in ${monthName(data, nextOutbid(data, s))}.`;
       return cannotPay(outbidPrice(data, s));
+    case 'prepare':
+      return whyNotPrepare(data, s, a.measure);
+    case 'lead':
+      return whyNotLead(data, s, a.person);
     case 'askInvestors':
       return whyNotAsk(data, s);
     default:
@@ -189,6 +195,8 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       hire(data, s, a.person);
       break;
     case 'assign':
+      // Whoever gets a job does not lead the preparations any more.
+      if (s.crisis?.leader?.person === a.person) s.crisis = { ...s.crisis, leader: null };
       assign(s, a.person, a.job);
       break;
     case 'buildPad':
@@ -280,6 +288,12 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'outbid':
       outbid(data, s);
+      break;
+    case 'prepare':
+      beginMeasure(data, s, a.measure);
+      break;
+    case 'lead':
+      lead(s, a.person);
       break;
     case 'askInvestors':
       askInvestors(data, s);

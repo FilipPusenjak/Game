@@ -5,13 +5,14 @@ import { cashAhead } from './cash';
 import { buysForTown, matters } from './conditions';
 import { contractOf, contractPlan } from './contracts';
 import { bodyOf, eventOf, goodOf, isOpen, onOrIn, worldOf } from './data';
+import { crisisAhead, crisisOf, hungryMonths, measuresNow, readiness, whyNotPrepare } from './crisis';
 import { crates } from './map';
 import { levelOf } from './mood';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
 import { investorOffer, payoutOn, whyNotAsk } from './investors';
 import { forecast } from './outlook';
-import { freePads, padsFreeBy } from './pads';
+import { freePads, grounded, padsFreeBy } from './pads';
 import { withYards, yardsOn } from './ports';
 import { finished, whyNotProject } from './projects';
 import { isFlying, leaves, nextOutbid, openRaces, outbidPrice, slack } from './rival';
@@ -30,13 +31,13 @@ export interface Need {
   about?: string;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'sky' | 'unpack' | 'explore' | 'rival';
+  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis';
   /** the world it is about, if that is not the first one */
   world?: string;
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'short', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'research', 'pads', 'voyage', 'mood', 'project', 'newTown', 'freight', 'payout'];
+const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'research', 'pads', 'voyage', 'mood', 'project', 'newTown', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -59,7 +60,10 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     const packed = c.people > 0 ? crates(c).filter(m => !s.mayors[world.id] || m.outUntil > 0).length : 0;
     if (packed > 0) add(`crates/${world.id}`, false, 'unpack', `Crates to unpack ${onOrIn(world)}`, `${packed === 1 ? 'One building waits in its crate' : `${packed} buildings wait in their crates`}. Choose a square for ${packed === 1 ? 'it' : 'each'}.`, world.id);
     if (world.windows.everyMonths === 1) {
-      if (c.people > 0 && c.shortNow.length > 0) add(`short/${world.id}`, false, 'world', `Not enough ${goodOf(data, c.shortNow[0]).name.toLowerCase()} ${onOrIn(world)}`, 'Some machines stand still.', world.id);
+      const until = grounded(s);
+      const lasts = until && c.people > 0 ? hungryMonths(data, s, world, until - s.month) : null;
+      if (lasts !== null) add(`short/${world.id}`, true, 'world', `Air or food runs out ${onOrIn(world)}`, `No supply ship can come before ${monthName(data, until!)}. What is in store lasts ${lasts === 0 ? 'not even this month' : `${lasts} more ${lasts === 1 ? 'month' : 'months'}`}. Machines that make air and food help.`, world.id);
+      else if (c.people > 0 && c.shortNow.length > 0) add(`short/${world.id}`, false, 'world', `Not enough ${goodOf(data, c.shortNow[0]).name.toLowerCase()} ${onOrIn(world)}`, 'Some machines stand still.', world.id);
       continue;
     }
     const flying = s.flights.filter(f => f.world === world.id);
@@ -75,7 +79,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     if (open && !holding && !world.of && !passed && !flying.some(f => f.launched === s.month)) {
       const canHold = whyNotHold(data, s, world.id) === null;
       const yards = world.independence ? 0 : withYards(data, s).reduce((n, w) => n + yardsOn(data, s, w.id).length, 0);
-      add(id('window'), counts && !buysForTown(s, world.id), free + yards > 0 ? 'load' : 'missions', `The ${world.name} window is open`, `This month only. ${free === 0 ? 'Every launch pad is busy.' : `You have ${free} free ${free === 1 ? 'pad' : 'pads'}.`}${canHold ? ' You could also hold every ship back.' : ''}`, world.id);
+      add(id('window'), counts && !buysForTown(s, world.id), free + yards > 0 ? 'load' : 'missions', `The ${world.name} window is open`, `This month only. ${free === 0 ? (grounded(s) ? 'Nobody may launch from Earth, but ships from other worlds still can.' : 'Every launch pad is busy.') : `You have ${free} free ${free === 1 ? 'pad' : 'pads'}.`}${canHold ? ' You could also hold every ship back.' : ''}`, world.id);
     }
     if (c.people > 0) {
       const { runsOut } = forecast(data, s, world, { flights: flying });
@@ -101,6 +105,15 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     for (const e of s.events) if (eventOf(data, e.id).world === world.id && c.people > 0) add(`event/${e.id}`, false, 'world', `${eventOf(data, e.id).name} on ${world.name}`, `${eventOf(data, e.id).name} on ${world.name} until ${monthName(data, e.ends)}.`);
   }
 
+  const coming = crisisAhead(s);
+  if (coming) {
+    const kind = crisisOf(data, coming.id);
+    const ready = readiness(data, s);
+    const left = coming.strikes - s.month;
+    const can = measuresNow(data, s).filter(m => whyNotPrepare(data, s, m.id) === null).length;
+    if (ready < 100 && can > 0) add('crisis', left <= 4 && ready < 50, 'crisis', `Get ready: ${kind.short.toLowerCase()}`, `${kind.name} comes in ${monthName(data, coming.strikes)}. You are ${ready}% ready, and there ${can === 1 ? 'is one more thing' : `are ${can} more things`} you could begin today.`);
+  }
+
   const { eachMonth, nextPay, runsOut } = cashAhead(data, s);
   const offer = whyNotAsk(data, s) === null ? investorOffer(data, s) : 0;
   const ask = offer > 0 ? ` Investors would give you $${Math.round(offer)}M today.` : '';
@@ -114,7 +127,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   if (s.special) {
     const { name, openMonths } = specialOf(data, s.special.id);
     const last = s.special.until === s.month;
-    add('special', last, 'special', name, `${last ? 'This is the last month to say yes.' : `They wait until ${monthName(data, s.special.until)}.`}${openMonths > 1 && freePads(s).length === 0 ? ' Every launch pad is busy. The next free one is kept for this.' : ''}`);
+    add('special', last, 'special', name, `${last ? 'This is the last month to say yes.' : `They wait until ${monthName(data, s.special.until)}.`}${openMonths > 1 && freePads(s).length === 0 && !grounded(s) ? ' Every launch pad is busy. The next free one is kept for this.' : ''}`);
   }
   const wanted = s.contractOffers.find(o => o.wanted !== undefined);
   if (wanted && s.contracts.length < data.contracts.most) {

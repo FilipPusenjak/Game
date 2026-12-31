@@ -16,7 +16,7 @@ export { fingerprint, fromCode, playsTheSame, replay, STILL_OPEN, toCode } from 
 export { bigGoal, needsYou, type BigGoal, type Need } from './advice';
 export { cashAhead, expectedCash, type CashAhead } from './cash';
 export { usualMonthlyNet } from './company';
-export { freePads, padIsBuilt, padsFreeBy } from './pads';
+export { freePads, grounded, padIsBuilt, padsFreeBy } from './pads';
 export { bestRocket, checkFit, endsIfSigned, fits, freeForWindow, halves, likelyEachMonth, monthsFor, nextBigWindow, padsAreForShips, payPercent } from './missions';
 export { satelliteEarnings, satelliteIncome, satellitePartsFor, satelliteStats, working, type SatelliteStats } from './satellites';
 export { openIdeas, rivalOf, roadTo, rowsNow, sciencePerMonth, scienceSources, whenReady, type Road, type Source } from './science';
@@ -26,6 +26,7 @@ export { cardOf, chanceOf, sureCash, withName } from './choices';
 export { contractLeaves, contractOf, contractPlan, customerOf, onPads, rocketFor, stillToStart, whyNotNext } from './contracts';
 export { specialHelp, specialOf, specialRisk } from './specials';
 export { arrival, atPeace, fliesWithThem, isFlying, leaves, nextOutbid, openRaces, outbidPrice, raceOf, racesWon, rivalIsHere, slack, theirPart, unfinished, wantsCustomers, yourPart } from './rival';
+export { couldLead, crisisAhead, crisisEffects, crisisHere, crisisOf, harmAt, harmWords, hitAt, hungryWords, leaderPoints, lostWindows, measuresNow, pointsOf, priceOf, progress, readiness, type Progress } from './crisis';
 export { crewAt, flawOf, holderOf, jobOf, levelAt } from './crew';
 export * from './calendar';
 export { planMonth, percentFromEarth, colonyMoney, isCrewed, supplyBill, type Flow, type Idle, type Plan } from './colony';

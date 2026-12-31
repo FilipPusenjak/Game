@@ -1,0 +1,670 @@
+{
+  "note": "Great crises. One hits several worlds at once every few years, and everybody knows about it a year before (\"warnMonths\"). \"force\" is how hard it hits a company that has done nothing: 70 means 70 percent of the numbers in \"blow\". It grows every year, and so do the prices of the measures. Every measure has points. All points together are how ready the company is, from 0 to 100, and at 100 nothing happens. A measure is either something the player begins (\"millions\", \"science\", \"months\"), or something that counts by itself as long as it is true (\"have\"). In a text of \"effects\", {n} becomes the percent.",
+  "first": 44,
+  "gapLow": 26,
+  "gapHigh": 38,
+  "warnMonths": 12,
+  "force": {
+    "start": 70,
+    "eachYear": 4,
+    "most": 150,
+    "times": 1
+  },
+  "leaderPoints": [
+    5,
+    12,
+    20
+  ],
+  "leaderMonths": 6,
+  "wellFrom": 75,
+  "badBelow": 30,
+  "well": {
+    "says": "Everybody saw how well you had prepared.",
+    "confidence": 6,
+    "mood": 6,
+    "science": 15
+  },
+  "badly": {
+    "says": "Everybody saw that you had not prepared.",
+    "confidence": -6,
+    "mood": -4
+  },
+  "twistLow": 5,
+  "twistHigh": 7,
+  "twists": [
+    {
+      "id": "twistStrong",
+      "name": "Worse than they thought",
+      "says": "Somebody had put the decimal point in the wrong place. It will be stronger than they said.",
+      "force": 15,
+      "often": 3
+    },
+    {
+      "id": "twistWeak",
+      "name": "Not as bad as they thought",
+      "says": "They have done the sums again, and then once more. It will be a little weaker.",
+      "force": -12,
+      "often": 2
+    },
+    {
+      "id": "twistSoon",
+      "name": "It comes sooner",
+      "says": "The experts are sorry. It will be here two months earlier.",
+      "months": -2,
+      "often": 3
+    },
+    {
+      "id": "twistLate",
+      "name": "It comes later",
+      "says": "Two more months to get ready. Nobody knows why, and nobody asks.",
+      "months": 2,
+      "often": 1
+    }
+  ],
+  "list": [
+    {
+      "id": "solarStorm",
+      "name": "The great solar storm",
+      "short": "Solar storm",
+      "art": "solarStorm",
+      "colour": "#e08a1e",
+      "often": 4,
+      "needs": [
+        {
+          "people": 8,
+          "on": "mars"
+        }
+      ],
+      "warning": "A spot as big as twenty Earths is growing on the Sun. In about a year it will turn towards us, and burst.",
+      "strikes": "Green light dances over every world, the radios scream, and one satellite after another falls silent.",
+      "over": "The Sun is quiet again, and looks as if nothing had happened.",
+      "months": 3,
+      "leader": "engineer",
+      "blow": {
+        "dead": 12,
+        "breaks": 25,
+        "satellites": 70,
+        "effects": [
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 2,
+            "says": "breakdowns {n}% more often"
+          }
+        ]
+      },
+      "measures": [
+        {
+          "id": "stormCellars",
+          "name": "Storm cellars in every town",
+          "note": "A deep hole with beds, water and playing cards.",
+          "points": 25,
+          "millions": 8,
+          "perPerson": 0.35,
+          "months": 5
+        },
+        {
+          "id": "sleepingSatellites",
+          "name": "Teach the satellites to sleep",
+          "note": "Whoever sleeps does not burn.",
+          "points": 15,
+          "millions": 12,
+          "months": 2,
+          "needs": [
+            {
+              "satellites": 1
+            }
+          ]
+        },
+        {
+          "id": "sunSums",
+          "name": "A better forecast",
+          "note": "Your researchers learn to read the Sun.",
+          "points": 15,
+          "science": 30,
+          "months": 3
+        },
+        {
+          "id": "stormEye",
+          "name": "A telescope satellite",
+          "note": "It sees the burst eight minutes before everybody else.",
+          "points": 10,
+          "have": {
+            "satellite": "bigMirror"
+          }
+        },
+        {
+          "id": "stormParts",
+          "name": "10 t of spare parts in every town",
+          "note": "What breaks can be mended the same day.",
+          "points": 15,
+          "have": {
+            "good": "parts",
+            "tonnes": 10
+          }
+        },
+        {
+          "id": "stormBanks",
+          "name": "A power bank in every town",
+          "note": "It drinks the lightning.",
+          "points": 15,
+          "have": {
+            "building": "powerBank"
+          }
+        },
+        {
+          "id": "stormDeep",
+          "name": "Underground homes in every town",
+          "note": "Nobody down there notices a storm.",
+          "points": 10,
+          "have": {
+            "building": "undergroundHomes"
+          }
+        }
+      ],
+      "card": "stormCard",
+      "rival": {
+        "months": 3,
+        "says": "Vane had bought a very large umbrella."
+      }
+    },
+    {
+      "id": "yearOnGround",
+      "name": "A year on the ground",
+      "short": "No launches",
+      "art": "grounded",
+      "colour": "#b3261a",
+      "often": 4,
+      "needs": [
+        {
+          "after": 30
+        }
+      ],
+      "warning": "A Vane rocket has fallen on a cinema. It was empty, because of the film. Now the government wants to look at every rocket on Earth, very slowly. It begins in about a year.",
+      "strikes": "Nobody may launch from Earth until every bolt has been counted. They have begun with bolt number one.",
+      "over": "The last bolt has been counted. Rockets may fly again.",
+      "months": 11,
+      "grounds": true,
+      "leader": "seller",
+      "blow": {
+        "confidence": 8
+      },
+      "measures": [
+        {
+          "id": "earlyLook",
+          "name": "Let them look at your rockets first",
+          "note": "They like people who ask.",
+          "points": 25,
+          "millions": 25,
+          "perPerson": 0.15,
+          "months": 4
+        },
+        {
+          "id": "ministerLunch",
+          "name": "Lunch with the minister, every week",
+          "note": "He talks about his boat. You nod.",
+          "points": 15,
+          "millions": 18,
+          "months": 6
+        },
+        {
+          "id": "boltList",
+          "name": "A list of every bolt",
+          "note": "Your researchers count them before anybody else does.",
+          "points": 15,
+          "science": 25,
+          "months": 3
+        },
+        {
+          "id": "fullStores",
+          "name": "A year of food and air for the crews without a farm",
+          "note": "No supply ship can leave Earth either. This keeps them alive, however long it takes.",
+          "points": 10,
+          "fills": 12,
+          "months": 3,
+          "needs": [
+            {
+              "people": 1,
+              "on": "moon"
+            }
+          ]
+        },
+        {
+          "id": "groundYard",
+          "name": "A rocket yard on the Moon",
+          "note": "Ships from the Moon may still fly, and everybody knows it.",
+          "points": 15,
+          "have": {
+            "met": [
+              {
+                "running": "rocketYard",
+                "on": "moon"
+              }
+            ]
+          }
+        },
+        {
+          "id": "groundTests",
+          "name": "A test yard on the Moon",
+          "note": "Whoever tests so much must be careful.",
+          "points": 10,
+          "have": {
+            "met": [
+              {
+                "running": "testYard",
+                "on": "moon"
+              }
+            ]
+          }
+        },
+        {
+          "id": "groundTrust",
+          "name": "60 points of confidence",
+          "note": "People believe a company that is trusted.",
+          "points": 10,
+          "have": {
+            "confidence": 60
+          }
+        }
+      ],
+      "card": "groundCard",
+      "rival": {
+        "months": 8,
+        "says": "Vane stands on the ground as well, and shouts at it."
+      }
+    },
+    {
+      "id": "greatFever",
+      "name": "The great fever",
+      "short": "Fever",
+      "art": "fever",
+      "colour": "#3f8f5a",
+      "often": 4,
+      "needs": [
+        {
+          "people": 12,
+          "on": "mars"
+        }
+      ],
+      "warning": "A fever goes round the Earth. There it means a week in bed with a good book. On other worlds there are few doctors, and in about a year it will be there too.",
+      "strikes": "It came in a parcel of socks. Within a week half of every town is in bed.",
+      "over": "The last patient got up today and asked for pancakes.",
+      "months": 9,
+      "leader": "doctor",
+      "blow": {
+        "dead": 12,
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 0.5,
+            "says": "{n}% less work gets done"
+          }
+        ]
+      },
+      "measures": [
+        {
+          "id": "vaccine",
+          "name": "A vaccine",
+          "note": "Your researchers look very closely at a sock.",
+          "points": 25,
+          "science": 45,
+          "months": 6
+        },
+        {
+          "id": "feverPills",
+          "name": "Medicine for everybody",
+          "note": "It tastes of fish.",
+          "points": 20,
+          "millions": 5,
+          "perPerson": 0.3,
+          "months": 3
+        },
+        {
+          "id": "washHands",
+          "name": "Nobody shakes hands",
+          "note": "Safe, and rather sad.",
+          "points": 10,
+          "months": 1,
+          "now": {
+            "says": "",
+            "mood": -8
+          }
+        },
+        {
+          "id": "feverClinics",
+          "name": "A clinic in every town",
+          "note": "Real beds, and a real thermometer.",
+          "points": 20,
+          "have": {
+            "building": "clinic"
+          }
+        },
+        {
+          "id": "feverFood",
+          "name": "Four months of food in every town",
+          "note": "Soup needs vegetables.",
+          "points": 10,
+          "have": {
+            "good": "food",
+            "months": 4
+          }
+        },
+        {
+          "id": "feverMood",
+          "name": "Every town is content",
+          "note": "Happy people get up sooner.",
+          "points": 15,
+          "have": {
+            "mood": 55
+          }
+        }
+      ],
+      "card": "feverCard",
+      "rival": {
+        "months": 3,
+        "says": "At Vane everybody has been ill, and everybody has been told not to be."
+      }
+    },
+    {
+      "id": "fuelCrisis",
+      "name": "The fuel crisis",
+      "short": "No fuel",
+      "art": "fuelCrisis",
+      "colour": "#6b5b95",
+      "often": 4,
+      "needs": [],
+      "warning": "The great fuel works on Earth are worn out, all of them at once. In about a year fuel will cost a fortune, and so will every rocket that burns it.",
+      "strikes": "The pumps on Earth are dry. People ride to work on horses, and rockets are for the rich.",
+      "over": "The new fuel works are running, and the horses may rest.",
+      "months": 14,
+      "leader": "engineer",
+      "blow": {
+        "effects": [
+          {
+            "change": "settings.rocket.priceTimes",
+            "times": 2.3,
+            "says": "rockets {n}% dearer"
+          }
+        ]
+      },
+      "measures": [
+        {
+          "id": "earlyFuel",
+          "name": "Buy fuel while it is cheap",
+          "note": "Every tank, barrel and bucket you can find.",
+          "points": 25,
+          "millions": 30,
+          "perPerson": 0.15,
+          "months": 4
+        },
+        {
+          "id": "fishOil",
+          "name": "Fuel out of old cooking oil",
+          "note": "It works. The rockets smell of chips.",
+          "points": 20,
+          "science": 35,
+          "months": 5
+        },
+        {
+          "id": "ownPipe",
+          "name": "A pipe of your own",
+          "note": "Nobody asks where it goes.",
+          "points": 10,
+          "millions": 20,
+          "months": 6
+        },
+        {
+          "id": "moonFuel",
+          "name": "150 t of fuel on the Moon",
+          "note": "Fuel that never has to leave the Earth.",
+          "points": 20,
+          "have": {
+            "material": "fuel",
+            "on": "moon",
+            "tonnes": 150
+          }
+        },
+        {
+          "id": "thriftyRockets",
+          "name": "Rockets that fly home, or giant tanks",
+          "note": "More tonnes for every bucket of fuel.",
+          "points": 15,
+          "have": {
+            "tech": [
+              "boosters",
+              "giantTanks"
+            ]
+          }
+        },
+        {
+          "id": "orbitTanks",
+          "name": "Filling up in orbit",
+          "note": "Tanks that wait up there.",
+          "points": 10,
+          "have": {
+            "tech": [
+              "orbitFilling"
+            ]
+          }
+        },
+        {
+          "id": "ceresFuel",
+          "name": "Ice works on Ceres",
+          "note": "The port has fuel for everybody.",
+          "points": 15,
+          "have": {
+            "met": [
+              {
+                "running": "iceWorks",
+                "on": "ceres"
+              }
+            ]
+          },
+          "shows": [
+            {
+              "people": 1,
+              "on": "ceres"
+            }
+          ]
+        }
+      ],
+      "card": "fuelCard",
+      "rival": {
+        "months": 4,
+        "says": "Augusta Vane is seen on a horse. The horse looks unhappy."
+      }
+    },
+    {
+      "id": "moneyCrash",
+      "name": "The great crash",
+      "short": "Crash",
+      "art": "crash",
+      "colour": "#2f6db3",
+      "often": 4,
+      "needs": [],
+      "warning": "A bank has lent all its money to a man with a very good hat, and now he is gone. The other banks have begun to count. In about a year they will be finished, and nobody will like the number.",
+      "strikes": "The banks are shut. So are the purses of your customers and your investors.",
+      "over": "The banks are open again. There are flowers in the windows, and new locks.",
+      "months": 14,
+      "closes": true,
+      "leader": "seller",
+      "blow": {
+        "cash": 30,
+        "confidence": 10,
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.4,
+            "says": "new jobs pay {n}% less"
+          }
+        ]
+      },
+      "measures": [
+        {
+          "id": "buyGold",
+          "name": "Buy gold",
+          "note": "When it is over you sell it for a little more than you paid.",
+          "points": 20,
+          "millions": 45,
+          "perPerson": 0.2,
+          "months": 1,
+          "returns": 1.15
+        },
+        {
+          "id": "openBooks",
+          "name": "Open your books to everybody",
+          "note": "Nothing to hide, and it is in alphabetical order.",
+          "points": 15,
+          "millions": 12,
+          "perPerson": 0.05,
+          "months": 3
+        },
+        {
+          "id": "smallOffice",
+          "name": "A smaller office",
+          "note": "Half the chairs, and much less coffee.",
+          "points": 15,
+          "millions": 5,
+          "months": 4,
+          "now": {
+            "says": "",
+            "confidence": -3
+          }
+        },
+        {
+          "id": "crashContracts",
+          "name": "Two long contracts",
+          "note": "They pay what they signed, whatever happens.",
+          "points": 20,
+          "have": {
+            "contracts": 2
+          }
+        },
+        {
+          "id": "crashSatellites",
+          "name": "Three satellites of your own",
+          "note": "People telephone even when they are poor.",
+          "points": 15,
+          "have": {
+            "satellites": 3
+          }
+        },
+        {
+          "id": "crashTrust",
+          "name": "65 points of confidence",
+          "note": "The last ones that everybody trusts.",
+          "points": 15,
+          "have": {
+            "confidence": 65
+          }
+        }
+      ],
+      "card": "crashCard",
+      "rival": {
+        "months": 5,
+        "says": "Vane had lent some money to the man with the hat."
+      }
+    },
+    {
+      "id": "skyRocks",
+      "name": "The rain of rocks",
+      "short": "Rocks",
+      "art": "rocks",
+      "colour": "#8d5a3c",
+      "often": 4,
+      "needs": [
+        {
+          "people": 12,
+          "on": "mars"
+        }
+      ],
+      "warning": "Two mountains have met in space, much too fast. The pieces are on their way, thousands of them. The first ones come down in about a year, wherever people live without a sky.",
+      "strikes": "It rains stones on every world without a sky to stop them.",
+      "over": "The last stone fell on a rubbish heap. Children are collecting the pretty ones.",
+      "months": 3,
+      "leader": "commander",
+      "blow": {
+        "dead": 6,
+        "loses": 10,
+        "breaks": 15,
+        "effects": [
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 2,
+            "says": "breakdowns {n}% more often"
+          }
+        ]
+      },
+      "measures": [
+        {
+          "id": "rockNets",
+          "name": "Nets over every town",
+          "note": "Like for fishing, but the fish are faster.",
+          "points": 25,
+          "perTown": 14,
+          "months": 6
+        },
+        {
+          "id": "pushTheBig",
+          "name": "Push the biggest one away",
+          "note": "A small rocket, a big rock, and a lot of patience.",
+          "points": 20,
+          "millions": 45,
+          "months": 8
+        },
+        {
+          "id": "rockDrill",
+          "name": "Practise every Sunday",
+          "note": "Everybody into the tunnel, in slippers.",
+          "points": 10,
+          "months": 2,
+          "now": {
+            "says": "",
+            "mood": -5
+          }
+        },
+        {
+          "id": "rockRescue",
+          "name": "A rescue station in every town",
+          "note": "They are there in two minutes.",
+          "points": 15,
+          "have": {
+            "building": "rescueStation"
+          }
+        },
+        {
+          "id": "rockEye",
+          "name": "A telescope satellite",
+          "note": "It counts them, and says where each one falls.",
+          "points": 10,
+          "have": {
+            "satellite": "bigMirror"
+          }
+        },
+        {
+          "id": "rockParts",
+          "name": "10 t of spare parts in every town",
+          "note": "What breaks can be mended the same day.",
+          "points": 10,
+          "have": {
+            "good": "parts",
+            "tonnes": 10
+          }
+        },
+        {
+          "id": "rockDeep",
+          "name": "Underground homes in every town",
+          "note": "A roof of ten metres.",
+          "points": 10,
+          "have": {
+            "building": "undergroundHomes"
+          }
+        }
+      ],
+      "card": "rocksCard",
+      "rival": {
+        "months": 4,
+        "says": "One stone went straight through the letter V."
+      }
+    }
+  ]
+}

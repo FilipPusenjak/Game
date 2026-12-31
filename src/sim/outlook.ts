@@ -1,6 +1,7 @@
 // Looks ahead: how long would each good last if no more ships came?
 // It repeats an ordinary month with average luck. Nothing here changes the real game.
 import { addToStore, mendBroken, partsGood, planMonth, useStores } from './colony';
+import { crisisHere } from './crisis';
 import { copyColony } from './game';
 import { bodyOf, eventOf } from './data';
 import { unload } from './flights';
@@ -26,7 +27,7 @@ export interface LookOptions {
   /** share of the time machines work */
   upTime?: number;
   freePower?: boolean;
-  /** the rules once today's storm or disease is over, and the month that happens */
+  /** the rules once today's storm, disease or crisis is over, and the month that happens */
   after?: { month: number; rules: GameData };
   /** stop as soon as this good runs out, to save time */
   until?: string;
@@ -54,7 +55,7 @@ export function lookAhead(now: GameData, world: World, from: Colony, month: numb
     for (const good of data.goods) {
       const flow = plan.flows[good.id];
       // Whatever a supply line brings never runs out.
-      if (world.supplyLine?.priceMillions[good.id] !== undefined) continue;
+      if (world.supplyLine?.priceMillions[good.id] !== undefined && (data.settings.pads.open || world.supplyLine.partner?.priceMillions[good.id] !== undefined)) continue;
       if (flow.missing > 0 && runsOut[good.id] === null) runsOut[good.id] = m;
       if (good.whenShort.rule !== 'machinesStop') useStores(world, c, good, flow);
     }
@@ -72,6 +73,7 @@ export function lookAhead(now: GameData, world: World, from: Colony, month: numb
 /** Looks ahead from the game as it is, knowing when today's troubles should end. */
 export function forecast(files: GameData, s: GameState, world: World, options: LookOptions = {}, from: Colony = s.colonies[world.id], month = s.month): Outlook {
   const here = s.events.filter(e => eventOf(files, e.id).world === bodyOf(world));
-  const after = here.length ? { month: Math.max(...here.map(e => e.ends)), rules: calmRules(files, s, world.id) } : undefined;
+  const crisis = crisisHere(s)?.ends ?? 0;
+  const after = here.length || crisis ? { month: Math.max(crisis, ...here.map(e => e.ends)), rules: calmRules(files, s, world.id) } : undefined;
   return lookAhead(rulesFor(files, s, world.id), world, from, month, { ...options, after });
 }

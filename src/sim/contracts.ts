@@ -8,7 +8,7 @@ import { roll, wholeNumber } from './luck';
 import { cents, moveMoney } from './money';
 import { checkFit, fits, halves, monthsFor, nextBigWindow, padsAreForShips, payPercent } from './missions';
 import { tell } from './news';
-import { freePads, keptForHelp, padsFreeBy } from './pads';
+import { grounded, noPad, freePads, keptForHelp, padsFreeBy } from './pads';
 import { fliesWithThem, takeCustomer, wantIt, wantsCustomers } from './rival';
 import { designOf, rocketStats } from './rockets';
 import { rulesFor } from './rules';
@@ -77,7 +77,7 @@ export function whyNotNext(data: GameData, s: GameState, id: string): string | n
   const { atOnce } = contractOf(data, c.kind);
   if (stillToStart(data, s, c) <= 0) return 'Its last rocket is on a launch pad already.';
   if (onPads(s, id) >= atOnce) return `${atOnce === 1 ? 'One rocket' : `${atOnce} rockets`} at a time is all they can load.`;
-  if (freePads(s).length === 0) return 'Every launch pad is busy.';
+  if (freePads(s).length === 0) return noPad(data, s);
   const design = designOf(s, c.design);
   const problem = design ? lacks(data, s, c.kind, design) : 'That rocket does not exist.';
   if (problem) return problem;
@@ -180,7 +180,7 @@ export function refreshContracts(data: GameData, s: GameState): void {
  * "extra" is one that is not signed yet. Null if it would take far too long.
  */
 export function contractPlan(data: GameData, s: GameState, extra?: ContractOffer, keep = s.office?.window ?? 1): Record<string, number | null> {
-  const pads = s.pads.map(p => Math.max(p.readyMonth, p.job?.endsMonth ?? s.month));
+  const pads = s.pads.map(p => Math.max(p.readyMonth, p.job?.endsMonth ?? s.month, grounded(s) ?? 0));
   const list = [...s.contracts, ...(extra ? [{ id: extra.id, kind: extra.kind, until: s.month + contractOf(data, extra.kind).months, flown: 0 }] : [])].map(c => {
     const { mission, atOnce, flights } = contractOf(data, c.kind);
     const ends = s.pads.flatMap(p => (p.job?.kind === 'mission' && p.job.contract === c.id ? [p.job.endsMonth] : []));

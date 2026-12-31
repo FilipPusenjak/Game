@@ -55,6 +55,10 @@
       {
         "change": "rival.speedTimes",
         "to": 0.85
+      },
+      {
+        "change": "crises.force.times",
+        "to": 0.7
       }
     ]
   },
@@ -104,6 +108,10 @@
       {
         "change": "rival.speedTimes",
         "to": 1.12
+      },
+      {
+        "change": "crises.force.times",
+        "to": 1.2
       }
     ]
   }

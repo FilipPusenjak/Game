@@ -3567,5 +3567,283 @@
         }
       }
     ]
+  },
+  {
+    "id": "stormCard",
+    "title": "The sky burns",
+    "text": "Everybody is under the ground. Only the night shift is still at work, and it asks what to do.",
+    "art": "solarStorm",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Switch everything off",
+        "note": "Five machines rest, and the worst is over sooner.",
+        "now": {
+          "says": "It has never been so quiet.",
+          "shortens": 1,
+          "stops": {
+            "count": 5,
+            "months": 2
+          }
+        }
+      },
+      {
+        "label": "Send somebody out to measure it",
+        "note": "Nobody has ever seen a storm from the inside.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "They came back with sunburn and a book full of numbers.",
+            "science": 35,
+            "mood": 3
+          },
+          "bad": {
+            "says": "Two of them did not find the door again.",
+            "dead": 2,
+            "mood": -4
+          }
+        }
+      },
+      {
+        "label": "Play cards and wait",
+        "note": "It costs nothing.",
+        "now": {
+          "says": "The mechanics have won everybody’s dessert until March.",
+          "mood": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "groundCard",
+    "title": "One rocket may fly",
+    "text": "The minister likes you, or is tired of you. One single rocket of yours may leave this year. Everybody wants to be on it.",
+    "art": "grounded",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Food and air for the crews out there",
+        "note": "Eight months for everybody who lives from supply ships.",
+        "needs": [
+          {
+            "people": 1,
+            "on": "moon"
+          }
+        ],
+        "now": {
+          "says": "They have written “thank you” in the dust, in very big letters.",
+          "fills": 8
+        }
+      },
+      {
+        "label": "Your richest customer",
+        "note": "He pays whatever you ask.",
+        "now": {
+          "says": "He waved. Nobody waved back.",
+          "cash": 60,
+          "confidence": -3
+        }
+      },
+      {
+        "label": "A hospital that waits for its medicine",
+        "note": "It pays nothing.",
+        "now": {
+          "says": "It was on every front page, with a photograph of you.",
+          "confidence": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "feverCard",
+    "title": "Soup for everybody",
+    "text": "Half of the town is in bed. The other half carries soup, and begins to cough.",
+    "art": "fever",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Send every nurse you can find",
+        "note": "They fly at once.",
+        "now": {
+          "says": "Forty nurses and one very strict head nurse. People are better already, out of fear.",
+          "cash": -35,
+          "shortens": 3
+        }
+      },
+      {
+        "label": "Try the new medicine",
+        "note": "It has only been tried on mice, and one of them sang.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "It works. Some people sing.",
+            "shortens": 4,
+            "science": 20
+          },
+          "bad": {
+            "says": "It was not ready. Three people died.",
+            "dead": 3,
+            "mood": -5
+          }
+        }
+      },
+      {
+        "label": "More soup",
+        "note": "It costs nothing.",
+        "now": {
+          "says": "It did not cure anybody, but nobody was alone.",
+          "mood": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "fuelCard",
+    "title": "Everybody wants your fuel",
+    "text": "The telephone rings all day. Presidents, bakers and Augusta Vane all ask the same thing: do you have any fuel left?",
+    "art": "fuelCrisis",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Sell fuel from the Moon",
+        "note": "60 t, for a silly price.",
+        "needs": [
+          {
+            "material": "fuel",
+            "tonnes": 60,
+            "on": "moon"
+          }
+        ],
+        "now": {
+          "says": "They paid without reading the bill.",
+          "cash": 90,
+          "materials": {
+            "moon": {
+              "fuel": -60
+            }
+          }
+        }
+      },
+      {
+        "label": "Share your engineers with Vane",
+        "note": "Two heads find fuel sooner than one.",
+        "now": {
+          "says": "It took both companies to find the right valve.",
+          "shortens": 4,
+          "slows": -3,
+          "truce": 12
+        }
+      },
+      {
+        "label": "Say that you have none either",
+        "note": "It is nearly true.",
+        "now": {
+          "says": "They believed you. It was the horse at your door."
+        }
+      }
+    ]
+  },
+  {
+    "id": "crashCard",
+    "title": "The bank is on the telephone",
+    "text": "Your bank would like to have its money back. Today, if possible.",
+    "art": "crash",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Pay it all back",
+        "note": "Then everybody knows that you are safe.",
+        "now": {
+          "says": "The bank cried a little. Customers have begun to ring again.",
+          "cash": -45,
+          "shortens": 5,
+          "confidence": 4
+        }
+      },
+      {
+        "label": "Bet that it will be over soon",
+        "note": "Win $70M, or lose $40M.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "You bought when everybody sold.",
+            "cash": 70
+          },
+          "bad": {
+            "says": "You bought when everybody sold. They were right.",
+            "cash": -40
+          }
+        }
+      },
+      {
+        "label": "Pretend to be out",
+        "note": "It costs nothing now.",
+        "now": {
+          "says": "They let it ring for a whole week.",
+          "confidence": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "rocksCard",
+    "title": "A big one",
+    "text": "Most of them were gravel. This one is as big as a church, and it comes down in twenty minutes, somewhere near the homes.",
+    "art": "rocks",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Everybody into the tunnels",
+        "note": "Six machines stand still for two months.",
+        "now": {
+          "says": "It hit a car park. There were no cars.",
+          "stops": {
+            "count": 6,
+            "months": 2
+          }
+        }
+      },
+      {
+        "label": "Shoot at it",
+        "note": "With what? With everything.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "It broke into two pieces, and both of them missed.",
+            "science": 25,
+            "mood": 8
+          },
+          "bad": {
+            "says": "It broke into two pieces, and both of them hit.",
+            "dead": 4,
+            "stops": {
+              "count": 3,
+              "months": 3
+            }
+          }
+        }
+      },
+      {
+        "label": "Stay where you are, and hope",
+        "note": "It goes well more often than not.",
+        "chance": {
+          "percent": 70,
+          "good": {
+            "says": "It fell into the only hole for miles."
+          },
+          "bad": {
+            "says": "Hope was not enough.",
+            "dead": 3,
+            "mood": -5
+          }
+        }
+      }
+    ]
   }
 ]

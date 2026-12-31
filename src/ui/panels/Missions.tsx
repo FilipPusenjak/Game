@@ -1,7 +1,7 @@
 // The launch site: what stands on every pad, and the customers who want something flown.
 import { useState } from 'react';
 import {
-  bestRocket, contractOf, endsIfSigned, fits, freeForWindow, freePads, halves, likelyEachMonth, missionOf, padIsBuilt, payPercent, rocketStats, shortMonth, specialOf,
+  bestRocket, contractOf, endsIfSigned, fits, freeForWindow, freePads, grounded, halves, likelyEachMonth, missionOf, padIsBuilt, payPercent, rocketStats, shortMonth, specialOf,
   type Offer, type Pad,
 } from '../../sim';
 import { data } from '../data';
@@ -20,7 +20,7 @@ export function Missions({ play, close, draw, help }: { play: Play; close: () =>
   const pay = payPercent(data, s);
   const jobs = [...s.offers].sort((a, b) => a.place - b.place).map(o => <Job key={o.id} play={play} offer={o} draw={draw} free={free > 0} />);
   return (
-    <Panel wide title="Missions" note={free ? `${free} ${free === 1 ? 'pad is' : 'pads are'} free.` : 'Every pad is busy.'} onClose={close}>
+    <Panel wide title="Missions" note={free ? `${free} ${free === 1 ? 'pad is' : 'pads are'} free.` : grounded(s) ? `Nobody may launch until ${shortMonth(data, grounded(s)!)}.` : 'Every pad is busy.'} onClose={close}>
       {s.special && (
         <div className="calls">
           <span><b>{specialOf(data, s.special.id).name}</b><small>A special mission. They wait until {shortMonth(data, s.special.until)}.</small></span>
@@ -49,7 +49,7 @@ function PadCard({ play, pad }: { play: Play; pad: Pad }) {
         <div className="ground" />
         <div>
           <b>Pad {pad.id}</b>
-          <span>{padIsBuilt(s, pad) ? `Free. It earns ${money(data.settings.pads.smallJobsMillions)} a month.` : `Ready in ${shortMonth(data, pad.readyMonth)}`}</span>
+          <span>{padIsBuilt(s, pad) ? grounded(s) ? 'Empty. Nobody may launch.' : `Free. It earns ${money(data.settings.pads.smallJobsMillions)} a month.` : `Ready in ${shortMonth(data, pad.readyMonth)}`}</span>
         </div>
       </li>
     );

@@ -8,10 +8,11 @@ import { copyColony } from './game';
 import { payoutOn } from './investors';
 import { placeAll } from './map';
 import { cents } from './money';
+import { grounded } from './pads';
 import { projectMoney } from './projects';
 import { rulesFor } from './rules';
 import { satelliteEarnings } from './satellites';
-import type { Colony, GameData, GameState, Satellite } from './types';
+import type { Colony, GameData, GameState, Satellite, World } from './types';
 
 export interface CashAhead {
   /** what comes in and goes out this month if no rocket flies */
@@ -30,35 +31,45 @@ export function officeBill(data: GameData, s: GameState, month = s.month): numbe
   return cents(costMillions + riseEachJanuaryMillions * januariesSoFar(data, month));
 }
 
+/** What a town brings in this month, less what it costs. */
+function bill({ rules, world, colony }: { rules: GameData; world: World; colony: Colony }, month: number): number {
+  const { cost, income } = colonyMoney(rules, world, colony, month);
+  return income - cost - supplyBill(rules, world, colony, month);
+}
+
 /** Cash at the end of each coming month, and at the start of the one after it, when rockets have flown. */
 function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Generator<{ month: number; net: number; end: number; next: number }> {
   let cash = s.cash;
   const work = projectMoney(data, s);
   const towns = data.worlds.map(({ id }) => {
     const rules = rulesFor(data, s, id);
-    const world = worldOf(rules, id);
-    const bill = (c: Colony, month: number) => {
-      const { cost, income } = colonyMoney(rules, world, c, month);
-      return income - cost - supplyBill(rules, world, c, month);
-    };
-    return { rules, world, bill, colony: s.colonies[id], net: bill(s.colonies[id], s.month) };
+    const t = { rules, world: worldOf(rules, id), colony: s.colonies[id], net: 0 };
+    t.net = bill(t, s.month);
+    return t;
   });
+  const closed = grounded(s) ?? 0;
   const coming: Satellite[] = s.pads.flatMap(({ id, job }) => (job?.kind === 'satellite' ? [{ id: -id, build: job.satellite, worksFrom: job.endsMonth, endsMonth: Infinity }] : []));
   for (let month = s.month; ; month++) {
+    // When a great crisis is over, the usual rules are back, and the supply ships with them.
+    if (month > s.month && month === s.crisis?.ends) for (const t of towns) {
+      t.rules = rulesFor(data, { ...s, crisis: null }, t.world.id);
+      t.world = worldOf(t.rules, t.world.id);
+      t.net = bill(t, month);
+    }
     for (const t of towns) {
       const landing = month > s.month ? s.flights.filter(f => f.world === t.world.id && f.lands === month) : [];
       if (landing.length === 0) continue;
       t.colony = copyColony(t.colony);
       for (const f of landing) for (const { load } of f.ships) unload(t.rules, t.world, t.colony, load, month);
       placeAll(t.rules, t.world, t.colony);
-      t.net = t.bill(t.colony, month);
+      t.net = bill(t, month);
     }
     let net = work - officeBill(data, s, month);
     for (const t of towns) net += t.net;
     for (const n of satelliteEarnings(data, [...s.satellites, ...coming].filter(b => b.worksFrom <= month && b.endsMonth > month)).values()) net += n;
     for (const { job, readyMonth } of s.pads) {
       if (job?.kind === 'mission' && job.endsMonth <= month && keepWorking) net += (job.paid + (job.toCome * (100 - job.risk)) / 100 - job.cost) / (job.endsMonth - job.signed);
-      else if (readyMonth <= month && (!job || job.endsMonth <= month)) net += data.settings.pads.smallJobsMillions;
+      else if (month >= closed && readyMonth <= month && (!job || job.endsMonth <= month)) net += data.settings.pads.smallJobsMillions;
     }
     const end = cents(cash + net);
     cash = end;

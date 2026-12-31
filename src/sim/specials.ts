@@ -7,7 +7,7 @@ import { happens, roll, wholeNumber } from './luck';
 import { cents, moveMoney } from './money';
 import { checkFit } from './missions';
 import { tell } from './news';
-import { freePads } from './pads';
+import { noPad, freePads } from './pads';
 import { countFlight, designOf, rocketStats } from './rockets';
 import type { GameData, GameState, Pad, SpecialMission, SpecialWay } from './types';
 
@@ -28,7 +28,7 @@ export function whyNotSpecial(data: GameData, s: GameState, wayId: string | null
   if (wayId === null) return null;
   const kind = specialOf(data, s.special.id);
   if (!wayOf(kind, wayId)) return 'There is no such way of doing it.';
-  if (freePads(s).length === 0) return 'Every launch pad is busy.';
+  if (freePads(s).length === 0) return noPad(data, s);
   const design = designOf(s, designId);
   if (!design) return 'That rocket does not exist.';
   const stats = rocketStats(data, s, design.build);

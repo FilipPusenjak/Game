@@ -15,6 +15,7 @@ Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 3. **Missions.** Sign a **long contract**: a customer wants several flights, and at the end you get a bonus and a help that lasts for ever. Your sales office sends the rockets, and fills empty pads with small jobs. Tell it how many pads you want free when the Mars window opens. Now and then somebody needs help fast: that is a **special mission**. You choose the rocket, the way and who leads it, and decide what happens up there. The launch site has room for four pads, or six on Easy.
 4. **Go on.** Time runs until there is something to decide.
    From month 7 you have a rival: **Vane Rockets**, across the road. The violet strip beside the map shows the race that is on now. Tap it to see her plans, what being first is worth, and how to hold her up. She needs the Mars window as well: a delay of a few months can cost her two years. A contract with a violet ribbon goes to her if you wait too long.
+   Every few years a **great crisis** comes: a solar storm, a year without launches, a fever, dear fuel, a crash of the banks or a rain of rocks. You hear of it a year before. Tap the orange strip to see what it would do, begin something, and choose who leads it. The more ready you are, the less happens, and at 100% nothing at all. The Moon lives from supply ships, so fill its stores before a year without launches.
 5. **Research.** Tap any idea in the tree, even one far away. Your researchers work their way there. Labs, telescopes, rover trips and new rocket parts bring them more science. At the end of each row waits a **big project**, such as a glass roof over the whole town. It takes a little more than a year and a lot of money, and you see it grow on the map.
 6. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
 7. **Map.** Unpack the crates and choose the squares. Ice, metal ground, high ground, warm ground and neighbours all matter. A steelworks lets Mars make its own buildings: tap it to choose one.
@@ -56,15 +57,15 @@ Open the address it prints. To make a single file you can open or share, run `np
 | `npm run bots -- 1000 --pay=0.9` | The same with customers paying 10% less |
 
 ## Is it fair?
-Computer players, 100 games each:
+Computer players, 100 games each on Normal and 40 on the other levels:
 
 | Player | Easy | Normal | Hard | What it does |
 |---|---|---|---|---|
-| Careful | 98% | 96% | 68% | Does everything well |
-| Everyday | 98% | 63% | 8% | Picks good work, but builds anywhere and lets the town look after itself |
-| Beginner | 63% | 2% | 0% | Picks jobs at random and ignores the warnings |
+| Careful | 98% | 94% | 53% | Does everything well |
+| Everyday | 95% | 34% | 0% | Picks good work, but builds anywhere and lets the town look after itself |
+| Beginner | 40% | 0% | 0% | Picks jobs at random and ignores the warnings |
 
-On Normal, sending people quickly wins 93% and gambling on the final test 95%. Ignoring Mars for nine years wins about half of the games, which is too many and will be mended. Never building a factory, or never daring to take the final test, never wins.
+On Normal, sending people quickly wins 92% and gambling on the final test 94%. Ignoring Mars for nine years wins 38%, which is still too many and will be mended. Never building a factory, or never daring to take the final test, never wins.
 
 ## Add a technology yourself
 You only need to copy a block of text. No programming.
@@ -115,6 +116,6 @@ Some numbers you can change with `effects`:
 After a change like this, run `npm run bots` to see whether the game became too easy or too hard.
 
 ## Where the numbers are
-All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `contracts.json` (long contracts and what they bring), `specials.json` (special missions), `rival.json` (the other company: its races, its luck and how it steals customers), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `townJobs.json` (the main jobs of towns), `mayors.json` (the four kinds of mayor, and what they may spend), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json` (the ideas in the tree), `solarSystem.json` (the map of the solar system: the job of each world, and what a voyage there takes), `projects.json` (the big projects), `science.json` (where science comes from, and the rows of the tree), `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
+All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `contracts.json` (long contracts and what they bring), `specials.json` (special missions), `rival.json` (the other company: its races, its luck and how it steals customers), `crises.json` (great crises: what they do, and what helps against them), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `townJobs.json` (the main jobs of towns), `mayors.json` (the four kinds of mayor, and what they may spend), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json` (the ideas in the tree), `solarSystem.json` (the map of the solar system: the job of each world, and what a voyage there takes), `projects.json` (the big projects), `science.json` (where science comes from, and the rows of the tree), `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).

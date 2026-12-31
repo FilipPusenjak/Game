@@ -9,6 +9,7 @@ import { mayorLeads, startAlarm } from './alarms';
 import { exploreMonth } from './exploring';
 import { buysForTown, peopleOn, settlers } from './conditions';
 import { crewMonth } from './crew';
+import { crisisMonth } from './crises';
 import { isOpen, worldOf } from './data';
 import { landFlights, peopleIn } from './flights';
 import { runEvents } from './events';
@@ -65,6 +66,7 @@ export function finishMonth(files: GameData, s: GameState): void {
 
   s.month += 1;
   data = withTowns(files, s); // a new main job may help from today
+  crisisMonth(data, s);
   startOfMonth(data, s);
   crewMonth(data, s);
   landFlights(data, s);

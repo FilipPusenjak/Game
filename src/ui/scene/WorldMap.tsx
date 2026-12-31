@@ -1,9 +1,10 @@
 // The map of a world: its ground, the buildings on it, and the squares you can choose.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { bodyOf, builtOn, cargoOf, emergencyOf, eventOf, threatened, portOf, spotWorth, townName, whyNotPlace, type GameState, type Machine, type Ship, type Idle, type World } from '../../sim';
+import { bodyOf, builtOn, cargoOf, crisisHere, crisisOf, emergencyOf, eventOf, threatened, portOf, spotWorth, townName, whyNotPlace, type GameState, type Machine, type Ship, type Idle, type World } from '../../sim';
 import { data } from '../data';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
+import { CrisisSky } from './Crises';
 import { Alive, Feeling, Flame, GroundCloud, Takeoff, Trouble, useStill, Walker, walks, type Step } from './moving';
 import { GreatWorks } from './Projects';
 import { TheirTown } from './Vane';
@@ -114,6 +115,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const width = ((wide + deep) * TILE.w) / 2;
   const height = ((wide + deep) * TILE.h) / 2;
   const middle = ((wide - deep) * TILE.w) / 4;
+  const crisis = game.colonies[world.id].people > 0 ? crisisHere(game) : null;
   const storm = game.events.some(e => eventOf(data, e.id).world === bodyOf(world) && !eventOf(data, e.id).hits);
   const lifting = useLifting(game, world.id);
   const fresh = useNew(world.id, c.machines);
@@ -248,6 +250,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
           </g>
         );
       })}
+      {crisis && <CrisisSky art={crisisOf(data, crisis.id).art} middle={middle} width={width} height={height} />}
       {storm && (
         <g className="dust">
           <defs><radialGradient id="haze"><stop offset="0.45" stopColor="#c9703f" /><stop offset="1" stopColor="#c9703f" stopOpacity={0} /></radialGradient></defs>

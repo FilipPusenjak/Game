@@ -2,6 +2,7 @@
 import { isJanuary, januariesSoFar, monthName, windowOpen } from './calendar';
 import { percentFromEarth, planMonth } from './colony';
 import { met, placesOn, settlers } from './conditions';
+import { crisisHere } from './crisis';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
 import { outpostsInJanuary } from './outposts';
@@ -20,6 +21,8 @@ export const investorOffer = (data: GameData, s: GameState) => cents(s.investors
 export function whyNotAsk(data: GameData, s: GameState): string | null {
   const { giveMoneyAt, monthsBetweenAsks, richAtMillions } = data.investors;
   const { confidence, lastAsked } = s.investors;
+  const here = crisisHere(s);
+  if (here?.closes) return `The banks are shut until ${monthName(data, here.ends!)}.`;
   if (confidence < giveMoneyAt) return `Investors give nothing while confidence is below ${giveMoneyAt}. It is ${confidence}.`;
   if (s.cash >= richAtMillions) return `Investors give nothing to a company with $${richAtMillions}M or more. You have enough.`;
   if (lastAsked !== null && s.month - lastAsked < monthsBetweenAsks) return `You can ask once a year. Ask again in ${monthName(data, lastAsked + monthsBetweenAsks)}.`;

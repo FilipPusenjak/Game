@@ -2,6 +2,8 @@
 // A decision can change the rules for a while or for ever, and can come back later.
 import { stillNeeds, met, placesOn } from './conditions';
 import { crewAt, crewDeaths } from './crew';
+import { fillStores } from './crisis';
+import { shorten } from './crises';
 import { onOrIn, worldOf } from './data';
 import { endTrouble } from './exploring';
 import { changeConfidence } from './investors';
@@ -95,6 +97,9 @@ export function carry(data: GameData, s: GameState, r: Result, name: string, who
     c.deaths += dead;
     crewDeaths(data, s, world.id, dead, c.people, `A trip ${onOrIn(world)} went wrong.`);
   }
+  if (r.shortens) shorten(s, r.shortens);
+  if (r.fills) fillStores(data, s, r.fills);
+  for (const [id, list] of Object.entries(r.materials ?? {})) for (const [m, n] of Object.entries(list)) s.colonies[id].materials[m] = Math.max(0, s.colonies[id].materials[m] + n);
   if (r.people) c.people += r.people;
   if (r.who === 'leaves') s.crew = s.crew.filter(p => p.id !== who);
   if (r.who === 'crosses') crossOver(data, s, who);
@@ -121,6 +126,8 @@ export function drawCard(data: GameData, s: GameState): void {
 
   // Nobody on Earth can help during the months alone, so nothing asks for a decision.
   if (s.hold) return;
+  // What a crisis asks is only asked while it is here.
+  s.coming = s.coming.filter(x => !x.crisis || x.crisis === s.crisis?.id);
   const due = s.coming.find(x => x.month <= s.month);
   if (due) {
     s.coming = s.coming.filter(x => x !== due);

@@ -172,7 +172,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 | 5. Great crises | Every few years something big hits several worlds at once, such as a huge solar storm or a year without ships from Earth. About a year of warning, and preparation decides how bad it gets | No tension, too easy |
 | 6. Balance | All three levels again, the late game too. A company that does nothing has to get into real trouble | Too easy |
 
-- Steps 1 to 4 are done. Now the owner plays for a while. Step 5 begins when the owner says so.
+- Steps 1 to 5 are done. Step 6 begins when the owner says so.
 - **What was found before step 1:** a company with Mars, the Moon and Ceres, left almost alone for ten years, survived 14 times out of 14 with more than $500M. The clock stopped about 80 times before the Mars test, often only for a report. Most screens showed 250 to 750 words.
 
 **How the clear screen works (step 1).**
@@ -218,6 +218,31 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - **Measured** (computer players on Normal, 24 games each): the careful one is nearly always first on Mars and with 50 people, and wins the race to the Moon about half the time. The everyday one loses the Moon every time, wins 15 of 24 races to 50 people and 9 of 21 to live without Earth. She takes about one customer a game and brings about five cards. In ten late years a company that does almost nothing still won most races there, because the save had a long lead. The clock stops 71 times before the Mars test and 37 times in ten late years (70 to 75 and 35 before).
 - **Old saved games** open. She arrives there too. What was done before she came is no race and counts for nobody.
 
+**How the great crises work (step 5).**
+- **Six of them**, in `crises.json`. `crisis.ts` holds what the screen and the rules both need, `crises.ts` what happens every month:
+
+| Crisis | What it does | Best leader |
+|---|---|---|
+| The great solar storm | Kills, breaks machines, burns satellites | Engineer |
+| A year on the ground | Nobody may launch from Earth, and no supply ship leaves it | Head of sales |
+| The great fever | Kills, and half the work stays undone | Doctor |
+| The fuel crisis | Rockets cost more than twice as much | Engineer |
+| The great crash | Takes cash, new jobs pay little, investors give nothing | Head of sales |
+| The rain of rocks | Kills, and buildings are lost for ever | Commander |
+
+- **The first is announced in month 44**, and strikes a year later. After each one it is quiet for 26 to 38 months. Those that have not come yet come first. About halfway through the year the news changes once: it comes two months sooner or later, or stronger or weaker than they said.
+- **Ready from 0 to 100.** Every measure has points, and at 100 nothing happens. Some are begun (money or science, and a few months). Others count by themselves as long as they are true: a power bank in every town, spare parts in store, confidence, a rocket yard on the Moon. All points of one crisis together make 100 (a few more for the storm and the fuel crisis), so being fully ready is rare. Somebody from the crew can lead it, for up to 20 points on top. That grows over six months, and their own job rests until then.
+- **The screen shows the harm in numbers before it comes** ("If it came today"), and what no preparation would mean. A test checks for every crisis that exactly this happens. Chance decides only who is hit, never how much.
+- **It grows** (`force`): 70% of the numbers in the file at first, 4 points more every year, at most 150. Prices grow with the years and with the people. Easy takes 0.7 of it, Hard 1.2.
+- **Nobody is punished for something they could not help.** Somebody always lives in every town. While nobody may launch, contracts, promises, special missions and Vane wait as long as the player does. Ships built on other worlds still fly, so the rocket yard on the Moon is suddenly the most important building there is. A crew without a farm must have its stores filled before, and the screen says for how many months they last.
+- **On the day it comes** a card asks one question (`often` 0, only the crisis brings it). At the end a card shows what it did and what the preparation saved. 75% ready or more pleases everybody, less than 30% annoys everybody.
+- **The final test:** nothing new is announced, and a crisis that is on its way waits until the test is over, so the odds shown stay true.
+- **Vane** is hit too, and loses a few months.
+- **On the screen:** a strip under the big goal, its own screen, a mark on the line over the map, tape round the launch pads, northern lights or falling stones over the towns, a big scene for each of the six, and three new sounds.
+- The cash forecast knows about a grounding: empty pads earn nothing until then, and supply ships cost money again after it.
+- **Old saved games** open. Their first crisis is announced after eight months at the earliest.
+- **Measured:** the clock stops 75 times before the Mars test and 44 times in ten late years (71 and 37 before): the warning, the day it comes, its card, and what follows from it. In ten late years (8 games each) 48 people died without any crisis, 81 with crises and no preparation, and 60 with preparation. Confidence ended at 56, 18 and 37.
+
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
@@ -247,7 +272,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |
@@ -273,6 +298,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 
 On Normal, a company that ignores Mars until late wins under 30%. Stockpiling without factories, or never holding: about 0%. Every game must end. For the careful player, leaving out one part of the game (the Moon, good squares, own rockets, research, a happy town) should cost about 5 to 25 points. Measured differences below 10 points are often only chance.
 
+Measured after the great crises came (Normal 100 games, Easy and Hard 40; Easy, Normal, Hard): careful 98, 94, 53. Everyday 95, 34, 0. Beginner 40 on Easy and 0 on Normal. A company that ignores Mars until late wins 38 in 100 (48 games), as before. So the everyday player on Normal (25 to 45) and the careful player on Hard (35 to 55) are inside their targets again. Still outside: the everyday player on Easy (95 instead of 90 at most), and whoever ignores Mars (38 instead of under 30). In ten late years a company that does nothing about any crisis loses more people and its good name, but all 8 out of 8 companies survived. Step 6 has to change that.
 Measured after the rival came (Normal 100 games, Easy and Hard 40; Easy, Normal, Hard): careful 98, 97, 63. Everyday 95, 55, 5. Beginner on Normal 1. A company that ignores Mars until late wins 38 in 100 (48 games), instead of 52. The rival makes the game tenser, and a little harder for whoever is slow, but not for whoever plays well. Step 6 of "Better before bigger" still has to do that.
 Measured after the long contracts and special missions came (Easy and Hard 40 games, Normal 100; Easy, Normal, Hard): careful 98, 96, 68. Everyday 98, 63, 8. Beginner on Normal 2. The everyday player on Normal wins a little more than before (55), because signing a contract is easier than picking small jobs well. A company that ignores Mars until late wins 52 in 100 instead of 40 (the same 48 games with the old and the new rules; the 30 measured earlier were only 30 games). It should be under 30. Step 6 of "Better before bigger" has to mend both.
 Measured after prices began to fall half as fast (Normal, 100 games each): careful 94, everyday 55, beginner 2. A company that ignores Mars until late wins 30 (30 games). On Hard the careful player wins 65 instead of 53 (40 games each) and the everyday player still 0. So the everyday player on Normal and the careful player on Hard are now above their targets. The owner asked for the slower fall. If the game feels too easy, look here first.

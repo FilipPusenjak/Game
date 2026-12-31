@@ -14,7 +14,7 @@ import { countFlight, designOf, rocketStats } from './rockets';
 import { onOrIn, bodyName, cargoOf, goesTo, goodOf, isOpen, midSentence, townName, worldOf } from './data';
 import { peopleToSpare, takePeople } from './freight';
 import { cents, spend } from './money';
-import { freePads } from './pads';
+import { freePads, grounded, noPad } from './pads';
 import { tell } from './news';
 import type { Cargo, Colony, Flight, GameData, GameState, Load, ShipPlan, World } from './types';
 
@@ -104,7 +104,7 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, shi
   if (cannotBuild) return cannotBuild;
   const pads = freePads(s).length;
   const fromEarth = ships.filter(x => !x.from).length;
-  if (fromEarth > pads) return pads === 0 ? 'Every launch pad is busy.' : `You have ${pads} free launch ${pads === 1 ? 'pad' : 'pads'}, and this is ${fromEarth} ships.`;
+  if (fromEarth > pads) return pads === 0 ? `${noPad(data, s)}${grounded(s) ? ' Ships from other worlds still can.' : ''}` : `You have ${pads} free launch ${pads === 1 ? 'pad' : 'pads'}, and this is ${fromEarth} ships.`;
   const { beds, people } = bedsFor(data, s, world, ships);
   if (people > beds) return `${people} people would share ${beds} beds. Send more homes, or fewer people.`;
   const price = planPrice(data, s, ships);
@@ -225,5 +225,5 @@ export function landFlights(files: GameData, s: GameState): void {
 /** The earliest month that a ship not yet launched could land. */
 export function nextPossibleLanding(world: World, s: GameState): number {
   const gone = s.flights.some(f => f.world === world.id && !f.road && f.launched === s.month);
-  return nextWindow(world, gone ? s.month + 1 : s.month) + world.travelMonths;
+  return nextWindow(world, Math.max(grounded(s) ?? 0, gone ? s.month + 1 : s.month)) + world.travelMonths;
 }

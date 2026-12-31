@@ -1,6 +1,6 @@
 // What is coming: a line of the months until the next window, and news that floats past.
 import { useEffect, useRef, useState } from 'react';
-import { matters, monthsBuilt, placeOf, nextWindow, onOrIn, projectOf, shortMonth, techOf, whenReady, whyStill, worldOf, type GameState, type News } from '../../sim';
+import { crisisHere, crisisOf, matters, monthsBuilt, placeOf, nextWindow, onOrIn, projectOf, shortMonth, techOf, whenReady, whyStill, worldOf, type GameState, type News } from '../../sim';
 import { data } from '../data';
 
 interface Mark { month: number; icon: string; words: string; tone: string }
@@ -10,6 +10,7 @@ const ICON = {
   tech: 'M5 1h4v4l4 7a1 1 0 0 1 -1 1H2a1 1 0 0 1 -1 -1l4 -7z',
   great: 'M7 0l2 5 5 .4 -4 3.4 1.4 5.2 -4.4 -3 -4.4 3 1.4 -5.2 -4 -3.4 5 -.4z',
   goal: 'M2 0h2v13H2zM4 1h8l-2 3 2 3H4z',
+  crisis: 'M7 0l7 13H0zM6 4.5h2v4H6zM6 9.6h2v2H6z',
 };
 
 export function Ahead({ game: s }: { game: GameState }) {
@@ -28,6 +29,7 @@ export function Ahead({ game: s }: { game: GameState }) {
     marks.push({ month: s.month + p.months - monthsBuilt(s, p.id), icon: ICON.great, words: `${p.name} is finished`, tone: 'great' });
   }
   if (s.goal) marks.push({ month: s.goal.due, icon: ICON.goal, words: 'Your promise is due', tone: 'goal' });
+  if (s.crisis) marks.push(crisisHere(s) ? { month: s.crisis.ends!, icon: ICON.crisis, words: `${crisisOf(data, s.crisis.id).name} is over`, tone: 'crisis' } : { month: s.crisis.strikes, icon: ICON.crisis, words: crisisOf(data, s.crisis.id).name, tone: 'crisis' });
   const place = (m: number) => `${(100 * Math.min(long, Math.max(0, m - start))) / long}%`;
   return (
     <div className="ahead" role="img" aria-label={marks.map(m => `${m.words}: ${shortMonth(data, m.month)}`).join('. ')}>
@@ -35,7 +37,7 @@ export function Ahead({ game: s }: { game: GameState }) {
       <b className="now" style={{ left: place(s.month) }} />
       {marks.filter(m => m.month >= s.month && m.month <= opens).map(m => (
         <span key={m.words + m.month} className={`mark ${m.tone}`} style={{ left: place(m.month) }} title={`${m.words}, ${shortMonth(data, m.month)}`}>
-          <svg width={14} height={14} viewBox="0 0 14 14"><path d={m.icon} fill="currentColor" /></svg>
+          <svg width={14} height={14} viewBox="0 0 14 14"><path d={m.icon} fill="currentColor" fillRule="evenodd" /></svg>
         </span>
       ))}
     </div>

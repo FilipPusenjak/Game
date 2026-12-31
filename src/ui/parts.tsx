@@ -13,7 +13,7 @@ export function money(x: number): string {
 export const signed = (x: number) => (x > 0 ? '+' : '') + money(x);
 
 /** What a big purchase leaves behind: the least cash in the year that follows, or the month in which it runs out. */
-export function After({ play, action }: { play: Play; action: Action }) {
+export function After({ play, action, onlyBad }: { play: Play; action: Action; /** says nothing as long as the money lasts */ onlyBad?: boolean }) {
   const s = play.game;
   // The words of the action say everything about it. The object itself is a new one with every drawing.
   const words = JSON.stringify(action);
@@ -23,7 +23,7 @@ export function After({ play, action }: { play: Play; action: Action }) {
     const next = apply(data, s, what);
     return { cash: next.cash, idle: freePads(next).length > 0, ...cashAhead(data, next) };
   }, [s, words]);
-  if (!then) return null;
+  if (!then || (onlyBad && then.runsOut === null)) return null;
   const { cash, idle, runsOut, least, nextPay } = then;
   if (runsOut !== null) return <small className="problem after">This leaves {money(cash)}, and your cash runs out in {monthName(data, runsOut)}{nextPay && nextPay.month > runsOut ? `, before the next rocket pays in ${monthName(data, nextPay.month)}` : ''}{idle ? ', unless you sign more jobs' : ''}.</small>;
   return <small className="after">This leaves {money(cash)}. The least you will have in the next year is {money(least.cash)}, in {monthName(data, least.month)}.</small>;

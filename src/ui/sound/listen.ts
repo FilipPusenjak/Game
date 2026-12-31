@@ -23,6 +23,8 @@ function decided(a: GameState, b: GameState): SoundName[] {
   if (missions(b) > missions(a) || (b.goal && !a.goal) || (b.office && !a.office)) return ['sign'];
   if (b.crew.length > a.crew.length || Object.keys(b.mayors).length > Object.keys(a.mayors).length) return ['join'];
   if (Object.keys(b.colonies).some(w => b.colonies[w].trips.length > (a.colonies[w]?.trips.length ?? 0))) return ['drive'];
+  if (b.crisis && a.crisis && Object.keys(b.crisis.done).length > Object.keys(a.crisis.done).length) return ['sign'];
+  if (b.crisis?.leader && b.crisis.leader !== a.crisis?.leader) return ['join'];
   if ((a.card && !b.card) || b.tech.plan.join() !== a.tech.plan.join() || b.designs !== a.designs) return ['choose'];
   return [];
 }
@@ -30,6 +32,7 @@ function decided(a: GameState, b: GameState): SoundName[] {
 /** What a month sounds like, the most important first. */
 function passed(a: GameState, b: GameState): SoundName[] {
   if (b.outcome && !a.outcome) return ['loss'];
+  if (b.crisis?.ends && a.crisis?.ends === null) return ['bigCrisis'];
   if (b.alarm && !a.alarm) return ['alarm'];
   const all: SoundName[] = [];
   if (b.passed.length > a.passed.length || built(b) > built(a) || Object.keys(b.reached).length > Object.keys(a.reached).length || contracts(b) > contracts(a)) all.push('triumph');
@@ -37,6 +40,8 @@ function passed(a: GameState, b: GameState): SoundName[] {
   const over = Object.keys(b.rival.over).filter(id => !a.rival.over[id] && b.rival.over[id].month === b.month);
   if (over.some(id => b.rival.over[id].first === 'they')) all.unshift('taunt');
   else if (over.length > 0 && !all.includes('triumph')) all.unshift('triumph');
+  if (b.crisis && !a.crisis) all.unshift('warning');
+  if (b.crisesOver.length > a.crisesOver.length) all.unshift('relief');
   if (Object.keys(b.colonies).some(w => b.colonies[w].parked?.landed === b.month && a.colonies[w]?.parked?.landed !== b.month)) all.push('land');
   if (b.tech.done.length > a.tech.done.length) all.push('idea');
   if (windowOpen(data.worlds[0], b.month) && !windowOpen(data.worlds[0], a.month)) all.push('window');

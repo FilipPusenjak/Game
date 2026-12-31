@@ -2,6 +2,7 @@
 // technology, storms and places have on them. Effects are written in the data as
 // { "change": "greenhouse.makes.food", "to": 15 }, with "to", "times" or "plus".
 import { crewEffects, crewKey } from './crew';
+import { crisisEffects, crisisKey } from './crisis';
 import { bodyOf, eventOf, techOf } from './data';
 import { townEffects, townKey } from './mood';
 import { helpEffects, helpKey, outpostEffects, outpostKey } from './outposts';
@@ -21,7 +22,7 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     const kind = eventOf(base, e.id);
     return { kind, seen: !!kind.ifWatched && watchedBy(base, s, kind.ifWatched.by) };
   });
-  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), helpKey(base, s, worldId), projectKey(base, s), s.changes.map(x => x.key).join()].join('|');
+  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), helpKey(base, s, worldId), projectKey(base, s), crisisKey(s), s.changes.map(x => x.key).join()].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
@@ -30,7 +31,7 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     const body = here ? bodyOf(here) : worldId;
     const effects = s.tech.done.map(id => techOf(base, id)).filter(t => !t.on || t.on === body).flatMap(t => t.effects);
     effects.push(...crewEffects(base, s, body), ...s.changes.filter(x => !x.on || x.on === body).flatMap(x => x.effects));
-    effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId));
+    effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId), ...crisisEffects(base, s));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);
     if (here) effects.push(...here.localEffects);
     for (const { kind, seen } of now) if (kind.world === body) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));
@@ -55,11 +56,11 @@ function alsoInTowns(data: GameData, effects: Effect[]): Effect[] {
   });
 }
 
-/** The same, but as if no storm or disease were going on. Used for planning ahead. */
-export const calmRules = (data: GameData, s: GameState, worldId = ''): GameData => rulesFor(data, s.events.length ? { ...s, events: [] } : s, worldId);
+/** The same, but as if no storm, disease or crisis were going on. Used for planning ahead. */
+export const calmRules = (data: GameData, s: GameState, worldId = ''): GameData => rulesFor(data, s.events.length || s.crisis ? { ...s, events: [], crisis: null } : s, worldId);
 
 /** Everything that an effect can point at. */
-const SECTIONS = ['settings', 'investors', 'science', 'rival'] as const;
+const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises'] as const;
 const LISTS = ['cargo', 'goods', 'worlds', 'missions', 'rocketParts', 'satelliteParts', 'events'] as const;
 
 /** A copy of the data with the effects applied: every "to" first, then "times", then "plus". */

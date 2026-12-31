@@ -1,6 +1,7 @@
 // A small picture for every kind of surprise. choices.json says which one to show.
 import type { ReactNode } from 'react';
 import { Boss, THEIR_PAINT, THEIR_ROCKET, VaneFlag } from './Vane';
+import { CRISIS_PICTURES } from './Crises';
 import { Rocket } from './Rocket';
 
 const INK = '#3a2230';
@@ -12,6 +13,7 @@ const dome = (x: number, y: number, r: number, c = '#fffaf4') => <g><path d={`M$
 const drop = (x: number, y: number, s: number) => <path d={`M${x} ${y - s}q${s} ${s * 1.2} 0 ${s * 1.8}q${-s} ${-s * 0.6} 0 ${-s * 1.8}z`} fill="#5bb8d4" />;
 
 const PICTURES: Record<string, [string, ReactNode]> = {
+  ...CRISIS_PICTURES,
   cave: ['#f3b48a', <><path d="M0 30q120 -26 240 0v110H0z" fill="#c25f38" /><g transform="translate(0 -20)"><path d="M0 136h240v30H0z" fill="#a84e2c" /><path d="M52 140c-6 -50 22 -78 68 -78s76 28 70 78z" fill="#5a2a2e" /><path d="M72 140c-4 -38 16 -60 48 -60s52 22 48 60z" fill="#3a1a24" /><path d="M84 74l5 18 6 -20M140 71l6 20 6 -17" fill="#5a2a2e" />{dome(98, 130, 15)}{dome(140, 134, 18)}{[[104, 96], [128, 90], [152, 104], [88, 108]].map(([x, y]) => <circle key={x} cx={x} cy={y} r={1.8} fill="#ffd98a" />)}</g></>],
   water: ['#f3b48a', <>{MARS}{dome(120, 98, 30)}<path d="M0 100q20 -9 40 0t40 0 40 0 40 0 40 0 40 0v40H0z" fill="#5bb8d4" /><path d="M0 116q20 -8 40 0t40 0 40 0 40 0 40 0 40 0v24H0z" fill="#3f9dbd" />{drop(62, 54, 9)}{drop(186, 46, 11)}</>],
   ice: ['#c98a78', <><path d="M0 0h240v34q-120 26 -240 0z" fill="#7a3a34" /><path d="M0 140V96q120 -26 240 0v44z" fill="#8ed3e6" />{[[50, 104, 26], [92, 100, 42], [128, 98, 30], [168, 102, 46], [202, 106, 24]].map(([x, y, h]) => <g key={x}><path d={`M${x - 11} ${y}l4 ${-h} 9 -8 9 10 3 ${h - 2}z`} fill="#d6f1f7" /><path d={`M${x + 2} ${y - h - 8}l9 10 3 ${h - 2}h-10z`} fill="#a9dfec" /></g>)}</>],

@@ -29,6 +29,8 @@ export type Condition =
   | { rivalHired: number }
   | { rivalFirst: number }
   | { racing: number }
+  /** so many tonnes of a material lie on this world */
+  | { material: string; tonnes: number; on: string }
   /** only on a card about a trip: so many others of the same kind are at home */
   | { helpers: number };
 
@@ -42,7 +44,7 @@ export interface Settings {
     /** the job already on the first pad. "design" is the number of the first rocket that flies it */
     firstMission: { mission: string; payMillions: number; monthsLeft: number; design: number };
   };
-  pads: { atStart: number; most: number; priceMillions: number; buildMonths: number; smallJobsMillions: number };
+  pads: { atStart: number; most: number; priceMillions: number; buildMonths: number; smallJobsMillions: number; /** 0 while nobody may launch from Earth, and so no supply ship leaves either */ open: number };
   company: { costMillions: number; riseEachJanuaryMillions: number; bankruptAfterMonthsBelowZero: number };
   missions: {
     /** the crew and the technology change this */
@@ -381,6 +383,151 @@ export interface RivalRules {
   races: Race[];
 }
 
+/** Something that counts as preparation as long as it is true. */
+export type Have =
+  /** the share of all towns where one stands, or where so much lies in store */
+  | { building: string }
+  | { good: string; tonnes: number }
+  | { good: string; months: number }
+  | { mood: number }
+  | { material: string; on: string; tonnes: number }
+  /** one of your satellites has this part, or so many of them work */
+  | { satellite: string }
+  | { satellites: number }
+  | { contracts: number }
+  | { confidence: number }
+  /** one of these ideas is finished */
+  | { tech: string[] }
+  | { met: Condition[] };
+
+/** One way of getting ready for a crisis. The player begins it, or it counts by itself if it has "have". */
+export interface Measure {
+  id: string;
+  name: string;
+  note: string;
+  /** how much readier it makes the company. A hundred is enough */
+  points: number;
+  millions?: number;
+  perPerson?: number;
+  perTown?: number;
+  science?: number;
+  /** how long it takes. It has to be finished when the crisis comes */
+  months?: number;
+  needs?: Condition[];
+  /** the screen does not speak of it before this is true */
+  shows?: Condition[];
+  /** what it brings at once besides */
+  now?: Result;
+  /** the crews that live from supply ships get stores for so many months when the crisis comes. Its price follows from that */
+  fills?: number;
+  /** this many times the price comes back when it is over */
+  returns?: number;
+  have?: Have;
+}
+
+/** Something big that hits several worlds at once. All percents are for a force of 100 and a company that has done nothing. */
+export interface Crisis {
+  id: string;
+  name: string;
+  /** two words for small places on the screen */
+  short: string;
+  art: string;
+  colour: string;
+  often: number;
+  needs: Condition[];
+  /** what the news says a year before, when it comes, and when it is over */
+  warning: string;
+  strikes: string;
+  over: string;
+  months: number;
+  /** nobody may launch from Earth while it lasts. Then the months depend on how ready you are, and nothing else does */
+  grounds?: boolean;
+  /** investors give nothing while it lasts */
+  closes?: boolean;
+  /** the job whose holder is best at getting ready for it */
+  leader: string;
+  blow: {
+    /** percent of the people in every town, of the machines that break, of the buildings that are gone, of the satellites and of the cash */
+    dead?: number;
+    breaks?: number;
+    loses?: number;
+    satellites?: number;
+    cash?: number;
+    confidence?: number;
+    effects?: (Effect & { says: string })[];
+  };
+  measures: Measure[];
+  /** the decision on the day when it comes */
+  card: string;
+  rival: { months: number; says: string };
+}
+export interface CrisisRules {
+  /** the month of the first warning, and the months between the end of one and the next warning */
+  first: number;
+  gapLow: number;
+  gapHigh: number;
+  warnMonths: number;
+  /** percent. It grows every year after the first warning */
+  force: { start: number; eachYear: number; most: number; times: number };
+  /** what somebody with a name adds who leads the preparations: poor, fair and great at the job */
+  leaderPoints: number[];
+  /** how long they must lead before all of that counts */
+  leaderMonths: number;
+  /** from this readiness on everybody is impressed, and below the other one everybody is angry */
+  wellFrom: number;
+  badBelow: number;
+  well: Result;
+  badly: Result;
+  /** once in the year of the warning the news changes */
+  twistLow: number;
+  twistHigh: number;
+  twists: { id: string; name: string; says: string; force?: number; months?: number; often: number }[];
+  list: Crisis[];
+}
+/** What a crisis does, in real numbers. */
+export interface Harm {
+  dead: number;
+  breaks: number;
+  loses: number;
+  satellites: number;
+  cash: number;
+  confidence: number;
+  months: number;
+  /** what changes while it lasts, in words */
+  says: string[];
+}
+/** The crisis that is coming, or that is here. */
+export interface CrisisNow {
+  id: string;
+  warned: number;
+  strikes: number;
+  twist: number;
+  /** percent */
+  force: number;
+  /** what the player has begun: the month in which it is ready, and what it cost */
+  done: Record<string, { ready: number; paid: number }>;
+  leader: { person: number; job: string | null; since: number } | null;
+  /** set on the day when it comes */
+  ends: number | null;
+  /** how hard it hits, from 0 to 1 and above */
+  hit: number;
+  ready: number;
+  grounds: boolean;
+  closes: boolean;
+  harm: Harm | null;
+  worst: Harm | null;
+}
+/** One that is over. */
+export interface CrisisOver {
+  id: string;
+  struck: number;
+  ended: number;
+  ready: number;
+  harm: Harm;
+  /** what it would have done to a company that had not prepared at all */
+  worst: Harm;
+}
+
 /** What one choice brings. */
 export interface Result {
   says: string;
@@ -415,6 +562,12 @@ export interface Result {
   bet?: { millions: number; race?: string };
   /** people who die, in the town the card is about */
   dead?: number;
+  /** about the crisis that is here: it ends so many months sooner */
+  shortens?: number;
+  /** stores for so many months, for every crew that lives from supply ships */
+  fills?: number;
+  /** materials that come or go, for each world */
+  materials?: Record<string, Record<string, number>>;
   /** what happens to the team that the card is about: it goes on as planned, or comes home without what it drove */
   scouts?: 'home' | 'gone';
   /** another card that may come later, and what the news says then if it does not */
@@ -1071,6 +1224,7 @@ export interface GameData {
   contracts: ContractRules;
   specials: SpecialRules;
   rival: RivalRules;
+  crises: CrisisRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -1445,7 +1599,7 @@ export interface GameState {
   nextAlarm: number;
   nextCard: number;
   /** old decisions that will come back */
-  coming: { month: number; card: string | null; who: number | null; says: string; world?: string; help?: number }[];
+  coming: { month: number; card: string | null; who: number | null; says: string; world?: string; help?: number; /** only while this crisis is here */ crisis?: string }[];
   /** changes to the rules that came from decisions */
   changes: { key: string; name: string; effects: Effect[]; ends: number | null; on?: string }[];
   fallen: { name: string; look: number; month: number; how: string }[];
@@ -1459,6 +1613,10 @@ export interface GameState {
   specialsSeen: string[];
   nextSpecial: number;
   rival: Rival;
+  /** the great crisis that everybody waits for, or that is here, and the month in which the next one is announced */
+  crisis: CrisisNow | null;
+  nextCrisis: number;
+  crisesOver: CrisisOver[];
   /** the sales office picks jobs by itself, and keeps this many pads free now and at the next window. null while the player picks every job */
   office: Office | null;
   satellites: Satellite[];
@@ -1566,6 +1724,9 @@ export type Action =
   | { do: 'voyage'; world: string; to: string; way: string }
   /** buys away what the other company needs, so that it is ready later */
   | { do: 'outbid' }
+  /** begins to get ready for the crisis, and says who leads it */
+  | { do: 'prepare'; measure: string }
+  | { do: 'lead'; person: number | null }
   | { do: 'askInvestors' };
 
 export type Move = { month: number; action: Action };

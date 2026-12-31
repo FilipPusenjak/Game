@@ -27,6 +27,7 @@ function isMet(s: GameState, n: Condition): boolean {
   if ('rivalOn' in n) return s.rival.places.includes(n.rivalOn);
   if ('rivalHired' in n) return s.rival.hired.length >= n.rivalHired;
   if ('rivalFirst' in n) return Object.values(s.rival.over).filter(x => x.first === 'they').length >= n.rivalFirst;
+  if ('material' in n) return placesOn(s, n.on).some(id => (s.colonies[id]?.materials[n.material] ?? 0) >= n.tonnes);
   if ('racing' in n) return Object.keys(s.rival.ready).length - Object.keys(s.rival.over).length >= n.racing;
   if ('crew' in n) return s.crew.some(p => p.job === n.crew && (p.skills[n.crew] ?? 0) > 0);
   if ('after' in n) return s.month >= n.after;
@@ -55,6 +56,7 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
     if ('reached' in n) return `explorers on ${n.reached} new ${n.reached === 1 ? 'world' : 'worlds'}`;
     if ('seen' in n) return `an explorer at ${data.solarSystem.places.find(p => p.id === n.seen)?.name ?? n.seen}`;
     if ('rivalOn' in n || 'rivalHired' in n || 'rivalFirst' in n || 'racing' in n) return `something to happen at ${data.rival.name}`;
+    if ('material' in n) return `${n.tonnes} t of ${midSentence(data, data.materials.find(m => m.id === n.material)!.name)} on ${worldOf(data, n.on).name}`;
     if ('mood' in n) return `happier people on ${worldOf(data, n.on).name}`;
     if ('crew' in n) return `a good ${midSentence(data, data.crew.jobs.find(j => j.id === n.crew)?.name ?? n.crew)}`;
     if ('helpers' in n) return 'another one that is at home and not broken';

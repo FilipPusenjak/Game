@@ -1,5 +1,5 @@
 // Which moments fill the screen: a ship that leaves, a ship that lands, an explorer that reaches a new world.
-import { bodyOf, cargoOf, monthName, neverArrives, onOrIn, peopleIn, placeOf, specialOf, townName, worldOf, type Flight, type GameState, type Ship } from '../../sim';
+import { bodyOf, cargoOf, crisisOf, harmWords, monthName, neverArrives, onOrIn, peopleIn, placeOf, specialOf, townName, worldOf, type Flight, type GameState, type Ship } from '../../sim';
 import { data } from '../data';
 import { THEIR_PAINT, THEIR_ROCKET } from './Vane';
 
@@ -16,6 +16,7 @@ export type Show = { key: string; title: string; words: string } & (
   | { kind: 'launch'; from: string; /** a place on the map of the solar system, or null for the stars */ to: string | null; ships: ShowShip[] }
   | { kind: 'landing'; at: string; ships: ShowShip[]; /** buildings that stand there already */ town: string[]; people: number; first: boolean; /** it is the other company that lands */ theirs?: boolean }
   | { kind: 'arrival'; to: string }
+  | { kind: 'crisis'; art: string }
 );
 
 const EARTH = data.solarSystem.places.find(p => !p.world && !p.trip)!.id;
@@ -69,6 +70,11 @@ function leaving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null
 }
 
 function arriving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null {
+  if (b.crisis?.ends && a.crisis?.ends === null) {
+    const kind = crisisOf(data, b.crisis.id);
+    const [worst] = harmWords(b.crisis.harm!, !!kind.grounds);
+    return { kind: 'crisis', key: `${b.luck}.${b.month}.${kind.id}`, art: kind.art, title: kind.name, words: `You were ${b.crisis.ready}% ready${worst ? `: ${worst}` : ''}.` };
+  }
   const there = Object.keys(b.reached).find(p => a.reached[p] === undefined);
   if (there) return { kind: 'arrival', key: `${b.luck}.${b.month}.${there}`, to: there, title: placeOf(data, there)!.name, words: b.rival.places.includes(there) && a.rival.places.includes(there) ? `${data.rival.short} was here before you. The view is just as good.` : 'Your explorer is the first to see it.' };
   // The other company lands somewhere before you do.

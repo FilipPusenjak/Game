@@ -1,5 +1,5 @@
 // Beside the launch site: who fills the pads, and what each one is doing.
-import { freePads, matters, padIsBuilt, satelliteIncome, shortMonth } from '../../sim';
+import { freePads, grounded, matters, padIsBuilt, satelliteIncome, shortMonth } from '../../sim';
 import { data } from '../data';
 import { After, Do, money, More, Stepper } from '../parts';
 import { padWork } from '../scene/Spaceport';
@@ -41,15 +41,16 @@ export function EarthCard({ play, jobs, satellite }: { play: Play; jobs: () => v
   const s = play.game;
   const free = freePads(s).length;
   const sky = satelliteIncome(data, s);
+  const closed = grounded(s);
   return (
     <section className="card earth">
       <h2>Launch site</h2>
       <ul className="padlist">
         {s.pads.map(p => (
-          <li key={p.id} className={p.job ? '' : 'free'}>
+          <li key={p.id} className={p.job || closed ? '' : 'free'}>
             <i>{p.id}</i>
-            <span>{padWork(p) ?? (padIsBuilt(s, p) ? 'Free' : `Being built, ready in ${shortMonth(data, p.readyMonth)}`)}</span>
-            {p.job && <small>{shortMonth(data, p.job.endsMonth)}</small>}
+            <span>{padWork(p) ?? (padIsBuilt(s, p) ? (closed ? 'Nobody may launch' : 'Free') : `Being built, ready in ${shortMonth(data, p.readyMonth)}`)}</span>
+            {p.job ? <small>{shortMonth(data, p.job.endsMonth)}</small> : closed && <small>until {shortMonth(data, closed)}</small>}
           </li>
         ))}
       </ul>

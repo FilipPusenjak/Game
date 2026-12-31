@@ -4,7 +4,7 @@ import { happens } from './luck';
 import { cents, spend } from './money';
 import { tell } from './news';
 import { met } from './conditions';
-import { freePads } from './pads';
+import { noPad, freePads } from './pads';
 import { countFlight, designOf, rocketStats } from './rockets';
 import type { GameData, GameState, Pad, Satellite, SatellitePart } from './types';
 
@@ -68,7 +68,7 @@ export function whyNotSatellite(data: GameData, s: GameState, build: Record<stri
   const { slots, most } = data.settings.satellites;
   for (const slot of slots) if (!satellitePartsFor(data, s, slot).some(p => p.id === build[slot])) return 'One of its parts is not available.';
   if (s.satellites.length + waiting(s) >= most) return `You can look after ${most} satellites. Wait for one to wear out.`;
-  if (freePads(s).length === 0) return 'Every launch pad is busy.';
+  if (freePads(s).length === 0) return noPad(data, s);
   const design = designOf(s, designId);
   if (!design) return 'That rocket does not exist.';
   const { tonnes, price } = satelliteStats(data, build);

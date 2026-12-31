@@ -1,6 +1,6 @@
 // Somebody needs help: which rocket goes, how, and who leads it.
 import { useState } from 'react';
-import { crewAt, fits, flawOf, freePads, nextBigWindow, rocketStats, shortMonth, specialOf, specialRisk, type Result } from '../../sim';
+import { crewAt, fits, flawOf, freePads, grounded, nextBigWindow, rocketStats, shortMonth, specialOf, specialRisk, type Result } from '../../sim';
 import { data } from '../data';
 import { After, Do, money, More } from '../parts';
 import { Face } from '../scene/Face';
@@ -23,7 +23,7 @@ export function Special({ play, close, draw, pads }: { play: Play; close: () => 
   const people = stats.seats > 0 ? crewAt(s, null).filter(p => !flawOf(data, p.flaw).staysOnEarth) : [];
   const who = people.some(p => p.id === leader) ? leader : null;
   const send = { do: 'special', way, design: design.id, who } as const;
-  const busy = freePads(s).length === 0 ? Math.min(...s.pads.map(p => Math.max(p.readyMonth, p.job?.endsMonth ?? 0))) : null;
+  const busy = freePads(s).length === 0 ? Math.min(...s.pads.map(p => Math.max(p.readyMonth, p.job?.endsMonth ?? 0, grounded(s) ?? 0))) : null;
   return (
     <section className="card decision special" role="dialog" aria-label={kind.name}>
       <div className="scenery"><Picture art={kind.art} /></div>
@@ -66,7 +66,7 @@ export function Special({ play, close, draw, pads }: { play: Play; close: () => 
           )}
           {busy === null ? <Do play={play} action={send} then={close}>Send {design.name}, {money(-stats.price)}</Do> : (
             <span className="no-help">
-              <small className="problem">{busy <= s.special!.until ? `Every launch pad is busy. The next one is free in ${shortMonth(data, busy)}, and is kept for this.` : `No launch pad is free before ${shortMonth(data, busy)}. You could call off a job.`}</small>
+              <small className="problem">{busy <= s.special!.until ? `${grounded(s) ? 'Nobody may launch from Earth now' : 'Every launch pad is busy'}. The next one is free in ${shortMonth(data, busy)}, and is kept for this.` : `No launch pad is free before ${shortMonth(data, busy)}.${grounded(s) ? '' : ' You could call off a job.'}`}</small>
               <button type="button" className="btn" onClick={pads}>Look at the pads</button>
             </span>
           )}

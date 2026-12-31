@@ -10,7 +10,7 @@ export const change = (edit: (d: GameData) => void): GameData => {
 };
 /** The same rules with a sales office that is asleep, so the player picks every job. */
 export const byHand = change(d => (d.settings.missions.officeAtStart = null));
-/** The same rules with nothing breaking down, no sales office, no decisions, special missions, rival, emergencies, storms, disease or lost ships, and investors who take nothing. */
+/** The same rules with nothing breaking down, no sales office, no decisions, special missions, rival, great crises, emergencies, storms, disease or lost ships, and investors who take nothing. */
 export const calm = change(d => {
   d.settings.missions.officeAtStart = null;
   d.settings.breakdowns.percentEachMonth = 0;
@@ -21,6 +21,7 @@ export const calm = change(d => {
   d.emergencies.forEach(e => (e.often = 0));
   d.specials.first = 1e9;
   d.rival.from = 1e9;
+  d.crises.first = 1e9;
   d.investors.payout.sharePercent = 0;
 });
 

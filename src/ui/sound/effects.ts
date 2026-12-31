@@ -156,9 +156,10 @@ function horns(r: Room, t: number, keys: number[], long: number, loud: number): 
   }
 }
 
-/** When things happen in the two big scenes, in seconds. The pictures (Show.tsx) follow the same clock. */
+/** When things happen in the big scenes, in seconds. The pictures (Show.tsx) follow the same clock. */
 export const LAUNCH = { fire: 1.7, off: 2.2, sky: 4.9, end: 8.4 };
 export const LANDING = { fire: 1.7, down: 4.5, out: 5.3, end: 8.4 };
+export const CRISIS = { hit: 2.3, end: 8 };
 
 const chime = (r: Room, t: number, keys: number[], gap: number, loud: number, long = 1.5) => keys.forEach((k, i) => bell(r, t + i * gap, k, loud, long));
 
@@ -224,6 +225,26 @@ export const SOUNDS = {
     hiss(r, t + 1.6, { loud: 0.3, long: 2.4, from: 900, to: 80, echo: 0.5 });
     [64, 60, 57].forEach((k, i) => bell(r, t + 3 + i * 0.75, k, 0.17, 2.6, 0.9));
   },
+  /** the day a great crisis comes: something rolls nearer, strikes, and leaves a cold chord behind */
+  bigCrisis: (r: Room, t: number) => {
+    hiss(r, t, { loud: 0.26, long: CRISIS.hit + 0.2, rise: CRISIS.hit, from: 90, to: 1500, echo: 0.3 });
+    [0, 0.8, 1.5].forEach((d, i) => thud(r, t + d, 0.3 + i * 0.08, 34));
+    horns(r, t + 0.2, [36, 43], 2.2, 0.3);
+    thud(r, t + CRISIS.hit, 0.8, 30);
+    hiss(r, t + CRISIS.hit, { loud: 0.34, long: 2.8, from: 1800, to: 70, echo: 0.5 });
+    horns(r, t + CRISIS.hit, [38, 45, 50, 53], 2.4, 0.6);
+    horns(r, t + CRISIS.hit + 1.9, [36, 43, 51, 55], 3, 0.42);
+    [70, 67, 63, 62].forEach((k, i) => bell(r, t + CRISIS.hit + 2.2 + i * 0.6, k, 0.13, 2.4, 0.9));
+  },
+  /** everybody hears that something is coming */
+  warning: (r: Room, t: number) => {
+    horns(r, t, [45, 52], 0.9, 0.44);
+    horns(r, t + 0.8, [44, 51], 1.5, 0.44);
+    hiss(r, t, { loud: 0.09, long: 2.2, rise: 1.2, from: 120, to: 420 });
+    bell(r, t + 1.2, 68, 0.12, 2.2, 0.8);
+  },
+  /** it is over */
+  relief: (r: Room, t: number) => { horns(r, t, [50, 57, 62], 1.1, 0.3); horns(r, t + 0.7, [55, 59, 62, 67], 2.2, 0.36); chime(r, t + 0.8, [74, 79, 83, 86], 0.14, 0.11, 1.8); },
   /** an explorer comes to a new world */
   bigArrival: (r: Room, t: number) => {
     horns(r, t + 0.3, [41, 53, 57, 60], 3.4, 0.3);

@@ -12,12 +12,13 @@
     }
   },
   "pads": {
-    "note": "A pad with nothing to do earns a little from small jobs.",
+    "note": "A pad with nothing to do earns a little from small jobs. \"open\" is 1. While nobody may launch from Earth it is 0.",
     "atStart": 2,
     "most": 4,
     "priceMillions": 60,
     "buildMonths": 1,
-    "smallJobsMillions": 1
+    "smallJobsMillions": 1,
+    "open": 1
   },
   "company": {
     "note": "Offices, engineers and insurance. The bill goes up every January.",

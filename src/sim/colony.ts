@@ -286,6 +286,8 @@ function supplyLine(data: GameData, s: GameState, world: World, c: Colony): void
       wanted -= got;
       if (wanted < 0.01) continue;
     }
+    // While nobody may launch from Earth, the crew lives from its stores.
+    if (!data.settings.pads.open) continue;
     bill += (wanted - landInStore(store, room, wanted)) * price;
   }
   moveMoney(s, `Supplies for ${world.name}`, -cents(bill), 'cost');
@@ -301,7 +303,8 @@ export function supplyBill(data: GameData, world: World, c: Colony, month: numbe
     const usual = line.priceMillions[id] ?? 0;
     const cheap = line.partner?.priceMillions[id];
     const share = cheap === undefined ? 0 : c.freight?.[id] ?? 0;
-    return share > 0 ? usual * (1 - share) + cheap! * share : usual;
+    const dear = data.settings.pads.open ? usual : 0;
+    return share > 0 ? dear * (1 - share) + cheap! * share : dear;
   };
   return cents(data.goods.reduce((sum, g) => sum + (flows[g.id].need - flows[g.id].made) * price(g.id), 0));
 }
