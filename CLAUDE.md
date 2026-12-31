@@ -83,6 +83,27 @@ These replace anything above or below that disagrees.
 - **New kinds of building rules.** A school or a clinic changes the rules of its own town only (`helpsHere`). A steelworks turns rock into building kits, and the player taps it to make a building without a ship (`builds`, and the decision `make`). A catapult sends goods to Mars every month and rests during the final test (`throws`). Underground homes are safe from every emergency (`safe`). `says` holds words for the card where the numbers do not explain themselves.
 - **Big projects** are in `projects.json`. When its idea is finished, a card beside the map lets the player begin. It is paid every month (Moon projects also use up metal), needs a number of people who live there, and takes 12 to 15 months. Only one is built at a time. It may rest, and nothing built is lost. No work is done during the final test. When it is finished, investors, people and researchers all enjoy it. The Mars Express is chosen on the loading screen: one ship at every window, 40 people and 30 t of cargo, never lost, and it needs no launch pad. The flight is free, what is on board is not. (People weigh a tonne each, so it lifts 70 t. At first it lifted 30 t in all, and could never fly full.) It comes late, around month 140, so it flies about once a game, and lifting 70 t instead of 30 did not change how often a computer player wins (19 and 20 in 100). The usual computer players never build it, so their win rates say nothing about it. What a project does is written as `effects` on its own world, or as `digs`, `builds`, `earnsMillions` or `ship`.
 
+## Beyond Mars (agreed after the tech tree)
+These replace anything above or below that disagrees. "Moon and Mars only" was for the prototype.
+- **One long game**, played over several evenings: the Moon and Mars (the first hour stays as it is), then Ceres, then wherever the player wants, at their own pace.
+- **Passing the Mars test does not end the game.** It is celebrated, and the same game goes on. After it, a town that dies hurts badly but does not end the game. Only bankruptcy does, or nobody left alive away from Earth.
+- **Several towns on one world.** They open after the Mars test. A rover finds a good place, and a new town can begin there, with its own map. Every town has one main job: mining, food, factories, tourists or science.
+- **Mayors.** Any town can get one, who builds, repairs and handles small emergencies. The player says what the town is for and can take over at any time.
+- **Big money** from four sides: rare metals sold on Earth (selling a lot of one kind lowers its price), trade routes between towns, tourists and settlers who pay, and rockets and ideas sold to others. After Mars the player can buy out the investors once, and then nobody takes unused cash any more.
+- **After Ceres the player chooses** where to go on a map of the solar system. Every world has one big problem, one treasure and its own ideas in the tech tree:
+
+| World | Problem | Treasure |
+|---|---|---|
+| Ceres | Weak sunlight, hardly any gravity | Water and metals |
+| Venus | No safe ground, so towns float in the clouds | Tourists and sunlight |
+| Mercury | Burning days, freezing nights | Power and metals |
+| Jupiter's moons | Far away, dangerous radiation | Ice, and a port for going further |
+| Titan (Saturn) | Very cold and dark | Lakes of fuel |
+
+- **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
+- Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
+- Saved games should keep opening. If a step would break them, tell the owner before.
+
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.
