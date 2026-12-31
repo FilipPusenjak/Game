@@ -5,9 +5,9 @@ import {
   type Offer, type Pad,
 } from '../../sim';
 import { data } from '../data';
-import { After, Do, money, Panel } from '../parts';
+import { Do, money, Panel } from '../parts';
 import { RocketPicture } from '../scene/Rocket';
-import { Office } from './Earth';
+import { NewPad, Office } from './Earth';
 import type { Play } from '../useGame';
 
 const ICONS: Record<string, string> = {
@@ -32,18 +32,13 @@ const plain = 'M15 4a11 11 0 1 0 .01 0';
 export function Missions({ play, close, draw }: { play: Play; close: () => void; draw: () => void }) {
   const s = play.game;
   const free = freePads(s).length;
-  const { pads, missions } = data.settings;
+  const { missions } = data.settings;
   const pay = payPercent(data, s);
   return (
     <Panel wide title="Missions" note={free ? `${free} ${free === 1 ? 'pad is' : 'pads are'} free. Choose a job, and the rocket that flies it.` : 'Every pad is busy. You can look, but not sign.'} onClose={close}>
       <ul className="site">
         {s.pads.map(p => <PadCard key={p.id} play={play} pad={p} />)}
-        {s.pads.length < pads.most && (
-          <li className="pad new">
-            <Do play={play} action={{ do: 'buildPad' }} quiet>New pad, {money(pads.priceMillions)}</Do>
-            <After play={play} action={{ do: 'buildPad' }} />
-          </li>
-        )}
+        <li className="pad new"><NewPad play={play} label="New pad" /></li>
       </ul>
       <Office play={play} />
       <h3>Customers</h3>

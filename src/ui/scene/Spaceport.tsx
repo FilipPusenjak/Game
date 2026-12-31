@@ -80,7 +80,7 @@ export function Spaceport({ game: s, leaving, choose }: { game: GameState; leavi
                 )}
               </g>
             )}
-            {!pad && n >= 0 && <polygon points={points([at(x + 0.08, y + 0.08), at(x + 0.92, y + 0.08), at(x + 0.92, y + 0.92), at(x + 0.08, y + 0.92)])} fill="none" stroke="#fff" strokeWidth={3} strokeDasharray="8 8" opacity={0.55} />}
+            {!pad && n >= 0 && n < data.settings.pads.most && <polygon points={points([at(x + 0.08, y + 0.08), at(x + 0.92, y + 0.08), at(x + 0.92, y + 0.92), at(x + 0.08, y + 0.92)])} fill="none" stroke="#fff" strokeWidth={3} strokeDasharray="8 8" opacity={0.55} />}
             {!still && leaving.filter(l => l.pad === n && n >= 0).map(l => (
               <g key={l.key} transform={`translate(${a} ${b + 2})`} className="nohit">
                 <GroundCloud fill="#fffaf4" />

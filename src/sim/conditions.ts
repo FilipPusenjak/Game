@@ -19,7 +19,7 @@ function isMet(s: GameState, n: Condition): boolean {
     const kind = c?.machines.find(m => m.id === s.card?.trip)?.cargo;
     return !!kind && c.machines.filter(m => m.cargo === kind && m.spot !== null && !m.repair && !c.trips.some(t => t.machine === m.id)).length >= n.helpers;
   }
-  return Object.values(s.colonies).some(c => c.machines.some(m => m.cargo === n.running));
+  return Object.entries(s.colonies).some(([id, c]) => (n.on === undefined || n.on === id) && c.machines.some(m => m.cargo === n.running));
 }
 
 /** All of them must be true. */
@@ -36,7 +36,7 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
     if ('jobs' in n) return `${n.jobs} ${n.jobs === 1 ? 'job' : 'jobs'} for customers`;
     if ('satellites' in n) return `${n.satellites} ${n.satellites === 1 ? 'satellite' : 'satellites'} of your own`;
     if ('after' in n) return `to wait until ${monthName(data, n.after)}`;
-    return `a working ${midSentence(data, cargoOf(data, n.running).name)}`;
+    return `a working ${midSentence(data, cargoOf(data, n.running).name)}${n.on ? ` on ${worldOf(data, n.on).name}` : ''}`;
   });
   return missing.length ? missing.join(' and ') : null;
 }

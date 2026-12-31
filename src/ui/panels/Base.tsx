@@ -4,17 +4,17 @@ import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { whyIdle } from '../scene/WorldMap';
 import type { Play } from '../useGame';
-import { whatItMakes, whatItNeeds } from '../words';
+import { noteOf, spotWords, whatItMakes, whatItNeeds } from '../words';
 
 export interface Placing {
   machine: string;
   cargo: string;
 }
 
-const Perks = ({ rules }: { rules: SpotRule[] }) => (
+const Perks = ({ rules, world }: { rules: SpotRule[]; world: World }) => (
   <ul className="perks">
     {rules.map(r => (
-      <li key={r.words} className={r.bad ? 'bad' : ''}>{r.words}</li>
+      <li key={r.words} className={r.bad ? 'bad' : ''}>{spotWords(r, world.id)}</li>
     ))}
   </ul>
 );
@@ -29,8 +29,8 @@ function neighbours(rules: GameData, world: World, game: GameState, placing: Pla
     if (m.spot === null) continue;
     const before = perksAt(rules, world, others, m.cargo, m.spot);
     for (const r of perksAt(rules, world, after, m.cargo, m.spot)) {
-      if (before.includes(r) || (m.cargo === placing.cargo && out.some(o => o.words.endsWith(r.words)))) continue;
-      out.push({ ...r, words: `Changes the ${cargoOf(data, m.cargo).name.toLowerCase()} next to it. ${r.words}` });
+      if (before.includes(r) || (m.cargo === placing.cargo && out.some(o => o.words.endsWith(spotWords(r, world.id))))) continue;
+      out.push({ ...r, wordsOn: undefined, words: `Changes the ${cargoOf(data, m.cargo).name.toLowerCase()} next to it. ${spotWords(r, world.id)}` });
     }
   }
   return out;
@@ -71,7 +71,7 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
     return (
       <section className="card choice" aria-live="polite">
         <h2>Where should the {item.name.toLowerCase()} go?</h2>
-        <p>{item.note} Tap a square to see what it does there.</p>
+        <p>{noteOf(item, world.id)} Tap a square to see what it does there.</p>
         <p className="key"><i className="good" /> gains something <i className="poor" /> loses something</p>
         <div className="row">
           {best !== null && <button type="button" className="btn quiet" onClick={() => show(best)}>Show me a good square</button>}
@@ -91,10 +91,10 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
   return (
     <section className="card choice" aria-live="polite">
       <h2>{item.name} here?</h2>
-      <p className="ground">{data.terrain.find(t => t.id === c.map[spot])!.name}</p>
-      {perks.length + nearby.length > 0 ? <Perks rules={[...perks, ...nearby]} /> : <p>Nothing nearby helps it or harms it.</p>}
+      <p className="groundkind">{data.terrain.find(t => t.id === c.map[spot])!.name}</p>
+      {perks.length + nearby.length > 0 ? <Perks rules={[...perks, ...nearby]} world={world} /> : <p>Nothing nearby helps it or harms it.</p>}
       {better.length > 0 && <p className="note">This ground suits {better.map(x => x.plural.toLowerCase()).join(' and ')} better. There is not much of it.</p>}
-      <p className="makes">{whatItMakes(kind).join('. ') || item.note}</p>
+      <p className="makes">{whatItMakes(kind, world.id).join('. ') || noteOf(item, world.id)}</p>
       <p className="note">{whatItNeeds(kind)}</p>
       {problem && <p className="problem">{problem}</p>}
       <div className="row">
@@ -119,7 +119,7 @@ export function MakeList({ play, world, rules, material }: { play: Play; world: 
         {kinds.map(x => {
           const problem = whyNot(data, s, { do: 'make', world: world.id, cargo: x.id });
           return (
-            <button key={x.id} type="button" className="kind" disabled={!!problem} title={problem ?? x.note} onClick={() => play.act({ do: 'make', world: world.id, cargo: x.id })}>
+            <button key={x.id} type="button" className="kind" disabled={!!problem} title={problem ?? noteOf(x, world.id)} onClick={() => play.act({ do: 'make', world: world.id, cargo: x.id })}>
               <BuildingIcon kind={x.id} />
               <span>{x.name}</span>
               <b className="count">{x.tonnes} t</b>
@@ -143,7 +143,7 @@ export function BuildingCard({ play, world, rules, machine, why, move, close }: 
         <h2>{kind.name}</h2>
         <button type="button" className="close" aria-label="Close" onClick={close}>&times;</button>
       </header>
-      <p className="makes">{whatItMakes(kind).join('. ') || kind.note}</p>
+      <p className="makes">{whatItMakes(kind, world.id).join('. ') || noteOf(kind, world.id)}</p>
       <p className="note">{whatItNeeds(kind)}</p>
       {why && (
         <p className="problem">
@@ -152,7 +152,7 @@ export function BuildingCard({ play, world, rules, machine, why, move, close }: 
             : why === 'stopped' ? `Standing still until ${monthName(data, machine.outUntil)}.` : `It is ${whyIdle(why)}.`}
         </p>
       )}
-      {perks.length > 0 && <Perks rules={perks} />}
+      {perks.length > 0 && <Perks rules={perks} world={world} />}
       {kind.builds && <MakeList play={play} world={world} rules={rules} material={kind.builds} />}
       {wears !== null && <p className="note">Worn out in {monthName(data, wears)}. Only a ship can replace it.</p>}
       <button type="button" className="btn quiet" onClick={move}>Move it</button>

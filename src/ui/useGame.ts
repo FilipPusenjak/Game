@@ -1,6 +1,6 @@
 // Holds the game being played, sends decisions to the rules, and saves after every change.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { advance, apply, fingerprint, fromCode, mustStop, newGame, replay, toCode, whyNot, type Action, type GameState, type Move } from '../sim';
+import { advance, apply, fingerprint, fromCode, mustStop, newGame, playsTheSame, replay, STILL_OPEN, toCode, whyNot, type Action, type GameState, type Move } from '../sim';
 import { data, playAt } from './data';
 
 export const SAVE = 'missed-window-save-2';
@@ -15,6 +15,8 @@ interface Run {
   version: string;
   game: GameState;
   moves: Move[];
+  /** true for a game from an older version that would play out differently now, so it cannot go back or be shared */
+  older?: boolean;
 }
 
 const randomLuck = () => String(Math.floor(1000 + Math.random() * 9000));
@@ -28,6 +30,10 @@ function load(): Run {
       if (run.version === VERSION) {
         playAt(run.game.level);
         return run;
+      }
+      if (STILL_OPEN.includes(run.version)) {
+        const rules = playAt(run.game.level);
+        return { ...run, version: VERSION, older: !!run.older || !playsTheSame(rules, run.game, run.moves) };
       }
     }
   } catch {
@@ -97,7 +103,7 @@ export function useGame() {
     return null;
   };
 
-  return { game: run.game, moves: run.moves, running, since, fast, setFast, act, go, oneMonth, pause, restart, goBack, code, open };
+  return { game: run.game, older: !!run.older, moves: run.moves, running, since, fast, setFast, act, go, oneMonth, pause, restart, goBack, code, open };
 }
 
 export type Play = ReturnType<typeof useGame>;

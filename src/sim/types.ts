@@ -7,7 +7,8 @@ export type Condition =
   | { tech: string }
   | { people: number; on: string }
   | { mood: number; on: string }
-  | { running: string }
+  /** a building of this kind, on any world unless one is named */
+  | { running: string; on?: string }
   | { crew: string }
   | { after: number }
   /** jobs flown for customers, or satellites of your own, since the start */
@@ -151,6 +152,8 @@ export interface SpotRule {
   workers?: number;
   beds?: number;
   sheltered?: boolean;
+  /** the only world where this counts, such as shelter from storms that other worlds do not have */
+  only?: string;
   /** for buildings that earn money */
   earnsTimes?: number;
   /** what the building gives here, instead of its usual "whileRunning" */
@@ -163,6 +166,8 @@ export interface SpotRule {
   /** how much this matters to the "best spot" helper, when it changes no number above */
   worth?: number;
   words: string;
+  /** other words on some worlds */
+  wordsOn?: Record<string, string>;
 }
 
 /** A kind of job that customers offer. */
@@ -199,6 +204,8 @@ export interface Result {
   mood?: number;
   /** changes to the rules, for so many months or for ever. The name is how it can be ended later */
   effects?: Effect[];
+  /** the only world where those changes count */
+  on?: string;
   months?: number;
   name?: string;
   ends?: string;
@@ -543,6 +550,9 @@ export interface Cargo {
   safe?: boolean;
   /** what it does, where the numbers above do not show it */
   says?: string[];
+  /** other words on some worlds, where the usual ones are not true */
+  noteOn?: Record<string, string>;
+  saysOn?: Record<string, string[]>;
   confidenceEachJanuary?: number;
   /** science it brings every month */
   thinks?: number;
@@ -971,7 +981,7 @@ export interface GameState {
   /** old decisions that will come back */
   coming: { month: number; card: string | null; who: number | null; says: string }[];
   /** changes to the rules that came from decisions */
-  changes: { key: string; name: string; effects: Effect[]; ends: number | null }[];
+  changes: { key: string; name: string; effects: Effect[]; ends: number | null; on?: string }[];
   fallen: { name: string; look: number; month: number; how: string }[];
   offers: Offer[];
   /** the sales office picks jobs by itself, and keeps this many pads free now and at the next window. null while the player picks every job */

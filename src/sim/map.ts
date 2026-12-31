@@ -58,6 +58,7 @@ function rulesAt(world: World, c: Colony, stands: Map<number, string>, item: Car
   const ground = c.map[spot];
   const near = beside(world, spot);
   const holds = (r: SpotRule) =>
+    (r.only === undefined || r.only === world.id) &&
     (r.on === undefined || ground === r.on) &&
     (r.notOn === undefined || ground !== r.notOn) &&
     (r.beside === undefined || near.some(i => c.map[i] === r.beside || stands.get(i) === r.beside));

@@ -30,6 +30,24 @@ export function fingerprint(data: GameData): string {
   return String(n);
 }
 
+/**
+ * Versions before this one whose saved games still open, because only small things have changed since.
+ * Empty this list when a change would break them: new goods, new kinds of decisions, or other names.
+ */
+export const STILL_OPEN = ['614446538'];
+
+/** Whether playing the decisions back ends in this very game. If not, it cannot go back in time or be shared as a code. */
+export function playsTheSame(data: GameData, game: GameState, moves: Move[]): boolean {
+  const shape = (s: GameState) => JSON.stringify([s.month, s.cash, s.science.points, s.tech.done, s.card?.id, s.investors.confidence, Object.values(s.colonies).map(c => [c.people, c.mood, c.stores, c.machines.length])]);
+  try {
+    let s = replay(data, game.luck, moves, game.month);
+    if (!s.outcome) for (const m of moves) if (m.month === s.month) s = apply(data, s, m.action);
+    return shape(s) === shape(game);
+  } catch {
+    return false;
+  }
+}
+
 // A game code is plain text: a version, the data fingerprint, the level, the luck number, the month reached,
 // and then every decision in the order it was made.
 

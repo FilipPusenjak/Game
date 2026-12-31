@@ -239,19 +239,26 @@
       {
         "on": "highGround",
         "makesTimes": 1.5,
-        "words": "On high ground: 50% more power, but storms hit it hard"
+        "words": "On high ground: 50% more power, but storms hit it hard",
+        "wordsOn": {
+          "moon": "On high ground: 50% more power, because the Sun hardly ever sets there"
+        }
       },
       {
         "beside": "highGround",
         "notOn": "highGround",
         "sheltered": true,
         "worth": 0.2,
-        "words": "Below high ground: safe from dust storms"
+        "words": "Below high ground: safe from dust storms",
+        "only": "mars"
       }
     ],
     "exposedTimes": 1,
     "kit": true,
-    "stormAtLeast": 0
+    "stormAtLeast": 0,
+    "noteOn": {
+      "moon": "Power without any fuel. There is no wind up here, so no dust storm ever covers it."
+    }
   },
   {
     "id": "reactor",
@@ -489,7 +496,13 @@
         "words": "Beside a solar field: 50% more, short cables"
       }
     ],
-    "exposedTimes": 1
+    "exposedTimes": 1,
+    "noteOn": {
+      "moon": "A hall full of batteries. It saves a little sunlight every day. It is made for dust storms, and the Moon has none."
+    },
+    "saysOn": {
+      "moon": []
+    }
   },
   {
     "id": "heatWell",

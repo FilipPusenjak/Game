@@ -26,6 +26,15 @@ export function Office({ play }: { play: Play }) {
   );
 }
 
+/** A new pad, or why there is no room for one. */
+export function NewPad({ play, label }: { play: Play; label: string }) {
+  const { most, priceMillions } = data.settings.pads;
+  if (play.game.pads.length < most) return <><Do play={play} action={{ do: 'buildPad' }} quiet>{label}, {money(priceMillions)}</Do><After play={play} action={{ do: 'buildPad' }} /></>;
+  const yard = data.cargo.find(c => c.port);
+  const from = data.worlds.find(w => w.id === yard?.onlyTo[0]);
+  return <p className="note">All {most} pads are built, and this launch site has no room for more.{yard && from ? ` Ships from a ${yard.name.toLowerCase()} on ${from.name} need no pad.` : ''}</p>;
+}
+
 export function EarthCard({ play, jobs, satellite }: { play: Play; jobs: () => void; satellite: () => void }) {
   const s = play.game;
   const free = freePads(s).length;
@@ -48,7 +57,7 @@ export function EarthCard({ play, jobs, satellite }: { play: Play; jobs: () => v
       </div>
       {s.satellites.length > 0 && <p className="note">Your {s.satellites.length} {s.satellites.length === 1 ? 'satellite earns' : 'satellites earn'} {money(sky)} a month.</p>}
       <Office play={play} />
-      {s.pads.length < data.settings.pads.most && <><Do play={play} action={{ do: 'buildPad' }} quiet>Build a new pad, {money(data.settings.pads.priceMillions)}</Do><After play={play} action={{ do: 'buildPad' }} /></>}
+      <NewPad play={play} label="Build a new pad" />
     </section>
   );
 }

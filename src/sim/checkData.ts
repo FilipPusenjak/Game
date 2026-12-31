@@ -54,7 +54,10 @@ export function checkData(data: GameData): string[] {
       if ('tech' in n) mustExist(file, thing, n.tech, data.technology, 'technology');
       else if ('people' in n) mustExist(file, thing, n.on, data.worlds, 'world');
       else if ('mood' in n) mustExist(file, thing, n.on, data.worlds, 'world');
-      else if ('running' in n) mustExist(file, thing, n.running, data.cargo, 'cargo');
+      else if ('running' in n) {
+        mustExist(file, thing, n.running, data.cargo, 'cargo');
+        if (n.on) mustExist(file, thing, n.on, data.worlds, 'world');
+      }
       else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
       else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n)) say(file, thing, 'a "needs" entry must use "tech", "people" or "mood" with "on", "running", "crew", "jobs", "satellites", "after" or "helpers".');
     }
@@ -86,6 +89,7 @@ export function checkData(data: GameData): string[] {
       for (const r of [o.now, o.chance?.good, o.chance?.bad]) {
         if (!r) continue;
         effects('choices.json', c.id, r.effects ?? []);
+        if (r.on) mustExist('choices.json', c.id, r.on, data.worlds, 'world');
         if (r.effects && !r.name) say('choices.json', c.id, `"${o.label}" changes the rules, so it needs a "name".`);
         for (const g of Object.keys({ ...r.goods, ...r.goodsTimes })) mustExist('choices.json', c.id, g, data.goods, 'good');
         for (const x of [r.stops?.cargo, r.destroys?.cargo]) if (x !== undefined) mustExist('choices.json', c.id, x, data.cargo, 'cargo');
@@ -118,10 +122,11 @@ export function checkData(data: GameData): string[] {
     needs('cargo.json', c.id, c.needs);
     effects('cargo.json', c.id, c.whileRunning ?? []);
     effects('cargo.json', c.id, c.helpsHere ?? []);
-    for (const w of c.onlyTo ?? []) mustExist('cargo.json', c.id, w, data.worlds, 'world');
+    for (const w of [...(c.onlyTo ?? []), ...Object.keys({ ...c.noteOn, ...c.saysOn })]) mustExist('cargo.json', c.id, w, data.worlds, 'world');
     for (const r of c.spots ?? []) {
       effects('cargo.json', c.id, r.gives ?? []);
       if (!r.words) say('cargo.json', c.id, 'every entry in "spots" needs "words" that explain it.');
+      for (const w of [...(r.only ? [r.only] : []), ...Object.keys(r.wordsOn ?? {})]) mustExist('cargo.json', c.id, w, data.worlds, 'world');
       for (const where of [r.on, r.notOn]) if (where !== undefined) mustExist('cargo.json', c.id, where, data.terrain, 'kind of ground');
       if (r.beside !== undefined) mustExist('cargo.json', c.id, r.beside, [...data.terrain, ...data.cargo], 'ground or building');
     }

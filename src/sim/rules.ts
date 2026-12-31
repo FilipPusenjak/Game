@@ -26,7 +26,7 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
   let rules = sets.get(key);
   if (!rules) {
     const effects = s.tech.done.flatMap(id => [...techOf(base, id).effects]);
-    effects.push(...crewEffects(base, s, worldId), ...s.changes.flatMap(x => x.effects));
+    effects.push(...crewEffects(base, s, worldId), ...s.changes.filter(x => !x.on || x.on === worldId).flatMap(x => x.effects));
     effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);
     for (const w of base.worlds) if (w.id === worldId) effects.push(...w.localEffects);

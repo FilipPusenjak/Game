@@ -73,7 +73,7 @@ export function carry(data: GameData, s: GameState, r: Result, name: string, who
     }
   }
   for (const [good, times] of Object.entries(r.goodsTimes ?? {})) c.stores[good] = { earth: c.stores[good].earth * times, local: c.stores[good].local * times };
-  if (r.effects) s.changes = [...s.changes.filter(x => x.name !== r.name), { key: name, name: r.name ?? '', effects: r.effects, ends: r.months ? s.month + r.months : null }];
+  if (r.effects) s.changes = [...s.changes.filter(x => x.name !== r.name), { key: name, name: r.name ?? '', effects: r.effects, ends: r.months ? s.month + r.months : null, ...(r.on ? { on: r.on } : {}) }];
   if (r.ends) s.changes = s.changes.filter(x => x.name !== r.ends);
   if (r.stops) {
     const { cargo, count, months } = r.stops;

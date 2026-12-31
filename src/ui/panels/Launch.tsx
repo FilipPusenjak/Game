@@ -15,7 +15,7 @@ import { RocketPicture } from '../scene/Rocket';
 import { ownShips } from './Projects';
 import { After, money, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
-import { whatItNeeds } from '../words';
+import { noteOf, spotWords, whatItNeeds } from '../words';
 
 export interface Draft {
   month: number;
@@ -106,7 +106,7 @@ export function Launch({ play, world, draft, setDraft, close }: { play: Play; wo
           {loss && <p className="note">If {designOf(s, packed.ships[loss.ship].design)!.name} (ship {loss.ship + 1}) were lost, {rules.goods.find(g => g.id === loss.good)!.name.toLowerCase()} would run short in {monthName(data, loss.month)}.</p>}
         </section>
       )}
-      <WhatIsWhat items={cargoFor(rules, s, world)} />
+      <WhatIsWhat items={cargoFor(rules, s, world)} world={world.id} />
       </div>
       </div>
 
@@ -135,7 +135,7 @@ function Road({ s, world, rules }: { s: GameState; world: World; rules: GameData
 }
 
 /** A short word about every building, because the list of cargo has no room for it. */
-function WhatIsWhat({ items }: { items: Cargo[] }) {
+function WhatIsWhat({ items, world }: { items: Cargo[]; world: string }) {
   return (
     <details className="what">
       <summary>What does each building do?</summary>
@@ -143,7 +143,7 @@ function WhatIsWhat({ items }: { items: Cargo[] }) {
         {items.filter(c => c.type === 'machine').map(c => (
           <li key={c.id}>
             <BuildingIcon kind={c.id} size={44} />
-            <span><b>{c.name}</b> {c.note} {whatItNeeds(c)}{whatItNeeds(c) && '.'} {(c.spots ?? []).filter(r => !r.bad).map(r => `${r.words}.`).join(' ')}</span>
+            <span><b>{c.name}</b> {noteOf(c, world)} {whatItNeeds(c)}{whatItNeeds(c) && '.'} {(c.spots ?? []).filter(r => !r.bad && (!r.only || r.only === world)).map(r => `${spotWords(r, world)}.`).join(' ')}</span>
           </li>
         ))}
       </ul>
@@ -226,7 +226,7 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
           return (
             <li key={c.id}>
               <span className="pic">{c.type === 'people' ? <Person /> : <BuildingIcon kind={c.id} size={34} />}</span>
-              <span title={c.note}><b>{c.plural}</b><small>{c.tonnes} t, {kits[c.id] ? (kits[c.id] === n ? 'made from kits' : `${kits[c.id]} from kits`) : `${money(c.priceMillions)} each`}</small></span>
+              <span title={noteOf(c, world.id)}><b>{c.plural}</b><small>{c.tonnes} t, {kits[c.id] ? (kits[c.id] === n ? 'made from kits' : `${kits[c.id]} from kits`) : `${money(c.priceMillions)} each`}</small></span>
               <Stepper label={c.name} value={n} most={most} why="No room left" onChange={x => set(c.id, x)} />
             </li>
           );
