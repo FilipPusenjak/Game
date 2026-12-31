@@ -3,12 +3,14 @@ import { isJanuary } from './calendar';
 import { officeBill } from './cash';
 import { colonyMoney, supplyBill } from './colony';
 import { worldOf } from './data';
+import { contractsMonth, flyContracts } from './contracts';
 import { finishMission, officeSigns, refreshOffers } from './missions';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
 import { freePads, padIsBuilt } from './pads';
 import { finishSatellite, satelliteIncome, wearSatellites } from './satellites';
 import { projectMoney } from './projects';
+import { finishSpecial, specialsMonth } from './specials';
 import { rulesFor } from './rules';
 import type { GameData, GameState } from './types';
 
@@ -47,11 +49,15 @@ export function startOfMonth(data: GameData, s: GameState): void {
     if (pad.job && pad.job.endsMonth <= s.month) {
       finishMission(data, s, pad);
       finishSatellite(data, s, pad);
+      finishSpecial(data, s, pad);
       pad.job = null;
     }
     if (pad.readyMonth === s.month && s.month > 1) tell(s, 'good', `Pad ${pad.id} is ready`, 'You can put it to work.', !s.office);
   }
   wearSatellites(data, s, isJanuary(data, s.month));
+  contractsMonth(data, s);
+  specialsMonth(data, s);
   refreshOffers(data, s);
+  if (s.office) flyContracts(data, s);
   officeSigns(data, s);
 }

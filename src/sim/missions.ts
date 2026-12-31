@@ -7,11 +7,12 @@ import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
-import { freePads, padsFreeBy } from './pads';
+import { freePads, keptForHelp, padsFreeBy } from './pads';
 import { learn } from './science';
+import { contractFlown } from './contracts';
 import { countFlight, designOf, rocketStats, type RocketStats } from './rockets';
 import { rulesFor } from './rules';
-import type { Design, GameData, GameState, Mission, Offer, Pad } from './types';
+import type { Design, Fit, GameData, GameState, Mission, Offer, Pad } from './types';
 
 /** Months a job would take this company. */
 export const monthsFor = (data: GameData, s: GameState, kind: Mission) => Math.max(1, Math.round(kind.months * rulesFor(data, s).settings.missions.monthsTimes));
@@ -35,7 +36,7 @@ const wellTried = (data: GameData, s: GameState, build: Record<string, string>) 
   Object.values(build).every(id => (s.flown[id] ?? 0) >= data.settings.rocket.newPartRisk.length);
 
 /** Each thing a job asks for, in plain words, and whether this rocket has it. */
-export function checkFit(data: GameData, s: GameState, kind: Mission, build: Record<string, string>, stats: RocketStats = rocketStats(data, s, build)): { words: string; ok: boolean }[] {
+export function checkFit(data: GameData, s: GameState, kind: { fit: Fit }, build: Record<string, string>, stats: RocketStats = rocketStats(data, s, build)): { words: string; ok: boolean }[] {
   const { fit } = kind;
   const { words } = data.settings.rocket;
   const list = [{ words: `carries ${fit.tonnes} t`, ok: stats.carries >= fit.tonnes }];
@@ -46,7 +47,7 @@ export function checkFit(data: GameData, s: GameState, kind: Mission, build: Rec
   return list;
 }
 
-export const fits = (data: GameData, s: GameState, kind: Mission, build: Record<string, string>, stats?: RocketStats) => checkFit(data, s, kind, build, stats).every(x => x.ok);
+export const fits = (data: GameData, s: GameState, kind: { fit: Fit }, build: Record<string, string>, stats?: RocketStats) => checkFit(data, s, kind, build, stats).every(x => x.ok);
 
 /** What is likely to be left each month once the rocket is paid for and failures are counted. */
 export function likelyEachMonth(data: GameData, s: GameState, offer: Offer, stats: RocketStats): number {
@@ -71,7 +72,9 @@ export const endsIfSigned = (data: GameData, s: GameState, offer: Offer) => s.mo
 /** True if the pad is free again in time for the next window. */
 export const freeForWindow = (data: GameData, s: GameState, offer: Offer) => endsIfSigned(data, s, offer) <= nextBigWindow(data, s);
 /** The next window of any far world that ships should go to. */
-export const nextBigWindow = (data: GameData, s: GameState): number => Math.min(...data.worlds.filter(w => !w.of && w.windows.everyMonths > 1 && matters(s, w)).map(w => nextWindow(w, s.month + 1)));
+export const nextBigWindow = (data: GameData, s: GameState, month = s.month): number => Math.min(...data.worlds.filter(w => !w.of && w.windows.everyMonths > 1 && matters(s, w)).map(w => nextWindow(w, month + 1)));
+/** In the month of a window the free pads are for the player's own ships, unless every ship is held back. */
+export const padsAreForShips = (data: GameData, s: GameState, month = s.month): boolean => !s.hold && data.worlds.some(w => !w.of && w.windows.everyMonths > 1 && matters(s, w) && windowOpen(w, month));
 
 export function whyNotFly(data: GameData, s: GameState, offerId: string, designId: number): string | null {
   const offer = s.offers.find(o => o.id === offerId);
@@ -101,11 +104,9 @@ export function fly(data: GameData, s: GameState, offerId: string, designId: num
 /** The sales office fills the pads with the best jobs, except those the player keeps, and takes a little of the pay. */
 export function officeSigns(data: GameData, s: GameState): void {
   const { officeFeePercent } = data.settings.missions;
-  // In the month of a window the free pads are for the player's own ships.
-  if (data.worlds.some(w => !w.of && w.windows.everyMonths > 1 && matters(s, w) && windowOpen(w, s.month)) && !s.hold) return;
-  if (!s.office) return;
+  if (!s.office || padsAreForShips(data, s)) return;
   const opens = nextBigWindow(data, s);
-  while (freePads(s).length > s.office.now) {
+  while (freePads(s).length > Math.max(s.office.now, keptForHelp(s))) {
     const mayMiss = padsFreeBy(s, opens) > s.office.window;
     let best: { offer: Offer; design: Design; each: number } | null = null;
     for (const offer of s.offers) {
@@ -146,6 +147,7 @@ export function finishMission(data: GameData, s: GameState, pad: Pad): void {
     changeConfidence(s, -scandal.confidence, kind.name);
     extra = ` ${scandal.words}`;
   }
+  if (job.contract) return contractFlown(data, s, job.contract, `${job.rocket.name} flew well, and $${Math.round(job.toCome)}M came in.${extra}`);
   tell(s, caught ? 'bad' : 'good', `${kind.name}: done`, `${job.rocket.name} flew well, and $${Math.round(job.toCome)}M came in.${extra} Pad ${pad.id} is free.`, !s.office);
 }
 
@@ -157,7 +159,7 @@ export function refreshOffers(data: GameData, s: GameState): void {
   for (let place = 1; place <= open; place++) {
     if (s.offers.some(o => o.place === place)) continue;
     const name = `place${place}`;
-    const list = data.missions.filter(m => met(s, m.needs) && !s.offers.some(o => o.mission === m.id));
+    const list = data.missions.filter(m => m.often > 0 && met(s, m.needs) && !s.offers.some(o => o.mission === m.id));
     if (list.length === 0) return;
     let left = roll(s.luck, 'offerKind', s.month, name) * list.reduce((n, m) => n + m.often, 0);
     const kind = list.find(m => (left -= m.often) < 0) ?? list[list.length - 1];

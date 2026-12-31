@@ -4,7 +4,8 @@ import { data } from '../data';
 import type { SoundName } from './effects';
 import type { MoodName } from './tunes';
 
-const missions = (s: GameState) => s.pads.filter(p => p.job).length;
+const missions = (s: GameState) => s.pads.filter(p => p.job).length + s.contracts.length;
+const contracts = (s: GameState) => Object.values(s.contractsDone).reduce((n, x) => n + x, 0);
 const standing = (s: GameState) => Object.values(s.colonies).reduce((n, c) => n + c.machines.filter(m => m.spot !== null).length, 0);
 const deaths = (s: GameState) => Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
 const built = (s: GameState) => data.projects.filter(p => monthsBuilt(s, p.id) >= p.months).length;
@@ -31,12 +32,12 @@ function passed(a: GameState, b: GameState): SoundName[] {
   if (b.outcome && !a.outcome) return ['loss'];
   if (b.alarm && !a.alarm) return ['alarm'];
   const all: SoundName[] = [];
-  if (b.passed.length > a.passed.length || built(b) > built(a) || Object.keys(b.reached).length > Object.keys(a.reached).length) all.push('triumph');
+  if (b.passed.length > a.passed.length || built(b) > built(a) || Object.keys(b.reached).length > Object.keys(a.reached).length || contracts(b) > contracts(a)) all.push('triumph');
   else if (b.tally.rocketsLost > a.tally.rocketsLost || deaths(b) > deaths(a)) all.push('loss');
   if (Object.keys(b.colonies).some(w => b.colonies[w].parked?.landed === b.month && a.colonies[w]?.parked?.landed !== b.month)) all.push('land');
   if (b.tech.done.length > a.tech.done.length) all.push('idea');
   if (windowOpen(data.worlds[0], b.month) && !windowOpen(data.worlds[0], a.month)) all.push('window');
-  if (b.card && !a.card) all.push('question');
+  if ((b.card && !a.card) || (b.special && b.special.id !== a.special?.id)) all.push('question');
   if (a.pads.some(p => p.job && p.job.endsMonth <= b.month)) all.push('launch');
   if (b.tally.jobs > a.tally.jobs) all.push('coins');
   return all;

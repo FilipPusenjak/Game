@@ -1,4 +1,5 @@
 // Opens a game that an older version saved, when only a few things have been added since.
+import { refreshContracts } from './contracts';
 import { copyGame, newGame } from './game';
 import { restOfMorning } from './month';
 import { withTowns } from './towns';
@@ -10,6 +11,12 @@ export function openOld(data: GameData, saved: GameState): GameState {
   // Worlds that came later are still empty.
   const s = copyGame({ ...usual, ...saved, colonies: { ...usual.colonies, ...saved.colonies } });
   for (const c of Object.values(s.colonies)) c.shared ??= {};
+  if (!saved.contracts) {
+    // Long contracts and special missions came later. The first customers are there at once.
+    s.contractOffers = [];
+    s.nextSpecial = s.month + 3;
+    refreshContracts(withTowns(data, s), s);
+  }
   const end = s.outcome as { kind: string; month: number; why: string[] } | null;
   if (end?.kind !== 'won') return s;
   const world = data.worlds.find(w => w.independence)!;

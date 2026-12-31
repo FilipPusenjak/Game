@@ -14,12 +14,12 @@ export function Office({ play }: { play: Play }) {
     <section className="office">
       <label className="switch">
         <input type="checkbox" role="switch" checked={!!office} onChange={() => set(office ? null : officeAtStart ?? { now: 1, window: 2 })} />
-        <span><b>Sales office</b> <small>{office ? `Picks jobs by itself for ${officeFeePercent}% of the pay.` : 'Asleep. You pick every job.'}</small></span>
+        <span><b>Sales office</b> <small>{office ? `Flies your contracts, and picks small jobs for ${officeFeePercent}% of the pay.` : 'Asleep. You send every rocket.'}</small></span>
       </label>
       {office && (
-        <More label={`Leaves ${office.now} ${office.now === 1 ? 'pad' : 'pads'} for you, ${office.window} free at a window`}>
+        <More label={`Small jobs leave ${office.now} ${office.now === 1 ? 'pad' : 'pads'} free. At a window, ${office.window} ${office.window === 1 ? 'is' : 'are'} free`}>
           <ul className="keepfree">
-            <li><span>Pads it leaves for you</span><Stepper label="pads left for you" value={office.now} most={pads.length} onChange={now => set({ ...office, now })} /></li>
+            <li><span>Pads that small jobs leave free</span><Stepper label="pads left for you" value={office.now} most={pads.length} onChange={now => set({ ...office, now })} /></li>
             <li><span>{data.worlds.some((w, i) => i > 0 && !w.of && w.windows.everyMonths > 1 && matters(play.game, w)) ? 'Free at the next window' : `Free when the ${data.worlds[0].name} window opens`}</span><Stepper label="pads free at the window" value={office.window} most={pads.length} onChange={window => set({ ...office, window })} /></li>
           </ul>
         </More>

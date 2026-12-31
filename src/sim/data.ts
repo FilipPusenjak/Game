@@ -1,6 +1,7 @@
 // Gathers the data files into one object that the rules can read.
 import cargo from '../data/cargo.json';
 import choices from '../data/choices.json';
+import contracts from '../data/contracts.json';
 import crew from '../data/crew.json';
 import emergencies from '../data/emergencies.json';
 import events from '../data/events.json';
@@ -17,6 +18,7 @@ import levels from '../data/levels.json';
 import science from '../data/science.json';
 import settings from '../data/settings.json';
 import solarSystem from '../data/solarSystem.json';
+import specials from '../data/specials.json';
 import technology from '../data/technology.json';
 import townJobs from '../data/townJobs.json';
 import mayors from '../data/mayors.json';
@@ -27,7 +29,7 @@ import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './typ
 /** The level with no changes of its own is the one that the data files describe. */
 const level = levels.find(l => l.effects.length === 0)!.id;
 
-export const gameData = { level, levels, settings, choices, crew, missions, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, mayors, emergencies, exploring, solarSystem } as unknown as GameData;
+export const gameData = { level, levels, settings, choices, crew, missions, contracts, specials, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, mayors, emergencies, exploring, solarSystem } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 

@@ -68,10 +68,10 @@ describe('missions', () => {
     expect(s.pads[1].job).toBeNull();
     expect(s.investors.confidence).toBe(57);
   });
-  test('three offers are always open, all different, and each says honestly if the pad is back for the window', () => {
+  test('two offers are always open, all different, and each says honestly if the pad is back for the window', () => {
     let s: GameState = { ...newGame(byHand, 'q'), cash: 1e6 };
     for (let i = 0; i < 60; i++) {
-      expect(new Set(s.offers.map(o => o.mission)).size).toBe(3);
+      expect(new Set(s.offers.map(o => o.mission)).size).toBe(2);
       for (const o of s.offers) expect(o.until).toBeGreaterThanOrEqual(s.month);
       s = advance(data, s);
     }

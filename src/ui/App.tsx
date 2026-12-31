@@ -25,6 +25,7 @@ import { Needs } from './panels/Needs';
 import { ProjectCard } from './panels/Projects';
 import { nextGoal, PORT, PortCard, SkyCard, skyIsOpen } from './panels/Sky';
 import { Research } from './panels/Research';
+import { Special } from './panels/Special';
 import { Crew } from './panels/Crew';
 import { Missions } from './panels/Missions';
 import { MuteButton } from './panels/Sound';
@@ -45,7 +46,7 @@ const EARTH = 'earth';
 const SKY = 'sky';
 const mistakes = checkData(data);
 
-export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -171,6 +172,12 @@ function Game() {
     const old = last.current;
     last.current = s;
     if (s.month !== old.month + 1) return;
+    // Somebody needs help. The card about it opens by itself, once.
+    if (s.special && s.special.id !== old.special?.id && !s.alarm) {
+      clear();
+      setScreen('special');
+      return;
+    }
     const there = data.worlds.find(w => !s.mayors[w.id] && s.colonies[w.id].parked?.landed === s.month && old.colonies[w.id]?.parked?.landed !== s.month);
     if (there) visit(there.id);
   });
@@ -245,7 +252,8 @@ function Game() {
       {!s.outcome && !screen && !play.running && cheered !== s.month && s.passed.some(p => p.month === s.month) && <Celebration game={s} towns={() => { setCheered(s.month); open('towns'); }} close={() => setCheered(s.month)} />}
       {show && <BigShow key={show.key} show={show} end={endShow} />}
       {screen === 'company' && <Company play={play} close={shut} />}
-      {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} />}
+      {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} help={() => setScreen('special')} />}
+      {screen === 'special' && s.special && !play.running && <Special key={s.special.id} play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} pads={() => setScreen('missions')} />}
       {screen === 'workshop' && <Workshop play={play} close={shut} tab={bench} setTab={setBench} />}
       {screen === 'crew' && <Crew play={play} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}

@@ -5,7 +5,7 @@
     "note": "A phone company wants sixteen satellites in one go.",
     "payMillions": 81,
     "months": 12,
-    "often": 3,
+    "often": 2,
     "fit": {
       "tonnes": 22
     },
@@ -45,7 +45,7 @@
     "note": "Long, wide and heavy. It has to go up in one piece.",
     "payMillions": 135,
     "months": 17,
-    "often": 2,
+    "often": 0,
     "fit": {
       "tonnes": 40,
       "can": [
@@ -94,7 +94,7 @@
     "note": "A robot that digs. It has to touch down softly.",
     "payMillions": 125,
     "months": 15,
-    "often": 2,
+    "often": 0,
     "fit": {
       "tonnes": 45,
       "can": [
@@ -109,7 +109,7 @@
     "note": "They only fly on a rocket made of parts that are well tried.",
     "payMillions": 116,
     "months": 14,
-    "often": 2,
+    "often": 0,
     "fit": {
       "tonnes": 10,
       "seats": 4,
@@ -124,12 +124,12 @@
     "note": "It pays little, but the newspapers love it.",
     "payMillions": 54,
     "months": 9,
-    "often": 2,
+    "often": 0,
     "fit": {
       "tonnes": 15
     },
     "done": {
-      "confidence": 4,
+      "confidence": 2,
       "words": "The newspapers loved it."
     },
     "needs": []
@@ -157,7 +157,7 @@
     "note": "A weather satellite broke. They want a new one now, on a rocket they can trust.",
     "payMillions": 47,
     "months": 4,
-    "often": 1,
+    "often": 2,
     "fit": {
       "tonnes": 10,
       "wellTried": true
@@ -171,7 +171,7 @@
     "note": "It weighs a lot, because most of it is fuel.",
     "payMillions": 146,
     "months": 18,
-    "often": 2,
+    "often": 1,
     "fit": {
       "tonnes": 62
     },
@@ -187,7 +187,7 @@
     "note": "The rocket must come back, with the medicine cold and in one piece.",
     "payMillions": 87,
     "months": 11,
-    "often": 2,
+    "often": 0,
     "fit": {
       "tonnes": 12,
       "can": [
@@ -203,7 +203,7 @@
     "note": "They want to shoot a kiss in zero gravity. Free advertising for you.",
     "payMillions": 80,
     "months": 10,
-    "often": 1,
+    "often": 2,
     "fit": {
       "tonnes": 14,
       "seats": 6
@@ -220,7 +220,7 @@
     "note": "They have brought far too much luggage. The rocket has to land on the Moon.",
     "payMillions": 124,
     "months": 10,
-    "often": 4,
+    "often": 2,
     "fit": {
       "tonnes": 18,
       "seats": 8,
@@ -233,5 +233,20 @@
         "running": "moonHotel"
       }
     ]
+  },
+  {
+    "id": "beltDrill",
+    "name": "A drill for the belt",
+    "note": "As heavy as a whale, and louder.",
+    "payMillions": 205,
+    "months": 18,
+    "often": 0,
+    "fit": {
+      "tonnes": 80,
+      "can": [
+        "big"
+      ]
+    },
+    "needs": []
   }
 ]

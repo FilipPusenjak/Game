@@ -27,6 +27,9 @@ export function withName(s: GameState, words: string, who = s.card?.who ?? null)
   return words.replaceAll('{who}', name).replaceAll('{first}', name.split(' ')[0]);
 }
 
+/** How likely an option is to go well, in a hundred. A good crew at the place helps. */
+export const chanceOf = (s: GameState, o: CardOption): number => (o.chance ? Math.min(97, o.chance.percent + (s.card?.help ?? 0)) : 100);
+
 /** The money that a choice brings or costs whatever the luck. */
 export const sureCash = (o: CardOption): number => (o.now?.cash ?? 0) + (o.chance && o.chance.good.cash === o.chance.bad.cash ? o.chance.good.cash ?? 0 : 0);
 
@@ -45,7 +48,7 @@ export function choose(data: GameData, s: GameState, i: number): void {
   const card = cardOf(data, id);
   const option: CardOption = card.options[i];
   const { chance, now } = option;
-  const lucky = !chance || happens(chance.percent, s.luck, 'choice', s.month, `${id}${i}`);
+  const lucky = !chance || happens(chanceOf(s, option), s.luck, 'choice', s.month, `${id}${i}`);
   const results = [now, chance && (lucky ? chance.good : chance.bad)].filter((r): r is Result => !!r);
   const words = results.map(r => r.says).filter(Boolean).join(' ');
   tell(s, lucky ? 'plain' : 'bad', withName(s, card.title), withName(s, words), false);
@@ -54,12 +57,12 @@ export function choose(data: GameData, s: GameState, i: number): void {
   s.card = null;
 }
 
-/** Does what a result says. Without a world it is about the first one where people live. */
-export function carry(data: GameData, s: GameState, r: Result, name: string, who: number | null, worldId?: string): void {
+/** Does what a result says. Without a world it is about the first one where people live. "why" is what the investors remember. */
+export function carry(data: GameData, s: GameState, r: Result, name: string, who: number | null, worldId?: string, why = 'What you decided'): void {
   const world = worldId ? worldOf(data, worldId) : data.worlds.find(w => w.peopleLiveHere)!;
   const c = s.colonies[world.id];
   if (r.cash) moveMoney(s, 'Decisions', r.cash, r.cash > 0 ? 'income' : 'cost');
-  if (r.confidence) changeConfidence(s, r.confidence, 'What you decided');
+  if (r.confidence) changeConfidence(s, r.confidence, why);
   if (r.mood) cheerUp(data, s, world, r.mood);
   if (r.science) learn(s, r.science);
   for (const [good, n] of Object.entries(r.goods ?? {})) {
@@ -114,7 +117,7 @@ export function drawCard(data: GameData, s: GameState): void {
   const due = s.coming.find(x => x.month <= s.month);
   if (due) {
     s.coming = s.coming.filter(x => x !== due);
-    if (due.card) s.card = { id: due.card, who: due.who, ...(due.world ? { world: due.world } : {}) };
+    if (due.card) s.card = { id: due.card, who: due.who, ...(due.world ? { world: due.world } : {}), ...(due.help ? { help: due.help } : {}) };
     else tell(s, 'plain', 'An answer at last', withName(s, due.says, due.who), false);
     return;
   }

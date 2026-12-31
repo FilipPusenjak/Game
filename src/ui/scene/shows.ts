@@ -1,5 +1,5 @@
 // Which moments fill the screen: a ship that leaves, a ship that lands, an explorer that reaches a new world.
-import { bodyOf, cargoOf, monthName, neverArrives, onOrIn, peopleIn, placeOf, townName, worldOf, type Flight, type GameState, type Ship } from '../../sim';
+import { bodyOf, cargoOf, monthName, neverArrives, onOrIn, peopleIn, placeOf, specialOf, townName, worldOf, type Flight, type GameState, type Ship } from '../../sim';
 import { data } from '../data';
 
 export interface ShowShip {
@@ -12,7 +12,7 @@ export interface ShowShip {
 }
 
 export type Show = { key: string; title: string; words: string } & (
-  | { kind: 'launch'; from: string; to: string; ships: ShowShip[] }
+  | { kind: 'launch'; from: string; /** a place on the map of the solar system, or null for the stars */ to: string | null; ships: ShowShip[] }
   | { kind: 'landing'; at: string; ships: ShowShip[]; /** buildings that stand there already */ town: string[]; people: number; first: boolean }
   | { kind: 'arrival'; to: string }
 );
@@ -70,6 +70,15 @@ function leaving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null
 function arriving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null {
   const there = Object.keys(b.reached).find(p => a.reached[p] === undefined);
   if (there) return { kind: 'arrival', key: `${b.luck}.${b.month}.${there}`, to: there, title: placeOf(data, there)!.name, words: 'Your explorer is the first to see it.' };
+  const help = a.pads.find(p => p.job?.kind === 'special' && p.job.endsMonth === b.month)?.job;
+  if (help?.kind === 'special' && wish === 'big') {
+    const kind = specialOf(data, help.special);
+    const lost = b.news.some(n => n.month === b.month && n.title === `${help.rocket.name} was lost`);
+    return {
+      kind: 'launch', key: `${b.luck}.${b.month}.${kind.id}`, from: 'earth', to: data.solarSystem.places.some(p => p.id === kind.to) ? kind.to : null, ships: [{ ...help.rocket, lost }],
+      title: kind.name, words: lost ? `${help.rocket.name} never gets there.` : `${help.rocket.name} is on its way.`,
+    };
+  }
   const landing = a.flights.filter(f => f.lands === b.month && !f.road).map(f => {
     const world = worldOf(data, f.world);
     const ships = f.ships.map((x, i) => drawn(x, neverArrives(world, b.luck, f, i)));

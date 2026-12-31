@@ -1,7 +1,7 @@
 // Finds mistakes in the data files and says in plain English how to fix them.
 import { sureCash } from './choices';
 import { findPlace } from './rules';
-import type { Condition, Effect, GameData } from './types';
+import type { Condition, Effect, Fit, GameData, Result } from './types';
 
 export function checkData(data: GameData): string[] {
   const problems: string[] = [];
@@ -14,6 +14,10 @@ export function checkData(data: GameData): string[] {
     ['science.json', data.science.rows],
     ['science.json', data.science.firsts],
     ['missions.json', data.missions],
+    ['contracts.json', data.contracts.customers],
+    ['contracts.json', data.contracts.list],
+    ['specials.json', data.specials.list],
+    ['specials.json', data.specials.list.flatMap(x => x.ways)],
     ['satelliteParts.json', data.satelliteParts],
     ['choices.json', data.choices.map(c => ({ id: c.id, name: c.title }))],
     ['crew.json', data.crew.jobs],
@@ -65,6 +69,7 @@ export function checkData(data: GameData): string[] {
         if (n.on) mustExist(file, thing, n.on, data.worlds, 'world');
       }
       else if ('crew' in n) mustExist(file, thing, n.crew, data.crew.jobs, 'crew job');
+      else if ('contract' in n) mustExist(file, thing, n.contract, data.contracts.list, 'long contract');
       else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "after" or "helpers".');
     }
   };
@@ -76,11 +81,54 @@ export function checkData(data: GameData): string[] {
     }
   };
 
+  const rocket = (file: string, thing: string, fit: Fit | undefined) => {
+    number(file, thing, fit ?? {}, 'tonnes');
+    for (const x of fit?.can ?? []) if (!data.rocketParts.some(p => p.can.includes(x))) say(file, thing, `no rocket part has "${x}" in its "can" list.`);
+  };
+  /** what a choice, a contract or a special mission brings */
+  const result = (file: string, thing: string, r: Result, label: string) => {
+    effects(file, thing, r.effects ?? []);
+    if (r.on) mustExist(file, thing, r.on, data.worlds, 'world');
+    if (r.effects && !r.name) say(file, thing, `${label} changes the rules, so it needs a "name".`);
+    for (const g of Object.keys({ ...r.goods, ...r.goodsTimes })) mustExist(file, thing, g, data.goods, 'good');
+    for (const x of [r.stops?.cargo, r.destroys?.cargo]) if (x !== undefined) mustExist(file, thing, x, data.cargo, 'cargo');
+    if (r.later) mustExist(file, thing, r.later.card, data.choices, 'choice');
+    if (r.ends && !JSON.stringify(data.choices).includes(`"name":${JSON.stringify(r.ends)}`)) say(file, thing, `nothing is called "${r.ends}", so it cannot end.`);
+  };
+
+  for (const k of ['most', 'offered', 'openMonthsLow', 'openMonthsHigh', 'payPercent']) number('contracts.json', k, data.contracts, k, 1);
+  for (const k of ['againTimes', 'lateConfidence']) number('contracts.json', k, data.contracts, k);
+  for (const c of data.contracts.list) {
+    for (const k of ['flights', 'atOnce', 'months']) number('contracts.json', c.id, c, k, 1);
+    for (const k of ['bonusMillions', 'often']) number('contracts.json', c.id, c, k);
+    mustExist('contracts.json', c.id, c.customer, data.contracts.customers, 'customer');
+    mustExist('contracts.json', c.id, c.mission, data.missions, 'job');
+    needs('contracts.json', c.id, c.needs);
+    if (!c.done?.gives) say('contracts.json', c.id, '"done" needs "gives", a few words that say what the player gets.');
+    result('contracts.json', c.id, c.done, 'its reward');
+    const job = data.missions.find(m => m.id === c.mission);
+    const least = job ? Math.ceil(c.flights / c.atOnce) * job.months : 0;
+    if (least > c.months) say('contracts.json', c.id, `${c.flights} flights of ${job!.months} months, ${c.atOnce} at a time, take ${least} months. It allows only ${c.months}.`);
+  }
+  for (const k of ['first', 'gapLow', 'gapHigh', 'leaderHelps']) number('specials.json', k, data.specials, k);
+  for (const x of data.specials.list) {
+    for (const k of ['payMillions', 'often']) number('specials.json', x.id, x, k);
+    number('specials.json', x.id, x, 'openMonths', 1);
+    rocket('specials.json', x.id, x.fit);
+    needs('specials.json', x.id, x.needs);
+    mustExist('specials.json', x.id, x.card, data.choices, 'choice');
+    if (x.to !== 'sky') mustExist('specials.json', x.id, x.to, data.solarSystem.places, 'place');
+    if (!x.ways?.length) say('specials.json', x.id, 'it needs at least one entry in "ways".');
+    for (const w of x.ways ?? []) number('specials.json', w.id, w, 'months', 1);
+    for (const [r, label] of [[x.lost, '"lost"'], [x.missed, '"missed"']] as const) {
+      if (!r?.says) say('specials.json', x.id, `${label} must say what happens.`);
+      else result('specials.json', x.id, r, label);
+    }
+  }
   for (const m of data.missions) {
     for (const k of ['payMillions', 'often']) number('missions.json', m.id, m, k);
     number('missions.json', m.id, m, 'months', 1);
-    number('missions.json', m.id, m.fit ?? {}, 'tonnes');
-    for (const x of m.fit?.can ?? []) if (!data.rocketParts.some(p => p.can.includes(x))) say('missions.json', m.id, `no rocket part has "${x}" in its "can" list.`);
+    rocket('missions.json', m.id, m.fit);
     needs('missions.json', m.id, m.needs);
   }
   for (const c of data.choices) {
@@ -93,16 +141,7 @@ export function checkData(data: GameData): string[] {
     for (const o of c.options) {
       needs('choices.json', c.id, o.needs ?? []);
       if (!o.now && !o.chance) say('choices.json', c.id, `"${o.label}" needs "now" or "chance".`);
-      for (const r of [o.now, o.chance?.good, o.chance?.bad]) {
-        if (!r) continue;
-        effects('choices.json', c.id, r.effects ?? []);
-        if (r.on) mustExist('choices.json', c.id, r.on, data.worlds, 'world');
-        if (r.effects && !r.name) say('choices.json', c.id, `"${o.label}" changes the rules, so it needs a "name".`);
-        for (const g of Object.keys({ ...r.goods, ...r.goodsTimes })) mustExist('choices.json', c.id, g, data.goods, 'good');
-        for (const x of [r.stops?.cargo, r.destroys?.cargo]) if (x !== undefined) mustExist('choices.json', c.id, x, data.cargo, 'cargo');
-        if (r.later) mustExist('choices.json', c.id, r.later.card, data.choices, 'choice');
-        if (r.ends && !JSON.stringify(data.choices).includes(`"name":${JSON.stringify(r.ends)}`)) say('choices.json', c.id, `nothing is called "${r.ends}", so it cannot end.`);
-      }
+      for (const r of [o.now, o.chance?.good, o.chance?.bad]) if (r) result('choices.json', c.id, r, `"${o.label}"`);
     }
   }
   for (const j of data.crew.jobs) {

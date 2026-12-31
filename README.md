@@ -11,8 +11,8 @@ The game has music and sounds. They begin with your first tap. The loudspeaker a
 Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 
 1. **Crew.** Hire one of the three people who want to join.
-2. **Workshop.** Draw a cheap rocket that just fits the small jobs.
-3. **Missions.** Put a job on every free pad. Look at the green or red line: it says whether the pad is free again before the next Mars window. The launch site has room for four pads, or six on Easy.
+2. **Workshop.** Draw a cheap rocket that just fits a job. The cheaper the rocket, the more of the pay is yours.
+3. **Missions.** Sign a **long contract**: a customer wants several flights, and at the end you get a bonus and a help that lasts for ever. Your sales office sends the rockets, and fills empty pads with small jobs. Tell it how many pads you want free when the Mars window opens. Now and then somebody needs help fast: that is a **special mission**. You choose the rocket, the way and who leads it, and decide what happens up there. The launch site has room for four pads, or six on Easy.
 4. **Go on.** Time runs until there is something to decide.
 5. **Research.** Tap any idea in the tree, even one far away. Your researchers work their way there. Labs, telescopes, rover trips and new rocket parts bring them more science. At the end of each row waits a **big project**, such as a glass roof over the whole town. It takes a little more than a year and a lot of money, and you see it grow on the map.
 6. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
@@ -59,11 +59,11 @@ Computer players, 100 games each:
 
 | Player | Easy | Normal | Hard | What it does |
 |---|---|---|---|---|
-| Careful | 100% | 71% | 46% | Does everything well |
-| Everyday | 95% | 28% | 3% | Picks good work, but builds anywhere and lets the town look after itself |
-| Beginner | 49% | 0% | 0% | Picks jobs at random and ignores the warnings |
+| Careful | 98% | 96% | 68% | Does everything well |
+| Everyday | 98% | 63% | 8% | Picks good work, but builds anywhere and lets the town look after itself |
+| Beginner | 63% | 2% | 0% | Picks jobs at random and ignores the warnings |
 
-On Normal, sending people quickly wins 76% and gambling on the final test 86%. Ignoring Mars for nine years, never building a factory, or never daring to take the final test never wins.
+On Normal, sending people quickly wins 93% and gambling on the final test 95%. Ignoring Mars for nine years wins about half of the games, which is too many and will be mended. Never building a factory, or never daring to take the final test, never wins.
 
 ## Add a technology yourself
 You only need to copy a block of text. No programming.
@@ -114,6 +114,6 @@ Some numbers you can change with `effects`:
 After a change like this, run `npm run bots` to see whether the game became too easy or too hard.
 
 ## Where the numbers are
-All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `townJobs.json` (the main jobs of towns), `mayors.json` (the four kinds of mayor, and what they may spend), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json` (the ideas in the tree), `solarSystem.json` (the map of the solar system: the job of each world, and what a voyage there takes), `projects.json` (the big projects), `science.json` (where science comes from, and the rows of the tree), `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
+All in `src/data`: `levels.json` (what is different on Easy and Hard), `worlds.json`, `terrain.json` (the ground on the map), `goods.json`, `cargo.json` (people, supplies and buildings, and what they gain from where they stand), `rocketParts.json`, `satelliteParts.json`, `missions.json` (what customers ask for), `contracts.json` (long contracts and what they bring), `specials.json` (special missions), `crew.json` (jobs, flaws and names), `choices.json` (things that happen and ask for a decision), `townRules.json` (working hours, meals, days off), `townJobs.json` (the main jobs of towns), `mayors.json` (the four kinds of mayor, and what they may spend), `emergencies.json` (fires and leaks), `exploring.json` (the land around a town and what rovers find there), `technology.json` (the ideas in the tree), `solarSystem.json` (the map of the solar system: the job of each world, and what a voyage there takes), `projects.json` (the big projects), `science.json` (where science comes from, and the rows of the tree), `investors.json` (also the goals they suggest), `events.json` (storms and disease) and `settings.json`.
 
 The agreed design is in [CLAUDE.md](CLAUDE.md).

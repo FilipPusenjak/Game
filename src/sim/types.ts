@@ -14,6 +14,8 @@ export type Condition =
   /** jobs flown for customers, or satellites of your own, since the start */
   | { jobs: number }
   | { satellites: number }
+  /** this long contract has been finished in time */
+  | { contract: string }
   /** so many towns with people in them on this world */
   | { towns: number; on: string }
   /** this world has passed the final test */
@@ -222,6 +224,89 @@ export interface Mission {
   /** a chance that something about it comes out */
   scandal?: { percent: number; confidence: number; words: string };
   needs: Condition[];
+}
+
+/** What a job asks of the rocket that flies it. */
+export type Fit = Mission['fit'];
+
+/** Somebody who wants the same thing flown several times. */
+export interface Customer {
+  id: string;
+  name: string;
+  colour: string;
+}
+export interface LongContract {
+  id: string;
+  name: string;
+  /** who wants it */
+  customer: string;
+  note: string;
+  /** the job in missions.json that is flown again and again */
+  mission: string;
+  flights: number;
+  /** how many of its rockets may stand on launch pads at the same time */
+  atOnce: number;
+  /** months from the signature until the last rocket must have flown */
+  months: number;
+  bonusMillions: number;
+  often: number;
+  /** what else happens when all of them have flown in time. "gives" says it in a few words before the player signs */
+  done: Result & { gives: string };
+  needs: Condition[];
+}
+export interface ContractRules {
+  /** how many the player can have at a time, and how many are offered */
+  most: number;
+  offered: number;
+  openMonthsLow: number;
+  openMonthsHigh: number;
+  /** what each flight pays, compared with a single job of the same kind */
+  payPercent: number;
+  /** how likely one that was finished before is to come again */
+  againTimes: number;
+  /** confidence lost if it is not finished in time */
+  lateConfidence: number;
+  customers: Customer[];
+  list: LongContract[];
+}
+
+/** One way of flying a special mission. */
+export interface SpecialWay {
+  id: string;
+  name: string;
+  months: number;
+  note: string;
+  /** added to the danger of the rocket */
+  risk?: number;
+  /** added to the chances on the card that follows */
+  helps?: number;
+}
+export interface SpecialMission {
+  id: string;
+  name: string;
+  text: string;
+  art: string;
+  /** where it goes on the map of the solar system, or "sky" */
+  to: string;
+  payMillions: number;
+  /** months the player has to decide */
+  openMonths: number;
+  often: number;
+  fit: Fit;
+  ways: SpecialWay[];
+  /** the choice that waits when the rocket gets there */
+  card: string;
+  lost: Result;
+  missed: Result;
+  needs: Condition[];
+}
+export interface SpecialRules {
+  first: number;
+  gapLow: number;
+  gapHigh: number;
+  /** added to the chances on the card if somebody with a name is there */
+  leaderHelps: number;
+  list: SpecialMission[];
 }
 
 /** What one choice brings. */
@@ -899,6 +984,8 @@ export interface GameData {
   levels: Level[];
   settings: Settings;
   missions: Mission[];
+  contracts: ContractRules;
+  specials: SpecialRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -957,8 +1044,10 @@ export interface VoyageWay {
 // ---------- the state of one game ----------
 
 export type PadJob =
-  | { kind: 'mission'; mission: string; rocket: Painted; risk: number; paid: number; toCome: number; cost: number; signed: number; endsMonth: number }
+  /** "contract" is set if it belongs to a long contract */
+  | { kind: 'mission'; mission: string; contract?: string; rocket: Painted; risk: number; paid: number; toCome: number; cost: number; signed: number; endsMonth: number }
   | { kind: 'satellite'; satellite: Record<string, string>; rocket: Painted; risk: number; signed: number; endsMonth: number }
+  | { kind: 'special'; special: string; way: string; who: number | null; rocket: Painted; risk: number; signed: number; endsMonth: number }
   | { kind: 'launch'; what: string; rocket: Painted; signed: number; endsMonth: number };
 
 /** A rocket as it was when it was built. Changing the design later does not change it. */
@@ -994,6 +1083,30 @@ export interface Offer {
   mission: string;
   pay: number;
   /** the last month it can be signed */
+  until: number;
+}
+
+export interface ContractOffer {
+  id: string;
+  place: number;
+  /** its name in contracts.json */
+  kind: string;
+  /** for each flight, and at the end */
+  pay: number;
+  bonus: number;
+  until: number;
+}
+/** A long contract that the player has signed. */
+export interface Contract {
+  id: string;
+  kind: string;
+  /** the rocket that flies it from now on */
+  design: number;
+  pay: number;
+  bonus: number;
+  flown: number;
+  signed: number;
+  /** the month in which the last rocket must have flown */
   until: number;
 }
 
@@ -1216,18 +1329,26 @@ export interface GameState {
   applicants: Person[];
   /** what must be decided now */
   /** "world" and "trip" are set if it is about a town or a team that explores */
-  card: { id: string; who: number | null; world?: string; trip?: string } | null;
+  card: { id: string; who: number | null; world?: string; trip?: string; /** added to every chance on it */ help?: number } | null;
   cardsSeen: string[];
   /** something is going wrong now, and time stands still */
   alarm: Alarm | null;
   nextAlarm: number;
   nextCard: number;
   /** old decisions that will come back */
-  coming: { month: number; card: string | null; who: number | null; says: string; world?: string }[];
+  coming: { month: number; card: string | null; who: number | null; says: string; world?: string; help?: number }[];
   /** changes to the rules that came from decisions */
   changes: { key: string; name: string; effects: Effect[]; ends: number | null; on?: string }[];
   fallen: { name: string; look: number; month: number; how: string }[];
   offers: Offer[];
+  contracts: Contract[];
+  contractOffers: ContractOffer[];
+  /** how often each long contract was finished in time */
+  contractsDone: Record<string, number>;
+  /** the special mission that somebody asks for now, until this month */
+  special: { id: string; until: number } | null;
+  specialsSeen: string[];
+  nextSpecial: number;
   /** the sales office picks jobs by itself, and keeps this many pads free now and at the next window. null while the player picks every job */
   office: Office | null;
   satellites: Satellite[];
@@ -1291,6 +1412,13 @@ export interface GameState {
 export type Action =
   | { do: 'fly'; offer: string; design: number }
   | { do: 'callOff'; pad: number }
+  /** signs a long contract, changes its rocket, sends its next rocket now, or walks away from it */
+  | { do: 'contract'; offer: string; design: number }
+  | { do: 'contractRocket'; contract: string; design: number }
+  | { do: 'contractFly'; contract: string }
+  | { do: 'contractEnd'; contract: string }
+  /** sends a rocket on the special mission, led by somebody with a name or by nobody. No way means no */
+  | { do: 'special'; way: string | null; design: number; who: number | null }
   | { do: 'office'; keep: Office | null }
   | { do: 'choose'; option: number }
   | { do: 'goal'; goal: string }

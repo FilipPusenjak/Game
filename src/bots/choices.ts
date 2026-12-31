@@ -2,7 +2,7 @@
 import { cardOf, whyNot, tryTo, type CardOption, type GameData, type GameState, type Result } from '../sim';
 
 /** Roughly what a result is worth in millions. */
-function worth(data: GameData, r: Result | undefined, deep = true): number {
+export function worth(data: GameData, r: Result | undefined, deep = true): number {
   if (!r) return 0;
   let total = (r.cash ?? 0) + (r.confidence ?? 0) * 1.5 + (r.mood ?? 0) * 0.6 + (r.goods?.parts ?? 0) * 3 + (r.goods?.food ?? 0) * 0.1 + (r.goods?.air ?? 0) * 0.1;
   const long = Math.min(120, r.months ?? 120) / 12;

@@ -1,5 +1,5 @@
 // Something happened, and the player has to say what to do about it.
-import { cardOf, flawOf, goodOf, sureCash, onOrIn, whyNot, withName, worldOf, type CardOption, type GameState } from '../../sim';
+import { cardOf, chanceOf, flawOf, goodOf, sureCash, onOrIn, whyNot, withName, worldOf, type CardOption, type GameState } from '../../sim';
 import { data } from '../data';
 import { money, More } from '../parts';
 import { Face } from '../scene/Face';
@@ -16,7 +16,7 @@ export interface Answered {
 }
 
 /** What is sure about a choice. What is not sure stays a surprise. */
-function sure(o: CardOption): { text: string; good: boolean }[] {
+export function sure(o: CardOption, percent = o.chance?.percent ?? 0): { text: string; good: boolean }[] {
   const list: { text: string; good: boolean }[] = [];
   const cash = sureCash(o);
   if (cash) list.push({ text: `${cash > 0 ? '+' : ''}${money(cash)}`, good: cash > 0 });
@@ -26,7 +26,7 @@ function sure(o: CardOption): { text: string; good: boolean }[] {
   if (confidence) list.push({ text: `${confidence > 0 ? '+' : '\u2212'}${Math.abs(confidence)} confidence`, good: confidence > 0 });
   for (const [good, n] of Object.entries(goods)) list.push({ text: `${n > 0 ? '+' : '\u2212'}${Math.abs(n)} ${goodOf(data, good).name.toLowerCase()}`, good: n > 0 });
   if (o.now?.dead) list.push({ text: `${o.now.dead} dead`, good: false });
-  if (o.chance) list.push({ text: `goes well ${o.chance.percent} times in 100`, good: o.chance.percent >= 50 });
+  if (o.chance) list.push({ text: `goes well ${percent} times in 100`, good: percent >= 50 });
   return list;
 }
 
@@ -53,7 +53,7 @@ export function Decision({ play, answered, setAnswered, wait }: { play: Play; an
       <h2>{title}</h2>
       {where && <p className="note">{where[0].toUpperCase() + where.slice(1)}</p>}
       <p className="story">{withName(s, card.text)}</p>
-      {person && <p className="note">{talents(person).map((t, i) => (i ? t.toLowerCase() : t)).join(', ')}. {flawOf(data, person.flaw).name}.{person.job ? ` Works as ${data.crew.jobs.find(j => j.id === person.job)!.name.toLowerCase()}.` : ''}</p>}
+      {person && <p className="note">{!(card.title + card.text).includes('{') && `${person.name} is there. `}{talents(person).map((t, i) => (i ? t.toLowerCase() : t)).join(', ')}. {flawOf(data, person.flaw).name}.{person.job ? ` Works as ${data.crew.jobs.find(j => j.id === person.job)!.name.toLowerCase()}.` : ''}</p>}
       <div className="answers">
         {card.options.map((o, i) => {
           const problem = whyNot(data, s, { do: 'choose', option: i });
@@ -61,7 +61,7 @@ export function Decision({ play, answered, setAnswered, wait }: { play: Play; an
             <button key={o.label} type="button" disabled={!!problem} onClick={() => { setAnswered({ card: card.id, who: person?.id ?? null, look: person?.look ?? null, title }); play.act({ do: 'choose', option: i }); }}>
               <b>{withName(s, o.label)}</b>
               <span>{withName(s, o.note)}</span>
-              {sure(o).length > 0 && <span className="tags">{sure(o).map(x => <i key={x.text} className={x.good ? 'ok' : 'no'}>{x.text}</i>)}</span>}
+              {sure(o).length > 0 && <span className="tags">{sure(o, chanceOf(s, o)).map(x => <i key={x.text} className={x.good ? 'ok' : 'no'}>{x.text}</i>)}</span>}
               {problem && <small>{problem}</small>}
             </button>
           );

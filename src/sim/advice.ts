@@ -3,6 +3,7 @@
 import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
 import { buysForTown, matters } from './conditions';
+import { contractOf, contractPlan } from './contracts';
 import { bodyOf, eventOf, goodOf, isOpen, onOrIn, worldOf } from './data';
 import { crates } from './map';
 import { levelOf } from './mood';
@@ -14,6 +15,7 @@ import { freePads, padsFreeBy } from './pads';
 import { withYards, yardsOn } from './ports';
 import { finished, whyNotProject } from './projects';
 import { openIdeas } from './science';
+import { specialOf } from './specials';
 import { canHaveTowns, priceOfTown, sistersCanHelp, townsOn, whyNotHere } from './towns';
 import { docksOn, explorersOn, outbound, whyNotVoyage } from './voyages';
 import type { GameData, GameState } from './types';
@@ -27,13 +29,13 @@ export interface Need {
   about?: string;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'world' | 'load' | 'research' | 'town' | 'sky' | 'unpack' | 'explore';
+  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'sky' | 'unpack' | 'explore';
   /** the world it is about, if that is not the first one */
   world?: string;
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'short', 'window', 'crates', 'mayorsPads', 'padsBusy', 'hire', 'goal', 'research', 'pads', 'voyage', 'mood', 'project', 'newTown', 'freight', 'payout'];
+const ORDER = ['money', 'short', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'hire', 'contract', 'goal', 'research', 'pads', 'voyage', 'mood', 'project', 'newTown', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -107,6 +109,17 @@ export function needsYou(data: GameData, s: GameState): Need[] {
 
   const payout = payoutOn(data, s);
   if (payout >= 1 && calendarMonth(data, s.month) >= 10) add('payout', false, 'company', `Use $${Math.round(payout)}M before January`, `In January investors take the cash you do not use. With what you have now, that is $${Math.round(payout)}M.`);
+
+  if (s.special) {
+    const { name, openMonths } = specialOf(data, s.special.id);
+    const last = s.special.until === s.month;
+    add('special', last, 'special', name, `${last ? 'This is the last month to say yes.' : `They wait until ${monthName(data, s.special.until)}.`}${openMonths > 1 && freePads(s).length === 0 ? ' Every launch pad is busy. The next free one is kept for this.' : ''}`);
+  }
+  if (s.contracts.length > 0) {
+    const plan = contractPlan(data, s);
+    const late = s.contracts.filter(c => plan[c.id] === null || plan[c.id]! > c.until);
+    if (late.length > 0) add('late', false, 'missions', `${contractOf(data, late[0].kind).name}: too slow`, `The last rocket must fly by ${monthName(data, late[0].until)}. As things are, it flies ${plan[late[0].id] === null ? 'far too late' : `in ${monthName(data, plan[late[0].id]!)}`}. More free pads would help.`);
+  } else if (s.contractOffers.length > 0) add('contract', false, 'missions', 'Choose a long contract', 'The same customer for years, a bonus at the end, and something that helps you for ever.');
 
   const free = freePads(s);
   if (free.length > 0) add('pads', false, 'missions', free.length === 1 ? 'A launch pad is empty' : `${free.length} launch pads are empty`, `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty. Small jobs earn very little.`);

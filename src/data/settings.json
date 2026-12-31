@@ -28,7 +28,7 @@
   "missions": {
     "note": "Customers pay half when they sign and half when the rocket has flown. Each offer is the base pay times a number between luckLow and luckHigh. Prices hold for fullPayYears, then fall every January, but each person living on Mars wins some of that back.",
     "payTimes": 1.12,
-    "open": 3,
+    "open": 2,
     "openMonthsLow": 3,
     "openMonthsHigh": 6,
     "luckLow": 0.9,

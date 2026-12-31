@@ -12,6 +12,7 @@ import { copyGame } from './game';
 import { settle, whyNotPlace } from './map';
 import { setTownRule, whyNotTownRule } from './mood';
 import { handOver, playerRules, setMayor, whyNotMayor } from './mayors';
+import { endContract, flyContracts, sendNext, signContract, whyNotContract, whyNotNext, whyNotRocket } from './contracts';
 import { fly, officeSigns, whyNotFly } from './missions';
 import { designOf, whyNotDesign } from './rockets';
 import { buildSatellite, whyNotSatellite } from './satellites';
@@ -24,6 +25,7 @@ import { moveMoney, spend } from './money';
 import { makeBuilding, whyNotMake } from './outposts';
 import { startProject, whyNotProject } from './projects';
 import { startResearch, whyNotResearch } from './science';
+import { startSpecial, whyNotSpecial } from './specials';
 import { convoy, found, setTownJob, whyNotConvoy, whyNotFound, whyNotTownJob, withTowns } from './towns';
 import { sendVoyage, whyNotVoyage } from './voyages';
 import type { Action, GameData, GameState, ShipPlan } from './types';
@@ -44,6 +46,16 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       if (pad?.job?.kind !== 'mission') return 'There is no customer on that pad.';
       return cannotPay(pad.job.paid);
     }
+    case 'contract':
+      return whyNotContract(data, s, a.offer, a.design);
+    case 'contractRocket':
+      return whyNotRocket(data, s, a.contract, a.design);
+    case 'contractFly':
+      return whyNotNext(data, s, a.contract);
+    case 'contractEnd':
+      return s.contracts.some(c => c.id === a.contract) ? null : 'You have no such contract.';
+    case 'special':
+      return whyNotSpecial(data, s, a.way, a.design, a.who);
     case 'office':
       return a.keep && [a.keep.now, a.keep.window].some(n => !Number.isInteger(n) || n < 0 || n > data.settings.pads.most) ? 'That is not a number of launch pads.' : null;
     case 'choose':
@@ -140,8 +152,26 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       pad.job = null;
       break;
     }
+    case 'contract':
+      signContract(data, s, a.offer, a.design);
+      if (s.office) flyContracts(data, s);
+      break;
+    case 'contractRocket':
+      s.contracts.find(c => c.id === a.contract)!.design = a.design;
+      if (s.office) flyContracts(data, s);
+      break;
+    case 'contractFly':
+      sendNext(data, s, a.contract);
+      break;
+    case 'contractEnd':
+      endContract(data, s, a.contract);
+      break;
+    case 'special':
+      startSpecial(data, s, a.way, a.design, a.who);
+      break;
     case 'office':
       s.office = a.keep;
+      if (s.office) flyContracts(data, s);
       officeSigns(data, s);
       break;
     case 'choose':

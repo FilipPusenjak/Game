@@ -1,0 +1,423 @@
+{
+  "note": "Long contracts. A customer wants the same thing flown several times before a certain month. The pay for each flight is agreed when you sign, and does not fall later. Whoever flies them all in time gets the bonus and the reward in \"done\". \"after\" in \"needs\" is a month, \"contract\" is an earlier contract that must be finished.",
+  "most": 2,
+  "offered": 2,
+  "openMonthsLow": 6,
+  "openMonthsHigh": 10,
+  "payPercent": 93,
+  "againTimes": 0.25,
+  "lateConfidence": 6,
+  "customers": [
+    {
+      "id": "universities",
+      "name": "The universities",
+      "colour": "#2f7f8f"
+    },
+    {
+      "id": "horizonPhones",
+      "name": "Horizon Phones",
+      "colour": "#d1682a"
+    },
+    {
+      "id": "starHarbour",
+      "name": "Star Harbour, the space station",
+      "colour": "#4b5aa8"
+    },
+    {
+      "id": "theGovernment",
+      "name": "The government",
+      "colour": "#7a3f58"
+    },
+    {
+      "id": "hospitals",
+      "name": "The hospitals",
+      "colour": "#b3362b"
+    },
+    {
+      "id": "holidayClub",
+      "name": "The holiday club",
+      "colour": "#4d8a3f"
+    },
+    {
+      "id": "beltMiners",
+      "name": "The miners of the belt",
+      "colour": "#6b5360"
+    }
+  ],
+  "list": [
+    {
+      "id": "studentYears",
+      "name": "Four classes of students",
+      "customer": "universities",
+      "note": "Every year a new class builds its own satellites, and every year somebody forgets the batteries.",
+      "mission": "studentSatellites",
+      "flights": 4,
+      "atOnce": 1,
+      "months": 44,
+      "bonusMillions": 8,
+      "often": 3,
+      "done": {
+        "says": "The best students want to work for you.",
+        "science": 10,
+        "name": "Clever students help you",
+        "effects": [
+          {
+            "change": "science.times",
+            "times": 1.1
+          }
+        ],
+        "gives": "You learn 10% faster, for ever"
+      },
+      "needs": []
+    },
+    {
+      "id": "sunFleet",
+      "name": "Three probes to the Sun",
+      "customer": "universities",
+      "note": "One looks at the left side, one at the right side, and one goes too close on purpose.",
+      "mission": "sunProbe",
+      "flights": 3,
+      "atOnce": 2,
+      "months": 56,
+      "bonusMillions": 25,
+      "often": 3,
+      "done": {
+        "says": "Now everybody knows when the next solar storm comes.",
+        "science": 35,
+        "confidence": 5,
+        "gives": "35 science"
+      },
+      "needs": [
+        {
+          "contract": "studentYears"
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "phoneNet",
+      "name": "A phone network",
+      "customer": "horizonPhones",
+      "note": "Sixty-four satellites, so that you can call your aunt from the top of a mountain.",
+      "mission": "phoneSatellites",
+      "flights": 4,
+      "atOnce": 2,
+      "months": 40,
+      "bonusMillions": 40,
+      "often": 3,
+      "done": {
+        "says": "Horizon Phones tells everybody that you are never late.",
+        "name": "Horizon Phones trusts you",
+        "effects": [
+          {
+            "change": "phoneDish.earnsMillions",
+            "times": 1.15
+          }
+        ],
+        "gives": "Your own phone satellites earn 15% more, for ever"
+      },
+      "needs": []
+    },
+    {
+      "id": "phoneWorld",
+      "name": "Phones for the whole planet",
+      "customer": "horizonPhones",
+      "note": "Every village, every ship and every desert. It is the biggest order anybody has ever signed.",
+      "mission": "phoneSatellites",
+      "flights": 8,
+      "atOnce": 3,
+      "months": 60,
+      "bonusMillions": 110,
+      "often": 3,
+      "done": {
+        "says": "Three billion people use your satellites every day, and most of them do not know it.",
+        "confidence": 8,
+        "name": "Known in every village",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 1.04
+          }
+        ],
+        "gives": "All customers pay 4% more, for ever"
+      },
+      "needs": [
+        {
+          "contract": "phoneNet"
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "stationYears",
+      "name": "Socks for the space station",
+      "customer": "starHarbour",
+      "note": "Food, water and clean socks. The people up there get very unhappy when a ship is late.",
+      "mission": "stationSupplies",
+      "flights": 5,
+      "atOnce": 2,
+      "months": 51,
+      "bonusMillions": 20,
+      "often": 3,
+      "done": {
+        "says": "Your ships may fill up at the station on their way.",
+        "name": "Friends at Star Harbour",
+        "effects": [
+          {
+            "change": "mars.ship.carriesTimes",
+            "times": 1.04
+          }
+        ],
+        "gives": "Rockets carry 4% more to Mars, for ever"
+      },
+      "needs": []
+    },
+    {
+      "id": "stationBig",
+      "name": "A bigger space station",
+      "customer": "starHarbour",
+      "note": "Four long rooms, and one of them is only for plants.",
+      "mission": "stationRoom",
+      "flights": 4,
+      "atOnce": 2,
+      "months": 54,
+      "bonusMillions": 50,
+      "often": 3,
+      "done": {
+        "says": "The biggest room has your name on the door.",
+        "confidence": 6,
+        "name": "A dock at Star Harbour",
+        "effects": [
+          {
+            "change": "mars.ship.carriesTimes",
+            "times": 1.05
+          }
+        ],
+        "gives": "Rockets carry 5% more to Mars, for ever"
+      },
+      "needs": [
+        {
+          "contract": "stationYears"
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "governmentYears",
+      "name": "Government astronauts, three times",
+      "customer": "theGovernment",
+      "note": "They only fly on a rocket made of parts that are well tried. They also bring a lot of paper.",
+      "mission": "governmentAstronauts",
+      "flights": 3,
+      "atOnce": 2,
+      "months": 54,
+      "bonusMillions": 20,
+      "often": 3,
+      "done": {
+        "says": "The inspectors have shown you all their tricks.",
+        "confidence": 8,
+        "name": "Tricks of the inspectors",
+        "effects": [
+          {
+            "change": "settings.rocket.riskTimes",
+            "times": 0.92
+          }
+        ],
+        "gives": "8% fewer rockets are lost, for ever"
+      },
+      "needs": []
+    },
+    {
+      "id": "cleanSky",
+      "name": "A clean sky",
+      "customer": "theGovernment",
+      "note": "Ten thousand old bolts fly around the Earth. Somebody has to sweep.",
+      "mission": "spaceJunk",
+      "flights": 5,
+      "atOnce": 2,
+      "months": 44,
+      "bonusMillions": 20,
+      "often": 2,
+      "done": {
+        "says": "Children can see the stars better, and the newspapers love you.",
+        "confidence": 7,
+        "gives": "7 points of confidence, and 2 for each flight"
+      },
+      "needs": []
+    },
+    {
+      "id": "moonMachines",
+      "name": "Four landers for the Moon",
+      "customer": "theGovernment",
+      "note": "Robots that dig. Each one has to touch down softly.",
+      "mission": "moonLander",
+      "flights": 4,
+      "atOnce": 2,
+      "months": 55,
+      "bonusMillions": 30,
+      "often": 3,
+      "done": {
+        "says": "The government lends its robots to your mine.",
+        "name": "Borrowed robots",
+        "effects": [
+          {
+            "change": "moonMine.digs.metal",
+            "times": 1.2
+          }
+        ],
+        "gives": "Your Moon mines dig 20% more, for ever"
+      },
+      "needs": [
+        {
+          "after": 14
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "medicine",
+      "name": "Medicine from space",
+      "customer": "hospitals",
+      "note": "The rocket must come back, with the medicine cold and in one piece.",
+      "mission": "spaceMedicine",
+      "flights": 4,
+      "atOnce": 2,
+      "months": 40,
+      "bonusMillions": 20,
+      "often": 3,
+      "done": {
+        "says": "The hospitals send the first box of every new medicine to your towns.",
+        "name": "Good medicine",
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 1.03
+          }
+        ],
+        "gives": "3% more work gets done everywhere, for ever"
+      },
+      "needs": []
+    },
+    {
+      "id": "moonTrips",
+      "name": "Holidays around the Moon",
+      "customer": "holidayClub",
+      "note": "Eight guests, one window seat each, and one very nervous insurance company.",
+      "mission": "moonTourists",
+      "flights": 4,
+      "atOnce": 2,
+      "months": 42,
+      "bonusMillions": 30,
+      "often": 3,
+      "done": {
+        "says": "The guests cannot stop talking about it.",
+        "confidence": 4,
+        "name": "Happy guests",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 1.03
+          }
+        ],
+        "gives": "All customers pay 3% more, for ever"
+      },
+      "needs": []
+    },
+    {
+      "id": "hotelYears",
+      "name": "Guests for your Moon hotel",
+      "customer": "holidayClub",
+      "note": "Every bed is booked for years. They bring far too much luggage.",
+      "mission": "hotelGuests",
+      "flights": 6,
+      "atOnce": 3,
+      "months": 49,
+      "bonusMillions": 30,
+      "often": 4,
+      "done": {
+        "says": "Your hotel is in every holiday magazine.",
+        "name": "In every magazine",
+        "effects": [
+          {
+            "change": "moonHotel.earnsMillions",
+            "times": 1.15
+          }
+        ],
+        "gives": "Moon hotels earn 15% more, for ever"
+      },
+      "needs": [
+        {
+          "running": "moonHotel"
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "bigEye",
+      "name": "Three great telescopes",
+      "customer": "universities",
+      "note": "Together they are one eye as wide as the Earth. Nobody wants to hear a bang.",
+      "mission": "spaceTelescope",
+      "flights": 3,
+      "atOnce": 2,
+      "months": 62,
+      "bonusMillions": 50,
+      "often": 2,
+      "done": {
+        "says": "They saw a planet with clouds. It has a number for a name, and you may choose a better one.",
+        "science": 60,
+        "confidence": 6,
+        "gives": "60 science"
+      },
+      "needs": [
+        {
+          "passed": "mars"
+        }
+      ]
+    },
+    {
+      "id": "beltDrills",
+      "name": "Drills for the belt",
+      "customer": "beltMiners",
+      "note": "A drill as heavy as a whale. They pay in cash, and nobody asks where it comes from.",
+      "mission": "beltDrill",
+      "flights": 4,
+      "atOnce": 2,
+      "months": 62,
+      "bonusMillions": 120,
+      "often": 4,
+      "done": {
+        "says": "The miners fill up at your docks now, and tell all their friends.",
+        "name": "The miners are your friends",
+        "effects": [
+          {
+            "change": "dock.earnsMillions",
+            "times": 1.2
+          }
+        ],
+        "gives": "Your docks earn 20% more, for ever"
+      },
+      "needs": [
+        {
+          "people": 8,
+          "on": "ceres"
+        }
+      ]
+    }
+  ]
+}

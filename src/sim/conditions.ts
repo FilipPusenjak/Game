@@ -27,6 +27,7 @@ function isMet(s: GameState, n: Condition): boolean {
   if ('after' in n) return s.month >= n.after;
   if ('jobs' in n) return s.tally.jobs >= n.jobs;
   if ('satellites' in n) return s.satellitesEver >= n.satellites;
+  if ('contract' in n) return (s.contractsDone[n.contract] ?? 0) > 0;
   if ('helpers' in n) {
     const c = s.colonies[s.card?.world ?? ''];
     const kind = c?.machines.find(m => m.id === s.card?.trip)?.cargo;
@@ -52,6 +53,7 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
     if ('helpers' in n) return 'another one that is at home and not broken';
     if ('jobs' in n) return `${n.jobs} ${n.jobs === 1 ? 'job' : 'jobs'} for customers`;
     if ('satellites' in n) return `${n.satellites} ${n.satellites === 1 ? 'satellite' : 'satellites'} of your own`;
+    if ('contract' in n) return `the contract "${data.contracts.list.find(c => c.id === n.contract)?.name ?? n.contract}"`;
     if ('after' in n) return `to wait until ${monthName(data, n.after)}`;
     return `a working ${midSentence(data, cargoOf(data, n.running).name)}${n.on ? ` on ${worldOf(data, n.on).name}` : ''}`;
   });

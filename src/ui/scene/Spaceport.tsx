@@ -1,6 +1,6 @@
 // The launch site on Earth: every pad with the rocket that stands on it, and rockets that leave.
 import { useEffect, useRef, useState } from 'react';
-import { missionOf, padIsBuilt, satelliteStats, shortMonth, type GameState, type Pad, type Painted } from '../../sim';
+import { missionOf, padIsBuilt, satelliteStats, shortMonth, specialOf, type GameState, type Pad, type Painted } from '../../sim';
 import { data } from '../data';
 import { Box } from './Building';
 import { at, points } from './iso';
@@ -26,7 +26,7 @@ interface Leaving {
 }
 
 export const padWork = (pad: Pad): string | null =>
-  !pad.job ? null : pad.job.kind === 'mission' ? missionOf(data, pad.job.mission).name : pad.job.kind === 'satellite' ? `Your satellite: ${satelliteStats(data, pad.job.satellite).job.name.toLowerCase()}` : pad.job.what;
+  !pad.job ? null : pad.job.kind === 'mission' ? missionOf(data, pad.job.mission).name : pad.job.kind === 'satellite' ? `Your satellite: ${satelliteStats(data, pad.job.satellite).job.name.toLowerCase()}` : pad.job.kind === 'special' ? specialOf(data, pad.job.special).name : pad.job.what;
 
 /** Notices the rockets that left their pads since the last look. */
 export function useLeaving(s: GameState): Leaving[] {

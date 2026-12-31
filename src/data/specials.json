@@ -1,0 +1,479 @@
+{
+  "note": "Special missions. Each one comes once in a game. The player chooses a rocket, a way of doing it and perhaps somebody with a name to lead it. If the rocket gets there, \"card\" in choices.json asks what to do. \"helps\" and \"leaderHelps\" are added to the chances on that card. \"missed\" happens if nobody goes, and \"lost\" if the rocket never arrives.",
+  "first": 13,
+  "gapLow": 13,
+  "gapHigh": 21,
+  "leaderHelps": 10,
+  "list": [
+    {
+      "id": "brokenStation",
+      "name": "Four people and a broken station",
+      "text": "A fire has broken an old space station. Four astronauts sit in the last room that still has air. It lasts five months.",
+      "art": "station",
+      "to": "earthPlace",
+      "payMillions": 40,
+      "openMonths": 3,
+      "often": 8,
+      "fit": {
+        "tonnes": 8,
+        "seats": 4
+      },
+      "ways": [
+        {
+          "id": "rightAway",
+          "name": "Leave at once",
+          "months": 2,
+          "note": "The rocket is hardly tested, but there is still plenty of air.",
+          "risk": 5,
+          "helps": 15
+        },
+        {
+          "id": "checkFirst",
+          "name": "Check everything twice",
+          "months": 4,
+          "note": "Safer to fly. Up there, the air is nearly gone."
+        }
+      ],
+      "card": "rescueDoor",
+      "lost": {
+        "says": "Nobody could reach the four astronauts in time.",
+        "confidence": -6
+      },
+      "missed": {
+        "says": "Nobody came for the four astronauts. The whole world had watched.",
+        "confidence": -4
+      },
+      "needs": []
+    },
+    {
+      "id": "fever",
+      "name": "A fever on Mars",
+      "text": "A third of the town is in bed. The medicine only exists on Earth, and they cannot wait for a window. One fast rocket could still make it.",
+      "art": "bed",
+      "to": "marsPlace",
+      "payMillions": 0,
+      "openMonths": 3,
+      "often": 4,
+      "fit": {
+        "tonnes": 45,
+        "can": [
+          "heatShield",
+          "legs"
+        ]
+      },
+      "ways": [
+        {
+          "id": "burnAll",
+          "name": "Burn all the fuel",
+          "months": 3,
+          "note": "It gets there early, and it shakes.",
+          "risk": 4,
+          "helps": 15
+        },
+        {
+          "id": "savesFuel",
+          "name": "Fly the usual way",
+          "months": 6,
+          "note": "It gets there late."
+        }
+      ],
+      "card": "feverMedicine",
+      "lost": {
+        "says": "The medicine burned with the rocket. Two people on Mars died of the fever.",
+        "dead": 2,
+        "mood": -6
+      },
+      "missed": {
+        "says": "The fever went away by itself, but not for everybody. Three people died.",
+        "dead": 3,
+        "mood": -10
+      },
+      "needs": [
+        {
+          "people": 20,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "rock",
+      "name": "A rock on its way to Earth",
+      "text": "It is as long as a football pitch, and it will hit in two years. Everybody has looked at the sky, and then at you.",
+      "art": "asteroid",
+      "to": "earthPlace",
+      "payMillions": 70,
+      "openMonths": 4,
+      "often": 4,
+      "fit": {
+        "tonnes": 45,
+        "mostRisk": 6
+      },
+      "ways": [
+        {
+          "id": "hitHard",
+          "name": "Fly straight at it",
+          "months": 5,
+          "note": "There will be one chance."
+        },
+        {
+          "id": "goBeside",
+          "name": "Fly along beside it",
+          "months": 9,
+          "note": "Slow, and you can look at it first.",
+          "helps": 20
+        }
+      ],
+      "card": "rockPush",
+      "lost": {
+        "says": "An army rocket pushed the rock away with a day to spare.",
+        "confidence": -5
+      },
+      "missed": {
+        "says": "Another company pushed the rock away, and is on every front page.",
+        "confidence": -3
+      },
+      "needs": [
+        {
+          "after": 36
+        },
+        {
+          "jobs": 8
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "oldTelescope",
+      "name": "The old telescope is falling",
+      "text": "It has shown the stars to three generations. In a few months it will burn up above the sea.",
+      "art": "telescope",
+      "to": "earthPlace",
+      "payMillions": 30,
+      "openMonths": 4,
+      "often": 3,
+      "fit": {
+        "tonnes": 12,
+        "can": [
+          "big",
+          "heatShield",
+          "legs"
+        ]
+      },
+      "ways": [
+        {
+          "id": "grabIt",
+          "name": "Grab it quickly",
+          "months": 3,
+          "note": "No time to practise."
+        },
+        {
+          "id": "practise",
+          "name": "Practise in a pool first",
+          "months": 6,
+          "note": "Everybody gets wet, and nobody gets nervous.",
+          "helps": 15
+        }
+      ],
+      "card": "telescopeCaught",
+      "lost": {
+        "says": "The telescope burned up above the sea.",
+        "confidence": -3
+      },
+      "missed": {
+        "says": "The telescope burned up above the sea. People stood on the beach and waved."
+      },
+      "needs": [
+        {
+          "after": 24
+        }
+      ]
+    },
+    {
+      "id": "comet",
+      "name": "A comet with a tail",
+      "text": "It comes back every eight thousand years. A probe that leaves now could fly beside it.",
+      "art": "comet",
+      "to": "sky",
+      "payMillions": 25,
+      "openMonths": 3,
+      "often": 3,
+      "fit": {
+        "tonnes": 50
+      },
+      "ways": [
+        {
+          "id": "meetIt",
+          "name": "Meet it on the way in",
+          "months": 4,
+          "note": "Fast, and close to the Sun.",
+          "risk": 3,
+          "helps": 15
+        },
+        {
+          "id": "followIt",
+          "name": "Follow it on the way out",
+          "months": 8,
+          "note": "Slower. The best part of the tail is gone by then."
+        }
+      ],
+      "card": "cometTail",
+      "lost": {
+        "says": "The comet is gone. It will be back in eight thousand years."
+      },
+      "missed": {
+        "says": "The comet flew past without a visitor. It will be back in eight thousand years."
+      },
+      "needs": [
+        {
+          "after": 28
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "president",
+      "name": "The president wants to fly",
+      "text": "Not next year. This year, before the election. With a flag, a dog and four cameras.",
+      "art": "flag",
+      "to": "earthPlace",
+      "payMillions": 75,
+      "openMonths": 5,
+      "often": 3,
+      "fit": {
+        "tonnes": 10,
+        "seats": 6,
+        "mostRisk": 4,
+        "wellTried": true
+      },
+      "ways": [
+        {
+          "id": "beforeVote",
+          "name": "Before the election",
+          "months": 3,
+          "note": "The president is happy. Your engineers are not.",
+          "risk": 2,
+          "helps": 10
+        },
+        {
+          "id": "whenReady",
+          "name": "When the rocket is ready",
+          "months": 6,
+          "note": "The president sighs."
+        }
+      ],
+      "card": "presidentSteers",
+      "lost": {
+        "says": "The president was on board. The whole country is in black.",
+        "confidence": -20
+      },
+      "missed": {
+        "says": "The president flew with somebody else, and waved at your office from above.",
+        "confidence": -2
+      },
+      "needs": [
+        {
+          "after": 20
+        },
+        {
+          "jobs": 5
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "nobodysSatellite",
+      "name": "A satellite that nobody owns",
+      "text": "It is as big as a bus, it is not on any list, and it hums. The government would like you to bring it down. Quietly.",
+      "art": "lock",
+      "to": "earthPlace",
+      "payMillions": 85,
+      "openMonths": 3,
+      "often": 3,
+      "fit": {
+        "tonnes": 14,
+        "can": [
+          "heatShield",
+          "legs"
+        ]
+      },
+      "ways": [
+        {
+          "id": "atNight",
+          "name": "At night, without lights",
+          "months": 4,
+          "note": "Nobody will see it, your pilots neither.",
+          "risk": 3,
+          "helps": 10
+        },
+        {
+          "id": "asJunk",
+          "name": "Dressed up as a rubbish truck",
+          "months": 7,
+          "note": "Slower, and very dull to look at."
+        }
+      ],
+      "card": "humming",
+      "lost": {
+        "says": "Pieces of something fell into a lake. Nobody will say what it was.",
+        "confidence": -5
+      },
+      "missed": {
+        "says": "The humming stopped one night. Nobody will say why."
+      },
+      "needs": [
+        {
+          "after": 30
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "spaceWedding",
+      "name": "The first wedding in space",
+      "text": "Two of the guests met in your queue. They want to marry above the place where it happened, with ten friends and an accordion.",
+      "art": "heart",
+      "to": "earthPlace",
+      "payMillions": 55,
+      "openMonths": 5,
+      "often": 2,
+      "fit": {
+        "tonnes": 14,
+        "seats": 13,
+        "mostRisk": 6
+      },
+      "ways": [
+        {
+          "id": "inSpring",
+          "name": "In spring",
+          "months": 4,
+          "note": "The hall is not quite ready.",
+          "risk": 1
+        },
+        {
+          "id": "inAutumn",
+          "name": "In autumn",
+          "months": 8,
+          "note": "Time for a cake that works without gravity.",
+          "helps": 15
+        }
+      ],
+      "card": "ringFloats",
+      "lost": {
+        "says": "Twelve people wanted a party. Nobody will ever forget this day.",
+        "confidence": -15
+      },
+      "missed": {
+        "says": "They married on a boat instead. The accordion fell into the water."
+      },
+      "needs": [
+        {
+          "after": 36
+        },
+        {
+          "people": 4,
+          "on": "mars"
+        }
+      ]
+    },
+    {
+      "id": "goldenProbe",
+      "name": "The oldest probe comes home",
+      "text": "It left before your parents were born, with a golden record on board. It has turned around. Nobody knows why.",
+      "art": "probe",
+      "to": "sky",
+      "payMillions": 40,
+      "openMonths": 5,
+      "often": 4,
+      "fit": {
+        "tonnes": 65
+      },
+      "ways": [
+        {
+          "id": "raceOut",
+          "name": "Race out to meet it",
+          "months": 7,
+          "note": "Before anybody else gets there.",
+          "risk": 3
+        },
+        {
+          "id": "waitFor",
+          "name": "Wait where it will pass",
+          "months": 12,
+          "note": "It comes to you.",
+          "helps": 15
+        }
+      ],
+      "card": "goldenRecord",
+      "lost": {
+        "says": "The old probe flew past, and went on into the dark."
+      },
+      "missed": {
+        "says": "The old probe flew past the Earth without stopping."
+      },
+      "needs": [
+        {
+          "passed": "mars"
+        }
+      ]
+    },
+    {
+      "id": "nineAdrift",
+      "name": "Nine people and one dead engine",
+      "text": "A ship of another company drifts beyond Mars. Its engine is dead, and nine people live on biscuits.",
+      "art": "ship",
+      "to": "sky",
+      "payMillions": 80,
+      "openMonths": 3,
+      "often": 4,
+      "fit": {
+        "tonnes": 45,
+        "seats": 10,
+        "can": [
+          "heatShield"
+        ]
+      },
+      "ways": [
+        {
+          "id": "fullSpeed",
+          "name": "Full speed",
+          "months": 5,
+          "note": "The biscuits will last.",
+          "risk": 5,
+          "helps": 15
+        },
+        {
+          "id": "longWay",
+          "name": "The safe way round",
+          "months": 9,
+          "note": "They will have to share."
+        }
+      ],
+      "card": "nineBiscuits",
+      "lost": {
+        "says": "Nine people waited for a ship that never came.",
+        "confidence": -10
+      },
+      "missed": {
+        "says": "The nine were never found. You had been the only one close enough.",
+        "confidence": -6
+      },
+      "needs": [
+        {
+          "passed": "mars"
+        }
+      ]
+    }
+  ]
+}

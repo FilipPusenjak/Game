@@ -92,7 +92,7 @@ export function hire(data: GameData, s: GameState, id: number): void {
 export function whyNotAssign(data: GameData, s: GameState, id: number, job: string | null): string | null {
   const p = s.crew.find(x => x.id === id);
   if (!p) return 'Nobody here has that name.';
-  if (p.flying) return `${p.name} is on the way to another world.`;
+  if (p.flying) return `${p.name} is away on a ship.`;
   if (job === null) return p.job ? null : 'They have no job now.';
   const kind = data.crew.jobs.find(j => j.id === job);
   if (!kind) return 'There is no such job.';
@@ -130,6 +130,14 @@ export function land(data: GameData, s: GameState, ids: number[], worldId: strin
     p.where = worldId;
     settleIn(data, s, p);
   }
+}
+
+/** Somebody who was away on a special mission is back at work. */
+export function comeHome(data: GameData, s: GameState, id: number): void {
+  const p = s.crew.find(x => x.id === id);
+  if (!p) return;
+  p.flying = false;
+  settleIn(data, s, p);
 }
 
 export function lose(data: GameData, s: GameState, ids: number[], how: string): void {

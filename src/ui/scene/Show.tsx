@@ -63,7 +63,7 @@ function Launching({ show }: { show: Show & { kind: 'launch' } }) {
       <rect width={1000} height={620} fill="url(#show-sky)" />
       {look.air && <rect className="night" width={1000} height={620} fill="#17142a" />}
       <g className={look.air ? 'stars late' : 'stars'}>{STARS.map(([x, y, r]) => <circle key={`${x}.${y}`} cx={x} cy={y} r={r} fill="#fff2c9" />)}</g>
-      <g className="goal-world"><g transform="translate(530 60)"><WorldPicture id={show.to} size={118} /></g></g>
+      {show.to && show.to !== 'earthPlace' && <g className="goal-world"><g transform="translate(530 60)"><WorldPicture id={show.to} size={118} /></g></g>}
       <g className="limb">
         <circle cx={500} cy={1560} r={1010} fill={look.air ? '#9fdcf2' : look.dust} opacity={0.22} />
         <circle cx={500} cy={1560} r={990} fill={show.from === 'earth' ? '#4fa9d8' : look.ground} />
@@ -154,7 +154,7 @@ export function BigShow({ show, end }: { show: Show; end: () => void }) {
   useEffect(() => {
     box.current?.focus();
     const stop = play(show.kind === 'launch' ? 'bigLaunch' : show.kind === 'arrival' ? 'bigArrival' : allLost ? 'bigLoss' : 'bigLanding');
-    const loss = show.kind === 'landing' && !allLost && show.ships.some(x => x.lost) ? play('loss', { after: 1.6 }) : null;
+    const loss = show.kind === 'launch' && show.ships[0].lost ? play('loss', { after: LAUNCH.sky + 0.8 }) : show.kind === 'landing' && !allLost && show.ships.some(x => x.lost) ? play('loss', { after: 1.6 }) : null;
     const timer = setTimeout(() => done.current(), LONG[show.kind] * 1000);
     return () => {
       clearTimeout(timer);

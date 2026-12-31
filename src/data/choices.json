@@ -2334,5 +2334,435 @@
       }
     ],
     "about": "ceres"
+  },
+  {
+    "id": "rescueDoor",
+    "title": "The door is stuck",
+    "text": "Your ship floats beside the broken station. Four faces look out of a small window. The door has melted into its frame.",
+    "art": "station",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Cut the door open",
+        "note": "The air inside will rush out. They have to be quick.",
+        "chance": {
+          "percent": 62,
+          "good": {
+            "says": "All four are home. One of them will not let go of the pilot.",
+            "confidence": 12,
+            "science": 4,
+            "cash": 20
+          },
+          "bad": {
+            "says": "The door gave way too fast. Two of them came home.",
+            "confidence": 1
+          }
+        }
+      },
+      {
+        "label": "Let your engineer think of something",
+        "note": "Your chief engineer has a plan. It has a rope in it.",
+        "needs": [
+          {
+            "crew": "engineer"
+          }
+        ],
+        "chance": {
+          "percent": 88,
+          "good": {
+            "says": "They climbed out along a rope, one after the other. All four are home.",
+            "confidence": 12,
+            "science": 4,
+            "cash": 20
+          },
+          "bad": {
+            "says": "The rope broke behind the third one.",
+            "confidence": 4
+          }
+        }
+      },
+      {
+        "label": "Take the two at the window",
+        "note": "The window is big enough for two thin people, before the glass goes.",
+        "now": {
+          "says": "Two came home. They do not talk much.",
+          "confidence": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "feverMedicine",
+    "title": "The medicine has landed",
+    "text": "It is enough for everybody, if nobody drops a box. The doctors on Mars have never used it.",
+    "art": "bed",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Give it to everybody at once",
+        "note": "If it works, the fever is gone tomorrow.",
+        "chance": {
+          "percent": 70,
+          "good": {
+            "says": "The fever was gone in a day. There was soup for the whole town.",
+            "mood": 12,
+            "confidence": 6
+          },
+          "bad": {
+            "says": "It was too strong for some. Two people died, and the others are well.",
+            "dead": 2,
+            "mood": -2,
+            "confidence": 1
+          }
+        }
+      },
+      {
+        "label": "Try it on a few first",
+        "note": "Slow and careful. Somebody will have to wait too long.",
+        "now": {
+          "says": "The fever is over. One bed stayed empty.",
+          "dead": 1,
+          "mood": 5,
+          "confidence": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "rockPush",
+    "title": "The rock is spinning",
+    "text": "It turns over once a minute, like a potato in a pan. Your ship can push it only once.",
+    "art": "asteroid",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Push with everything",
+        "note": "If it slips, there is no second try.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "It missed the Earth by a very long way. There is a street with your name in forty cities.",
+            "confidence": 15,
+            "name": "The company that pushed the rock",
+            "effects": [
+              {
+                "change": "settings.missions.payTimes",
+                "times": 1.06
+              }
+            ],
+            "months": 48
+          },
+          "bad": {
+            "says": "It missed the Earth, but only just. Every window in one town is broken.",
+            "confidence": 3,
+            "cash": -15
+          }
+        }
+      },
+      {
+        "label": "Break off a piece and bring it home",
+        "note": "The piece is worth a fortune. The rest may come closer than people like.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "It is full of rare metal. The rest flew by.",
+            "cash": 90,
+            "confidence": 6
+          },
+          "bad": {
+            "says": "The piece was plain stone. The rest flew by, and people saw it without glasses.",
+            "science": 8,
+            "confidence": -2
+          }
+        }
+      },
+      {
+        "label": "Give it a small, careful push",
+        "note": "It should be enough.",
+        "now": {
+          "says": "It was enough. Nobody noticed, and that is the best that can happen.",
+          "confidence": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "telescopeCaught",
+    "title": "It is bigger than it looks",
+    "text": "Your ship holds the old telescope by one arm. Its mirror is dusty, and somebody signed it in 1989.",
+    "art": "telescope",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Mend it and leave it up there",
+        "note": "It could look at the stars for another thirty years.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "It works again. The first picture is of a galaxy that nobody had seen.",
+            "confidence": 4,
+            "science": 6,
+            "name": "The mended telescope",
+            "effects": [
+              {
+                "change": "science.officeEachMonth",
+                "plus": 0.6
+              }
+            ]
+          },
+          "bad": {
+            "says": "The mirror broke when somebody wiped it. The pieces are still worth a look.",
+            "science": 10
+          }
+        }
+      },
+      {
+        "label": "Bring it home for a museum",
+        "note": "Every school class will come and see it.",
+        "now": {
+          "says": "The queue goes twice around the museum.",
+          "cash": 45,
+          "confidence": 5
+        }
+      },
+      {
+        "label": "Take its cameras and let it go",
+        "note": "The cameras still work.",
+        "now": {
+          "says": "It burned up beautifully. The cameras are in your laboratory.",
+          "science": 14
+        }
+      }
+    ]
+  },
+  {
+    "id": "cometTail",
+    "title": "Through the tail?",
+    "text": "The comet fills half the sky. Its tail is made of ice and dust, and it glitters.",
+    "art": "comet",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Fly through the tail",
+        "note": "The dust is older than the Sun. It is also faster than a bullet.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "The probe came out white on one side, with a box full of dust from before there was an Earth.",
+            "science": 38,
+            "confidence": 5
+          },
+          "bad": {
+            "says": "The probe sent one very beautiful picture, and then nothing.",
+            "science": 8,
+            "confidence": 2
+          }
+        }
+      },
+      {
+        "label": "Stay beside it",
+        "note": "Good pictures, and nothing gets broken.",
+        "now": {
+          "says": "It is the best film of a comet ever made.",
+          "science": 18,
+          "confidence": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "presidentSteers",
+    "title": "The president wants to steer",
+    "text": "Everybody is up there and well. The president has found the red button and is looking at it.",
+    "art": "flag",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Let the president steer",
+        "note": "It is live on every channel.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "One slow turn around the Earth, perfectly done. The president has already ordered a statue of you.",
+            "confidence": 12,
+            "cash": 30
+          },
+          "bad": {
+            "says": "The ship turned over eleven times. The dog enjoyed it.",
+            "confidence": -3
+          }
+        }
+      },
+      {
+        "label": "Say that the button is broken",
+        "note": "The president will believe it.",
+        "now": {
+          "says": "The president pressed it anyway, and nothing happened. Everybody came home happy.",
+          "confidence": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "humming",
+    "title": "It hums louder now",
+    "text": "Your ship has it in its hold. There is a small door on its side, and a very old sticker: do not open.",
+    "art": "lock",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Open the door",
+        "note": "Something in there is warm.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "It was a greenhouse, eighty years old, and still growing. Your researchers are very excited.",
+            "science": 30,
+            "confidence": 3
+          },
+          "bad": {
+            "says": "It was a greenhouse, eighty years old. Now it is a frozen one. The government is not pleased.",
+            "confidence": -5,
+            "science": 4
+          }
+        }
+      },
+      {
+        "label": "Tell the newspapers",
+        "note": "The government will be angry. Everybody else will love it.",
+        "now": {
+          "says": "It hums on every radio. The government sends you no birthday card this year.",
+          "confidence": 8,
+          "cash": -20
+        }
+      },
+      {
+        "label": "Hand it over and ask nothing",
+        "note": "They said quietly.",
+        "now": {
+          "says": "Two men with a van took it away. One of them winked.",
+          "cash": 35
+        }
+      }
+    ]
+  },
+  {
+    "id": "ringFloats",
+    "title": "The ring has floated away",
+    "text": "Everybody is in the right place, except the ring. It was in somebody's pocket a minute ago.",
+    "art": "heart",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Everybody looks for it",
+        "note": "Thirteen people, one small room, and it is live on television.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "The accordion player had swallowed it. Half the world cried with laughter.",
+            "confidence": 9,
+            "cash": 20
+          },
+          "bad": {
+            "says": "It was found in the air filter, three weeks later. They married by post.",
+            "confidence": 1
+          }
+        }
+      },
+      {
+        "label": "Use a ring from the toolbox",
+        "note": "It is a good, strong ring, size twelve.",
+        "now": {
+          "says": "They would not change it for a gold one.",
+          "confidence": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "goldenRecord",
+    "title": "A golden record",
+    "text": "The probe is in your hold, and the record is still in its cover. There is a scratch on it that nobody on Earth made.",
+    "art": "probe",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Play it for everybody",
+        "note": "All at the same time, all over the Earth, and on every world where people live.",
+        "now": {
+          "says": "For one hour nobody anywhere was angry with anybody.",
+          "confidence": 9,
+          "mood": 10
+        }
+      },
+      {
+        "label": "Look at the scratch first",
+        "note": "It looks a little like writing.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "It is a map. Nobody knows of what, but it is a very good map.",
+            "science": 60,
+            "confidence": 4
+          },
+          "bad": {
+            "says": "It is a scratch. It is a very old one.",
+            "science": 15
+          }
+        }
+      },
+      {
+        "label": "Sell it",
+        "note": "A rich collector has already called twice.",
+        "now": {
+          "says": "It hangs in a kitchen now.",
+          "cash": 95,
+          "confidence": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "nineBiscuits",
+    "title": "Nine people and eleven biscuits",
+    "text": "They are thin, and they are very glad to see you. Behind them hangs a ship that is worth more than yours.",
+    "art": "ship",
+    "often": 0,
+    "needs": [],
+    "options": [
+      {
+        "label": "Pull the whole ship home",
+        "note": "The other company would pay well. Your engine was not made for this.",
+        "chance": {
+          "percent": 58,
+          "good": {
+            "says": "You came home with nine people and a ship. The other company paid, slowly.",
+            "cash": 110,
+            "confidence": 10
+          },
+          "bad": {
+            "says": "The rope tore on the second day. The people are safe, and the ship is gone.",
+            "confidence": 6
+          }
+        }
+      },
+      {
+        "label": "Take only the people",
+        "note": "And the last biscuit, for the museum.",
+        "now": {
+          "says": "All nine are home. They never want to see a biscuit again.",
+          "confidence": 9
+        }
+      }
+    ]
   }
 ]

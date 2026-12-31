@@ -7,7 +7,7 @@ import type { Play } from '../useGame';
 const MOST = 3;
 /** Something the player put off comes back after this many months. */
 const LATER = 12;
-const VERB: Record<Need['where'], string> = { company: 'Look', crew: 'Choose', missions: 'Choose', world: 'Show', load: 'Load', research: 'Choose', town: 'Look', sky: 'Choose', unpack: 'Unpack', explore: 'Look' };
+const VERB: Record<Need['where'], string> = { company: 'Look', crew: 'Choose', missions: 'Choose', special: 'Look', world: 'Show', load: 'Load', research: 'Choose', town: 'Look', sky: 'Choose', unpack: 'Unpack', explore: 'Look' };
 
 /** A decision that the player wanted to think about. */
 export interface Waiting { title: string; verb: string; act: () => void }
