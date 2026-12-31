@@ -3,10 +3,10 @@
     "id": "boosters",
     "row": "rocketIdeas",
     "after": [],
-    "fork": "What should your rockets learn?",
+    "fork": "rocketRoad",
     "name": "Rockets that fly home",
-    "note": "A new part for the workshop: legs that bring the lower half back. Every flight costs about a third less.",
-    "science": 16,
+    "note": "A new part for the workshop: legs with a brain. The rocket comes back, and costs a third less.",
+    "science": 18,
     "needs": [],
     "effects": []
   },
@@ -14,10 +14,10 @@
     "id": "giantTanks",
     "row": "rocketIdeas",
     "after": [],
-    "fork": "What should your rockets learn?",
+    "fork": "rocketRoad",
     "name": "Giant tanks",
-    "note": "A new part for the workshop: a tank that lifts 96 tonnes.",
-    "science": 16,
+    "note": "A new part for the workshop: a tank that carries far more than any other.",
+    "science": 18,
     "needs": [],
     "effects": []
   },
@@ -38,7 +38,9 @@
     "id": "atomicEngines",
     "row": "rocketIdeas",
     "after": [
-      "greatCabins"
+      "greatCabins",
+      "boosters",
+      "giantTanks"
     ],
     "name": "Atomic engines",
     "note": "A new part for the workshop: engines that lift half as much again.",
@@ -47,13 +49,25 @@
     "effects": []
   },
   {
-    "id": "brightPanels",
+    "id": "powerBankIdea",
     "row": "powerIdeas",
     "after": [],
-    "fork": "Where should Mars get its power?",
+    "name": "Power bank",
+    "note": "A new building that saves sunlight for bad days. It keeps the lights on in a dust storm.",
+    "science": 12,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "brightPanels",
+    "row": "powerIdeas",
+    "after": [
+      "powerBankIdea"
+    ],
+    "fork": "powerRoad",
     "name": "Bright panels",
-    "note": "Solar fields make 40% more power, and need nobody to look after them.",
-    "science": 16,
+    "note": "Solar fields make 40% more power and look after themselves.",
+    "science": 18,
     "needs": [],
     "effects": [
       {
@@ -69,11 +83,13 @@
   {
     "id": "smallReactors",
     "row": "powerIdeas",
-    "after": [],
-    "fork": "Where should Mars get its power?",
+    "after": [
+      "powerBankIdea"
+    ],
+    "fork": "powerRoad",
     "name": "Light reactors",
-    "note": "Reactors weigh 7 tonnes instead of 12, and last 3 years longer.",
-    "science": 16,
+    "note": "A reactor weighs 7 tonnes instead of 12, and lasts three years longer.",
+    "science": 18,
     "needs": [],
     "effects": [
       {
@@ -87,13 +103,52 @@
     ]
   },
   {
-    "id": "betterCrops",
+    "id": "heatWellIdea",
+    "row": "powerIdeas",
+    "after": [
+      "brightPanels",
+      "smallReactors"
+    ],
+    "name": "Heat well",
+    "note": "A new building: a deep hole that brings up heat. On warm ground it makes more power than a reactor, for ever.",
+    "science": 26,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "fusionIdea",
+    "row": "powerIdeas",
+    "after": [
+      "brightPanels",
+      "smallReactors",
+      "heatWellIdea"
+    ],
+    "name": "Fusion plant",
+    "note": "A new building: a small star in a bottle. One is enough for a whole town.",
+    "science": 36,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "fishIdea",
     "row": "foodIdeas",
     "after": [],
-    "fork": "What should greenhouses be good at?",
+    "name": "Fish ponds",
+    "note": "A new building: fish, and people who like to sit beside them. Food that also makes everybody happier.",
+    "science": 12,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "betterCrops",
+    "row": "foodIdeas",
+    "after": [
+      "fishIdea"
+    ],
+    "fork": "cropRoad",
     "name": "Better crops",
-    "note": "Every greenhouse grows half as much food again.",
-    "science": 16,
+    "note": "Greenhouses grow half as much food again.",
+    "science": 18,
     "needs": [],
     "effects": [
       {
@@ -105,11 +160,13 @@
   {
     "id": "hardyCrops",
     "row": "foodIdeas",
-    "after": [],
-    "fork": "What should greenhouses be good at?",
+    "after": [
+      "fishIdea"
+    ],
+    "fork": "cropRoad",
     "name": "Hardy crops",
-    "note": "Greenhouses grow a fifth more, need 2 workers fewer, and crop disease never spreads.",
-    "science": 16,
+    "note": "A fifth more food, half the workers, and disease never spreads.",
+    "science": 18,
     "needs": [],
     "effects": [
       {
@@ -127,13 +184,61 @@
     ]
   },
   {
-    "id": "rockHomes",
+    "id": "deepDrillIdea",
+    "row": "foodIdeas",
+    "after": [
+      "betterCrops",
+      "hardyCrops"
+    ],
+    "name": "Deep drill",
+    "note": "A new building that finds water anywhere, far below the dust. No ice needed.",
+    "science": 26,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "glassForestIdea",
+    "row": "foodIdeas",
+    "after": [
+      "deepDrillIdea"
+    ],
+    "name": "Glass forest",
+    "note": "A new building: real trees under glass. Air, food and joy from one place.",
+    "science": 36,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "clinicIdea",
     "row": "peopleIdeas",
     "after": [],
-    "fork": "How should people live on Mars?",
+    "name": "Clinic",
+    "note": "A new building with two doctors. Fewer people die, and healthy people work more.",
+    "science": 12,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "schoolIdea",
+    "row": "peopleIdeas",
+    "after": [],
+    "name": "School",
+    "note": "A new building where people learn to run machines. More of them can work.",
+    "science": 12,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "rockHomes",
+    "row": "peopleIdeas",
+    "after": [
+      "clinicIdea",
+      "schoolIdea"
+    ],
+    "fork": "homeRoad",
     "name": "Homes of red rock",
-    "note": "Most of a home is built from Mars itself. It weighs half as much, and has 2 more beds.",
-    "science": 16,
+    "note": "Homes are built out of Mars itself. They weigh half as much and have 2 more beds.",
+    "science": 18,
     "needs": [],
     "effects": [
       {
@@ -149,11 +254,14 @@
   {
     "id": "flatPacks",
     "row": "peopleIdeas",
-    "after": [],
-    "fork": "How should people live on Mars?",
+    "after": [
+      "clinicIdea",
+      "schoolIdea"
+    ],
+    "fork": "homeRoad",
     "name": "Flat packs",
-    "note": "Greenhouses, water plants and workshops weigh a quarter less.",
-    "science": 16,
+    "note": "Greenhouses, water plants and workshops weigh a quarter less. Some screws are left over.",
+    "science": 18,
     "needs": [],
     "effects": [
       {
@@ -171,12 +279,49 @@
     ]
   },
   {
-    "id": "robots",
+    "id": "townSquareIdea",
+    "row": "peopleIdeas",
+    "after": [
+      "rockHomes",
+      "flatPacks"
+    ],
+    "name": "Town square",
+    "note": "A new building: a square with a fountain. Big towns stay happy.",
+    "science": 26,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "undergroundIdea",
+    "row": "peopleIdeas",
+    "after": [
+      "townSquareIdea"
+    ],
+    "name": "Underground homes",
+    "note": "A new building with 30 beds, deep under the dust. No fire and no falling stone gets there.",
+    "science": 36,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "printShopIdea",
     "row": "machineIdeas",
     "after": [],
-    "fork": "Who should help the people on Mars?",
+    "name": "Print shop",
+    "note": "A new building: a small workshop that prints spare parts. Light enough for any ship.",
+    "science": 12,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "robots",
+    "row": "machineIdeas",
+    "after": [
+      "printShopIdea"
+    ],
+    "fork": "machineRoad",
     "name": "Robots",
-    "note": "They carry and sweep. 15% more work gets done.",
+    "note": "They fetch, lift and clean. Everybody gets 15% more work done.",
     "science": 18,
     "needs": [],
     "effects": [
@@ -189,8 +334,10 @@
   {
     "id": "toughMachines",
     "row": "machineIdeas",
-    "after": [],
-    "fork": "Who should help the people on Mars?",
+    "after": [
+      "printShopIdea"
+    ],
+    "fork": "machineRoad",
     "name": "Tough machines",
     "note": "Buildings break down 40% less often.",
     "science": 18,
@@ -225,14 +372,26 @@
     ]
   },
   {
-    "id": "marsElectronics",
+    "id": "steelIdea",
     "row": "machineIdeas",
     "after": [
       "deepStores"
     ],
+    "name": "Steelworks",
+    "note": "A new building that melts Mars rock into steel. Then Mars can make its own buildings, without any ship.",
+    "science": 36,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "marsElectronics",
+    "row": "machineIdeas",
+    "after": [
+      "steelIdea"
+    ],
     "name": "Mars electronics",
-    "note": "Workshops can make every kind of part, so repairs no longer need anything from Earth.",
-    "science": 44,
+    "note": "Mars can make every kind of spare part. Nothing has to come from Earth any more.",
+    "science": 46,
     "needs": [
       {
         "people": 100,
@@ -250,9 +409,9 @@
     "id": "bigDiggers",
     "row": "moonIdeas",
     "after": [],
-    "fork": "What should the Moon be good at?",
+    "fork": "moonRoad",
     "name": "Big diggers",
-    "note": "Mines and fuel works on the Moon bring up 40% more.",
+    "note": "Mines and fuel works bring in 40% more.",
     "science": 18,
     "needs": [],
     "effects": [
@@ -270,9 +429,9 @@
     "id": "lightHulls",
     "row": "moonIdeas",
     "after": [],
-    "fork": "What should the Moon be good at?",
+    "fork": "moonRoad",
     "name": "Light hulls",
-    "note": "A ship built on the Moon takes 35% less metal and fuel.",
+    "note": "A ship built on the Moon takes a third less metal and fuel.",
     "science": 18,
     "needs": [],
     "effects": [
@@ -285,5 +444,44 @@
         "times": 0.65
       }
     ]
+  },
+  {
+    "id": "catapultIdea",
+    "row": "moonIdeas",
+    "after": [
+      "bigDiggers",
+      "lightHulls"
+    ],
+    "name": "Catapult",
+    "note": "A new building for the Moon: it throws spare parts and air to Mars every month, without a rocket.",
+    "science": 26,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "bigDockIdea",
+    "row": "moonIdeas",
+    "after": [
+      "bigDiggers",
+      "lightHulls"
+    ],
+    "name": "Big dock",
+    "note": "A new building for the Moon. Ships built there carry 40% more and have half as many seats again.",
+    "science": 26,
+    "needs": [],
+    "effects": []
+  },
+  {
+    "id": "heliumIdea",
+    "row": "moonIdeas",
+    "after": [
+      "catapultIdea",
+      "bigDockIdea"
+    ],
+    "name": "Helium mine",
+    "note": "A new building for the Moon. It sweeps up the best fuel for fusion, and everybody wants to buy it.",
+    "science": 36,
+    "needs": [],
+    "effects": []
   }
 ]

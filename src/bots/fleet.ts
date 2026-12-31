@@ -1,8 +1,8 @@
 // How the computer players plan a Mars launch: how many people, which buildings, on which rockets.
 // They use the same helpers and the same actions a person has.
 import {
-  asBuilt, bedsIn, bestSpot, cargoOf, crates, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, shipStats, standing, tryTo, worldOf, worstLoss,
-  type Cover, type Design, type GameData, type GameState, type Load, type RocketStats, type ShipPlan,
+  asBuilt, bedsIn, bestSpot, cargoOf, crates, loadTonnes, nextWindow, outlookAfter, packSupplies, planPrice, shipStats, standing, stillNeeds, tryTo, worldOf, worstLoss,
+  type Cargo, type Cover, type Design, type GameData, type GameState, type Load, type RocketStats, type ShipPlan,
 } from '../sim';
 
 import { MOON } from './moon';
@@ -31,6 +31,10 @@ export interface FleetPlan {
 
 interface Totals { beds: number; air: number; food: number; power: number; steady: number; use: number; parts: number; airBig: number }
 
+/** What a dust storm leaves of the power of buildings that feel it. */
+const IN_STORM: Record<string, number> = { solarField: 0.2, powerBank: 10 };
+const steadyPower = (kind: Cargo) => (kind.makes?.power ?? 0) * (kind.exposedTimes === undefined ? 1 : Math.max(kind.stormAtLeast ?? 0, IN_STORM[kind.id] ?? 1));
+
 /** What Mars will make when the next ship after this one could land. */
 function totals(rules: GameData, s: GameState): Totals {
   const world = worldOf(rules, MARS);
@@ -45,7 +49,7 @@ function totals(rules: GameData, s: GameState): Totals {
     t.air += kind.makes?.air ?? 0;
     t.food += kind.makes?.food ?? 0;
     t.power += kind.makes?.power ?? 0;
-    t.steady += (kind.makes?.power ?? 0) * (kind.exposedTimes !== undefined ? 0.2 : 1);
+    t.steady += steadyPower(kind);
     t.parts += kind.makes?.parts ?? 0;
     if (!kind.wearsOutAfterMonths) t.airBig += kind.makes?.air ?? 0;
   }
@@ -61,15 +65,38 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
   const free = (ground: string) => c.map.filter((g, i) => g === ground && !taken.has(i)).length;
   let ice = free('iceField');
   let high = free('highGround');
+  let warm = free('warmGround');
   const list: string[] = [];
   const add = (id: string) => {
     list.push(id);
     t.use += kind(id).powerKw ?? 0;
   };
-  for (let beds = t.beds; beds < people; beds += kind('habitat').beds!) add('habitat');
-  let air = plan.factories && !first ? t.airBig : t.air;
+  const have = (id: string) => c.machines.filter(m => m.cargo === id).length + list.filter(x => x === id).length;
+  /** true if it has been invented, and one more is allowed and wanted */
+  const could = (id: string, most: number) => !first && plan.factories && !stillNeeds(rules, s, kind(id).needs) && have(id) < Math.min(most, kind(id).atMost ?? most);
+  for (let beds = t.beds; beds < people;) {
+    const deep = people - beds > 18 && could('undergroundHomes', 9) ? 'undergroundHomes' : 'habitat';
+    add(deep);
+    beds += kind(deep).beds!;
+  }
+  // Places that feed people and make them happy come before those that only feed them.
+  let { food } = t;
+  if (plan.fun && people >= 30 && could('fishPond', 2)) {
+    add('fishPond');
+    food += kind('fishPond').makes!.food;
+  }
+  let forests = 0;
+  if (plan.fun && people >= 60 && could('glassForest', Math.floor(people / 60))) {
+    add('glassForest');
+    forests++;
+    food += kind('glassForest').makes!.food;
+  }
+  let air = (plan.factories && !first ? t.airBig : t.air) + forests * kind('glassForest').makes!.air;
   while (air < people * (first ? 1 : plan.margin)) {
-    if (first || !plan.factories || ice === 0) {
+    if (ice === 0 && could('deepDrill', 9)) {
+      add('deepDrill');
+      air += kind('deepDrill').makes!.air;
+    } else if (first || !plan.factories || ice === 0) {
       add('airMaker');
       air += 20;
     } else {
@@ -79,7 +106,8 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
     }
   }
   if (plan.factories && !first) {
-    for (let food = t.food; food < people * plan.margin; food += kind('greenhouse').makes!.food * 1.2) add('greenhouse');
+    for (; food < people * plan.margin; food += kind('greenhouse').makes!.food * 1.2) add('greenhouse');
+    if (could('printShop', 1)) add('printShop');
     if (people >= 30) for (let parts = t.parts; parts < people * 0.018 * plan.margin; parts += 1.3) add('workshop');
   }
   let { power, steady } = t;
@@ -90,6 +118,17 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
   if (alone) for (let n = c.machines.filter(m => cargoOf(rules, m.cargo).makes?.air).length + list.filter(id => kind(id).makes?.air).length; n < 2; n++) add('airMaker');
   while (power < need() * 1.05 || steady < need() * plan.stormPower || (alone && sources < 2)) {
     sources++;
+    const lacking = need() * 1.05 - power;
+    // Warm ground first, then a small star for a big town. Batteries only help against storms.
+    const best = warm > 0 && could('heatWell', 9) ? 'heatWell' : lacking > 220 && people >= 60 && could('fusionPlant', 2) ? 'fusionPlant' : lacking <= 0 && sources > 2 && could('powerBank', 9) ? 'powerBank' : null;
+    if (best) {
+      add(best);
+      const gives = (kind(best).makes!.power ?? 0) * (best === 'heatWell' ? 3.5 : 1);
+      if (best === 'heatWell') warm--;
+      power += gives;
+      steady += gives * (IN_STORM[best] ?? 1);
+      continue;
+    }
     const solar = !first && plan.factories && power < need() * 1.05 && (steady >= need() * plan.stormPower);
     add(solar ? 'solarField' : 'reactor');
     power += solar ? (high-- > 0 ? 60 : 40) : 100;
@@ -100,6 +139,9 @@ export function kitsFor(rules: GameData, s: GameState, people: number, plan: Fle
     const count = (id: string) => c.machines.filter(m => m.cargo === id).length;
     for (let n = count('gardenDome'); n < Math.floor((people + 15) / 50); n++) list.push('gardenDome');
     if (people >= 40 && count('rescueStation') === 0) list.push('rescueStation');
+    // One of these for each window, so that they never crowd out the people.
+    const next = [['schoolHouse', 40], ['clinic', 40], ['steelworks', 60], ['townSquare', 75]].find(([id, from]) => people >= Number(from) && could(String(id), 1));
+    if (next) add(String(next[0]));
     for (let n = count('lab'); n < Math.min(2, Math.floor((people + 10) / 40)); n++) add('lab');
     for (let n = count('clubHouse'); n < Math.floor((people + 5) / 25); n++) list.push('clubHouse');
   }
@@ -205,6 +247,14 @@ function groundSpot(data: GameData, c: GameState['colonies'][string], cargo: str
   const free = c.map.map((_, i) => i).filter(i => !c.machines.some(x => x.spot === i) && data.terrain.find(t => t.id === c.map[i])!.build);
   const likes = cargoOf(data, cargo).spots?.filter(r => r.on && !r.bad).map(r => r.on) ?? [];
   return free.find(i => likes.includes(c.map[i])) ?? free.find(i => c.map[i] === data.terrain[0].id) ?? free[0] ?? null;
+}
+
+/** A town with a steelworks builds what it lacks without waiting for a ship. */
+export function makeAtHome(data: GameData, rules: GameData, s: GameState, plan: FleetPlan): void {
+  const c = s.colonies[MARS];
+  if (!standing(c).some(m => cargoOf(data, m.cargo).builds)) return;
+  const wanted = kitsFor(rules, s, Math.min(plan.people, c.people + 20), plan, false).filter(id => cargoOf(data, id).kit);
+  if (wanted.length > 0) tryTo(data, s, { do: 'make', world: MARS, cargo: wanted[0] });
 }
 
 /** Unpacks every crate. */

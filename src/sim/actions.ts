@@ -19,6 +19,7 @@ import { calmRules } from './rules';
 import { askInvestors, changeConfidence, whyNotAsk } from './investors';
 import { startHold, whyNotHold } from './hold';
 import { moveMoney, spend } from './money';
+import { makeBuilding, whyNotMake } from './outposts';
 import { startResearch, whyNotResearch } from './science';
 import type { Action, GameData, GameState, ShipPlan } from './types';
 
@@ -63,6 +64,8 @@ export function whyNot(data: GameData, s: GameState, a: Action): string | null {
       if (m.repair) return 'Mend it first.';
       return null;
     }
+    case 'make':
+      return whyNotMake(data, s, a.world, a.cargo);
     case 'design':
       return whyNotDesign(data, s, a);
     case 'research':
@@ -161,6 +164,9 @@ function carryOut(data: GameData, s: GameState, a: Action): void {
       settle(data, worldOf(data, a.world), c);
       break;
     }
+    case 'make':
+      makeBuilding(data, s, a.world, a.cargo);
+      break;
     case 'design': {
       const { slots } = data.settings.rocket;
       const next = { id: a.id, name: a.name.trim().slice(0, 18), paint: a.paint, build: Object.fromEntries(slots.map(x => [x, a.build[x]])) };

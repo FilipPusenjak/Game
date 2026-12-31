@@ -16,7 +16,7 @@ export function AlarmCard({ play, spot, choose }: { play: Play; spot: number | n
   const spots = troubled(a);
   const at = spot !== null && a.at[spot] ? spot : null;
   const on = (i: number) => s.colonies[a.world].machines.find(m => m.spot === i);
-  const reach = threatened(data, a, builtOn(s, a.world));
+  const reach = threatened(data, a, builtOn(data, s, a.world));
   const worst = e.wrecks ? 'A building where it is out of control is lost if it grows once more.' : '';
 
   const order = (id: Order) => {

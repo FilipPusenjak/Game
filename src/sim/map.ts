@@ -82,18 +82,17 @@ export function perksAt(data: GameData, world: World, c: Colony, cargo: string, 
   return rulesAt(world, c, whatStands(c), item, spot).map(i => item.spots![i]);
 }
 
-const known = new WeakMap<GameData, Map<string, Cargo>>();
+const known = new WeakMap<Cargo, Map<string, Cargo>>();
 
 /** The building as it works where it stands: its kind, changed by its spot. */
 export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Cargo {
-  let kinds = known.get(data);
-  if (!kinds) known.set(data, (kinds = new Map()));
-  const key = m.cargo + '/' + m.perks;
-  let kind = kinds.get(key);
+  const base = cargoOf(data, m.cargo);
+  let kinds = known.get(base);
+  if (!kinds) known.set(base, (kinds = new Map()));
+  let kind = kinds.get(m.perks);
   if (!kind) {
-    const base = cargoOf(data, m.cargo);
     const rules = m.perks === '' ? [] : m.perks.split(',').map(i => base.spots![Number(i)]);
-    let times = rules.some(r => r.sheltered) ? 1 : (base.exposedTimes ?? 1);
+    let times = rules.some(r => r.sheltered) ? 1 : Math.max(base.stormAtLeast ?? 0, base.exposedTimes ?? 1);
     let workers = base.workers ?? 0;
     let beds = base.beds ?? 0;
     let earns = base.earnsMillions ?? 0;
@@ -112,7 +111,7 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
     const digs: Record<string, number> = {};
     for (const id in base.digs) digs[id] = Math.round(base.digs[id] * times * 1000) / 1000;
     kind = { ...base, homeCheers, ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, ...(base.thinks ? { thinks: Math.round(base.thinks * times * 100) / 100 } : {}), earnsMillions: Math.round(earns * 100) / 100 };
-    kinds.set(key, kind);
+    kinds.set(m.perks, kind);
   }
   return kind;
 }

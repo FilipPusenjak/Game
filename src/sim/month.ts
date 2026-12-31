@@ -16,6 +16,7 @@ import { goalsMonth } from './goals';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
 import { watchPrices } from './missions';
+import { throwThings } from './outposts';
 import { scienceMonth } from './science';
 import { rulesFor } from './rules';
 import { cents } from './money';
@@ -40,6 +41,7 @@ export function finishMonth(data: GameData, s: GameState): void {
     payForColony(rules, s, worldOf(rules, id));
     runColony(rules, s, worldOf(rules, id));
   }
+  throwThings(data, s);
   investorsWatch(data, s);
   if (!s.outcome) checkBankruptcy(data, s);
 

@@ -1,7 +1,11 @@
 // Buildings that help the whole company just by standing somewhere, such as fuel works on the Moon.
-import { isCrewed } from './colony';
-import { cargoOf } from './data';
+import { addToStore, isCrewed, keptForShips } from './colony';
+import { stillNeeds } from './conditions';
+import { cargoOf, worldOf } from './data';
+import { addCrate } from './flights';
 import { changeConfidence } from './investors';
+import { takeMaterials } from './ports';
+import { rulesFor } from './rules';
 import type { Cargo, Effect, GameData, GameState, Machine, World } from './types';
 
 /** For each world, the kinds of building there that help elsewhere. Worked out once. */
@@ -33,6 +37,67 @@ export function givesHere(kind: Cargo, perks: string): Effect[] {
 /** Changes whenever the help from these buildings changes. */
 export const outpostKey = (base: GameData, s: GameState) => helping(base, s).map(x => `${x.kind.id}${x.perks}`).sort().join();
 export const outpostEffects = (base: GameData, s: GameState): Effect[] => helping(base, s).flatMap(x => givesHere(x.kind, x.perks));
+
+/** Buildings that change the rules of the world they stand on, such as a school. */
+function helpingHere(base: GameData, s: GameState, worldId: string): Cargo[] {
+  const c = s.colonies[worldId];
+  if (!c || c.people === 0) return [];
+  const kinds = new Map<string, Cargo>();
+  for (const m of c.machines) {
+    const kind = cargoOf(base, m.cargo);
+    if (kind.helpsHere && !kinds.has(kind.id) && isCrewed(kind, c, m) && helpsNow(kind, m, s.month)) kinds.set(kind.id, kind);
+  }
+  return [...kinds.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+export const helpKey = (base: GameData, s: GameState, worldId: string) => helpingHere(base, s, worldId).map(k => k.id).join();
+export const helpEffects = (base: GameData, s: GameState, worldId: string): Effect[] => helpingHere(base, s, worldId).flatMap(k => k.helpsHere!);
+
+/** Catapults: goods that fly to the first world without a ship. Nothing comes while ships are held back. */
+export function throwThings(files: GameData, s: GameState): void {
+  const { id } = files.worlds[0];
+  if (s.hold || s.colonies[id].people === 0) return;
+  const target = worldOf(rulesFor(files, s, id), id);
+  for (const from of files.worlds) {
+    const c = s.colonies[from.id];
+    const kept = keptForShips(rulesFor(files, s, from.id), c);
+    for (const m of c.machines) {
+      const kind = cargoOf(files, m.cargo);
+      if (!kind.throws || !isCrewed(kind, c, m) || !helpsNow(kind, m, s.month)) continue;
+      if (Object.entries(kind.throws.uses).some(([id, n]) => c.materials[id] - (kept[id] ?? 0) < n)) continue;
+      takeMaterials(c, kind.throws.uses);
+      for (const [good, n] of Object.entries(kind.throws.brings)) addToStore(s.colonies[target.id].stores[good], target.stores[good] ?? 0, 'earth', n);
+    }
+  }
+}
+
+export function whyNotMake(files: GameData, s: GameState, worldId: string, cargo: string): string | null {
+  const data = rulesFor(files, s, worldId);
+  const world = data.worlds.find(w => w.id === worldId);
+  const c = s.colonies[worldId];
+  const kind = data.cargo.find(x => x.id === cargo);
+  if (!world || !c) return 'There is no such place.';
+  if (!kind?.kit || (kind.onlyTo.length > 0 && !kind.onlyTo.includes(worldId))) return 'That cannot be made here.';
+  const maker = c.machines.find(m => cargoOf(data, m.cargo).builds && m.spot !== null);
+  if (!maker) return `Nothing on ${world.name} can make buildings.`;
+  const { builds, name } = cargoOf(data, maker.cargo);
+  if (!c.machines.some(m => cargoOf(data, m.cargo).builds && isCrewed(cargoOf(data, m.cargo), c, m) && helpsNow(cargoOf(data, m.cargo), m, s.month))) return `The ${name.toLowerCase()} is not working.`;
+  const missing = stillNeeds(data, s, kind.needs);
+  if (missing) return `Needs ${missing} first.`;
+  if (kind.atMost !== undefined && howMany(s, world, cargo) >= kind.atMost) return kind.atMost === 1 ? 'One is enough.' : `You can have ${kind.atMost}.`;
+  const have = Math.floor(c.materials[builds!]);
+  if (have < kind.tonnes) return `Needs ${kind.tonnes} t. You have ${have} t.`;
+  return null;
+}
+
+/** The finished building waits in a crate until somebody chooses its square. */
+export function makeBuilding(files: GameData, s: GameState, worldId: string, cargo: string): void {
+  const data = rulesFor(files, s, worldId);
+  const c = s.colonies[worldId];
+  const { builds } = cargoOf(data, c.machines.find(m => cargoOf(data, m.cargo).builds && m.spot !== null)!.cargo);
+  takeMaterials(c, { [builds!]: cargoOf(data, cargo).tonnes });
+  c.machines = c.machines.slice();
+  addCrate(worldOf(data, worldId), c, cargo, s.month);
+}
 
 /** How many of a kind there are on a world, on their way, or in these loads. */
 export function howMany(s: GameState, world: World, cargo: string, loads: Record<string, number>[] = []): number {

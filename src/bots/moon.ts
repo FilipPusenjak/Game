@@ -1,6 +1,6 @@
 // How the computer players build on the Moon.
 import {
-  bestSpot, crates, flawOf, freePads, crewAt, howMany, planPrice, portOf, rocketStats, tryTo, whyNot, worldOf, yardsOn,
+  bestSpot, cargoOf, crates, flawOf, freePads, crewAt, howMany, planPrice, portOf, rocketStats, stillNeeds, tryTo, whyNot, worldOf, yardsOn,
   type GameData, type GameState, type Load,
 } from '../sim';
 
@@ -20,7 +20,7 @@ export function buildOnTheMoon(data: GameData, s: GameState, plan: Load[], canSp
     if (spot !== null) tryTo(data, s, { do: 'place', world: MOON, machine: m.id, spot });
   }
   const wanted: Load = {};
-  const next = plan.find(load => {
+  const next = plan.filter(load => Object.keys(load).every(id => !stillNeeds(data, s, cargoOf(data, id).needs))).find(load => {
     for (const [id, n] of Object.entries(load)) wanted[id] = (wanted[id] ?? 0) + n;
     return Object.keys(load).some(id => there(data, s, id) < wanted[id]);
   });

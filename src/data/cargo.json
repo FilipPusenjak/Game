@@ -106,6 +106,11 @@
         "cheers": -8,
         "bad": true,
         "words": "Beside a factory: nobody sleeps well"
+      },
+      {
+        "beside": "glassForest",
+        "cheers": 12,
+        "words": "Beside a glass forest: birds in the morning"
       }
     ],
     "kit": true
@@ -200,6 +205,11 @@
         "bad": true,
         "worth": -0.12,
         "words": "Beside a greenhouse: crop disease can spread"
+      },
+      {
+        "on": "warmGround",
+        "makesTimes": 1.25,
+        "words": "On warm ground: 25% more food"
       }
     ],
     "kit": true
@@ -240,7 +250,8 @@
       }
     ],
     "exposedTimes": 1,
-    "kit": true
+    "kit": true,
+    "stormAtLeast": 0
   },
   {
     "id": "reactor",
@@ -439,6 +450,516 @@
         "beside": "moonMine",
         "makesTimes": 1.4,
         "words": "Beside a mine: 40% more science"
+      }
+    ]
+  },
+  {
+    "id": "powerBank",
+    "name": "Power bank",
+    "plural": "Power banks",
+    "note": "A hall full of batteries. It saves a little sunlight every day, and gives it all back in a dust storm.",
+    "type": "machine",
+    "tonnes": 6,
+    "priceMillions": 8,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "powerBankIdea"
+      }
+    ],
+    "priority": 0,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {
+      "power": 6
+    },
+    "says": [
+      "Ten times as much in a dust storm"
+    ],
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.01,
+    "spots": [
+      {
+        "beside": "solarField",
+        "makesTimes": 1.5,
+        "words": "Beside a solar field: 50% more, short cables"
+      }
+    ],
+    "exposedTimes": 1
+  },
+  {
+    "id": "heatWell",
+    "name": "Heat well",
+    "plural": "Heat wells",
+    "note": "A deep hole that brings up heat. It never runs dry, but it is weak away from warm ground.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 12,
+    "priceMillions": 18,
+    "onlyTo": [
+      "mars"
+    ],
+    "needs": [
+      {
+        "tech": "heatWellIdea"
+      }
+    ],
+    "priority": 0,
+    "workers": 1,
+    "powerKw": 0,
+    "makes": {
+      "power": 35
+    },
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.03,
+    "spots": [
+      {
+        "on": "warmGround",
+        "makesTimes": 3.5,
+        "words": "On warm ground: 3.5 times the power"
+      }
+    ]
+  },
+  {
+    "id": "fusionPlant",
+    "name": "Fusion plant",
+    "plural": "Fusion plants",
+    "note": "A small star in a bottle. One is enough for a whole town.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 24,
+    "priceMillions": 70,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "fusionIdea"
+      }
+    ],
+    "priority": 0,
+    "workers": 6,
+    "powerKw": 0,
+    "makes": {
+      "power": 450
+    },
+    "atMost": 2,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.12,
+    "spots": [
+      {
+        "beside": "waterPlant",
+        "makesTimes": 1.2,
+        "words": "Beside a water plant: 20% more power from better cooling"
+      },
+      {
+        "beside": "habitat",
+        "worth": -0.3,
+        "bad": true,
+        "workers": 2,
+        "words": "Beside homes: 2 more workers, because everybody asks if it is safe"
+      }
+    ]
+  },
+  {
+    "id": "fishPond",
+    "name": "Fish ponds",
+    "plural": "Fish ponds",
+    "note": "Fish grow fast here, and people like to sit and watch them.",
+    "type": "machine",
+    "tonnes": 9,
+    "priceMillions": 10,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "fishIdea"
+      }
+    ],
+    "priority": 4,
+    "workers": 2,
+    "powerKw": 12,
+    "makes": {
+      "food": 14
+    },
+    "cheers": {
+      "points": 6,
+      "people": 35
+    },
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "beside": "waterPlant",
+        "makesTimes": 1.5,
+        "words": "Beside a water plant: 50% more fish"
+      },
+      {
+        "beside": "habitat",
+        "cheersTimes": 1.5,
+        "worth": 0.3,
+        "words": "Beside homes: 50% more fun, people come after work"
+      }
+    ]
+  },
+  {
+    "id": "deepDrill",
+    "name": "Deep drill",
+    "plural": "Deep drills",
+    "note": "Finds water anywhere, two kilometres down. It makes air and water on any ground, for ever.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 13,
+    "priceMillions": 20,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "deepDrillIdea"
+      }
+    ],
+    "priority": 3,
+    "workers": 3,
+    "powerKw": 45,
+    "makes": {
+      "air": 34
+    },
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.05,
+    "spots": []
+  },
+  {
+    "id": "glassForest",
+    "name": "Glass forest",
+    "plural": "Glass forests",
+    "note": "Real trees, real birds and a very big window. Air, food and joy from one place.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 18,
+    "priceMillions": 30,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "glassForestIdea"
+      }
+    ],
+    "priority": 4,
+    "workers": 4,
+    "powerKw": 30,
+    "makes": {
+      "air": 22,
+      "food": 22
+    },
+    "cheers": {
+      "points": 15,
+      "people": 90
+    },
+    "kit": true,
+    "atMost": 3,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.04,
+    "spots": [
+      {
+        "beside": "waterPlant",
+        "makesTimes": 1.4,
+        "words": "Beside a water plant: 40% more air and food"
+      },
+      {
+        "beside": "habitat",
+        "cheersTimes": 1.3,
+        "worth": 0.3,
+        "words": "Beside homes: 30% more joy"
+      }
+    ]
+  },
+  {
+    "id": "clinic",
+    "name": "Clinic",
+    "plural": "Clinics",
+    "note": "Two doctors, six beds and a jar of sweets.",
+    "type": "machine",
+    "tonnes": 7,
+    "priceMillions": 10,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "clinicIdea"
+      }
+    ],
+    "priority": 5,
+    "workers": 2,
+    "powerKw": 8,
+    "makes": {},
+    "cheers": {
+      "points": 4,
+      "people": 90
+    },
+    "kit": true,
+    "atMost": 1,
+    "helpsHere": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.06
+      },
+      {
+        "change": "settings.emergencies.riskTimes",
+        "times": 0.5
+      },
+      {
+        "change": "settings.exploring.riskTimes",
+        "times": 0.7
+      },
+      {
+        "change": "food.whenShort.shareDyingPercent",
+        "times": 0.5
+      }
+    ],
+    "says": [
+      "Healthy people get 6% more work done",
+      "Rescue teams are hurt half as often, and rover teams a third less",
+      "If food runs out, half as many die"
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.01,
+    "spots": []
+  },
+  {
+    "id": "schoolHouse",
+    "name": "School",
+    "plural": "Schools",
+    "note": "Anybody can learn to run a water plant. It takes one winter and a lot of tea.",
+    "type": "machine",
+    "tonnes": 7,
+    "priceMillions": 10,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "schoolIdea"
+      }
+    ],
+    "priority": 6,
+    "workers": 2,
+    "powerKw": 6,
+    "makes": {},
+    "kit": true,
+    "atMost": 1,
+    "helpsHere": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.12
+      }
+    ],
+    "says": [
+      "12% more people can run machines"
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.01,
+    "spots": []
+  },
+  {
+    "id": "townSquare",
+    "name": "Town square",
+    "plural": "Town squares",
+    "note": "A fountain, a clock that shows two kinds of time, and room for everybody.",
+    "type": "machine",
+    "tonnes": 12,
+    "priceMillions": 16,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "townSquareIdea"
+      }
+    ],
+    "priority": 7,
+    "workers": 0,
+    "powerKw": 12,
+    "makes": {},
+    "cheers": {
+      "points": 6,
+      "people": 150
+    },
+    "kit": true,
+    "atMost": 1,
+    "helpsHere": [
+      {
+        "change": "settings.mood.bigTown.points",
+        "times": 0.35
+      }
+    ],
+    "says": [
+      "People mind far less that the town is big"
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.01,
+    "spots": [
+      {
+        "beside": "habitat",
+        "cheersTimes": 1.4,
+        "worth": 0.4,
+        "words": "Beside homes: 40% more joy"
+      }
+    ]
+  },
+  {
+    "id": "undergroundHomes",
+    "name": "Underground homes",
+    "plural": "Underground homes",
+    "note": "Beds for 30 people, deep under the dust. No fire and no falling stone gets there, and it is wonderfully quiet.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 11,
+    "priceMillions": 16,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "undergroundIdea"
+      }
+    ],
+    "priority": 1,
+    "workers": 0,
+    "powerKw": 6,
+    "makes": {},
+    "beds": 30,
+    "safe": true,
+    "kit": true,
+    "says": [
+      "Safe from every emergency"
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0,
+    "spots": [
+      {
+        "beside": "gardenDome",
+        "cheers": 10,
+        "words": "Beside a garden dome: people like living here"
+      },
+      {
+        "beside": "glassForest",
+        "cheers": 12,
+        "words": "Beside a glass forest: birds in the morning"
+      },
+      {
+        "on": "iceField",
+        "beds": -10,
+        "bad": true,
+        "words": "On ice: 10 beds fewer, the walls would melt"
+      }
+    ]
+  },
+  {
+    "id": "printShop",
+    "name": "Print shop",
+    "plural": "Print shops",
+    "note": "Six printers in a hut. It makes small spare parts out of dust.",
+    "type": "machine",
+    "tonnes": 5,
+    "priceMillions": 8,
+    "onlyTo": [
+      "mars",
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "printShopIdea"
+      }
+    ],
+    "priority": 5,
+    "workers": 2,
+    "powerKw": 12,
+    "makes": {
+      "parts": 0.35
+    },
+    "kit": true,
+    "atMost": 3,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "beside": "workshop",
+        "makesTimes": 1.4,
+        "words": "Beside a workshop: 40% more spare parts, they share their tools"
+      },
+      {
+        "beside": "solarField",
+        "bad": true,
+        "worth": -0.15,
+        "makesTimes": 0.85,
+        "words": "Beside a solar field: 15% fewer, dust on the printers"
+      }
+    ]
+  },
+  {
+    "id": "steelworks",
+    "name": "Steelworks",
+    "plural": "Steelworks",
+    "note": "Melts Mars rock into steel. Tap it to make new buildings right here, without any ship.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 20,
+    "priceMillions": 40,
+    "onlyTo": [
+      "mars"
+    ],
+    "needs": [
+      {
+        "tech": "steelIdea"
+      }
+    ],
+    "priority": 8,
+    "workers": 5,
+    "powerKw": 60,
+    "makes": {},
+    "digs": {
+      "kits": 4
+    },
+    "builds": "kits",
+    "atMost": 2,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.06,
+    "spots": [
+      {
+        "on": "metalGround",
+        "makesTimes": 1.8,
+        "words": "On metal ground: 80% more steel"
+      },
+      {
+        "beside": "heatWell",
+        "workers": -2,
+        "worth": 0.2,
+        "words": "Beside a heat well: 2 workers fewer"
+      },
+      {
+        "beside": "habitat",
+        "bad": true,
+        "workers": 1,
+        "words": "Beside homes: 1 more worker, because of the noise"
       }
     ]
   },
@@ -716,6 +1237,143 @@
         ],
         "worth": 0.4,
         "words": "Beside the landing site: half as many breakdowns on Mars, instead of 40% fewer"
+      }
+    ]
+  },
+  {
+    "id": "catapult",
+    "name": "Catapult",
+    "plural": "Catapults",
+    "note": "A long rail that throws parcels to Mars, every month, without a rocket. It rests while ships are held back.",
+    "type": "machine",
+    "tonnes": 14,
+    "priceMillions": 40,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "catapultIdea"
+      }
+    ],
+    "priority": 7,
+    "workers": 2,
+    "powerKw": 40,
+    "makes": {},
+    "throws": {
+      "uses": {
+        "metal": 2.5
+      },
+      "brings": {
+        "parts": 0.6,
+        "air": 8
+      }
+    },
+    "atMost": 2,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.03,
+    "spots": [
+      {
+        "on": "highGround",
+        "workers": -1,
+        "worth": 0.4,
+        "words": "On high ground: 1 worker fewer, nothing is in the way"
+      }
+    ]
+  },
+  {
+    "id": "bigDock",
+    "name": "Big dock",
+    "plural": "Big docks",
+    "note": "Ships are put together in the sky above the Moon, so they can be larger. It helps every rocket yard here.",
+    "type": "machine",
+    "tonnes": 16,
+    "priceMillions": 50,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "bigDockIdea"
+      }
+    ],
+    "priority": 7,
+    "workers": 3,
+    "powerKw": 20,
+    "makes": {},
+    "whileRunning": [
+      {
+        "change": "rocketYard.port.carriesTimes",
+        "times": 1.4
+      },
+      {
+        "change": "rocketYard.port.seatsTimes",
+        "times": 1.5
+      }
+    ],
+    "atMost": 1,
+    "says": [
+      "Ships built on the Moon carry 40% more",
+      "and have half as many seats again"
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.03,
+    "spots": [
+      {
+        "beside": "rocketYard",
+        "workers": -2,
+        "worth": 0.4,
+        "words": "Beside a rocket yard: 2 workers fewer"
+      }
+    ]
+  },
+  {
+    "id": "heliumMine",
+    "name": "Helium mine",
+    "plural": "Helium mines",
+    "note": "Sweeps the fuel of the stars out of Moon dust. Earth pays well for it. Each further one earns a quarter less.",
+    "type": "machine",
+    "tonnes": 14,
+    "priceMillions": 50,
+    "onlyTo": [
+      "moon"
+    ],
+    "needs": [
+      {
+        "tech": "heliumIdea"
+      }
+    ],
+    "priority": 5,
+    "workers": 3,
+    "powerKw": 30,
+    "makes": {},
+    "earnsMillions": 6,
+    "nextOneTimes": 0.75,
+    "atMost": 3,
+    "whileRunning": [
+      {
+        "change": "fusionPlant.makes.power",
+        "times": 1.15
+      }
+    ],
+    "says": [
+      "Every fusion plant makes 15% more power"
+    ],
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.04,
+    "spots": [
+      {
+        "beside": "landingSite",
+        "earnsTimes": 1.3,
+        "worth": 0.4,
+        "words": "Beside the landing site: 30% more money"
+      },
+      {
+        "beside": "moonTelescope",
+        "bad": true,
+        "worth": -0.5,
+        "earnsTimes": 0.8,
+        "words": "Beside a telescope: 20% less money, because it must stop at night"
       }
     ]
   }

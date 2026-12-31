@@ -34,6 +34,15 @@
     "tilesHigh": 5
   },
   {
+    "id": "warmGround",
+    "name": "Warm ground",
+    "note": "Something down there is still warm.",
+    "build": true,
+    "patches": 1,
+    "tilesLow": 2,
+    "tilesHigh": 3
+  },
+  {
     "id": "boulders",
     "name": "Boulders",
     "note": "Nothing can be built here.",

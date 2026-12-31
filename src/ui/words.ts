@@ -11,6 +11,8 @@ export function whatItMakes(kind: Cargo): string[] {
   const used = Object.entries(kind.usesUp ?? {}).map(([id, n]) => `${round(n)} t of ${material(id)}`);
   for (const [id, n] of Object.entries(kind.digs ?? {})) out.push(used.length ? `Turns ${used.join(' and ')} into ${round(n)} t of ${material(id)} a month` : `Brings in ${round(n)} t of ${material(id)} a month`);
   if (kind.port) out.push(`Builds one ship for every window, out of ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
+  if (kind.throws) out.push(`Throws ${Object.entries(kind.throws.brings).map(([id, n]) => { const g = data.goods.find(x => x.id === id)!; return g.unit === 't' ? `${n} t of ${g.name.toLowerCase()}` : `${g.name.toLowerCase()} for ${n} people`; }).join(' and ')} to ${data.worlds[0].name} every month, out of ${Object.entries(kind.throws.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
+  out.push(...(kind.says ?? []));
   if (kind.scouts) out.push(`Takes ${data.settings.exploring.teamPeople} people out to explore`);
   if (kind.teams) out.push('One more team in an emergency');
   if (kind.cheers) out.push(`Lifts the mood of ${kind.cheers.people} people by ${Math.round(kind.cheers.points)}`);

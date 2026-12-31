@@ -117,6 +117,7 @@ export function checkData(data: GameData): string[] {
     number('cargo.json', c.id, c, 'priceMillions');
     needs('cargo.json', c.id, c.needs);
     effects('cargo.json', c.id, c.whileRunning ?? []);
+    effects('cargo.json', c.id, c.helpsHere ?? []);
     for (const w of c.onlyTo ?? []) mustExist('cargo.json', c.id, w, data.worlds, 'world');
     for (const r of c.spots ?? []) {
       effects('cargo.json', c.id, r.gives ?? []);
@@ -125,8 +126,8 @@ export function checkData(data: GameData): string[] {
       if (r.beside !== undefined) mustExist('cargo.json', c.id, r.beside, [...data.terrain, ...data.cargo], 'ground or building');
     }
     if (!['people', 'supplies', 'machine'].includes(c.type)) say('cargo.json', c.id, '"type" must be "people", "supplies" or "machine".');
-    for (const good of Object.keys({ ...c.brings, ...c.makes })) mustExist('cargo.json', c.id, good, data.goods, 'good');
-    for (const x of Object.keys({ ...c.digs, ...c.usesUp, ...c.port?.uses, ...(c.port ? { [c.port.madeOf]: 1 } : {}) })) mustExist('cargo.json', c.id, x, data.materials, 'material');
+    for (const good of Object.keys({ ...c.brings, ...c.makes, ...c.throws?.brings })) mustExist('cargo.json', c.id, good, data.goods, 'good');
+    for (const x of Object.keys({ ...c.digs, ...c.usesUp, ...c.port?.uses, ...c.throws?.uses, ...(c.builds ? { [c.builds]: 1 } : {}), ...(c.port ? { [c.port.madeOf]: 1 } : {}) })) mustExist('cargo.json', c.id, x, data.materials, 'material');
     if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
   }
   for (const w of data.worlds) {

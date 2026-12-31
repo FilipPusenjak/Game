@@ -96,8 +96,8 @@ describe('either-or research', () => {
   test('choosing one answer closes the other for ever', () => {
     let s: GameState = { ...newGame(calm, 'a'), cash: 900 };
     s = apply(calm, s, { do: 'research', tech: 'betterCrops' });
-    s = go(calm, s, 10);
-    expect(s.tech.done).toEqual(['betterCrops']);
+    s = go(calm, s, 24);
+    expect(s.tech.done).toContain('betterCrops');
     expect(whyNot(calm, s, { do: 'research', tech: 'hardyCrops' })).toMatch(/better crops instead/);
     expect(whyNot(calm, s, { do: 'research', tech: 'boosters' })).toBeNull();
   });

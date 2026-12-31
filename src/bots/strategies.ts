@@ -4,7 +4,7 @@ import { answerAlarm } from './alarm';
 import { decide } from './choices';
 import { sendRovers } from './explore';
 import { boardCrew, hireSomebody } from './crew';
-import { MARS, planFleet, unpack, type FleetPlan } from './fleet';
+import { MARS, planFleet, makeAtHome, unpack, type FleetPlan } from './fleet';
 import { promise, shipsFromTheMoon } from './moon';
 import { careForTowns } from './town';
 import { runTheCompany, windowIsOpen, windowNumber, type CompanyPlan } from './toolkit';
@@ -39,8 +39,13 @@ const ROAD: Load[] = [
   { testYard: 1, moonTelescope: 1 },
   { lab: 1 },
   { moonHotel: 1, solarField: 1 },
+  { bigDock: 1 },
+  { heliumMine: 1, solarField: 1 },
+  { catapult: 1, solarField: 1 },
 ];
-const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, moon: ROAD, moonCushion: 50, moonAfter: 1, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: ['betterCrops', 'boosters', 'smallReactors', 'robots', 'lightHulls', 'flatPacks', 'greatCabins', 'deepStores', 'marsElectronics'] };
+/** Good questions to answer first, then what a town of a hundred people needs. */
+const WISHES = ['betterCrops', 'boosters', 'smallReactors', 'robots', 'lightHulls', 'flatPacks', 'greatCabins', 'schoolIdea', 'deepStores', 'heatWellIdea', 'bigDockIdea', 'steelIdea', 'marsElectronics'];
+const COMPANY: CompanyPlan = { pads: 5, drawsRockets: true, moon: ROAD, moonCushion: 50, moonAfter: 1, satellites: [PHONES, PHONES, CAMERA, WEATHER], cushion: 25, askBelow: Infinity, research: WISHES };
 const CAREFUL: FleetPlan = { margin: 1.3, people: 118, factories: true, stormPower: 0.55, cover: 'next', coverWhenSmall: 60, goodSpots: true, safe: true, fun: true };
 
 export const strategies: Strategy[] = [
@@ -127,6 +132,7 @@ export function playGame(data: GameData, bot: Strategy, luck: string, trials = 4
     runTheCompany(data, s, bot.company, ships, pick);
     const told = s.news.length;
     finishMonth(data, s);
+    makeAtHome(data, rules, s, bot.load);
     unpack(data, s, bot.load);
     watch?.(s);
     if (diary) for (const n of s.news.slice(told)) if (n.tone === 'bad') diary.push(`  ${n.month}: ${n.title}. ${n.text}`);

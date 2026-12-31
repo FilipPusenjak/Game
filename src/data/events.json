@@ -26,6 +26,10 @@
       {
         "change": "settings.exploring.riskTimes",
         "times": 2
+      },
+      {
+        "change": "powerBank.exposedTimes",
+        "to": 10
       }
     ],
     "ifWatched": {
@@ -39,6 +43,10 @@
         {
           "change": "settings.breakdowns.percentEachMonth",
           "times": 1.2
+        },
+        {
+          "change": "powerBank.exposedTimes",
+          "to": 10
         }
       ]
     }

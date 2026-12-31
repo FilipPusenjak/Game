@@ -1,5 +1,5 @@
 // Unpacking crates and looking at buildings: the card beside the map.
-import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, whyNot, type GameData, type GameState, type Idle, type Machine, type SpotRule, type World } from '../../sim';
+import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type SpotRule, type World } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { whyIdle } from '../scene/WorldMap';
@@ -84,7 +84,7 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
   const perks = perksAt(rules, world, others, placing.cargo, spot);
   const kind = asBuilt(rules, { cargo: placing.cargo, perks: perks.map(r => item.spots!.indexOf(r)).join() });
   // Special ground is scarce, so say who else could use it.
-  const better = perks.some(r => r.on) ? [] : rules.cargo.filter(x => x.spots?.some(r => r.on === c.map[spot] && !r.bad));
+  const better = perks.some(r => r.on) ? [] : rules.cargo.filter(x => (x.onlyTo.length === 0 || x.onlyTo.includes(world.id)) && !stillNeeds(rules, play.game, x.needs) && x.spots?.some(r => r.on === c.map[spot] && !r.bad));
   const nearby = neighbours(rules, world, play.game, placing, spot);
   const action = { do: 'place' as const, world: world.id, machine: placing.machine, spot };
   const problem = whyNot(data, play.game, action);
@@ -103,6 +103,31 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
       </div>
       {moving && <p className="note">Moving takes {data.settings.moving.monthsOut} months. It stands still until then.</p>}
     </section>
+  );
+}
+
+/** A steelworks: everything this town can make for itself, without a ship. */
+function MakeList({ play, world, rules, material }: { play: Play; world: World; rules: GameData; material: string }) {
+  const s = play.game;
+  const have = Math.floor(s.colonies[world.id].materials[material]);
+  const kinds = rules.cargo.filter(x => x.kit && (x.onlyTo.length === 0 || x.onlyTo.includes(world.id)) && !stillNeeds(rules, s, x.needs));
+  return (
+    <>
+      <h3>Make a building here</h3>
+      <p className="note">You have {have} t of {data.materials.find(m => m.id === material)!.name.toLowerCase()}. It costs no money, and waits in a crate until you place it.</p>
+      <div className="kinds homemade">
+        {kinds.map(x => {
+          const problem = whyNot(data, s, { do: 'make', world: world.id, cargo: x.id });
+          return (
+            <button key={x.id} type="button" className="kind" disabled={!!problem} title={problem ?? x.note} onClick={() => play.act({ do: 'make', world: world.id, cargo: x.id })}>
+              <BuildingIcon kind={x.id} />
+              <span>{x.name}</span>
+              <b className="count">{x.tonnes} t</b>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
@@ -128,6 +153,7 @@ export function BuildingCard({ play, world, rules, machine, why, move, close }: 
         </p>
       )}
       {perks.length > 0 && <Perks rules={perks} />}
+      {kind.builds && <MakeList play={play} world={world} rules={rules} material={kind.builds} />}
       {wears !== null && <p className="note">Worn out in {monthName(data, wears)}. Only a ship can replace it.</p>}
       <button type="button" className="btn quiet" onClick={move}>Move it</button>
     </section>

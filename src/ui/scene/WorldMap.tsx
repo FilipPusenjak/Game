@@ -14,6 +14,7 @@ const LOOK: Record<string, Record<string, Ground>> = {
     highGround: { tops: ['#ea9465', '#e98f5f', '#ec9a6c'], sides: ['#b4512f', '#9c3f22'], high: 34 },
     iceField: { tops: ['#d7f1f4', '#cdecf1', '#dff5f7'], sides: ['#86c3d1', '#6aaabd'], high: -6 },
     metalGround: { tops: ['#b9674f', '#b3624b', '#bd6c54'], sides: ['#8d3b2c', '#7a3022'], high: 8 },
+    warmGround: { tops: ['#c9573a', '#c25236', '#d05e40'], sides: ['#8a2f22', '#742619'], high: 2 },
   },
   moon: {
     openGround: { tops: ['#c9c6cf', '#c4c1ca', '#cfccd5'], sides: ['#8f8b99', '#7b7786'], high: 0 },
@@ -91,7 +92,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const yards = c.machines.filter(m => m.spot !== null && cargoOf(data, m.cargo).port).map(m => m.id);
   const shown = game.designs[Math.min(1, game.designs.length - 1)];
   const alarm = game.alarm?.world === world.id ? game.alarm : null;
-  const reach = useMemo(() => (alarm ? threatened(data, alarm, builtOn(game, world.id)) : new Map<number, number>()), [alarm]);
+  const reach = useMemo(() => (alarm ? threatened(data, alarm, builtOn(data, game, world.id)) : new Map<number, number>()), [alarm]);
   const ghostAt = placing ? (over !== null && worth?.[over] !== null ? over : chosen) : null;
 
   return (
@@ -134,6 +135,12 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             <polygon points={face} fill="none" stroke="#fff" strokeOpacity={0.12} />
             {kind === 'metalGround' && !m && [[0.3, 0.3], [0.65, 0.55], [0.35, 0.7]].map(([q, w]) => <Box key={q} x={x + q} y={y + w} w={0.14} d={0.14} z={z} h={7} c={['#f0b94a', '#c58a26', '#a87018']} />)}
             {kind === 'iceField' && !m && <path d={`M${a - 18} ${b}l14 -6M${a + 2} ${b + 7}l16 -7`} stroke="#fff" strokeWidth={3} strokeLinecap="round" />}
+            {kind === 'warmGround' && !m && (
+              <>
+                <path d={`M${a - 26} ${b - 2}l12 5 8 -5 10 7 14 -6M${a - 6} ${b - 2}l3 -9M${a + 4} ${b + 5}l-3 8`} fill="none" stroke="#ffb03a" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" className="glow-line" />
+                {[[-18, -6], [14, -5]].map(([dx, dy]) => <path key={dx} d={`M${a + dx} ${b + dy}q-5 -6 0 -12t0 -11`} fill="none" stroke="#ffe6d2" strokeWidth={2.6} strokeLinecap="round" opacity={0.75} />)}
+              </>
+            )}
             {kind === 'boulders' && [[-16, -2, 1], [14, 5, 0.72]].map(([dx, dy, k]) => (
               <g key={dx} transform={`translate(${a + dx} ${b + dy}) scale(${k})`}>
                 <ellipse cx={5} cy={4} rx={25} ry={11} fill="#3a1410" opacity={0.2} />

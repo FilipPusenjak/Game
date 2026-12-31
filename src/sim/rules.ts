@@ -4,7 +4,7 @@
 import { crewEffects, crewKey } from './crew';
 import { eventOf, techOf } from './data';
 import { townEffects, townKey } from './mood';
-import { outpostEffects, outpostKey } from './outposts';
+import { helpEffects, helpKey, outpostEffects, outpostKey } from './outposts';
 import { satellitePart, watchedBy, working } from './satellites';
 import type { Effect, GameData, GameState } from './types';
 
@@ -19,14 +19,14 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     const kind = eventOf(base, e.id);
     return { kind, seen: !!kind.ifWatched && watchedBy(base, s, kind.ifWatched.by) };
   });
-  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), s.changes.map(x => x.key).join()].join('|');
+  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), helpKey(base, s, worldId), s.changes.map(x => x.key).join()].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
   if (!rules) {
     const effects = s.tech.done.flatMap(id => [...techOf(base, id).effects]);
     effects.push(...crewEffects(base, s, worldId), ...s.changes.flatMap(x => x.effects));
-    effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId));
+    effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...helpEffects(base, s, worldId));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);
     for (const w of base.worlds) if (w.id === worldId) effects.push(...w.localEffects);
     for (const { kind, seen } of now) if (kind.world === worldId) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));
@@ -40,9 +40,18 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
 /** The same, but as if no storm or disease were going on. Used for planning ahead. */
 export const calmRules = (data: GameData, s: GameState, worldId = ''): GameData => rulesFor(data, s.events.length ? { ...s, events: [] } : s, worldId);
 
+/** Everything that an effect can point at. */
+const SECTIONS = ['settings', 'investors', 'science'] as const;
+const LISTS = ['cargo', 'goods', 'worlds', 'missions', 'rocketParts', 'satelliteParts', 'events'] as const;
+
 /** A copy of the data with the effects applied: every "to" first, then "times", then "plus". */
 export function withEffects(data: GameData, effects: Effect[], worldId = ''): GameData {
-  const copy = JSON.parse(JSON.stringify(data)) as GameData;
+  // Only what an effect points at is copied. Everything else is shared, which makes this quick.
+  const touched = new Set(effects.map(e => e.change.split('.')[0]).map(id => (id === 'world' ? worldId : id)));
+  const copyOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+  const copy: GameData = { ...data };
+  for (const part of SECTIONS) if (touched.has(part)) (copy as unknown as Record<string, unknown>)[part] = copyOf(data[part]);
+  for (const part of LISTS) (copy as unknown as Record<string, unknown>)[part] = (data[part] as { id: string }[]).map(item => (touched.has(item.id) ? copyOf(item) : item));
   for (const step of ['to', 'times', 'plus'] as const) {
     for (const e of effects) {
       const amount = e[step];
@@ -62,9 +71,10 @@ export function findPlace(data: GameData, path: string, worldId = ''): { holder:
   const [first, ...rest] = path.split('.');
   if (rest.length === 0) return null;
   const id = first === 'world' ? worldId : first;
-  let holder: unknown = first === 'settings' || first === 'investors' || first === 'science' ? data[first] : undefined;
-  for (const list of [data.cargo, data.goods, data.worlds, data.missions, data.rocketParts, data.satelliteParts, data.events]) {
-    for (const item of list as { id: string }[]) if (holder === undefined && item.id === id) holder = item;
+  const section = SECTIONS.find(x => x === first);
+  let holder: unknown = section && data[section];
+  for (const list of LISTS) {
+    for (const item of data[list] as { id: string }[]) if (holder === undefined && item.id === id) holder = item;
   }
   const key = rest[rest.length - 1];
   for (const step of rest.slice(0, -1)) holder = (holder as Record<string, unknown> | undefined)?.[step];

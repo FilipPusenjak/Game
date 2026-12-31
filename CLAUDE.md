@@ -23,7 +23,7 @@ explain every decision in plain English, in chat and in commit messages.
 The owner found the first version dull to look at and thin on real choices. These replace anything above or below that disagrees.
 - **Look: Miniature Mars.** A small 3D model of the base fills the screen, with rounded cream cards around it. As few tables as possible.
 - **The player designs four things:** the Mars base, rockets, satellites and missions, and the crew. A game still takes about an hour.
-- **Mars base.** Every building is placed on a map of squares. Ice, metal ground, high ground and neighbours change how well it works. Every luck number draws a different map. Only squares that share a side are neighbours.
+- **Mars base.** Every building is placed on a map of squares. Ice, metal ground, high ground, warm ground (Mars only) and neighbours change how well it works. Every luck number draws a different map. Only squares that share a side are neighbours.
 - **Rockets** are made of a nose, a tank, engines, a heat shield and legs, with a name and a colour. Parts that have never flown are riskier. People need seats, and big buildings need a wide nose.
 - **Missions.** Three customers are always waiting. Each job asks for something: tonnes, seats, a wide nose, legs, a heat shield, low risk or well-tried parts. The player picks the job and the rocket. Half is paid at once and half when it flies. A lost rocket loses the second half, and 15 points of confidence if people were on board. A cheap rocket that just fits leaves the most money, so drawing rockets pays.
 - **Empty pads** earn $1M a month from small jobs.
@@ -79,7 +79,8 @@ These replace anything above or below that disagrees.
 | Machines | Clever rovers, Print shop | Robots *or* Tough machines | Deep stores | Steelworks | Mars electronics | The giant printer (needs Fusion plant) |
 | The Moon | Moon holidays | Big diggers *or* Light hulls | Catapult, Big dock | Helium mine | | The Moon lift (needs Print shop) |
 
-- Steps: 1. science, the lab and the tree screen, with the ideas that were there before. 2. the other new buildings. 3. the new rocket parts and the remaining ideas. 4. the six big projects. 5. balance, phone check, guides.
+- Steps: 1. science, the lab and the tree screen, with the ideas that were there before. 2. the other new buildings. 3. the new rocket parts and the remaining ideas. 4. the six big projects. 5. balance, phone check, guides. Steps 1 and 2 are done.
+- **New kinds of building rules.** A school or a clinic changes the rules of its own town only (`helpsHere`). A steelworks turns rock into building kits, and the player taps it to make a building without a ship (`builds`, and the decision `make`). A catapult sends goods to Mars every month and rests during the final test (`throws`). Underground homes are safe from every emergency (`safe`). `says` holds words for the card where the numbers do not explain themselves.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.

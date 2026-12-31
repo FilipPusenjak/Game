@@ -508,6 +508,8 @@ export interface Cargo {
   spots?: SpotRule[];
   /** what is left of its output in a dust storm, unless it is sheltered */
   exposedTimes?: number;
+  /** it never makes less than this share of its output, whatever the storm says */
+  stormAtLeast?: number;
   /** lower numbers are looked after first: mended first, and staffed first when nobody can be spared for both */
   priority?: number;
   workers?: number;
@@ -531,6 +533,16 @@ export interface Cargo {
   whileRunning?: Effect[];
   /** months after landing before it helps */
   helpsAfterMonths?: number;
+  /** changes to the rules of the world it stands on, for as long as it works. A second one of its kind adds nothing */
+  helpsHere?: Effect[];
+  /** every month it turns materials into goods for the first world in the list, unless ships are held back */
+  throws?: { uses: Record<string, number>; brings: Record<string, number> };
+  /** the material out of which this world can then make its own buildings */
+  builds?: string;
+  /** emergencies never start here and never jump here */
+  safe?: boolean;
+  /** what it does, where the numbers above do not show it */
+  says?: string[];
   confidenceEachJanuary?: number;
   /** science it brings every month */
   thinks?: number;
@@ -990,6 +1002,8 @@ export type Action =
   | { do: 'launch'; world: string; ships: ShipPlan[] }
   | { do: 'place'; world: string; machine: string; spot: number }
   | { do: 'pack'; world: string; machine: string }
+  /** makes a building on the world itself, out of its own materials */
+  | { do: 'make'; world: string; cargo: string }
   | { do: 'design'; id: number; name: string; paint: number; build: Record<string, string> }
   /** "through" answers the questions on the way, and "then" adds it behind what is planned already */
   | { do: 'research'; tech: string; through?: string[]; then?: boolean }

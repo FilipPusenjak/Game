@@ -257,10 +257,17 @@ export function supplyBill(data: GameData, world: World, c: Colony, month: numbe
   return cents(data.goods.reduce((sum, g) => sum + (flows[g.id].need - flows[g.id].made) * (world.supplyLine!.priceMillions[g.id] ?? 0), 0));
 }
 
-/** Mines dig, fuel works brew and factories build. What the yards need for a ship is never used for anything else. */
-function dig(data: GameData, c: Colony, plan: Plan): void {
+/** What the yards need for their next ships. Nothing else may use it. */
+export function keptForShips(data: GameData, c: Colony): Record<string, number> {
   const kept: Record<string, number> = {};
   for (const m of c.machines) if (m.spot !== null) for (const [id, n] of Object.entries(cargoOf(data, m.cargo).port?.uses ?? {})) kept[id] = (kept[id] ?? 0) + n;
+  return kept;
+}
+
+/** Mines dig, fuel works brew and factories build. Factories also leave alone what is thrown to another world this month. */
+function dig(data: GameData, c: Colony, plan: Plan): void {
+  const kept = keptForShips(data, c);
+  for (const m of plan.running) for (const [id, n] of Object.entries(cargoOf(data, m.cargo).throws?.uses ?? {})) kept[id] = (kept[id] ?? 0) + n;
   for (const m of plan.running) {
     const kind = asBuilt(data, m);
     let share = 1;

@@ -149,6 +149,30 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
       return <circle cx={a} cy={b - 60} r={3} fill="#ffd36b" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     case 'solarField':
       return <path d={`M${a - 14} ${b - 6}l22 -11`} stroke="#fff" strokeWidth={4} strokeLinecap="round" className="glint" style={{ animationDelay: `${-seed * 0.8}s` }} />;
+    case 'heatWell': {
+      const [p, q] = at(x + 0.4, y + 0.56, z);
+      return <Puffs a={p} b={q - 64} fill="#fff0dc" />;
+    }
+    case 'steelworks': {
+      const [p, q] = at(x + 0.23, y + 0.21, z + 70);
+      return <Puffs a={p} b={q} fill="#d9d2dd" />;
+    }
+    case 'fusionPlant':
+      return <circle cx={a} cy={b - 36} r={20} fill="#fff" className="glow" style={{ animationDelay: `${-seed * 0.4}s` }} />;
+    case 'fishPond':
+      return <path className="flutter" d={`M${a - 12} ${b + 1}q7 -5 14 0q-7 5 -14 0l-5 -4v8z`} fill="#ff8a4c" style={{ animationDelay: `${-seed * 0.6}s` }} />;
+    case 'deepDrill': {
+      const [p, q] = at(x + 0.42, y + 0.5, z);
+      return <g className="drill"><rect x={p - 7} y={q - 52} width={14} height={12} rx={3} fill="#e4572e" /></g>;
+    }
+    case 'glassForest':
+      return <path className="flutter" d={`M${a - 8} ${b - 46}q5 -7 10 0q5 -7 10 0`} fill="none" stroke="#3a2230" strokeWidth={2.4} strokeLinecap="round" style={{ animationDelay: `${-seed * 0.6}s` }} />;
+    case 'townSquare':
+      return <Puffs a={a} b={b - 26} fill="#d8f2f8" />;
+    case 'powerBank':
+      return <circle cx={at(x + 0.86, y + 0.86, z + 5)[0]} cy={at(x + 0.86, y + 0.86, z + 5)[1]} r={3} fill="#7fffb0" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
+    case 'heliumMine':
+      return <circle cx={a + 10} cy={b - 38} r={10} fill="#bff5e2" className="glow" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     default:
       return null;
   }

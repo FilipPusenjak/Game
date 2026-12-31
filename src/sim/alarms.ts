@@ -40,8 +40,9 @@ export function startAlarm(data: GameData, s: GameState): void {
   begin(data, s, e, world);
 }
 
-const placesFor = (data: GameData, s: GameState, e: Emergency, worldId: string) =>
-  standing(s.colonies[worldId]).filter(m => !m.repair && (!e.starts.makes || (cargoOf(data, m.cargo).makes?.[e.starts.makes] ?? 0) > 0));
+/** The buildings where this kind of emergency could begin. */
+export const placesFor = (data: GameData, s: GameState, e: Emergency, worldId: string) =>
+  standing(s.colonies[worldId]).filter(m => !m.repair && !cargoOf(data, m.cargo).safe && (!e.starts.makes || (cargoOf(data, m.cargo).makes?.[e.starts.makes] ?? 0) > 0));
 
 export function begin(data: GameData, s: GameState, e: Emergency, worldId: string): void {
   const c = s.colonies[worldId];
@@ -89,7 +90,8 @@ export function threatened(data: GameData, a: Alarm, taken: Set<number>): Map<nu
   }
   return new Map([...safe].sort((x, y) => x[0] - y[0]).map(([spot, x]) => [spot, Math.round(100 * (1 - x))]));
 }
-export const builtOn = (s: GameState, worldId: string) => new Set(standing(s.colonies[worldId]).map(m => m.spot!));
+/** The squares that trouble can jump to. */
+export const builtOn = (data: GameData, s: GameState, worldId: string) => new Set(standing(s.colonies[worldId]).filter(m => !cargoOf(data, m.cargo).safe).map(m => m.spot!));
 
 export function whyNotOrder(data: GameData, s: GameState, spot: number, order: Order): string | null {
   const a = s.alarm;
@@ -173,7 +175,7 @@ export function nextHour(data: GameData, s: GameState): void {
   const c = colonyIn(s);
   const world = worldOf(data, a.world);
   a.says = [];
-  const reach = threatened(data, a, builtOn(s, a.world));
+  const reach = threatened(data, a, builtOn(data, s, a.world));
   for (const spot of troubled(a)) {
     const x = a.at[spot];
     const name = nameAt(data, s, spot);

@@ -11,7 +11,7 @@ export function answerAlarm(data: GameData, s: GameState, careless: boolean): vo
       tryTo(data, s, { do: 'nextHour' });
       continue;
     }
-    const taken = builtOn(s, a.world);
+    const taken = builtOn(data, s, a.world);
     let best: { spot: number; order: Order; worth: number } | null = null;
     const offer = (spot: number, order: Order, worth: number) => {
       if (!best || worth > best.worth) best = { spot, order, worth };

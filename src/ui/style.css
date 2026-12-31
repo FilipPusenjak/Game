@@ -91,6 +91,11 @@ button:disabled { cursor: not-allowed; }
 .tray h2 { font-size: 1.05rem; margin-bottom: 6px; }
 .kinds { display: flex; gap: 8px; overflow-x: auto; padding: 4px; }
 .kind { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 84px; padding: 6px 8px; border: 2px solid var(--line); border-radius: 14px; background: #fff; font-size: 0.84rem; font-weight: 700; }
+/* what a steelworks can make: a small shop window that scrolls by itself */
+.homemade { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); width: 100%; max-height: 262px; overflow: hidden auto; }
+.homemade .kind { min-width: 0; align-content: start; font-size: 0.78rem; line-height: 1.15; overflow-wrap: anywhere; }
+.homemade .kind:disabled { opacity: 0.5; }
+.glow-line { opacity: 0.85; }
 .kind.on { border-color: var(--red); background: #ffe3cc; }
 .count { position: absolute; top: 4px; right: 6px; min-width: 22px; padding: 0 5px; border-radius: 11px; background: var(--ink); color: #fff; font-size: 0.8rem; line-height: 22px; }
 
