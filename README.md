@@ -10,7 +10,7 @@ Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 
 1. **Crew.** Hire one of the three people who want to join.
 2. **Workshop.** Draw a cheap rocket that just fits the small jobs.
-3. **Missions.** Put a job on every free pad. Look at the green or red line: it says whether the pad is free again before the next Mars window.
+3. **Missions.** Put a job on every free pad. Look at the green or red line: it says whether the pad is free again before the next Mars window. The launch site has room for four pads, or six on Easy.
 4. **Go on.** Time runs until there is something to decide.
 5. **Research.** Tap any idea in the tree, even one far away. Your researchers work their way there. Labs, telescopes, rover trips and new rocket parts bring them more science. At the end of each row waits a **big project**, such as a glass roof over the whole town. It takes a little more than a year and a lot of money, and you see it grow on the map.
 6. **Load.** When the Mars window opens, send people, homes, air, power and food. The game suggests a first load.
