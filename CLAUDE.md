@@ -562,6 +562,13 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - **The clock** stops 73 times before the Mars test and 48 times in ten late years (75 and 44 before).
 - **Old saved games** open. Their towns start as good as new. A company with more than $400M loses the rest to its investors in the next January.
 
+## The way forward is always in sight
+The owner could not go on during a short circuit on Ceres. Four buildings were in trouble and every team was busy, so the card had grown longer than the screen. "An hour passes" stood below its edge, and "Go on" is not there during an emergency.
+- **In the place of "Go on" there is always a button that leads on.** In an emergency it says "Send a team" (and shows the building that needs one most) or "An hour passes". On another screen it says "Emergency" or "Decide". When a game is over it says "How it ended". It is never grey without a reason.
+- **The buttons that end a long card stay at its lower edge** (`stay` in `style.css`), however low the screen is. A shadow shows that there is more above or below.
+- An emergency always shows its own town first, also when a ship lands somewhere else in the same month.
+- `tests/screen.test.ts` opens the real screen, and plays three emergencies with only the buttons that stand there.
+
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
 - **Four vital goods:** air and water (one row, because the same machines make both), food, power, spare parts.

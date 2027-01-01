@@ -16,7 +16,7 @@ export function Found({ game: s, tech, research, close }: { game: GameState; tec
       <p>{tech.note}</p>
       <BeforeAndNow tech={tech} done />
       {building && <p className="note">{building.name}: it comes on a ship, like every building.</p>}
-      <div className="row">
+      <div className="row stay">
         <button type="button" className="btn" onClick={close} autoFocus>Wonderful</button>
         <button type="button" className="btn quiet" onClick={research}>What next?</button>
       </div>

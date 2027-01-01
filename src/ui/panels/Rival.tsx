@@ -191,7 +191,7 @@ export function RaceOver({ game: s, close, look }: { game: GameState; close: () 
         </div>
       ))}
       <p className="note">Races won: you {you}, {short} {they}</p>
-      <div className="row">
+      <div className="row stay">
         <button type="button" className="btn" autoFocus onClick={close}>{won ? 'Next!' : 'We will see about that'}</button>
         <button type="button" className="btn quiet" onClick={look}>Look at the races</button>
       </div>

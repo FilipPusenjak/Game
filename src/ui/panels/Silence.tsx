@@ -375,9 +375,9 @@ export function SilenceOver({ play, close }: { play: Play; close: () => void }) 
         : <p>{it.lost.length > 0 ? `Nobody is left on ${it.lost.map(nameOf).join(' and ')}.` : `Every world lived, but only ${it.alive} people did, and ${aliveNeeded(data, it.of)} were needed.`} You can settle what is lost again, and try once more from {monthName(data, it.ended + rules.again)}.</p>}
       <ul className="facts">{facts.map(([n, words]) => <li key={words}><b>{n}</b><span>{words}</span></li>)}</ul>
       <ul className="became">{it.worlds.map(id => <li key={id} className={it.lost.includes(id) ? 'gone' : ''}><WorldPicture id={pictureOf(id)} size={40} /><p><b>{nameOf(id)}.</b> {rules.endings[id]?.[it.lost.includes(id) ? 'gone' : 'lived']}</p></li>)}</ul>
-      <div className="row"><button type="button" className="btn" autoFocus onClick={close}>{s.card ? 'Pick up the telephone' : it.won ? 'Play on' : 'On with it'}</button></div>
       {it.won && !s.card && <p className="note">The game goes on as long as you like.</p>}
       <p className="note">Your freighters fly on from world to world, now and always.</p>
+      <div className="row stay"><button type="button" className="btn" autoFocus onClick={close}>{s.card ? 'Pick up the telephone' : it.won ? 'Play on' : 'On with it'}</button></div>
     </section>
   );
 }

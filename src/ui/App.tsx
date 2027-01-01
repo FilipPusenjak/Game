@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  aliveNeeded, everybody, foundNow, marketOpen, metalWaits, newcomersOpen, salesOpen, sentThisMonth, toursOpen, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
+  aliveNeeded, everybody, foundNow, marketOpen, metalWaits, newcomersOpen, salesOpen, sentThisMonth, toursOpen, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, troubled, windowOpen, worldOf,
   type GameState, type Idle, type Need,
 } from '../sim';
 import { data } from './data';
 import { Ahead, Floating } from './panels/Ahead';
-import { AlarmCard, AlarmOver } from './panels/Alarm';
+import { AlarmCard, AlarmOver, NextStep } from './panels/Alarm';
 import { BuildingCard, CrateTray, PlaceCard, type Placing } from './panels/Base';
 import { Company } from './panels/Company';
 import { Crisis, crisisEnded, CrisisReport } from './panels/Crisis';
@@ -115,6 +115,8 @@ function Game() {
   const [admired, setAdmired] = useState(0);
   /** the month in which the player closed the card about a race */
   const [raced, setRaced] = useState(0);
+  /** the end of a game that the player has put away, to look around */
+  const [gone, setGone] = useState<GameState['outcome']>(null);
   /** the last page */
   const [read, setRead] = useState(0);
   /** and the card about a crisis that is over */
@@ -192,10 +194,16 @@ function Game() {
   };
   // In an emergency, look at the town where it happens.
   const alarmAt = s.alarm?.world;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (alarmAt) visit(alarmAt);
   }, [alarmAt]);
   const alarm = s.alarm && s.alarm.world === place && !play.running ? s.alarm : null;
+  /** The building that needs a team most, unless the player has chosen one. */
+  const findTrouble = () => {
+    const { at } = s.alarm!;
+    if (spot === null || !at[spot]) setSpot(troubled(s.alarm!).sort((a, b) => at[b].strength - at[a].strength || at[b].trapped - at[a].trapped)[0]);
+    setTimeout(() => pointAt('.alarm .target'), 60);
+  };
   // When a ship lands, look at the place where it lands, unless a mayor unpacks it.
   const last = useRef(s);
   useEffect(() => {
@@ -209,7 +217,8 @@ function Game() {
       return;
     }
     const there = data.worlds.find(w => !s.mayors[w.id] && s.colonies[w.id].parked?.landed === s.month && old.colonies[w.id]?.parked?.landed !== s.month);
-    if (there) visit(there.id);
+    // An emergency comes first.
+    if (there && !s.alarm) visit(there.id);
   });
   // A building that was just placed or moved away is no longer waiting for a square.
   const active = placing && c.machines.some(m => m.id === placing.machine) ? placing : null;
@@ -232,7 +241,7 @@ function Game() {
 
   return (
     <div className={`app at-${away ? place : body} ${!away && c.floats ? `high-${c.floats.at}` : ''} ${!away && c.rails ? `lead-${c.rails.lead}` : ''} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''} ${s.silence ? (s.silence.dead ? 'silent dead' : 'silent') : ''}`}>
-      <TopBar play={play} canLoad={canLoad} sent={!homeLoads || mine.length === 0 || unsent.length < homes.length} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
+      <TopBar play={play} canLoad={canLoad} sent={!homeLoads || mine.length === 0 || unsent.length < homes.length} openLoad={() => open('load')} waiting={waiting} help={alarm && !screen ? findTrouble : null} calls={s.outcome ? 'How it ended' : s.alarm ? 'Emergency' : 'Decide'} decide={s.outcome ? () => { shut(); setGone(null); } : s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
       <Rail silent={!!s.silence} screen={screen} passed={passed} full={metalWaits(data, s)} open={open} canLoad={canLoad} mustLoad={canLoad && mine.length + hungry.length > 0} free={freePads(s).length} hiring={s.applicants.length > 0 && !s.silence} wish={s.suggested.length > 0} home={() => (away || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
       <main>
         <nav className="planets" aria-label="Worlds">
@@ -293,7 +302,7 @@ function Game() {
       <AlarmOver play={play} />
       {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month && !find && !raceEnded && !crisisOver && !lastPage && !(cheered !== s.month && passedNow))) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
       {welcomed !== s.luck && s.month === 1 && play.moves.length === 0 && <Welcome play={play} close={() => setWelcomed(s.luck)} />}
-      {s.outcome && !screen ? <TheEnd play={play} /> : null}
+      {s.outcome && !screen && gone !== s.outcome ? <TheEnd play={play} hide={() => setGone(s.outcome)} /> : null}
       {!s.outcome && !screen && !play.running && cheered !== s.month && passedNow && <Celebration game={s} towns={() => { setCheered(s.month); open('towns'); }} close={() => setCheered(s.month)} />}
       {!s.outcome && !s.alarm && !screen && !play.running && find && <Found key={find.id} game={s} tech={find} research={() => { setAdmired(s.month); open('research'); }} close={() => setAdmired(s.month)} />}
       {!s.outcome && !s.alarm && !screen && !play.running && raceEnded && <RaceOver game={s} close={() => setRaced(s.month)} look={() => { setRaced(s.month); open('rival'); }} />}
@@ -347,7 +356,7 @@ function useGain(s: GameState): { key: number; amount: number } | null {
   return gain;
 }
 
-function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }: { busy: boolean; calls: string; play: Play; canLoad: boolean; /** a ship has left in this window already, or mayors send all of them */ sent: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
+function TopBar({ play, canLoad, sent, openLoad, waiting, help, calls, decide }: { /** during an emergency on the screen: looks for a building that needs a team */ help: (() => void) | null; calls: string; play: Play; canLoad: boolean; /** a ship has left in this window already, or mayors send all of them */ sent: boolean; openLoad: () => void; waiting: number; decide: (() => void) | null }) {
   const s = play.game;
   const { world } = nextFar(data, s.month, w => matters(s, w));
   const people = peopleOn(s, HOME);
@@ -385,7 +394,7 @@ function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }:
         </div>
         <MuteButton />
       </div>
-      {!busy && <div className="go">
+      {help ? <NextStep play={play} find={help} /> : <div className="go">
         {asking === s.month && missed ? (
           <div className="card ask">
             <p>The {data.worlds[0].name} window closes this month.</p>
@@ -401,8 +410,8 @@ function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }:
           </>
         ) : (
           <>
-            <button type="button" className="btn big" disabled={!!s.outcome} onClick={go}>Go on</button>
-            <button type="button" className="link" disabled={!!s.outcome} onClick={play.oneMonth}>Just one month</button>
+            <button type="button" className="btn big" onClick={go}>Go on</button>
+            <button type="button" className="link" onClick={play.oneMonth}>Just one month</button>
           </>
         )}
         {waiting > 0 && asking !== s.month && <small>{waiting} {waiting === 1 ? 'crate is' : 'crates are'} still packed</small>}

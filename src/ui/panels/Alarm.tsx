@@ -12,12 +12,15 @@ export function AlarmCard({ play, spot, choose }: { play: Play; spot: number | n
   const a = s.alarm!;
   const e = emergencyOf(data, a.id);
   const world = worldOf(data, a.world);
-  const [sure, setSure] = useState(false);
+  /** the hour in which the player first asked the crew to do it alone */
+  const [asked, setAsked] = useState(0);
   const mayor = s.mayors[a.world];
   const spots = troubled(a);
   const at = spot !== null && a.at[spot] ? spot : null;
   const on = (i: number) => s.colonies[a.world].machines.find(m => m.spot === i);
   const reach = threatened(data, a, builtOn(data, s, a.world));
+  // The same words twice need only one line.
+  const says = [...new Set(a.says)].map(x => ({ x, n: a.says.filter(y => y === x).length }));
   const worst = e.wrecks ? 'A building where it is out of control is lost if it grows once more.' : '';
 
   const order = (id: Order) => {
@@ -46,10 +49,10 @@ export function AlarmCard({ play, spot, choose }: { play: Play; spot: number | n
         <h2>{e.title}</h2>
         <span className="hour">{(world.of || world.town) && `${townName(world)}, `}Hour {a.hour}</span>
       </header>
-      {a.hour === 1 && a.teams === a.teamsEachHour && at === null ? <p>{e.text} {worst}</p> : a.says.length > 0 ? <ul className="says">{a.says.map((x, i) => <li key={i}>{x}</li>)}</ul> : at === null || a.teams === 0 ? <p>{a.teams > 0 ? 'Choose a building on the map.' : 'Every team is busy. Let an hour pass.'}</p> : null}
+      {a.hour === 1 && a.teams === a.teamsEachHour && at === null ? <p>{e.text} {worst}</p> : a.says.length > 0 ? <ul className="says">{says.map(({ x, n }) => <li key={x}>{x}{n > 1 && <b> {n} times</b>}</li>)}</ul> : at === null && a.teams > 0 ? <p>Choose a building on the map.</p> : null}
       <p className="teams" aria-label={`${a.teams} of ${a.teamsEachHour} teams free`}>
         {Array.from({ length: a.teamsEachHour }, (_, i) => <Team key={i} busy={i >= a.teams} />)}
-        <b>{a.teams === 0 ? 'No team left this hour' : `${a.teams} ${a.teams === 1 ? 'team' : 'teams'} free`}</b>
+        <b>{a.teams === 0 ? 'Every team is busy. Let an hour pass.' : `${a.teams} ${a.teams === 1 ? 'team' : 'teams'} free`}</b>
       </p>
       {at !== null ? (
         <div className="target">
@@ -70,10 +73,27 @@ export function AlarmCard({ play, spot, choose }: { play: Play; spot: number | n
       {reach.size > 0 && <p className="note">The numbers on the map show how likely it is to jump there within the hour.</p>}
       {e.drains && <p className="note">Every hour {spots.reduce((n, i) => n + a.at[i].strength, 0) * e.drains.each} t of {data.goods.find(g => g.id === e.drains!.good)!.name.toLowerCase()} is lost.</p>}
       <footer>
-        <button type="button" className={a.teams === 0 ? 'btn big' : 'btn quiet'} onClick={() => { setSure(false); play.act({ do: 'nextHour' }); }}>{a.teams === 0 ? 'An hour passes' : 'Let an hour pass'}</button>
-        {mayor ? <button type="button" className="btn quiet" onClick={() => play.act({ do: 'handOver' })}>Let {mayor.name.split(' ')[0]} lead</button> : sure ? <button type="button" className="link" onClick={() => play.act({ do: 'handOver' })}>Yes, they decide everything</button> : <button type="button" className="link" onClick={() => setSure(true)}>Let the crew handle it</button>}
+        {mayor ? <button type="button" className="btn quiet" onClick={() => play.act({ do: 'handOver' })}>Let {mayor.name.split(' ')[0]} lead</button> : asked === a.hour ? <button type="button" className="link" onClick={() => play.act({ do: 'handOver' })}>Yes, they decide everything</button> : <button type="button" className="link" onClick={() => setAsked(a.hour)}>Let the crew handle it</button>}
       </footer>
     </section>
+  );
+}
+
+/**
+ * Stands where "Go on" usually stands. The card can be longer than the screen, and on a phone it begins
+ * below the map, so the way forward must never be hidden at its end.
+ */
+export function NextStep({ play, find }: { play: Play; /** shows the building that needs a team most */ find: () => void }) {
+  const hour = () => play.act({ do: 'nextHour' });
+  return (
+    <div className="go">
+      {play.game.alarm!.teams === 0 ? <button type="button" className="btn big" onClick={hour}>An hour passes</button> : (
+        <>
+          <button type="button" className="btn big" onClick={find}>Send a team</button>
+          <button type="button" className="link" onClick={hour}>Let an hour pass</button>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -102,7 +122,7 @@ export function AlarmOver({ play }: { play: Play }) {
     <section className={`card decision over ${over.good ? 'fine' : ''}`} role="dialog" aria-label={over.title}>
       <h2>{over.title}</h2>
       <p className="story">{over.text}</p>
-      <button type="button" className="btn" autoFocus onClick={() => setOver(null)}>All right</button>
+      <div className="row stay"><button type="button" className="btn" autoFocus onClick={() => setOver(null)}>All right</button></div>
     </section>
   );
 }

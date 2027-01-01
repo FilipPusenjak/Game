@@ -64,21 +64,23 @@ export function Special({ play, close, draw, pads }: { play: Play; close: () => 
               </div>
             </div>
           )}
-          {busy === null ? <Do play={play} action={send} then={close}>Send {design.name}, {money(-stats.price)}</Do> : (
-            <span className="no-help">
-              <small className="problem">{busy <= s.special!.until ? `${grounded(s) ? 'Nobody may launch from Earth now' : 'Every launch pad is busy'}. The next one is free in ${shortMonth(data, busy)}, and is kept for this.` : `No launch pad is free before ${shortMonth(data, busy)}.${grounded(s) ? '' : ' You could call off a job.'}`}</small>
-              <button type="button" className="btn" onClick={pads}>Look at the pads</button>
-            </span>
-          )}
           <More label="What it does to your cash"><After play={play} action={send} /></More>
         </>
       )}
-      {asking ? (
-        <span className="no-help">
-          <span className="tags"><Costs r={kind.missed} /></span>
-          <button type="button" className="btn quiet" onClick={() => { play.act({ do: 'special', way: null, design: design.id, who: null }); close(); }}>Tell them no</button>
-        </span>
-      ) : <span className="row"><button type="button" className="link" onClick={close}>Decide later</button><button type="button" className="link" onClick={() => setAsking(true)}>We cannot help</button></span>}
+      <div className="row stay">
+        {able.length > 0 && (busy === null ? <Do play={play} action={send} then={close}>Send {design.name}, {money(-stats.price)}</Do> : (
+          <span className="no-help">
+            <small className="problem">{busy <= s.special!.until ? `${grounded(s) ? 'Nobody may launch from Earth now' : 'Every launch pad is busy'}. The next one is free in ${shortMonth(data, busy)}, and is kept for this.` : `No launch pad is free before ${shortMonth(data, busy)}.${grounded(s) ? '' : ' You could call off a job.'}`}</small>
+            <button type="button" className="btn" onClick={pads}>Look at the pads</button>
+          </span>
+        ))}
+        {asking ? (
+          <span className="no-help">
+            <span className="tags"><Costs r={kind.missed} /></span>
+            <button type="button" className="btn quiet" onClick={() => { play.act({ do: 'special', way: null, design: design.id, who: null }); close(); }}>Tell them no</button>
+          </span>
+        ) : <><button type="button" className="link" onClick={close}>Decide later</button><button type="button" className="link" onClick={() => setAsking(true)}>We cannot help</button></>}
+      </div>
     </section>
   );
 }

@@ -261,7 +261,7 @@ export function Celebration({ game: s, towns, close }: { game: GameState; towns:
         {cheaper > 0 && <li><b>Life is cheaper.</b> Everybody who lives away from Earth costs you {cheaper}% less.</li>}
         <li><b>And more to look after.</b> From now on towns get old, and you renovate them. Great crises grow faster too.</li>
       </ul>
-      <div className="row">
+      <div className="row stay">
         <button type="button" className="btn" onClick={towns}>Plan a second town</button>
         <button type="button" className="btn quiet" onClick={close}>Look around</button>
       </div>

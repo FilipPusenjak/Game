@@ -29,7 +29,7 @@ export function Welcome({ play, close }: { play: Play; close: () => void }) {
       </div>
       <p className="note" role="status">{data.levels.find(l => l.id === level)!.note}</p>
       <ul className="steps">{steps.map(([name, words]) => <li key={name}><b>{name}</b><span>{words}</span></li>)}</ul>
-      <button type="button" className="btn big" autoFocus onClick={close}>Start</button>
+      <div className="row stay"><button type="button" className="btn big" autoFocus onClick={close}>Start</button></div>
     </section>
   );
 }

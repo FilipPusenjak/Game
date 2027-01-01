@@ -54,7 +54,7 @@ export function Decision({ play, answered, setAnswered, wait }: { play: Play; an
         <Top art={cardOf(data, answered.card).art} look={answered.look} />
         <h2>{answered.title}</h2>
         <p className="story">{said?.text}</p>
-        <button type="button" className="btn" autoFocus onClick={() => setAnswered(null)}>All right</button>
+        <div className="row stay"><button type="button" className="btn" autoFocus onClick={() => setAnswered(null)}>All right</button></div>
       </section>
     );
   }

@@ -107,14 +107,12 @@ export function OnTheirOwn({ game: s, world }: { game: GameState; world: World }
 }
 
 /** The last card of a game: what happened, and what the player built. */
-export function TheEnd({ play }: { play: Play }) {
+export function TheEnd({ play, hide }: { play: Play; hide: () => void }) {
   const s = play.game;
   const end = s.outcome!;
   const home = data.worlds[0];
   const places = placesOn(s, home.id);
   const deaths = places.reduce((n, id) => n + s.colonies[id].deaths, 0);
-  const [hidden, setHidden] = useState(false);
-  if (hidden) return null;
   const years = Math.floor(end.month / 12);
   const facts: [string | number, string][] = [
     [years, years === 1 ? 'year' : 'years'],
@@ -133,11 +131,11 @@ export function TheEnd({ play }: { play: Play }) {
       {end.why.map(w => <p key={w}>{w}</p>)}
       <ul className="facts">{facts.map(([n, words]) => <li key={words}><b>{n}</b><span>{words}</span></li>)}</ul>
       {there.length > 0 && <p className="flying">{there.map(p => <Face key={p.id} look={p.look} size={44} />)} {there.map(p => p.name.split(' ')[0]).join(', ')} {there.length === 1 ? 'lives' : 'live'} there.</p>}
-      <div className="row">
-        <button type="button" className="btn" onClick={() => play.restart()}>New game</button>
-        <button type="button" className="btn quiet" onClick={() => setHidden(true)}>Look around</button>
-      </div>
       <EarlierWindows play={play} />
+      <div className="row stay">
+        <button type="button" className="btn" onClick={() => play.restart()}>New game</button>
+        <button type="button" className="btn quiet" onClick={hide}>Look around</button>
+      </div>
     </section>
   );
 }

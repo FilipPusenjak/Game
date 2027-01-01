@@ -228,7 +228,7 @@ export function CrisisReport({ game: s, close }: { game: GameState; close: () =>
         {kept.length > 0 && <><p><b>What you saved</b></p><Tags good words={kept} /></>}
       </div>
       {verdict && <div className="judged"><p>{verdict.says}</p><span className="tags">{brings(verdict).map(x => <i key={x.text} className={x.good ? 'ok' : 'no'}>{x.text}</i>)}</span></div>}
-      <button type="button" className="btn" autoFocus onClick={close}>{it.ready >= wellFrom ? 'Well done, everybody' : 'On with it'}</button>
+      <div className="row stay"><button type="button" className="btn" autoFocus onClick={close}>{it.ready >= wellFrom ? 'Well done, everybody' : 'On with it'}</button></div>
     </section>
   );
 }
