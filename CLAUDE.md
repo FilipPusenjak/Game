@@ -20,7 +20,7 @@ The owner's rule, above everything else in this file: **every celestial body pla
 | Jupiter's moons | The laboratory | Seas under the ice: great research | Shelter from radiation, and fuel from Ceres |
 | Titan | The filling station | Lakes of fuel, and the plastics that end the need for Earth | Power and warmth |
 
-Earth, the Moon, Mars, Ceres, Venus and Mercury are agreed. The jobs of the other two are proposals until their step begins.
+All eight are agreed.
 
 ## The brief
 - The player runs a private space company making humanity multiplanetary. The full game
@@ -291,6 +291,12 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy. On Normal keen and lazy are inside their aims, and easygoing is just at its upper limit of 50%. If an easygoing company should have it easier, look here first.
 - A keen company on Normal now ends with about $1,400M instead of $2,200M. A rich company with towns on Venus and Mercury that is left completely alone is bankrupt after four to eight years, and the clock stops about five times a year. Twenty small trains with the suggested first load, never looked after, were all alive after eight years.
 - **For whoever adds such a world:** any world with `rolls` is a train, any with `shifts` changes its crew, any building with `beams` sends light, and any with `catches` needs it.
+
+**Agreed with the owner before step 8.** The step is built in three parts: Jupiter's moons, the great discoveries, Titan.
+- **Jupiter's moons are the laboratory.** The town is dug into the ice of Europa, and the player sees it from the side, like a slice. Near the top it is cheap, but the radiation makes people ill. Deeper is safer, and every level costs work and power. At the bottom lies a dark sea, which submarines explore bit by bit.
+- **Something small and strange lives in that sea.** The player finds it out step by step over several years, from odd chemistry to something that glows. It is the biggest moment of the game, and the player decides what to do with it.
+- **Titan is the filling station, and it is two things at once** (the owner liked both ideas). On land every building warms those beside it: too cold, and pipes and people freeze; too warm, and the ground melts and the building sinks. On the lakes a fleet of boats fetches fuel and plastics through storms, tides and fog.
+- **Great discoveries.** Besides a row of ideas for each new world, every old row of the tree grows by one or two very big ideas at its end. Only Jupiter's laboratory makes them possible, and each one changes a rule of the game.
 
 **How guests, settlers and sales work (step 6).** Everything here opens when Mars has passed its test. Every world keeps its own job: **tours** run through every place worth seeing, **settlers** go to Mars, the home, **rockets** for sale come from the Moon, the shipyard, and **ideas** are sold on Earth, the bank.
 - **Passenger liners** (`tours.json`, `tours.ts`). The player buys a liner for $280M, or $200M if a rocket yard on the Moon builds it. They name it, choose up to five stops, and one of three kinds of cabins. Two liners at most, three with an idea.
