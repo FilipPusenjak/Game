@@ -1,6 +1,7 @@
 // What a town sees of its trade routes: lorries and trains on a ledge below the town, and a freighter in the sky.
 import { joinsTowns, routesAt, type GameState, type World } from '../../sim';
 import { at, type Shades } from './iso';
+import { LinerBy } from './Guests';
 import { useStill } from './moving';
 import { Box } from './shapes';
 import { Carrier, Freighter } from './Wares';
@@ -40,9 +41,13 @@ export function LedgeRoad({ game: s, world, ground }: { game: GameState; world: 
   );
 }
 
-/** A freighter crosses the sky behind the town from time to time. */
+/** Freighters and liners cross the sky behind the town from time to time. */
 export function SkyLine({ game: s, world }: { game: GameState; world: World }) {
   const still = useStill();
+  return <><Freighters game={s} world={world} still={still} /><LinerBy game={s} world={world} still={still} /></>;
+}
+
+function Freighters({ game: s, world, still }: { game: GameState; world: World; still: boolean }) {
   const level = best(s, world, false);
   if (level === 0) return null;
   const { wide, deep } = world.map;

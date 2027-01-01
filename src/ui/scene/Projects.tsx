@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { data } from '../data';
 import { bodyOf, isFinished, monthsBuilt, projectsOn, type GameState, type World } from '../../sim';
 import { at, points, type Point } from './iso';
+import { floating } from './Liner';
 import { harbour } from './PortBuildings';
 import { Box } from './shapes';
 import { Train } from './Wares';
@@ -190,6 +191,7 @@ const grandHall = () => (
 );
 
 const ART: Record<string, Art> = {
+  floatingHotel: { box: [-122, -104, 244, 170], behind: true, size: 0.72, spot: (wide, deep) => [(wide - deep) * 26 - 40, -76], draw: floating },
   grandStation: { box: [-162, -112, 324, 214], across: true, behind: true, size: 0.66, spot: (_, deep) => [-deep * 53 + 109, -19], draw: grandHall },
   marsCannon: { box: [-174, -84, 330, 164], across: true, behind: true, size: 0.72, spot: (_, deep) => [-deep * 53 + 126, 104], draw: () => <g transform="scale(-1 1)">{cannon()}</g> },
   marsExpress: { box: [-134, -62, 268, 124], across: true, behind: true, size: 0.82, spot: (_, deep) => [-deep * 53 + 156, -50], draw: express },

@@ -13,12 +13,15 @@ import { finishSatellite, satelliteIncome, wearSatellites } from './satellites';
 import { projectMoney } from './projects';
 import { finishSpecial, specialsMonth } from './specials';
 import { rulesFor } from './rules';
+import { salesEachMonth } from './sales';
+import { tourMoney } from './tours';
 import { tradeMoney } from './trade';
-import type { GameData, GameState } from './types';
+import { comingTo, costsEachMonth, costsOnTheWay } from './newcomers';
+import type { GameData, GameState, Group } from './types';
 
 /** What comes in and goes out every month whatever the pads are doing. */
 function steadyNet(data: GameData, s: GameState): number {
-  let net = satelliteIncome(data, s) - officeBill(data, s) + projectMoney(data, s) + tradeMoney(data, s);
+  let net = satelliteIncome(data, s) - officeBill(data, s) + projectMoney(data, s) + tradeMoney(data, s) + tourMoney(data, s) + salesEachMonth(data, s);
   for (const world of data.worlds) {
     const rules = rulesFor(data, s, world.id);
     const { cost, income } = colonyMoney(rules, worldOf(rules, world.id), s.colonies[world.id], s.month);
@@ -36,6 +39,16 @@ export function usualMonthlyNet(data: GameData, s: GameState): number {
     else if (!job && padIsBuilt(s, pad)) net += data.settings.pads.smallJobsMillions;
   }
   return cents(net);
+}
+
+/** So many years a new bill should be paid for without trouble. */
+const LONG = 10;
+/** What an average month looks like before and after a group of settlers has come, with everybody who is on the way. The company's own bills grow every January, so a small plus does not last. */
+export function monthWith(data: GameData, s: GameState, g: Group, town: string): { now: number; then: number; rise: number; lasts: boolean } {
+  const now = usualMonthlyNet(data, s);
+  const then = cents(now - costsOnTheWay(data, s) - costsEachMonth(data, s, g, town, comingTo(data, s, town)));
+  const rise = rulesFor(data, s).settings.company.riseEachJanuaryMillions;
+  return { now, then, rise, lasts: then >= LONG * rise };
 }
 
 /** Runs the company for the month: satellites pay, small jobs pay, bills are paid. */

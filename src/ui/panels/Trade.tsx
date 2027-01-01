@@ -9,7 +9,7 @@ import { After, money, More, Panel, signed } from '../parts';
 import { TradeNet } from '../scene/TradeNet';
 import { WareIcon } from '../scene/Wares';
 import type { Play } from '../useGame';
-import { MarketTabs } from './Market';
+import { MarketTabs, type MarketPart } from './Market';
 
 const tonnes = (n: number) => `${n >= 10 || Number.isInteger(n) ? Math.round(n) : n.toFixed(1)} t`;
 const nameOf = (id: string) => townName(worldOf(data, id)).replace(/^the /, 'The ');
@@ -143,7 +143,7 @@ function RouteCard({ play, from, to, plan, back }: { play: Play; from: string; t
   );
 }
 
-export function Trade({ play, metals, close }: { play: Play; metals: () => void; close: () => void }) {
+export function Trade({ play, tab, close }: { play: Play; tab: (x: MarketPart) => void; close: () => void }) {
   const s = play.game;
   const places = tradePlaces(data, s);
   const plan = tradePlan(data, s);
@@ -159,7 +159,7 @@ export function Trade({ play, metals, close }: { play: Play; metals: () => void;
   };
   return (
     <Panel wide title="Market" note={plan.income > 0 ? `Trade between your worlds brings in ${money(plan.income)} a month. The routes cost ${money(plan.cost)}.` : 'Every town makes something that nobody else makes.'} onClose={close}>
-      <MarketTabs now="trade" metals={metals} trade={() => undefined} />
+      <MarketTabs now="trade" go={tab} />
       {places.length < 2 ? <p>Trade needs two places where people live.</p> : (
         <div className="tradeview">
           <div>

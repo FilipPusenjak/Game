@@ -23,8 +23,8 @@ const add = (s: GameState, cargo: string, world = 'mars', ground?: string): Game
 const kind = (id: string, d = calm): Cargo => d.cargo.find(c => c.id === id)!;
 
 describe('the buildings that have to be invented', () => {
-  test('there are fifteen, and none can be sent before its idea is finished', () => {
-    expect(invented).toHaveLength(15);
+  test('there are sixteen, and none can be sent before its idea is finished', () => {
+    expect(invented).toHaveLength(16); // the grand hotel is the newest one
     for (const c of invented) {
       const world = c.onlyTo[0];
       const s = { ...town(), month: 192, cash: 900 };

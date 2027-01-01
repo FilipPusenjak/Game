@@ -5,6 +5,7 @@ import { colonyMoney, supplyBill } from './colony';
 import { worldOf } from './data';
 import { unload } from './flights';
 import { copyColony } from './game';
+import { landingsAhead } from './newcomers';
 import { payoutOn } from './investors';
 import { placeAll } from './map';
 import { calmMonth, copyMarket, officeSells } from './market';
@@ -12,7 +13,9 @@ import { cents } from './money';
 import { grounded } from './pads';
 import { projectMoney } from './projects';
 import { rulesFor } from './rules';
+import { salesAhead } from './sales';
 import { satelliteEarnings } from './satellites';
+import { toursAhead } from './tours';
 import { tradeMoney } from './trade';
 import type { Colony, GameData, GameState, Satellite, World } from './types';
 
@@ -51,6 +54,10 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
   });
   const closed = grounded(s) ?? 0;
   let trade = tradeMoney(data, s);
+  const tours = toursAhead(data, s);
+  const shop = salesAhead(data, s);
+  // Settlers who were told yes and have not left yet will cost money too.
+  const later = landingsAhead(data, s);
   // Metal that the sales office will sell by its rules, if prices only do what they usually do.
   const office = Object.values(s.market.rules).some(r => r !== 'hand') ? { rules: rulesFor(data, s), market: copyMarket(s.market) } : null;
   const coming: Satellite[] = s.pads.flatMap(({ id, job }) => (job?.kind === 'satellite' ? [{ id: -id, build: job.satellite, worksFrom: job.endsMonth, endsMonth: Infinity }] : []));
@@ -65,14 +72,14 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
       trade = tradeMoney(data, { ...s, crisis: null });
     }
     for (const t of towns) {
-      const landing = month > s.month ? s.flights.filter(f => f.world === t.world.id && f.lands === month) : [];
+      const landing = month > s.month ? [...s.flights.filter(f => f.world === t.world.id && f.lands === month).flatMap(f => f.ships.map(x => x.load)), ...later.filter(x => x.town === t.world.id && x.lands === month).map(x => x.load)] : [];
       if (landing.length === 0) continue;
       t.colony = copyColony(t.colony);
-      for (const f of landing) for (const { load } of f.ships) unload(t.rules, t.world, t.colony, load, month);
+      for (const load of landing) unload(t.rules, t.world, t.colony, load, month);
       placeAll(t.rules, t.world, t.colony);
       t.net = bill(t, month);
     }
-    let net = work + trade - officeBill(data, s, month);
+    let net = work + trade + (tours.next().value as number) + (shop.next().value as number) - officeBill(data, s, month);
     for (const t of towns) net += t.net;
     for (const n of satelliteEarnings(data, [...s.satellites, ...coming].filter(b => b.worksFrom <= month && b.endsMonth > month)).values()) net += n;
     for (const { job, readyMonth } of s.pads) {

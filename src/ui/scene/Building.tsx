@@ -1,5 +1,6 @@
 // The little buildings. Each is drawn on one square of the map, with its corner at x, y.
 import { at, points, type Point } from './iso';
+import { grandHotel } from './Liner';
 import { NEW_DRAWINGS } from './NewBuildings';
 import { PORT_DRAWINGS } from './PortBuildings';
 import { Box, Dome, Shadow, type Draw } from './shapes';
@@ -307,7 +308,7 @@ const lab: Draw = (x, y, z) => {
   );
 };
 
-const DRAWINGS: Record<string, Draw> = { ...NEW_DRAWINGS, ...PORT_DRAWINGS, lab, rover, emptyPlace, rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
+const DRAWINGS: Record<string, Draw> = { grandHotel, ...NEW_DRAWINGS, ...PORT_DRAWINGS, lab, rover, emptyPlace, rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
 
 export const Building = ({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) => <>{(DRAWINGS[kind] ?? plain)(x, y, z)}</>;
 

@@ -1,9 +1,10 @@
 // The map of the solar system: the sun, every world with its job, the roads between them and the explorers on their way.
 import type { ReactNode } from 'react';
-import { arrival, bodyOf, isFlying, joinsTowns, leaves, unfinished, docksOn, monthName, peopleOn, type GameState, type Place, type Voyage } from '../../sim';
+import { arrival, bodyOf, flyingLiners, isFlying, joinsTowns, leaves, unfinished, docksOn, monthName, peopleOn, type GameState, type Place, type Voyage } from '../../sim';
 import { data } from '../data';
 import { FlyingExplorer } from './PortBuildings';
 import { THEIR_PAINT, THEIR_ROCKET, VaneFlag } from './Vane';
+import { Liner } from './Liner';
 import { useStill } from './moving';
 import { Rocket } from './Rocket';
 import { Traveller } from './TradeNet';
@@ -84,6 +85,12 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
     const [a, b] = r.ends.map(e => where(places.find(p => p.world === bodyOf(data.worlds.find(w => w.id === e)!))!.id));
     return { id: r.id, level: r.level, right: b[0] >= a[0], way: road(a, b) };
   });
+  // A liner goes from Earth to every world on its tour, one after the other, and home again.
+  const cruises = flyingLiners(s).map(l => {
+    const ids = [places[places.findIndex(p => !p.world && !p.trip)].id, ...new Set(l.stops.map(id => places.find(p => p.world === bodyOf(data.worlds.find(w => w.id === id)!))!.id))];
+    const spots = ids.map(where);
+    return { id: l.id, cabin: l.cabin, n: spots.length, way: [...spots, spots[0]].slice(1).reduce((d, to, i) => `${d}${road(spots[i], to).path.replace(/^M[^Q]*/, '')}`, `M${spots[0].join(' ')}`), half: road(spots[0], spots[1] ?? spots[0]) };
+  });
   return (
     <svg className="map system" viewBox="0 0 1000 620" role="group" aria-label="Map of the solar system">
       {STARS.map(([x, y, r]) => <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="#fff2c9" opacity={0.7} />)}
@@ -121,6 +128,15 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
       {lanes.map((l, i) => (
         <g key={l.id} className="nohit">
           {still ? <g transform={`translate(${l.way.along(0.5).join(' ')}) scale(0.42)`}><Freighter /></g> : Array.from({ length: l.level }, (_, k) => <Traveller key={k} way={l.way.path} back={l.way.back} right={l.right} seconds={34} later={i * 9 + k * 11}><g transform="scale(0.42)"><Freighter /></g></Traveller>)}
+        </g>
+      ))}
+      {cruises.map((l, i) => (
+        <g key={l.id} className="nohit">
+          <path d={l.way} className="link-road tour" />
+          <g transform={still ? `translate(${l.half.along(0.45).join(' ')})` : undefined}>
+            {!still && <animateMotion dur={`${14 * l.n}s`} begin={`${-i * 9}s`} repeatCount="indefinite" path={l.way} />}
+            <g transform="scale(0.4)"><Liner cabin={l.cabin} /></g>
+          </g>
         </g>
       ))}
       {unfinished(data, s).filter(r => r.place && isFlying(data, s, r)).map(r => {

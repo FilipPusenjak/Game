@@ -4429,5 +4429,450 @@
         }
       }
     ]
+  },
+  {
+    "id": "tooMuchSoup",
+    "title": "The soup again",
+    "text": "Ninety guests have signed a letter about the soup. It is a good letter. One of them has added a drawing of the soup.",
+    "art": "liner",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tours": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Hire a real cook",
+        "note": "It costs money once. Guests will pay more for every tour.",
+        "now": {
+          "says": "The new cook tasted the soup, sat down for a while, and then threw the pot out of the airlock.",
+          "cash": -45,
+          "name": "A real cook on board",
+          "effects": [
+            {
+              "change": "tours.payTimes",
+              "times": 1.08
+            }
+          ]
+        }
+      },
+      {
+        "label": "Say that it is the famous Mars soup",
+        "note": "They may believe you.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "They believed you. Two people have asked for the recipe.",
+            "cash": 15,
+            "confidence": 2
+          },
+          "bad": {
+            "says": "Somebody on board comes from Mars. For ten months guests stay away.",
+            "months": 10,
+            "name": "The famous soup",
+            "effects": [
+              {
+                "change": "tours.guestsTimes",
+                "times": 0.7
+              }
+            ]
+          }
+        }
+      },
+      {
+        "label": "Frame the letter",
+        "note": "For eight months a few guests fewer will come.",
+        "now": {
+          "says": "It hangs in the hall. The drawing is really very good.",
+          "months": 8,
+          "name": "The letter about the soup",
+          "effects": [
+            {
+              "change": "tours.guestsTimes",
+              "times": 0.85
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "guestStays",
+    "title": "One guest will not go home",
+    "text": "She came for a week. Now she sits on her suitcase in the middle of the landing field, and says that she has never slept so well.",
+    "art": "suitcase",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tours": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Let her stay",
+        "note": "She will have friends who want to come too.",
+        "now": {
+          "says": "She has moved in, and has written to three cousins. They are on their way.",
+          "people": 4,
+          "mood": 4
+        }
+      },
+      {
+        "label": "Make her a guide",
+        "note": "Nobody can explain a place like somebody who would not leave it. It costs a little.",
+        "now": {
+          "says": "Her tours last twice as long as planned. Nobody has complained.",
+          "cash": -15,
+          "name": "A guide who would not leave",
+          "effects": [
+            {
+              "change": "tours.payTimes",
+              "times": 1.06
+            }
+          ]
+        }
+      },
+      {
+        "label": "Carry her on board, kindly",
+        "note": "Rules are rules.",
+        "now": {
+          "says": "Four people carried the suitcase with her on top. She waved all the way.",
+          "mood": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "lostGuests",
+    "title": "Eleven guests are missing",
+    "text": "They wanted to see the cave behind the cave. The guide has counted them four times, and it is always eleven too few.",
+    "art": "cave",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tours": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Send everybody with a lamp",
+        "note": "Dear, and safe.",
+        "now": {
+          "says": "They were sitting in the dark and singing. They had not noticed that they were lost.",
+          "cash": -35,
+          "mood": 4
+        }
+      },
+      {
+        "label": "Send the guide back in",
+        "note": "It was the guide who lost them.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "The guide came back with twelve. Nobody knows the twelfth.",
+            "confidence": 3,
+            "science": 5
+          },
+          "bad": {
+            "says": "Two guests were found too late. For a year nobody wants to travel.",
+            "confidence": -8,
+            "months": 12,
+            "name": "Nobody wants to see a cave",
+            "effects": [
+              {
+                "change": "tours.guestsTimes",
+                "times": 0.5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "label": "Ring the dinner bell",
+        "note": "They cannot be far.",
+        "chance": {
+          "percent": 45,
+          "good": {
+            "says": "All eleven were at the table before the soup.",
+            "mood": 6
+          },
+          "bad": {
+            "says": "The bell was not loud enough. They were found after two days, cold and very angry.",
+            "confidence": -5,
+            "cash": -25
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "famousSinger",
+    "title": "A voice on board",
+    "text": "The most famous singer on Earth has come under another name. It did not work. She hums.",
+    "art": "liner",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tours": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "A concert for everybody",
+        "note": "You pay for the stage. People will talk about it for years.",
+        "now": {
+          "says": "She sang for three hours. In the last song every machine in town was switched off, so that nobody missed a note.",
+          "cash": -30,
+          "mood": 12,
+          "confidence": 3
+        }
+      },
+      {
+        "label": "Sell the tickets on Earth",
+        "note": "Two billion people would watch.",
+        "now": {
+          "says": "Two billion people watched. She has asked for her part of the money, politely.",
+          "cash": 60,
+          "mood": 2
+        }
+      },
+      {
+        "label": "Leave her alone",
+        "note": "She came for the quiet.",
+        "now": {
+          "says": "She has written a postcard: “At last.” Her friends all want to come.",
+          "months": 18,
+          "name": "A postcard from a singer",
+          "effects": [
+            {
+              "change": "tours.guestsTimes",
+              "times": 1.15
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "whoWasFirst",
+    "title": "Who was here first?",
+    "text": "The people who came first want the best tables. The people who came later have brought the tables.",
+    "art": "stall",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "welcomed": 2
+      }
+    ],
+    "options": [
+      {
+        "label": "One very long table",
+        "note": "It costs money, and has to go round a corner.",
+        "now": {
+          "says": "The table goes round two corners. Nobody can tell any more who sat down first.",
+          "cash": -25,
+          "mood": 9
+        }
+      },
+      {
+        "label": "A wall with everybody’s name",
+        "note": "In the order of the alphabet.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "People stand in front of it for hours. Somebody called Aaronson is very happy.",
+            "mood": 7,
+            "confidence": 2
+          },
+          "bad": {
+            "says": "Three names were spelled wrong. It was the same family.",
+            "mood": -4
+          }
+        }
+      },
+      {
+        "label": "Let them argue",
+        "note": "It is a free planet.",
+        "now": {
+          "says": "They argued for a month, and then somebody’s daughter married somebody’s son.",
+          "mood": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "rocketReturned",
+    "title": "Somebody sends a rocket back",
+    "text": "“It is very nice,” says the letter, “but it does not go round corners.” The rocket stands in front of your gate, with a ribbon.",
+    "art": "shopWindow",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "rocketsSold": 3
+      }
+    ],
+    "options": [
+      {
+        "label": "Give them their money back",
+        "note": "It hurts once. People buy more where they can change their mind.",
+        "now": {
+          "says": "They were so surprised that they bought two others.",
+          "cash": -40,
+          "confidence": 2,
+          "name": "You can always bring it back",
+          "effects": [
+            {
+              "change": "sales.models.ordersEach",
+              "times": 1.15
+            }
+          ]
+        }
+      },
+      {
+        "label": "Teach them to fly it",
+        "note": "Somebody has to sit beside them.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "It does go round corners now. Do not ask how.",
+            "cash": 20,
+            "confidence": 2
+          },
+          "bad": {
+            "says": "It goes through corners now. Your people are all right. The corner is not.",
+            "cash": -25,
+            "confidence": -2
+          }
+        }
+      },
+      {
+        "label": "Keep the ribbon, send it back",
+        "note": "For a year fewer people buy from you.",
+        "now": {
+          "says": "It is a nice ribbon.",
+          "months": 12,
+          "name": "They keep the ribbon",
+          "effects": [
+            {
+              "change": "sales.models.ordersEach",
+              "times": 0.75
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "ownIdeaBack",
+    "title": "Your own idea, in violet",
+    "text": "Augusta Vane offers you something quite new. It is your own idea, which somebody sold to somebody who sold it to her. She has painted it.",
+    "art": "vane",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "ideasSold": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Buy it, and laugh",
+        "note": "The newspapers will love you for it.",
+        "now": {
+          "says": "You bought your own idea, and thanked her on live television. Everybody understood except her.",
+          "cash": -30,
+          "confidence": 6
+        }
+      },
+      {
+        "label": "Sell her the instructions",
+        "note": "She has obviously lost page two.",
+        "now": {
+          "says": "She paid for page two. It helps her too.",
+          "cash": 55,
+          "slows": -2
+        }
+      },
+      {
+        "label": "Tell her what the red lever does",
+        "note": "It does nothing. She will look for weeks.",
+        "now": {
+          "says": "She looked for weeks. Then she had the lever painted violet.",
+          "slows": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "vaneOnBoard",
+    "title": "A lady in cabin one",
+    "text": "She is wearing a false nose and a real diamond. Augusta Vane is on your liner, and takes notes.",
+    "art": "vane",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tours": 1
+      }
+    ],
+    "options": [
+      {
+        "label": "Show her everything that does not work",
+        "note": "She will copy it.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "Her next ship has a swimming pool above the electric kitchen. It costs her three months.",
+            "slows": 3
+          },
+          "bad": {
+            "says": "She saw through it, and has hired the man who built the good parts.",
+            "slows": -2
+          }
+        }
+      },
+      {
+        "label": "Invite her to dinner",
+        "note": "At the best table, with the nose.",
+        "now": {
+          "says": "She stayed until two in the morning, and was almost nice. For a year she leaves your customers and your people alone.",
+          "cash": -20,
+          "truce": 12
+        }
+      },
+      {
+        "label": "Say nothing",
+        "note": "She has paid for the cabin, after all.",
+        "now": {
+          "says": "She has paid for the cabin. She also took the towels.",
+          "cash": 6
+        }
+      }
+    ]
   }
 ]

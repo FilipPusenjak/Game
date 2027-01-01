@@ -1,5 +1,5 @@
 // Which moments fill the screen: a ship that leaves, a ship that lands, an explorer that reaches a new world.
-import { bodyOf, cargoOf, crisisOf, harmWords, monthName, neverArrives, onOrIn, peopleIn, placeOf, specialOf, townName, worldOf, type Flight, type GameState, type Ship } from '../../sim';
+import { bodyOf, cargoOf, crisisOf, does, groupOf, harmWords, monthName, neverArrives, onOrIn, peopleIn, placeOf, specialOf, townName, worldOf, type Flight, type GameState, type Ship } from '../../sim';
 import { data } from '../data';
 import { THEIR_PAINT, THEIR_ROCKET } from './Vane';
 
@@ -10,6 +10,8 @@ export interface ShowShip {
   lost: boolean;
   /** true for a robot ship that leaves from a dock */
   explorer?: boolean;
+  /** the cabins of a passenger liner, if it is one */
+  liner?: string;
 }
 
 export type Show = { key: string; title: string; words: string } & (
@@ -94,11 +96,28 @@ function arriving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | nul
       title: kind.name, words: lost ? `${help.rocket.name} never gets there.` : `${help.rocket.name} is on its way.`,
     };
   }
+  // The first trip of a new liner.
+  const maiden = b.tours.liners.find(l => l.ready === b.month);
+  if (maiden) {
+    const far = maiden.stops[maiden.stops.length - 1];
+    return {
+      kind: 'launch', key: `${b.luck}.${b.month}.liner${maiden.id}`, from: 'earth', to: pictureOf(bodyOf(worldOf(data, far))), ships: [{ name: maiden.name, build: {}, paint: 0, lost: false, liner: maiden.cabin }],
+      title: `${maiden.name} leaves for the first time`, words: `It stops at ${maiden.stops.map(id => townName(worldOf(data, id))).join(', then at ')}.`,
+    };
+  }
+  const settlers = b.flights.find(f => f.group && f.launched === b.month);
+  if (settlers && wish === 'big') {
+    const g = groupOf(data, settlers.group!);
+    return {
+      kind: 'launch', key: `${b.luck}.${settlers.id}`, from: 'earth', to: pictureOf(bodyOf(worldOf(data, settlers.world))), ships: settlers.ships.map(x => drawn(x)),
+      title: does(g, 'leaves Earth', 'leave Earth'), words: `${count(aboard(settlers), 'person', 'people')} on board. Landing in ${monthName(data, settlers.lands)}.`,
+    };
+  }
   const landing = a.flights.filter(f => f.lands === b.month && !f.road).map(f => {
     const world = worldOf(data, f.world);
     const ships = f.ships.map((x, i) => drawn(x, neverArrives(world, b.luck, f, i)));
     const first = data.worlds.every(w => bodyOf(w) !== bodyOf(world) || (a.colonies[w.id]?.parked ?? null) === null);
-    return { f, world, ships, lost: ships.filter(x => x.lost), first, mine: !b.mayors[world.id] };
+    return { f, world, ships, lost: ships.filter(x => x.lost), first, mine: !b.mayors[world.id] || !!f.group };
   }).filter(x => x.first || x.lost.length > 0 || (wish === 'big' && x.mine && rare(x.world.id)));
   // The first ship ever, then a ship that is lost, then the rest.
   const it = landing.find(x => x.first) ?? landing.find(x => x.lost.length > 0) ?? landing[0];
@@ -113,7 +132,7 @@ function arriving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | nul
   return {
     kind: 'landing', key: `${b.luck}.${f.id}.down`, at: bodyOf(world), ships: ships.filter(x => seen.includes(x)), people, first: first && safe.length > 0,
     town: [...new Set(c.machines.filter(m => m.spot !== null).map(m => m.cargo))].slice(0, 8),
-    title: lost.length > 0 ? `${lost.length === 1 ? `${lost[0].name} is` : `${lost.length} ships are`} lost` : first && people > 0 ? `The first people ${onOrIn(world)}` : `${ships.length === 1 ? `${ships[0].name} has` : `${ships.length} ships have`} landed ${onOrIn(world)}`,
+    title: f.group ? does(groupOf(data, f.group), 'has landed', 'have landed') : lost.length > 0 ? `${lost.length === 1 ? `${lost[0].name} is` : `${lost.length} ships are`} lost` : first && people > 0 ? `The first people ${onOrIn(world)}` : `${ships.length === 1 ? `${ships[0].name} has` : `${ships.length} ships have`} landed ${onOrIn(world)}`,
     words: lost.length > 0
       ? `${died > 0 ? `${count(died, 'person', 'people')} died.` : 'Nobody was on board.'}${safe.length > 0 ? ` The other ${safe.length === 1 ? 'ship' : `${safe.length} ships`} landed safely.` : ''}`
       : sentence(people > 0 ? count(people, 'person', 'people') : '', boxes(safe) > 0 ? count(boxes(safe), 'crate', 'crates') : ''),

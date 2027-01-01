@@ -33,6 +33,11 @@ export type Condition =
   | { material: string; tonnes: number; on: string }
   /** so many trade routes are working. "between" counts only those between towns on one world, or between two worlds */
   | { routes: number; between?: 'towns' | 'worlds' }
+  /** so many liners are flying, so many groups of settlers have all they asked for, so many of your rockets or ideas were sold */
+  | { tours: number }
+  | { welcomed: number }
+  | { rocketsSold: number }
+  | { ideasSold: number }
   /** only on a card about a trip: so many others of the same kind are at home */
   | { helpers: number };
 
@@ -991,6 +996,8 @@ export interface Cargo {
   plural: string;
   note: string;
   type: 'people' | 'supplies' | 'machine';
+  /** guests on a tour sleep here */
+  hotel?: boolean;
   tonnes: number;
   priceMillions: number;
   /** ids of the only worlds it can go to; empty means anywhere */
@@ -1086,6 +1093,8 @@ export interface Project {
   effects: Effect[];
   /** true if it changes every town on that world, and not only the one where it was built */
   everyTown?: boolean;
+  /** what it changes counts on every world */
+  everywhere?: boolean;
   says: string[];
   /** materials it makes every month once it is finished */
   digs?: Record<string, number>;
@@ -1265,6 +1274,205 @@ export interface Trade {
   nextWish: number;
 }
 
+/** Something that guests travel far to see. All that is given about the place must be true. */
+export interface Wonder {
+  id: string;
+  name: string;
+  note: string;
+  points: number;
+  /** on this world */
+  at?: string;
+  /** in a town on this kind of land */
+  land?: string;
+  /** in the first town of a world */
+  first?: boolean;
+  /** in a town with this main job */
+  job?: string;
+  /** where this building stands */
+  has?: string;
+}
+export interface Cabin {
+  id: string;
+  name: string;
+  note: string;
+  /** how many guests fit into one liner */
+  guests: number;
+  /** what one guest pays on a tour with five stars */
+  ticket: number;
+  /** nobody comes for fewer stars than this, and the liner is full from so many on */
+  from: number;
+  full: number;
+  /** points of mood at every stop, and the reason that people give */
+  mood: number;
+  words: string;
+}
+export interface TourRules {
+  needs: Condition[];
+  payTimes: number;
+  guestsTimes: number;
+  runsTimes: number;
+  /** how many liners one company can have */
+  most: number;
+  liner: { millions: number; /** each one costs more than the one before */ nextTimes: number; months: number; runs: number; yardSaves: number; sellsFor: number };
+  homeMonths: number;
+  stopMonths: number;
+  mostStops: number;
+  /** what it costs to send a liner on another tour */
+  changeMillions: number;
+  /** points of wonder that make a star */
+  starPoints: number;
+  /** points for every big project that is finished */
+  greatWork: number;
+  /** percent that a wonder loses in every month in which one liner shows it, and gets back while nobody does */
+  old: { eachMonth: number; backEachMonth: number; most: number };
+  /** what every hotel at a stop earns on top */
+  hotelMillions: number;
+  names: string[];
+  cabins: Cabin[];
+  wonders: Wonder[];
+}
+/** A passenger ship. Without stops it waits. */
+export interface Liner {
+  id: number;
+  name: string;
+  /** the month from which it flies */
+  ready: number;
+  stops: string[];
+  cabin: string;
+}
+export interface Tours {
+  liners: Liner[];
+  nextId: number;
+  /** how old each wonder has become, in percent */
+  old: Record<string, number>;
+  /** guests since the start */
+  guests: number;
+}
+
+/** One thing that settlers ask for. It has to be true in the town where they live. */
+export type Want = { has: string; count?: number } | { mood: number } | { ware: string } | { job: string } | { atMost: number };
+/** People who want to live on another world together. */
+export interface Group {
+  id: string;
+  name: string;
+  /** "24 beekeepers want to come" */
+  one: string;
+  note: string;
+  /** the name speaks of one thing: the circus wants, the beekeepers want */
+  single?: boolean;
+  people: number;
+  /** what they pay, half now and half when they have everything */
+  millions: number;
+  /** what they cost every month on top of what everybody costs */
+  eachMonth: number;
+  colour: string;
+  needs: Condition[];
+  wants: Want[];
+  /** what they bring. It helps their own town, or everybody */
+  gives: { words: string; everywhere?: boolean; effects: Effect[] };
+  /** a wonder that comes with them */
+  sight?: { name: string; points: number };
+  /** what is said on the day when nothing is missing any more */
+  home: string;
+}
+export interface NewcomerRules {
+  needs: Condition[];
+  /** the world where they want to live */
+  to: string;
+  first: number;
+  low: number;
+  high: number;
+  /** how long they wait for an answer, and after how long those who were sent away may ask again */
+  waits: number;
+  again: number;
+  /** nobody new asks while so many groups still wait for what they were promised */
+  mostWaiting: number;
+  payTimes: number;
+  missing: { mood: number; words: string };
+  atHome: { confidence: number; mood: number };
+  /** months that the other company wins if they are sent away */
+  refusedHelps: number;
+  groups: Group[];
+}
+export interface Newcomers {
+  asking: { id: string; until: number } | null;
+  /** those who were told yes, and the month in which they land, once they have left */
+  coming: { id: string; town: string; lands: number | null }[];
+  /** where each group lives, since when, and the month in which they had everything */
+  homes: Record<string, { town: string; since: number; happy: number | null }>;
+  refused: Record<string, number>;
+  next: number;
+}
+
+/** What buyers look for in a rocket. Each look is a number of the rocket that is worth nothing at "from" and everything at "to". */
+export interface Taste {
+  id: string;
+  name: string;
+  note: string;
+  looks: { stat: string; from: number; to: number; weight: number }[];
+  can?: string[];
+}
+export interface ModelPrice {
+  id: string;
+  name: string;
+  note: string;
+  /** the price, as a part of what the rocket costs */
+  times: number;
+  /** nobody buys a model that fits less well than this */
+  from: number;
+  orders: number;
+}
+export interface SalesRules {
+  needs: Condition[];
+  models: {
+    payTimes: number;
+    /** rockets that are ordered in a month if everything is perfect */
+    ordersEach: number;
+    /** what it costs to show a new model */
+    showMillions: number;
+    oldEachMonth: number;
+    least: number;
+    /** the part of the cost that is saved if the Moon builds it, and what it takes */
+    yardSaves: number;
+    yardUses: Record<string, number>;
+    /** what a crash does: confidence lost, and months by which the model gets older */
+    crash: { confidence: number; months: number };
+    /** months that the other company wins with every new model */
+    helpsThem: number;
+    lacksTimes: number;
+    tasteLow: number;
+    tasteHigh: number;
+    prices: ModelPrice[];
+    tastes: Taste[];
+  };
+  ideas: {
+    first: number;
+    low: number;
+    high: number;
+    waits: number;
+    payTimes: number;
+    millionsForPoint: number;
+    sell: { confidence: number; helpsThem: number };
+    give: { confidence: number; science: number; helpsThem: number };
+    buyers: { name: string; says: string }[];
+  };
+}
+export interface Sales {
+  /** the rocket in the shop window. "owed" is the part of the next order that has come together */
+  model: { name: string; paint: number; build: Record<string, string>; price: string; owed: number; sold: number } | null;
+  /** for how many months every rocket has stood there */
+  shown: Record<string, number>;
+  taste: string | null;
+  tasteUntil: number;
+  sold: number;
+  fromYard: number;
+  /** the last ones that were sold, for the screen */
+  last: { month: number; name: string; millions: number; yard: boolean }[];
+  buyer: { idea: string; who: number; millions: number; until: number } | null;
+  nextBuyer: number;
+  ideas: Record<string, 'sold' | 'given'>;
+}
+
 /** An idea in the tree. */
 export interface Tech {
   id: string;
@@ -1397,6 +1605,9 @@ export interface GameData {
   crises: CrisisRules;
   market: MarketRules;
   trade: TradeRules;
+  tours: TourRules;
+  newcomers: NewcomerRules;
+  sales: SalesRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -1600,6 +1811,8 @@ export interface Flight {
   ships: Ship[];
   /** true for lorries from another town */
   road?: boolean;
+  /** settlers who come on a ship of their own */
+  group?: string;
 }
 
 export interface Machine {
@@ -1675,6 +1888,8 @@ export interface Colony {
   worn: number;
   /** wares from other places that people had enough of last month */
   wares: string[];
+  /** other things that people talked about last month: guests, and settlers who still wait for what they were promised */
+  talk: { words: string; points: number }[];
 }
 
 /** An explorer on its way. Always replaced, never changed. */
@@ -1817,6 +2032,10 @@ export interface GameState {
   market: Market;
   /** routes between the player's own towns and worlds */
   trade: Trade;
+  /** liners full of guests, settlers who want to come, and rockets and ideas that others buy */
+  tours: Tours;
+  newcomers: Newcomers;
+  sales: Sales;
   /** goals investors suggest now, and the one the player took */
   suggested: (GoalTaken & { until: number })[];
   goal: GoalTaken | null;
@@ -1921,6 +2140,16 @@ export type Action =
   | { do: 'sellRule'; ore: string; rule: SellRule }
   /** opens a trade route between two places, or builds the next size of one that is there. "yard" is the world where the first freighter is built */
   | { do: 'route'; from: string; to: string; yard?: string }
-  | { do: 'closeRoute'; route: string };
+  | { do: 'closeRoute'; route: string }
+  /** has a passenger liner built, sends it on a tour, or sells it */
+  | { do: 'liner'; name: string; stops: string[]; cabin: string; yard?: string }
+  | { do: 'tour'; liner: number; stops: string[]; cabin: string }
+  | { do: 'sellLiner'; liner: number }
+  /** says yes to the settlers who ask, and in which town they will live. No town means no */
+  | { do: 'welcome'; town: string | null }
+  /** puts one of the drawings into the shop window, or changes its price. No drawing takes it out */
+  | { do: 'model'; design: number | null; price: string }
+  /** the answer to whoever wants to buy an idea */
+  | { do: 'buyer'; answer: 'sell' | 'give' | 'keep' };
 
 export type Move = { month: number; action: Action };

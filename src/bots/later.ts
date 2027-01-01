@@ -1,6 +1,6 @@
 // Three ways of playing on after the Mars test, used to check that the long game stays tense and fair.
 import {
-  bestSpot, crates, freePads, isOpen, landformOf, metals, oldTowns, partPrice, placesOn, renovationPrice, routeGives, routePrice, standing, tradeOpen, tradePlaces, tradeRules, tryTo, usualMonthlyNet, usualPrice, whyNot, windowOpen, withTowns, worldOf, yardForRoute, yardsOn, finishMonth,
+  bestSpot, comingTo, crates, finishMonth, freePads, groupOf, homesFor, isOpen, landformOf, linerPrice, metals, modelPlan, monthWith, oldTowns, partPrice, placesOn, renovationPrice, routeGives, routePrice, salesEachMonth, standing, tourPlaces, tourPlan, tourRules, tradeOpen, tradePlaces, tradeRules, tryTo, usualMonthlyNet, usualPrice, wantsIn, whyNot, windowOpen, withTowns, worldOf, yardForRoute, yardsOn,
   type GameData, type GameState, type Load, type ShipPlan,
 } from '../sim';
 import { answerAlarm } from './alarm';
@@ -32,14 +32,16 @@ export interface LatePlayer {
   sellsTo: number | null;
   /** it opens a trade route if that pays for itself within so many years */
   trades: number;
+  /** tours, settlers and the shop: looks at them again every few months, or only once */
+  hosts: 'well' | 'once';
   /** after this many years it only presses "Go on"; null means never */
   stopsAfter: number | null;
 }
 
 export const latePlayers: LatePlayer[] = [
-  { id: 'keen', name: 'Keen', about: 'Mayors everywhere, new towns, Ceres and explorers, and ready for every crisis.', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, trades: 9, stopsAfter: null },
-  { id: 'easygoing', name: 'Easygoing', about: 'Mayors and a second town, then Ceres. Gets ready for a crisis only now and then, and often picks at random.', mayor: 'kindMayor', budget: 200, towns: 2, rich: 260, prepares: false, renovatesAt: 70, careless: true, sellsTo: null, trades: 5, stopsAfter: null },
-  { id: 'lazy', name: 'Lazy', about: 'Plays like the keen one for six years, then only presses "Go on".', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, trades: 9, stopsAfter: 6 },
+  { id: 'keen', name: 'Keen', about: 'Mayors everywhere, new towns, Ceres and explorers, and ready for every crisis.', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, trades: 9, hosts: 'well', stopsAfter: null },
+  { id: 'easygoing', name: 'Easygoing', about: 'Mayors and a second town, then Ceres. Gets ready for a crisis only now and then, and often picks at random.', mayor: 'kindMayor', budget: 200, towns: 2, rich: 260, prepares: false, renovatesAt: 70, careless: true, sellsTo: null, trades: 5, hosts: 'once', stopsAfter: null },
+  { id: 'lazy', name: 'Lazy', about: 'Plays like the keen one for six years, then only presses "Go on".', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, trades: 9, hosts: 'well', stopsAfter: 6 },
 ];
 
 /** What goes to Ceres, window after window. What does not fit or costs too much stays behind, the last first. */
@@ -191,6 +193,41 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     if (best) tryTo(files, s, { do: 'route', from: best.from, to: best.to, ...(best.yard ? { yard: best.yard } : {}) });
   }
 
+  /** Guests, settlers, rockets and ideas for sale. */
+  function host(s: GameState, earns: boolean): void {
+    const data = withTowns(files, s);
+    const well = bot.hosts === 'well';
+    const { asking } = s.newcomers;
+    if (asking && s.cash > bot.rich / 2 && (earns || s.cash > 2 * bot.rich)) {
+      const g = groupOf(data, asking.id);
+      // Good players send one group at a time to a town, and only as many as there is room for.
+      const room = (id: string) => s.colonies[id].people + comingTo(data, s, id) + g.people <= s.colonies[id].map.length * 2.4 && !s.newcomers.coming.some(x => x.town === id) && !Object.values(s.newcomers.homes).some(h => h.town === id && h.happy === null);
+      const towns = homesFor(data, s).filter(w => !well || room(w.id)).map(w => ({ id: w.id, ok: wantsIn(data, s, g, w.id).filter(x => x.ok).length }));
+      towns.sort((a, b) => b.ok - a.ok);
+      const to = towns[0];
+      // Everybody reads on the card whether the company can pay for them for long.
+      if (to && (monthWith(data, s, g, to.id).lasts || s.cash > 3 * bot.rich)) tryTo(files, s, { do: 'welcome', town: to.id });
+    }
+    if (s.sales.buyer) tryTo(files, s, { do: 'buyer', answer: well && s.investors.confidence < 60 ? 'give' : 'sell' });
+    if (well ? s.month % 6 !== 0 : s.month % 12 !== 0) return;
+    const ids = tourPlaces(data, s).map(w => w.id);
+    const ways = ids.reduce<string[][]>((all, id) => [...all, ...all.map(x => [...x, id])], [[]]).filter(x => x.length > 0 && x.length <= data.tours.mostStops);
+    const bestTour = (then: GameState) => ways.flatMap(stops => data.tours.cabins.map(c => ({ stops, cabin: c.id, net: tourPlan(data, then, stops, c.id).net }))).sort((a, b) => b.net - a.net)[0];
+    for (const l of s.tours.liners) {
+      const now = tourPlan(data, s, l.stops, l.cabin).net;
+      const best = bestTour(s);
+      if (best && best.net > now + (well ? 1 : 3)) tryTo(files, s, { do: 'tour', liner: l.id, stops: best.stops, cabin: best.cabin });
+    }
+    const rules = tourRules(files, s);
+    const yard = yardForRoute(files, s);
+    const from = yard && !yard.short ? { yard: yard.world } : {};
+    const price = linerPrice(rules, s, yard && !yard.short ? yard.world : undefined);
+    const best = ids.length > 0 ? bestTour(s) : undefined;
+    if (best && earns && s.cash - price > CUSHION && best.net > 0 && price / best.net / 12 < (s.tours.liners.length === 0 ? 7 : 5)) tryTo(files, s, { do: 'liner', name: data.tours.names[s.tours.nextId % data.tours.names.length], stops: best.stops, cabin: best.cabin, ...from });
+    const models = s.designs.flatMap(d => data.sales.models.prices.map(p => ({ design: d.id, price: p.id, plan: modelPlan(files, s, { build: d.build, price: p.id }) }))).sort((a, b) => b.plan.orders * b.plan.profit - a.plan.orders * a.plan.profit);
+    if (models[0] && s.cash > CUSHION && models[0].plan.orders * models[0].plan.profit > salesEachMonth(files, s) + (well ? 1.2 : 2.5)) tryTo(files, s, { do: 'model', design: models[0].design, price: models[0].price });
+  }
+
   /** Mayors, towns, Ceres and explorers: what is new after the Mars test. */
   function look(data: GameData, s: GameState): void {
     for (const w of data.worlds) {
@@ -213,6 +250,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
       if (spots.length > 0) tryTo(files, s, { do: 'found', world: MARS, spot: spots[bot.careless ? pick(spots.length) : 0], name: `Town ${s.towns.length + 2}`, job: TOWN_JOBS[s.towns.length] });
     }
     if (s.month % 3 === 0 && earns) trade(s);
+    host(s, earns);
     // First the towns, then the company itself.
     if (s.towns.length + 1 >= bot.towns && s.cash - partPrice(data, s) > AFTER_BUYING && earns) tryTo(files, s, { do: 'buyPart' });
     const ceres = worldOf(data, CERES);

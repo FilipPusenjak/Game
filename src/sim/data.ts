@@ -17,6 +17,9 @@ import rocketParts from '../data/rocketParts.json';
 import satelliteParts from '../data/satelliteParts.json';
 import terrain from '../data/terrain.json';
 import trade from '../data/trade.json';
+import tours from '../data/tours.json';
+import newcomers from '../data/newcomers.json';
+import sales from '../data/sales.json';
 import investors from '../data/investors.json';
 import levels from '../data/levels.json';
 import science from '../data/science.json';
@@ -33,7 +36,7 @@ import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './typ
 /** The level with no changes of its own is the one that the data files describe. */
 const level = levels.find(l => l.effects.length === 0)!.id;
 
-export const gameData = { level, levels, settings, choices, crew, missions, contracts, specials, rival, crises, market, trade, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, mayors, emergencies, exploring, solarSystem } as unknown as GameData;
+export const gameData = { level, levels, settings, choices, crew, missions, contracts, specials, rival, crises, market, trade, tours, newcomers, sales, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, mayors, emergencies, exploring, solarSystem } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 

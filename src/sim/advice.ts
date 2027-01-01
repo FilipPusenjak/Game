@@ -16,6 +16,9 @@ import { forecast } from './outlook';
 import { freePads, grounded, padsFreeBy } from './pads';
 import { withYards, yardsOn } from './ports';
 import { finished, whyNotProject } from './projects';
+import { does, groupOf, groupsAtHome, leavesIn, newcomersOpen, wantsIn } from './newcomers';
+import { modelPlan, salesOpen } from './sales';
+import { linerPrice, tourPlaces, tourPlan, tourRules, toursOpen } from './tours';
 import { isFlying, leaves, nextOutbid, openRaces, outbidPrice, slack } from './rival';
 import { openIdeas } from './science';
 import { specialOf } from './specials';
@@ -34,13 +37,13 @@ export interface Need {
   about?: string;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis' | 'market' | 'trade';
+  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis' | 'market' | 'trade' | 'tours' | 'shop' | 'settlers';
   /** the world it is about, if that is not the first one */
   world?: string;
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'ore', 'research', 'pads', 'voyage', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'part', 'freight', 'payout'];
+const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -172,6 +175,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     if (p) add('project', false, 'world', `You could build ${p.name.replace(/^The /, 'the ')}`, p.note, p.world);
   }
   trading(data, s, add);
+  guests(data, s, add);
   const home = data.worlds[0];
   if (canHaveTowns(data, s, home.id) && townsOn(data, s, home.id).length < home.towns!.most && s.cash > 2 * priceOfTown(data, home.id) && s.colonies[home.id].land.some((_, i) => !whyNotHere(data, s, home.id, i))) {
     add('newTown', false, 'explore', `Room for a new town on ${home.name}`, `Your rovers have found a good place, and a town costs $${Math.round(priceOfTown(data, home.id))}M.`);
@@ -201,6 +205,9 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   if (marketOpen(data, s) && !ownsItself(data, s)) return { title: 'Buy back your own company', now: s.investors.bought, of: data.investors.buyOut.shares };
   const reach = tradeReach(data, s);
   if (s.trade.routes.length > 0 && reach.has < reach.all) return { title: 'Everybody has every ware', now: reach.has, of: reach.all };
+  const { homes, coming } = s.newcomers;
+  const groups = data.newcomers.groups.length;
+  if (Object.keys(homes).length + coming.length > 0 && groupsAtHome(s) < groups) return { title: 'Every group of settlers is at home', now: groupsAtHome(s), of: groups };
   const built = finished(data, s).length;
   return built < data.projects.length ? { title: 'Build every big project', now: built, of: data.projects.length } : null;
 }
@@ -227,6 +234,44 @@ function trading(data: GameData, s: GameState, add: Add): void {
   const { used, room } = tradePlan(data, s);
   const full = routes.find(r => r.level > 0 && !r.next && used[r.id] >= room[r.id] - 0.05 && could(...r.ends));
   if (full) add(`trade/${full.id}`, false, 'trade', 'A trade route is full', `${routeName(data, full.ends)} carries all it can, and people would buy more.`);
+}
+
+/** Settlers who ask or wait, tours that bore people, and a shop that could sell something. */
+function guests(data: GameData, s: GameState, add: Add): void {
+  const { asking, coming, homes } = s.newcomers;
+  if (asking && newcomersOpen(data, s)) {
+    const g = groupOf(data, asking.id);
+    add('settlers', false, 'settlers', `${does(g, 'wants', 'want')} to come`, `${g.people} people would like to live on ${worldOf(data, data.newcomers.to).name}. They wait for an answer until ${monthName(data, asking.until)}.`);
+  }
+  // Everybody needs a bed on the day they land.
+  for (const x of coming) {
+    const g = groupOf(data, x.id);
+    if (wantsIn(data, s, g, x.town)[0].ok) continue;
+    const shops = buysForTown(s, x.town);
+    if (shops && (x.lands === null || x.lands - s.month > 2)) continue;
+    add(`beds/${x.id}`, x.lands !== null, 'settlers', `No beds for ${g.name.replace(/^The /, 'the ').replace(/^A /, 'a ')}`, `${g.people} people ${x.lands === null ? `leave Earth in ${monthName(data, leavesIn(data, s))}` : `land in ${monthName(data, x.lands)}`}, and ${townName(worldOf(data, x.town)).replace(/^the /, 'The ')} has too few beds for them. Whoever has no bed cannot work.`);
+  }
+  const waits = Object.entries(homes).filter(([, h]) => h.happy === null && s.colonies[h.town].people > 0);
+  if (waits.length > 0) {
+    const [id, h] = waits[0];
+    const g = groupOf(data, id);
+    const missing = wantsIn(data, s, g, h.town).filter(w => !w.ok).map(w => w.words[0].toLowerCase() + w.words.slice(1));
+    if (missing.length > 0) add(`waiting/${id}`, false, 'settlers', waits.length === 1 ? `${does(g, 'still waits', 'still wait')}` : `${waits.length} groups of settlers still wait`, `${does(g, 'misses', 'miss')} this in ${townName(worldOf(data, h.town))}: ${missing.join(', ')}.`);
+  }
+  const { buyer, model } = s.sales;
+  if (buyer) add('buyer', false, 'shop', 'Somebody wants an idea', `${data.sales.ideas.buyers[buyer.who].name} would pay $${buyer.millions}M. They wait until ${monthName(data, buyer.until)}.`);
+  const quiet = !grounded(s) && !(s.crisis && s.crisis.ends !== null);
+  if (toursOpen(data, s) && quiet) {
+    const bored = s.tours.liners.find(l => l.ready <= s.month && tourPlan(data, s, l.stops, l.cabin).net <= 0);
+    if (bored) add('tour', false, 'tours', `${bored.name} flies half empty`, 'It costs more than it brings. Another tour or other cabins would help.');
+    else if (s.tours.liners.length === 0 && s.cash > 2 * linerPrice(tourRules(data, s), s)) {
+      const stops = tourPlaces(data, s).slice(0, data.tours.mostStops).map(w => w.id);
+      if (data.tours.cabins.some(c => tourPlan(data, s, stops, c.id).net > data.tours.liner.runs)) add('liner', false, 'tours', 'People on Earth want to travel', 'A passenger liner could show them your worlds. You choose where it stops.');
+    }
+  }
+  if (salesOpen(data, s) && !model && quiet && s.cash > 5 * data.sales.models.showMillions) {
+    if (s.designs.some(d => data.sales.models.prices.some(p => modelPlan(data, s, { build: d.build, price: p.id }).orders > 0.06))) add('model', false, 'shop', 'Others would buy your rockets', 'Put one of your drawings into the shop window.');
+  }
 }
 
 /** What a port waits for: food that its partner cannot spare, docks without fuel, and explorers that could leave. */

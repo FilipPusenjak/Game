@@ -131,6 +131,7 @@ export function yourPart(data: GameData, s: GameState, race: Race): number {
       return hold ? 0.6 + 0.4 * gone(hold.started, hold.ends) : 0.6 * Math.min(1, peopleOn(s, n.passed) / peopleToHold);
     }
     if ('routes' in n) return s.trade.routes.reduce((sum, r) => sum + (r.level > 0 ? 1 : 0.4), 0) / n.routes;
+    if ('tours' in n) return s.tours.liners.reduce((sum, l) => sum + (l.ready <= s.month ? 1 : 0.9 - Math.min(0.8, (l.ready - s.month) / 10)), 0) / n.tours;
     if ('towns' in n) return placesOn(s, n.on).filter(id => s.colonies[id].people > 0).length / n.towns;
     if ('seen' in n) {
       const v = s.voyages.find(x => x.to === n.seen && x.arrives > s.month);

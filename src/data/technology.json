@@ -1206,5 +1206,160 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "softSeats",
+    "row": "guestIdeas",
+    "after": [],
+    "name": "Soft seats",
+    "note": "And a place for your knees. A quarter more guests find room on every liner.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "tours.guestsTimes",
+        "times": 1.25
+      }
+    ]
+  },
+  {
+    "id": "welcomeHouse",
+    "row": "guestIdeas",
+    "after": [],
+    "name": "The welcome house",
+    "note": "Soup, a map and somebody who knows where everything is. Settlers ask sooner, and pay 30% more.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "newcomers.payTimes",
+        "times": 1.3
+      },
+      {
+        "change": "newcomers.low",
+        "times": 0.7
+      },
+      {
+        "change": "newcomers.high",
+        "times": 0.7
+      }
+    ]
+  },
+  {
+    "id": "travelBooks",
+    "row": "guestIdeas",
+    "after": [
+      "softSeats",
+      "welcomeHouse"
+    ],
+    "fork": "guestRoad",
+    "name": "Travel books",
+    "note": "People read for a year before they come, and still find something that is not in the book. Wonders get old half as fast.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "tours.old.eachMonth",
+        "times": 0.5
+      }
+    ]
+  },
+  {
+    "id": "famousGuests",
+    "row": "guestIdeas",
+    "after": [
+      "softSeats",
+      "welcomeHouse"
+    ],
+    "fork": "guestRoad",
+    "name": "Famous guests",
+    "note": "A singer, a queen and a man who has walked round the Earth twice. Everybody wants to travel like them, and pays a quarter more.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "tours.payTimes",
+        "times": 1.25
+      }
+    ]
+  },
+  {
+    "id": "grandHotelIdea",
+    "row": "guestIdeas",
+    "after": [
+      "travelBooks",
+      "famousGuests"
+    ],
+    "name": "Grand hotels",
+    "note": "A new building for Mars and Ceres. It earns money, and is a wonder on every tour.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "modelShop",
+    "row": "guestIdeas",
+    "after": [
+      "travelBooks",
+      "famousGuests"
+    ],
+    "name": "The model shop",
+    "note": "A catalogue with a picture on every page. A third more of your rockets are ordered, and you can run a third liner.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "sales.models.ordersEach",
+        "times": 1.35
+      },
+      {
+        "change": "tours.most",
+        "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "floatingHotelIdea",
+    "row": "guestIdeas",
+    "after": [
+      "grandHotelIdea",
+      "modelShop"
+    ],
+    "name": "The sky hotel",
+    "note": "On the Moon: a hotel with its own engines. It is a wonder, wherever it goes.",
+    "science": 90,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tech": "greatCabins"
+      }
+    ],
+    "effects": []
   }
 ]

@@ -46,6 +46,10 @@ function isMet(s: GameState, n: Condition): boolean {
   if ('rivalFirst' in n) return Object.values(s.rival.over).filter(x => x.first === 'they').length >= n.rivalFirst;
   if ('material' in n) return placesOn(s, n.on).some(id => (s.colonies[id]?.materials[n.material] ?? 0) >= n.tonnes);
   if ('routes' in n) return s.trade.routes.filter(r => r.level > 0 && (!n.between || (n.between === 'towns') === joinsTowns(s, r.ends))).length >= n.routes;
+  if ('tours' in n) return s.tours.liners.filter(l => l.ready <= s.month).length >= n.tours;
+  if ('welcomed' in n) return Object.values(s.newcomers.homes).filter(h => h.happy !== null).length >= n.welcomed;
+  if ('rocketsSold' in n) return s.sales.sold >= n.rocketsSold;
+  if ('ideasSold' in n) return Object.keys(s.sales.ideas).length >= n.ideasSold;
   if ('racing' in n) return Object.keys(s.rival.ready).length - Object.keys(s.rival.over).length >= n.racing;
   if ('crew' in n) return s.crew.some(p => p.job === n.crew && (p.skills[n.crew] ?? 0) > 0);
   if ('after' in n) return s.month >= n.after;
@@ -76,6 +80,10 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
     if ('rivalOn' in n || 'rivalHired' in n || 'rivalFirst' in n || 'racing' in n) return `something to happen at ${data.rival.name}`;
     if ('material' in n) return `${n.tonnes} t of ${midSentence(data, data.materials.find(m => m.id === n.material)!.name)} on ${worldOf(data, n.on).name}`;
     if ('routes' in n) return n.routes === 1 ? `a trade route${n.between ? ` between two ${n.between}` : ''}` : `${n.routes} trade routes${n.between ? ` between ${n.between}` : ''}`;
+    if ('tours' in n) return n.tours === 1 ? 'a passenger liner' : `${n.tours} passenger liners`;
+    if ('welcomed' in n) return n.welcomed === 1 ? 'settlers who feel at home' : `${n.welcomed} groups of settlers who feel at home`;
+    if ('rocketsSold' in n) return n.rocketsSold === 1 ? 'a rocket that somebody bought' : `${n.rocketsSold} rockets that others bought`;
+    if ('ideasSold' in n) return n.ideasSold === 1 ? 'an idea that you sold or gave away' : `${n.ideasSold} ideas that you sold or gave away`;
     if ('mood' in n) return `happier people on ${worldOf(data, n.on).name}`;
     if ('crew' in n) return `a good ${midSentence(data, data.crew.jobs.find(j => j.id === n.crew)?.name ?? n.crew)}`;
     if ('helpers' in n) return 'another one that is at home and not broken';

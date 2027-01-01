@@ -31,6 +31,9 @@ import { startProject, whyNotProject } from './projects';
 import { startResearch, whyNotResearch } from './science';
 import { startSpecial, whyNotSpecial } from './specials';
 import { closeRoute, openRoute, whyNotClose, whyNotRoute } from './trade';
+import { welcome, whyNotWelcome } from './newcomers';
+import { answerBuyer, showModel, whyNotIdea, whyNotModel } from './sales';
+import { orderLiner, sellLiner, setTour, whyNotLiner, whyNotSellLiner, whyNotTour } from './tours';
 import { convoy, found, setTownJob, whyNotConvoy, whyNotFound, whyNotTownJob, withTowns } from './towns';
 import { sendVoyage, whyNotVoyage } from './voyages';
 import { renovate, whyNotRenovate } from './wear';
@@ -142,6 +145,18 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotRoute(data, s, a);
     case 'closeRoute':
       return whyNotClose(s, a.route);
+    case 'liner':
+      return whyNotLiner(data, s, a);
+    case 'tour':
+      return whyNotTour(data, s, a);
+    case 'sellLiner':
+      return whyNotSellLiner(s, a.liner);
+    case 'welcome':
+      return whyNotWelcome(data, s, a.town);
+    case 'model':
+      return whyNotModel(data, s, a);
+    case 'buyer':
+      return whyNotIdea(s, a.answer);
     default:
       return 'There is no such decision.';
   }
@@ -330,6 +345,24 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'closeRoute':
       closeRoute(s, a.route);
+      break;
+    case 'liner':
+      orderLiner(data, s, a);
+      break;
+    case 'tour':
+      setTour(data, s, a);
+      break;
+    case 'sellLiner':
+      sellLiner(data, s, a.liner);
+      break;
+    case 'welcome':
+      welcome(data, s, a.town);
+      break;
+    case 'model':
+      showModel(data, s, a);
+      break;
+    case 'buyer':
+      answerBuyer(data, s, a.answer);
       break;
   }
 }

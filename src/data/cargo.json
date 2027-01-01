@@ -1201,6 +1201,65 @@
         "bad": true,
         "words": "Beside a fuel works: 40% less money, nobody sleeps"
       }
+    ],
+    "hotel": true
+  },
+  {
+    "id": "grandHotel",
+    "name": "Grand hotel",
+    "plural": "Grand hotels",
+    "note": "Forty rooms, a revolving door, and a piano that came by freighter. Earns money every month, and more if a tour stops here.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 16,
+    "priceMillions": 55,
+    "onlyTo": [
+      "mars",
+      "ceres"
+    ],
+    "needs": [
+      {
+        "tech": "grandHotelIdea"
+      }
+    ],
+    "priority": 6,
+    "workers": 3,
+    "powerKw": 15,
+    "makes": {},
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.01,
+    "earnsMillions": 2,
+    "nextOneTimes": 0.6,
+    "atMost": 2,
+    "kit": true,
+    "hotel": true,
+    "spots": [
+      {
+        "on": "highGround",
+        "earnsTimes": 1.5,
+        "worth": 0.5,
+        "words": "On high ground: half as much money again, because of the view"
+      },
+      {
+        "beside": "gardenDome",
+        "earnsTimes": 1.25,
+        "worth": 0.3,
+        "words": "Beside a garden dome: 25% more money, there is a walk before breakfast"
+      },
+      {
+        "beside": "workshop",
+        "earnsTimes": 0.6,
+        "worth": -0.5,
+        "bad": true,
+        "words": "Beside a workshop: 40% less money, nobody sleeps"
+      },
+      {
+        "beside": "rareMine",
+        "earnsTimes": 0.6,
+        "worth": -0.5,
+        "bad": true,
+        "words": "Beside a mine: 40% less money, everything shakes"
+      }
     ]
   },
   {

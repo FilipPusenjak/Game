@@ -1,6 +1,6 @@
 // After the final test: all towns of one world, what each is for, how they help each other, and the lorries between them.
 import { useState } from 'react';
-import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, oldTowns, peopleOn, priceOfTown, raceOf, renovationPrice, rulesFor, townJobOf, townName, townsOn, whyNotHere, whyNotRenovate, wornNow, type GameState, type Load, type TownJob, type World, metalOf, midSentence, usualPrice,
+import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, oldTowns, peopleOn, priceOfTown, raceOf, renovationPrice, rulesFor, townJobOf, townName, townsOn, whyNotHere, whyNotRenovate, wornNow, type GameState, type Load, type TownJob, type World, metalOf, midSentence, newcomersOpen, usualPrice,
 } from '../../sim';
 import { data } from '../data';
 import { Ingot } from '../scene/Ingot';
@@ -31,7 +31,15 @@ export function JobChoice({ chosen, choose, disabled }: { chosen: string | null;
 }
 const sayJob = (j: TownJob) => `${j.note} It makes ${midSentence(data, data.trade.wares.find(w => w.id === j.ware)!.name)}.${j.mood ? ` Mood ${j.mood.points > 0 ? '+' : '\u2212'}${Math.abs(j.mood.points)}.` : ''}`;
 
-export function Towns({ play, home, visit, mayor, trade, explore, close }: { trade: () => void; play: Play; home: World; visit: (id: string) => void; mayor: (id: string) => void; explore: () => void; close: () => void }) {
+/** The towns, and the people who would like to live in one. */
+export const TownTabs = ({ now, towns, settlers, asks }: { now: 'towns' | 'settlers'; towns: () => void; settlers: () => void; /** somebody waits for an answer */ asks: boolean }) => (
+  <div className="tabs">
+    <button type="button" className={now === 'towns' ? 'on' : ''} aria-pressed={now === 'towns'} onClick={towns}>Towns</button>
+    <button type="button" className={now === 'settlers' ? 'on' : ''} aria-pressed={now === 'settlers'} onClick={settlers}>Settlers{asks && now !== 'settlers' && <i className="dot" role="img" aria-label="somebody asks" />}</button>
+  </div>
+);
+
+export function Towns({ play, home, visit, mayor, trade, explore, settlers, close }: { /** opens the groups who want to come */ settlers: () => void; trade: () => void; play: Play; home: World; visit: (id: string) => void; mayor: (id: string) => void; explore: () => void; close: () => void }) {
   const s = play.game;
   const towns = townsOn(data, s, home.id);
   const { most, people, stay } = home.towns!;
@@ -41,6 +49,7 @@ export function Towns({ play, home, visit, mayor, trade, explore, close }: { tra
   const elsewhere = data.worlds.filter(w => !w.of && w.id !== home.id && w.peopleLiveHere && s.colonies[w.id].people > 0);
   return (
     <Panel wide title={`Towns on ${home.name}`} note={`${peopleOn(s, home.id)} people. Towns share food, air and spare parts by themselves.`} onClose={close}>
+      {newcomersOpen(data, s) && <TownTabs now="towns" towns={() => undefined} settlers={settlers} asks={!!s.newcomers.asking} />}
       <MayorsPads game={s} home={home} />
       <RenovateAll play={play} />
       <div className="townlist">
@@ -229,6 +238,7 @@ export function Celebration({ game: s, towns, close }: { game: GameState; towns:
         {data.worlds.filter(w => w.opens?.some(n => 'passed' in n && n.passed === world.id)).map(w => <li key={w.id}><b>{w.name}.</b> {w.note} The first window opens in {monthName(data, nextWindow(w, p.month + 1))}.</li>)}
         {canHaveTowns(data, s, world.id) && <li><b>More towns.</b> Begin up to {world.towns!.most - 1} new ones on places that your rovers have seen. Every kind of land gives another map.</li>}
         <li><b>Rare metals.</b> Dig for {midSentence(data, metalOf(data, world.vein!.of).name)} here, and for others under new towns. Empty ships take them home, and you sell them on the Market screen.</li>
+        <li><b>Settlers, guests and customers.</b> Groups of people ask for a home here and pay for it. Liners bring guests. Others buy your rockets and ideas.</li>
         <li><b>Your own company.</b> Buy it back from your investors, part by part. Then nobody takes your cash in January.</li>
         <li><b>Main jobs.</b> Every town can be best at one thing: {data.townJobs.map(j => j.name.toLowerCase()).join(', ')}.</li>
         <li><b>Mayors.</b> Every town can get one, who builds, orders ships and handles small emergencies, so that you have time for the rest.</li>

@@ -4,10 +4,11 @@
 import { bestOrder, giveOrder, nextHour, onTheirOwn } from './alarms';
 import { nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
+import { buildingsWanted } from './newcomers';
 import { planMonth } from './colony';
 import { buysForTown } from './conditions';
 import { bodyOf, cargoOf, midSentence, onOrIn, worldOf } from './data';
-import { addCrate, cargoFor, launch, planPrice, unload, whyNotLaunch } from './flights';
+import { addCrate, cargoFor, launch, planPrice, sentThisMonth, unload, whyNotLaunch } from './flights';
 import { copyColony, copyGame } from './game';
 import { roll } from './luck';
 import { asBuilt, bedsIn, bestSpot, crates, placeAll, settle, standing } from './map';
@@ -222,6 +223,14 @@ interface Draft {
   freight: number;
   /** buildings that the main job of the town makes better */
   favours: string[];
+  /** how many of some buildings there have to be, because settlers were promised them */
+  promised: Record<string, number>;
+}
+
+function promisedIn(files: GameData, s: GameState, id: string): Record<string, number> {
+  const most: Record<string, number> = {};
+  for (const x of buildingsWanted(files, s, id)) most[x] = (most[x] ?? standing(s.colonies[id]).filter(m => m.cargo === x).length) + 1;
+  return most;
 }
 
 function newDraft(files: GameData, s: GameState, id: string, only?: Cargo[]): Draft {
@@ -242,7 +251,7 @@ function newDraft(files: GameData, s: GameState, id: string, only?: Cargo[]): Dr
   settle(data, world, c);
   const storms = files.events.filter(e => e.world === bodyOf(world) && e.effects.length > 0).map(e => rulesFor(files, { ...s, events: [{ id: e.id, ends: s.month + 1 }] }, id));
   const after = until + (world.windows.everyMonths > 1 ? world.windows.everyMonths : data.mayors.nearOrdersEveryMonths);
-  return { files, data, storms, world, month: s.month, until, after, c, stood, bedsNow, kinds: only ?? cargoFor(data, s, world).filter(k => k.type === 'machine'), list: [], room: Infinity, money: Infinity, seats: 0, big: true, freight: 0, favours: (townJobOf(files, s, id)?.effects ?? []).map(e => e.change.split('.')[0]) };
+  return { files, data, storms, world, month: s.month, until, after, c, stood, bedsNow, kinds: only ?? cargoFor(data, s, world).filter(k => k.type === 'machine'), list: [], room: Infinity, money: Infinity, seats: 0, big: true, freight: 0, promised: promisedIn(files, s, id), favours: (townJobOf(files, s, id)?.effects ?? []).map(e => e.change.split('.')[0]) };
 }
 
 interface Balance {
@@ -403,6 +412,9 @@ function extras(d: Draft, style: MayorStyle, most: number): number {
   let n = 0;
   const people = Math.max(1, d.c.people);
   const mood = () => moodTarget(moodReasons(d.data, d.world, d.c, d.month, planMonth(d.data, d.c, d.month)));
+  for (const k of d.kinds) {
+    while (n < most && d.c.machines.filter(m => m.cargo === k.id).length < (d.promised[k.id] ?? 0) && fits(d, k) && add(d, k)) n++;
+  }
   while (n < most && mood() < style.moodGoal) {
     const k = bestKind(d, d.kinds.filter(x => x.cheers), mood, 1);
     if (!k || !add(d, k)) break;
@@ -591,7 +603,7 @@ function buyers(files: GameData, s: GameState): string[] {
 
 function sentAlready(files: GameData, s: GameState, id: string): boolean {
   if (worldOf(files, id).windows.everyMonths === 1) return s.mayors[id].ordered > 0 && s.month - s.mayors[id].ordered < files.mayors.nearOrdersEveryMonths;
-  return s.flights.some(f => f.world === id && !f.road && f.launched === s.month);
+  return sentThisMonth(s, id);
 }
 
 /** At the end of a month with an open window the mayors send for what their towns need. The player has had the whole month to go first. */

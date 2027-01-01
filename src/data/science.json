@@ -64,6 +64,16 @@
           "passed": "mars"
         }
       ]
+    },
+    {
+      "id": "guestIdeas",
+      "name": "Guests",
+      "colour": "#b0476b",
+      "opens": [
+        {
+          "passed": "mars"
+        }
+      ]
     }
   ],
   "firsts": [
@@ -256,6 +266,36 @@
       "needs": [
         {
           "routes": 5
+        }
+      ]
+    },
+    {
+      "id": "firstTour",
+      "name": "The first guests from Earth",
+      "science": 8,
+      "needs": [
+        {
+          "tours": 1
+        }
+      ]
+    },
+    {
+      "id": "firstGroup",
+      "name": "The first group of settlers feels at home",
+      "science": 10,
+      "needs": [
+        {
+          "welcomed": 1
+        }
+      ]
+    },
+    {
+      "id": "firstSold",
+      "name": "Somebody bought one of your rockets",
+      "science": 6,
+      "needs": [
+        {
+          "rocketsSold": 1
         }
       ]
     }

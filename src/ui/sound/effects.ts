@@ -295,6 +295,8 @@ export const SOUNDS = {
     for (const [at, long] of [[0, 0.28], [0.42, 0.95]]) for (const note of [74, 77, 81]) tone(r, t + at, note, { loud: 0.055, long, to: note + 0.4 });
     hiss(r, t + 0.05, { loud: 0.05, long: 1.3, from: 3200, to: 1400 });
   },
+  /** a large and friendly ship */
+  horn: (r: Room, t: number) => { horns(r, t, [43, 50], 1.3, 0.5); horns(r, t + 1.5, [43, 50, 55], 1.9, 0.55); chime(r, t + 2.1, [74, 79, 83], 0.12, 0.07, 1.6); },
   hold: (r: Room, t: number) => { horns(r, t, [38, 45, 50], 3.4, 0.55); bell(r, t + 0.9, 69, 0.14, 2.6, 0.9); bell(r, t + 1.7, 65, 0.12, 2.8, 0.9); },
 };
 export type SoundName = keyof typeof SOUNDS;

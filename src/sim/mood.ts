@@ -57,6 +57,7 @@ export function moodReasons(data: GameData, world: World, c: Colony, month: numb
   }
 
   add(c.wares.length === 1 ? 'Something nice from another town' : `${c.wares.length} nice things from other towns`, c.wares.length * data.trade.cheers);
+  for (const t of c.talk) add(t.words, t.points);
 
   // Homes are liked for what stands beside them, and other buildings are there for fun.
   let likes = 0;

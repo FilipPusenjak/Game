@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  marketOpen, metalWaits, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
+  marketOpen, metalWaits, newcomersOpen, salesOpen, sentThisMonth, toursOpen, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
   type GameState, type Idle, type Need,
 } from '../sim';
 import { data } from './data';
@@ -25,6 +25,9 @@ import { MayorPanel } from './panels/Mayor';
 import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
 import { ProjectCard } from './panels/Projects';
+import { Settlers } from './panels/Settlers';
+import { Shop } from './panels/Shop';
+import { Tours } from './panels/Tours';
 import { Trade } from './panels/Trade';
 import { nextGoal, PORT, PortCard, SkyCard, skyIsOpen } from './panels/Sky';
 import { Research } from './panels/Research';
@@ -50,7 +53,7 @@ const EARTH = 'earth';
 const SKY = 'sky';
 const mistakes = checkData(data);
 
-export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special' | 'rival' | 'crisis' | 'market' | 'trade';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special' | 'rival' | 'crisis' | 'market' | 'trade' | 'tours' | 'shop' | 'settlers';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -87,7 +90,9 @@ function Game() {
   const goal = placeOf(data, star ?? nextGoal(s))!;
   /** the luck number of the game whose opening card was closed */
   const [welcomed, setWelcomed] = useState('');
-  const [answered, setAnswered] = useState<Answered | null>(null);
+  const [reply, setAnswered] = useState<Answered | null>(null);
+  // Whoever lets time go on has read enough.
+  const answered = reply?.month === s.month ? reply : null;
   /** the month of the decision that the player wants to think about */
   const [waitWith, setWaitWith] = useState(0);
   /** the town whose mayor is on the screen */
@@ -110,7 +115,7 @@ function Game() {
   const plan = useMemo(() => planMonth(viewRules, c, s.month), [viewRules, c, s.month]);
   const idle = useMemo(() => new Map<string, Idle>(plan.idle.map(i => [i.machine.id, i.why])), [plan]);
   /** towns that no ship has left for in this window */
-  const unsent = homes.filter(w => !s.flights.some(f => f.world === w.id && !f.road && f.launched === s.month));
+  const unsent = homes.filter(w => !sentThisMonth(s, w.id));
   const homeLoads = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && unsent.length > 0;
   /** other far worlds whose window is open now */
   const others = s.outcome ? [] : data.worlds.filter(w => !w.of && w.id !== HOME && w.windows.everyMonths > 1 && isOpen(w) && windowOpen(w, s.month));
@@ -272,10 +277,13 @@ function Game() {
       {screen === 'crew' && <Crew play={play} close={shut} />}
       {screen === 'rival' && <Rival play={play} close={shut} />}
       {screen === 'crisis' && <Crisis play={play} close={shut} />}
-      {screen === 'market' && marketOpen(data, s) && <Market play={play} visit={id => { shut(); visit(id); }} trade={() => setScreen('trade')} close={shut} />}
-      {screen === 'trade' && tradeOpen(data, s) && <Trade play={play} metals={() => setScreen('market')} close={shut} />}
+      {screen === 'market' && marketOpen(data, s) && <Market play={play} visit={id => { shut(); visit(id); }} tab={setScreen} close={shut} />}
+      {screen === 'trade' && tradeOpen(data, s) && <Trade play={play} tab={setScreen} close={shut} />}
+      {screen === 'tours' && toursOpen(data, s) && <Tours play={play} tab={setScreen} close={shut} />}
+      {screen === 'shop' && salesOpen(data, s) && <Shop play={play} tab={setScreen} draw={() => { setBench('rockets'); setScreen('workshop'); }} close={shut} />}
+      {screen === 'settlers' && newcomersOpen(data, s) && <Settlers play={play} visit={visit} towns={() => setScreen('towns')} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}
-      {screen === 'towns' && passed && <Towns play={play} home={worldOf(data, HOME)} visit={visit} mayor={askMayor} trade={() => setScreen('trade')} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
+      {screen === 'towns' && passed && <Towns play={play} home={worldOf(data, HOME)} visit={visit} mayor={askMayor} trade={() => setScreen('trade')} settlers={() => setScreen('settlers')} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
       {screen === 'mayor' && passed && s.colonies[ruled] && <MayorPanel key={ruled} play={play} world={worldOf(data, ruled)} close={shut} />}
       {screen === 'hold' && !passed && <HoldPanel play={play} world={world} close={shut} />}
       {screen === 'send' && !away && body !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
@@ -385,7 +393,7 @@ const ICONS: Record<string, string> = {
 
 function Rail({ screen, passed, full, open, home, canLoad, mustLoad, free, hiring, wish, idleLab }: { /** metal lies on Earth, and nobody sells it */ full: boolean; screen: Screen | null; /** the final test is behind us */ passed: boolean; open: (s: Screen) => void; home: () => void; canLoad: boolean; /** a town waits for the player to send something */ mustLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
   const item = (id: Screen | 'home', name: string, dot = false) => (
-    <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id || (id === 'market' && screen === 'trade')) ? 'on' : ''} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
+    <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id || (id === 'market' && ['trade', 'tours', 'shop'].includes(screen ?? '')) || (id === 'towns' && screen === 'settlers')) ? 'on' : ''} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
       <svg width={28} height={28} viewBox="0 0 28 28" aria-hidden="true"><path d={ICONS[id]} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" /></svg>
       {name}
       {dot && <i className="dot" role="img" aria-label="needs you" />}

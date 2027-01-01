@@ -22,7 +22,7 @@ export function Ahead({ game: s }: { game: GameState }) {
   const marks: Mark[] = [{ month: opens, icon: ICON.window, words: `${home.name} window`, tone: 'window' }];
   for (const w of data.worlds) if (!w.of && w !== home && w.windows.everyMonths > 1 && matters(s, w)) marks.push({ month: nextWindow(w, s.month), icon: ICON.window, words: `${w.name} window`, tone: 'window other' });
   for (const v of s.voyages) marks.push(v.arrives > s.month ? { month: v.arrives, icon: ICON.ship, words: `An explorer reaches ${placeOf(data, v.to)!.name}`, tone: 'ship' } : { month: v.back ?? v.arrives, icon: ICON.ship, words: 'Explorers come home', tone: 'ship' });
-  for (const f of s.flights) marks.push({ month: f.lands, icon: ICON.ship, words: `${f.road ? 'Lorries arrive' : f.ships.length === 1 ? 'A ship lands' : `${f.ships.length} ships land`} ${onOrIn(worldOf(data, f.world))}`, tone: 'ship' });
+  for (const f of s.flights) marks.push({ month: f.lands, icon: ICON.ship, words: `${f.group ? 'Settlers land' : f.road ? 'Lorries arrive' : f.ships.length === 1 ? 'A ship lands' : `${f.ships.length} ships land`} ${onOrIn(worldOf(data, f.world))}`, tone: 'ship' });
   for (const x of whenReady(data, s)) marks.push({ month: s.month + x.months, icon: ICON.tech, words: `Research done: ${techOf(data, x.id).name}`, tone: 'tech' });
   if (s.projects.now && !whyStill(data, s)) {
     const p = projectOf(data, s.projects.now);

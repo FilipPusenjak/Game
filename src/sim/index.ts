@@ -7,6 +7,9 @@ export { buysForTown, joinedTo, joinsTowns, matters, met, peopleOn, placesOn, se
 export { peopleToSpare } from './freight';
 export { docksOn, explorersOn, outbound, placeOf, voyagePlan, wayOf, type VoyagePlan } from './voyages';
 export { freshTrade, routeBetween, routeGives, routeKind, routeName, routePrice, routeRoom, routeRuns, routesAt, routesMost, sizeOf, tradeMoney, tradeOpen, tradePlaces, tradePlan, tradeReach, tradeRules, tradeSpirit, wareOf, yardForRoute, type Delivery, type TradePlan } from './trade';
+export { cabinOf, changeCosts, flyingLiners, freshTours, linerPrice, tourMoney, tourPlaces, tourPlan, tourRules, toursOpen, wondersAt, type Seen, type Sight, type TourPlan } from './tours';
+export { buildingsWanted, comingTo, costsEachMonth, costsOnTheWay, does, freshNewcomers, groupOf, groupsAtHome, halfPay, homesFor, leavesIn, newcomersOpen, stillWaiting, wantsIn, type Asked } from './newcomers';
+export { fitsTaste, freshSales, modelKey, modelPlan, priceTag, salesEachMonth, salesOpen, showCosts, tasteNow, yardForSale, type ModelPlan } from './sales';
 export { canHaveTowns, priceOfTown, townJobOf, townsOn, whyNotHere, withoutTowns, withTowns } from './towns';
 export { openOld } from './oldSaves';
 export { checkData } from './checkData';
@@ -16,7 +19,7 @@ export { advance, finishMonth, mustStop, skip } from './month';
 export { fingerprint, fromCode, playsTheSame, replay, STILL_OPEN, toCode } from './replay';
 export { bigGoal, needsYou, type BigGoal, type Need } from './advice';
 export { cashAhead, expectedCash, type CashAhead } from './cash';
-export { usualMonthlyNet } from './company';
+export { monthWith, usualMonthlyNet } from './company';
 export { freePads, grounded, padIsBuilt, padsFreeBy } from './pads';
 export { bestRocket, checkFit, endsIfSigned, fits, freeForWindow, halves, likelyEachMonth, monthsFor, nextBigWindow, padsAreForShips, payPercent } from './missions';
 export { satelliteEarnings, satelliteIncome, satellitePartsFor, satelliteStats, working, type SatelliteStats } from './satellites';
@@ -31,7 +34,7 @@ export { couldLead, crisisAhead, crisisEffects, crisisHere, crisisOf, harmAt, ha
 export { crewAt, flawOf, holderOf, jobOf, levelAt } from './crew';
 export * from './calendar';
 export { planMonth, percentFromEarth, colonyMoney, isCrewed, supplyBill, type Flow, type Idle, type Plan } from './colony';
-export { bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, neverArrives, nextPossibleLanding, peopleIn, planPrice, whyNotShip } from './flights';
+export { bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, neverArrives, nextPossibleLanding, peopleIn, planPrice, sentThisMonth, whyNotShip } from './flights';
 export { forecast, lookAhead, FAR, type Outlook } from './outlook';
 export { packSupplies, outlookAfter, worstLoss, type Cover, type Packed } from './supplies';
 export { asBuilt, bedsIn, beside, bestSpot, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';

@@ -17,6 +17,11 @@ function decided(a: GameState, b: GameState): SoundName[] {
   if (a.alarm && b.alarm) return b.alarm.hour > a.alarm.hour ? ['hour'] : b.alarm.teams < a.alarm.teams ? ['team'] : [];
   if (b.hold && !a.hold) return ['hold'];
   if (b.investors.bought > a.investors.bought) return [b.investors.bought >= data.investors.buyOut.shares ? 'triumph' : 'sign'];
+  if (b.tours.liners.length > a.tours.liners.length || (b.sales.model && b.sales.model !== a.sales.model)) return ['sign'];
+  if (b.tours.liners.length < a.tours.liners.length) return ['coins'];
+  if (b.tours.liners !== a.tours.liners) return ['choose'];
+  if (b.newcomers.coming.length > a.newcomers.coming.length) return ['join'];
+  if (a.sales.buyer && !b.sales.buyer) return [b.sales.ideas[a.sales.buyer.idea] === 'sold' ? 'coins' : b.sales.ideas[a.sales.buyer.idea] ? 'idea' : 'choose'];
   if (b.trade.routes !== a.trade.routes) return [b.trade.routes.length < a.trade.routes.length ? 'crate' : 'sign'];
   if (earned(b) > earned(a)) return ['coins'];
   if (b.flights.length > a.flights.length) return [b.flights[b.flights.length - 1].road ? 'drive' : 'launch'];
@@ -49,11 +54,13 @@ function passed(a: GameState, b: GameState): SoundName[] {
   if (b.crisesOver.length > a.crisesOver.length) all.unshift('relief');
   if (Object.keys(b.colonies).some(w => b.colonies[w].parked?.landed === b.month && a.colonies[w]?.parked?.landed !== b.month)) all.push('land');
   if (b.trade.routes.some(r => r.level > (a.trade.routes.find(x => x.id === r.id)?.level ?? 0))) all.push('whistle');
+  if (b.tours.liners.some(l => l.ready === b.month)) all.push('horn');
+  if (Object.values(b.newcomers.homes).some(h => h.happy === b.month)) all.push('join');
   if (b.tech.done.length > a.tech.done.length) all.push('idea');
   if (windowOpen(data.worlds[0], b.month) && !windowOpen(data.worlds[0], a.month)) all.push('window');
   if ((b.card && !a.card) || (b.special && b.special.id !== a.special?.id)) all.push('question');
   if (a.pads.some(p => p.job && p.job.endsMonth <= b.month)) all.push('launch');
-  if (b.tally.jobs > a.tally.jobs) all.push('coins');
+  if (b.tally.jobs > a.tally.jobs || b.sales.sold > a.sales.sold) all.push('coins');
   return all;
 }
 

@@ -1,0 +1,257 @@
+{
+  "note": "Guests who travel round your worlds in a passenger liner. The player chooses the stops. Every place has wonders, each counts once on a tour, and 'starPoints' of them make a star. A wonder that is shown month after month gets old ('old', in percent), and it comes back while nobody shows it. A trip takes as long as the way to the farthest world, and 'stopMonths' for every stop. 'ticket' is what one guest pays on a tour with five stars.",
+  "needs": [
+    {
+      "passed": "mars"
+    }
+  ],
+  "payTimes": 1,
+  "guestsTimes": 1,
+  "runsTimes": 1,
+  "most": 2,
+  "liner": {
+    "millions": 280,
+    "nextTimes": 1.4,
+    "months": 9,
+    "runs": 3.5,
+    "yardSaves": 80,
+    "sellsFor": 90
+  },
+  "homeMonths": 1,
+  "stopMonths": 1,
+  "mostStops": 5,
+  "changeMillions": 6,
+  "starPoints": 6,
+  "greatWork": 2,
+  "old": {
+    "eachMonth": 1.2,
+    "backEachMonth": 3,
+    "most": 45
+  },
+  "hotelMillions": 0.7,
+  "names": [
+    "Slow Comet",
+    "Northern Light",
+    "Aunt Martha",
+    "Long Weekend",
+    "Silver Spoon",
+    "Second Breakfast",
+    "Distant Cousin",
+    "Paper Moon"
+  ],
+  "cabins": [
+    {
+      "id": "bunkCabins",
+      "name": "Bunks",
+      "note": "Four to a room, one guitar for each deck. Whole families can come, and people in your towns like the noise.",
+      "guests": 240,
+      "ticket": 0.25,
+      "from": 0.4,
+      "full": 2,
+      "mood": 3,
+      "words": "Families from Earth come to visit"
+    },
+    {
+      "id": "roomCabins",
+      "name": "Rooms",
+      "note": "A door of your own, a round window and a very small wardrobe. These guests want to see something for their money.",
+      "guests": 90,
+      "ticket": 1.15,
+      "from": 1.3,
+      "full": 3.6,
+      "mood": 0,
+      "words": "Guests from Earth"
+    },
+    {
+      "id": "suiteCabins",
+      "name": "Suites",
+      "note": "Real water in a real bath. They pay a great deal, come only for the best tours, and send back the soup.",
+      "guests": 26,
+      "ticket": 5.2,
+      "from": 3,
+      "full": 5,
+      "mood": -4,
+      "words": "Rich guests who complain about the soup"
+    }
+  ],
+  "wonders": [
+    {
+      "id": "earthrise",
+      "name": "Earthrise",
+      "note": "Everybody they have ever met, behind one thumb.",
+      "points": 3,
+      "at": "moon"
+    },
+    {
+      "id": "hotelPool",
+      "name": "The low pool",
+      "note": "You can jump out of it like a dolphin.",
+      "points": 1.5,
+      "at": "moon",
+      "has": "moonHotel"
+    },
+    {
+      "id": "starNight",
+      "name": "A night at the telescope",
+      "note": "The light is older than the hills, and so is the joke of the guide.",
+      "points": 1.5,
+      "at": "moon",
+      "has": "moonTelescope"
+    },
+    {
+      "id": "shipyardWalk",
+      "name": "The shipyard",
+      "note": "Hard hats for everybody. Nobody needs one.",
+      "points": 1,
+      "at": "moon",
+      "has": "rocketYard"
+    },
+    {
+      "id": "redDust",
+      "name": "A walk in red dust",
+      "note": "It never comes out of the socks. They are proud of it.",
+      "points": 3,
+      "at": "mars"
+    },
+    {
+      "id": "firstHomes",
+      "name": "The first homes",
+      "note": "Where it all began. Somebody still lives there and would like you to knock.",
+      "points": 2,
+      "at": "mars",
+      "first": true
+    },
+    {
+      "id": "canyonView",
+      "name": "The edge of the canyon",
+      "note": "Seven kilometres down. There is a rope now.",
+      "points": 3,
+      "land": "canyons"
+    },
+    {
+      "id": "craterSkating",
+      "name": "Skating in the crater",
+      "note": "Everybody falls slowly here.",
+      "points": 2,
+      "land": "craters"
+    },
+    {
+      "id": "twoMoons",
+      "name": "Two moons over the hills",
+      "note": "One of them goes the wrong way. People clap.",
+      "points": 2,
+      "land": "hills"
+    },
+    {
+      "id": "dustDevils",
+      "name": "Dust devils",
+      "note": "They come every day at three, like the bus.",
+      "points": 1.5,
+      "land": "flatLand"
+    },
+    {
+      "id": "redFair",
+      "name": "The red fair",
+      "note": "A big wheel, and candy floss that floats.",
+      "points": 3,
+      "job": "touristTown"
+    },
+    {
+      "id": "cheeseCellar",
+      "name": "The cheese cellar",
+      "note": "You may try all nine. Number six is a mistake, and the best one.",
+      "points": 1.5,
+      "job": "foodTown"
+    },
+    {
+      "id": "deepMine",
+      "name": "Down the mine",
+      "note": "With a lamp, a song and a small bag of glitter to take home.",
+      "points": 1,
+      "job": "miningTown"
+    },
+    {
+      "id": "openLabs",
+      "name": "Ask a scientist",
+      "note": "Any question at all. They answer a different one.",
+      "points": 1.5,
+      "job": "scienceTown"
+    },
+    {
+      "id": "robotHall",
+      "name": "The hall of robots",
+      "note": "One of them waves. Nobody has told it to.",
+      "points": 1,
+      "job": "factoryTown"
+    },
+    {
+      "id": "domePicnic",
+      "name": "A picnic under glass",
+      "note": "Ants were brought along on purpose.",
+      "points": 1,
+      "at": "mars",
+      "has": "gardenDome"
+    },
+    {
+      "id": "squareConcert",
+      "name": "A concert on the square",
+      "note": "Two kinds of time on the clock, and the band keeps a third.",
+      "points": 1,
+      "at": "mars",
+      "has": "townSquare"
+    },
+    {
+      "id": "forestWalk",
+      "name": "The forest under glass",
+      "note": "People go quiet when they hear a bird.",
+      "points": 2,
+      "has": "glassForest"
+    },
+    {
+      "id": "deepNight",
+      "name": "A night deep under the ground",
+      "note": "Nobody has ever slept so well, or so late.",
+      "points": 1,
+      "at": "mars",
+      "has": "undergroundHomes"
+    },
+    {
+      "id": "grandNight",
+      "name": "Dinner at the grand hotel",
+      "note": "Seven courses, all of them potato, and a different hat for each.",
+      "points": 2.5,
+      "has": "grandHotel"
+    },
+    {
+      "id": "highJump",
+      "name": "The long jump",
+      "note": "You jump, have a sandwich, and come down.",
+      "points": 3,
+      "at": "ceres"
+    },
+    {
+      "id": "wheelRide",
+      "name": "A ride on the gravity wheel",
+      "note": "The only ride where people queue to feel heavy.",
+      "points": 2,
+      "at": "ceres",
+      "has": "gravityWheel"
+    },
+    {
+      "id": "harbourLights",
+      "name": "The harbour at night",
+      "note": "It is always night. That is the beauty of it.",
+      "points": 1.5,
+      "at": "ceres",
+      "has": "dock"
+    },
+    {
+      "id": "lastLight",
+      "name": "The last lighthouse",
+      "note": "Behind it there is nothing with a light on.",
+      "points": 1.5,
+      "at": "ceres",
+      "has": "lighthouse"
+    }
+  ]
+}

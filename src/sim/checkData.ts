@@ -25,6 +25,11 @@ export function checkData(data: GameData): string[] {
     ['specials.json', data.specials.list.flatMap(x => x.ways)],
     ['market.json', data.market.news.list.map(n => ({ id: n.id, name: n.title }))],
     ['trade.json', data.trade.wares],
+    ['tours.json', data.tours.cabins],
+    ['tours.json', data.tours.wonders],
+    ['newcomers.json', data.newcomers.groups],
+    ['sales.json', data.sales.models.prices],
+    ['sales.json', data.sales.models.tastes],
     ['satelliteParts.json', data.satelliteParts],
     ['choices.json', data.choices.map(c => ({ id: c.id, name: c.title }))],
     ['crew.json', data.crew.jobs],
@@ -86,7 +91,7 @@ export function checkData(data: GameData): string[] {
       else if ('routes' in n) {
         if (n.between !== undefined && !['towns', 'worlds'].includes(n.between)) say(file, thing, '"between" must be "towns" or "worlds".');
       }
-      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n) && !('rivalHired' in n) && !('rivalFirst' in n) && !('racing' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "routes", "after" or "helpers".');
+      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n) && !('rivalHired' in n) && !('rivalFirst' in n) && !('racing' in n) && !('tours' in n) && !('welcomed' in n) && !('rocketsSold' in n) && !('ideasSold' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "routes", "after" or "helpers".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -328,6 +333,57 @@ export function checkData(data: GameData): string[] {
     for (const g of Object.keys(routePartner?.priceMillions ?? {})) if (w.supplyLine!.priceMillions[g] === undefined) say('worlds.json', w.id, `its partner sends "${g}", so the supply line needs a price for it too.`);
   }
   for (const j of data.townJobs) if (j.ware) mustExist('townJobs.json', j.id, j.ware, data.trade.wares, 'ware');
+  // Guests: every wonder must point at something that exists.
+  const { tours, newcomers, sales } = data;
+  needs('tours.json', 'needs', tours.needs);
+  for (const k of ['payTimes', 'guestsTimes', 'runsTimes', 'starPoints', 'most', 'mostStops', 'stopMonths']) number('tours.json', k, tours, k, 0.01);
+  for (const k of ['homeMonths', 'changeMillions', 'greatWork', 'hotelMillions']) number('tours.json', k, tours, k);
+  for (const k of ['millions', 'nextTimes', 'months', 'runs', 'yardSaves', 'sellsFor']) number('tours.json', 'liner', tours.liner, k);
+  for (const k of ['eachMonth', 'backEachMonth', 'most']) number('tours.json', 'old', tours.old, k);
+  for (const c of tours.cabins) {
+    for (const k of ['guests', 'ticket', 'full']) number('tours.json', c.id, c, k, 0.01);
+    if (c.full <= c.from) say('tours.json', c.id, '"full" must be more than "from".');
+  }
+  for (const w of tours.wonders) {
+    number('tours.json', w.id, w, 'points', 0.1);
+    if (w.at) mustExist('tours.json', w.id, w.at, data.worlds, 'world');
+    if (w.land) mustExist('tours.json', w.id, w.land, data.exploring.landforms, 'kind of land');
+    if (w.job) mustExist('tours.json', w.id, w.job, data.townJobs, 'main job');
+    if (w.has) mustExist('tours.json', w.id, w.has, data.cargo, 'cargo');
+    if (!w.at && !w.land && !w.job && !w.has) say('tours.json', w.id, 'it needs "at", "land", "job" or "has", so that it is somewhere.');
+  }
+  // Settlers: whatever they ask for must be possible on the world where they want to live.
+  needs('newcomers.json', 'needs', newcomers.needs);
+  mustExist('newcomers.json', 'to', newcomers.to, data.worlds, 'world');
+  if (newcomers.low > newcomers.high) say('newcomers.json', 'groups', '"low" must not be more than "high".');
+  for (const g of newcomers.groups) {
+    for (const k of ['people', 'millions']) number('newcomers.json', g.id, g, k, 1);
+    number('newcomers.json', g.id, g, 'eachMonth');
+    needs('newcomers.json', g.id, g.needs);
+    effects('newcomers.json', g.id, g.gives.effects);
+    if (!g.gives.words || !g.home || !g.one) say('newcomers.json', g.id, 'it needs "one", "home", and "words" for what it gives.');
+    for (const w of g.wants) {
+      if ('has' in w) {
+        mustExist('newcomers.json', g.id, w.has, data.cargo, 'cargo');
+        const kind = data.cargo.find(c => c.id === w.has);
+        if (kind && kind.onlyTo.length > 0 && !kind.onlyTo.includes(newcomers.to)) say('newcomers.json', g.id, `"${w.has}" cannot be built where they want to live.`);
+      } else if ('job' in w) mustExist('newcomers.json', g.id, w.job, data.townJobs, 'main job');
+      else if ('ware' in w) mustExist('newcomers.json', g.id, w.ware, data.trade.wares, 'ware');
+      else if (!('mood' in w) && !('atMost' in w)) say('newcomers.json', g.id, 'a wish must use "has", "mood", "job", "ware" or "atMost".');
+    }
+  }
+  // The shop: every look must be a number that rockets have.
+  needs('sales.json', 'needs', sales.needs);
+  for (const k of ['payTimes', 'ordersEach', 'showMillions', 'oldEachMonth', 'least', 'yardSaves', 'lacksTimes']) number('sales.json', k, sales.models, k);
+  for (const id of Object.keys(sales.models.yardUses)) mustExist('sales.json', 'yardUses', id, data.materials, 'material');
+  for (const t of sales.models.tastes) {
+    if (t.looks.length === 0) say('sales.json', t.id, 'it needs at least one entry in "looks".');
+    for (const x of t.looks) if (!['carries', 'price', 'seats', 'risk', 'landRisk'].includes(x.stat) || x.from === x.to) say('sales.json', t.id, 'each look needs a "stat" (carries, price, seats, risk or landRisk), and "from" and "to" must differ.');
+    for (const x of t.can ?? []) if (!data.rocketParts.some(p => p.can.includes(x))) say('sales.json', t.id, `no rocket part has "${x}" in its "can" list.`);
+  }
+  for (const x of sales.models.prices) for (const k of ['times', 'from', 'orders']) number('sales.json', x.id, x, k);
+  if (sales.ideas.low > sales.ideas.high) say('sales.json', 'ideas', '"low" must not be more than "high".');
+  if (sales.ideas.buyers.length === 0) say('sales.json', 'ideas', 'somebody has to ask for them.');
   const { buyOut } = data.investors;
   needs('investors.json', 'buyOut', buyOut.needs);
   for (const k of ['shares', 'millions', 'nextTimes']) number('investors.json', 'buyOut', buyOut, k, 1);
@@ -477,6 +533,9 @@ function allPlaces(data: GameData): string[] {
   walk(data.settings, 'settings');
   walk(data.market, 'market');
   walk(data.trade, 'trade');
+  walk(data.tours, 'tours');
+  walk(data.newcomers, 'newcomers');
+  walk(data.sales, 'sales');
   return out;
 }
 

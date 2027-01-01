@@ -24,7 +24,7 @@ export const projectsOn = (data: GameData, s: GameState, worldId: string) => dat
 export const projectKey = (data: GameData, s: GameState) => finished(data, s).map(p => p.id).join();
 /** What the finished ones change on a world. */
 export const projectEffects = (data: GameData, s: GameState, worldId: string): Effect[] =>
-  finished(data, s).filter(p => p.world === worldId || (p.everyTown && placesOn(s, p.world).includes(worldId))).flatMap(p => p.effects);
+  finished(data, s).filter(p => p.everywhere || p.world === worldId || (p.everyTown && placesOn(s, p.world).includes(worldId))).flatMap(p => p.effects);
 
 /** A finished project that is a ship of its own. It leaves once at every window, for nothing. */
 export const greatShip = (data: GameData, s: GameState, id?: string) => finished(data, s).find(p => p.id === id && p.ship);

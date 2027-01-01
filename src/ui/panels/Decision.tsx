@@ -9,6 +9,7 @@ import { talents } from './Crew';
 
 export interface Answered {
   card: string;
+  month: number;
   who: number | null;
   /** the face, kept because they may have left */
   look: number | null;
@@ -72,7 +73,7 @@ export function Decision({ play, answered, setAnswered, wait }: { play: Play; an
         {card.options.map((o, i) => {
           const problem = whyNot(data, s, { do: 'choose', option: i });
           return (
-            <button key={o.label} type="button" disabled={!!problem} onClick={() => { setAnswered({ card: card.id, who: person?.id ?? null, look: person?.look ?? null, title }); play.act({ do: 'choose', option: i }); }}>
+            <button key={o.label} type="button" disabled={!!problem} onClick={() => { setAnswered({ card: card.id, month: s.month, who: person?.id ?? null, look: person?.look ?? null, title }); play.act({ do: 'choose', option: i }); }}>
               <b>{withName(s, o.label)}</b>
               <span>{withName(s, o.note)}</span>
               {sure(o).length > 0 && <span className="tags">{sure(o, chanceOf(s, o)).map(x => <i key={x.text} className={x.good ? 'ok' : 'no'}>{x.text}</i>)}</span>}

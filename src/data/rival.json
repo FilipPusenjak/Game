@@ -666,6 +666,43 @@
       },
       "cheer": "The tram has a second line now. Yours has a bus stop, I hear.",
       "sulk": "I prefer a quiet life. Since today."
+    },
+    {
+      "id": "raceLiner",
+      "name": "A ship full of guests",
+      "plan": "take guests round the worlds",
+      "there": "Vane’s guests travel round the worlds",
+      "needs": [
+        {
+          "tours": 1
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 40,
+      "cheer": "Mine has an orchestra. I hear that yours has a radio.",
+      "sulk": "Guests. All they do is ask where the toilets are.",
+      "won": {
+        "says": "The first liner left with a band on the roof. Half the world had come to wave, and the other half was on board.",
+        "cash": 60,
+        "confidence": 5,
+        "science": 8
+      },
+      "lost": {
+        "says": "Every newspaper has a picture of a violet ship with four hundred windows.",
+        "confidence": -5,
+        "name": "Vane had the first liner",
+        "effects": [
+          {
+            "change": "tours.payTimes",
+            "times": 0.9
+          }
+        ],
+        "months": 24
+      }
     }
   ]
 }

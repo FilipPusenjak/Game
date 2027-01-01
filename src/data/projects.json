@@ -318,5 +318,42 @@
     "confidence": 15,
     "cheers": 10,
     "science": 25
+  },
+  {
+    "id": "floatingHotel",
+    "name": "The sky hotel",
+    "note": "Two hundred windows, a ballroom without a floor, and engines that hum in tune. The Moon builds it, because nothing so big could ever leave the Earth.",
+    "done": "It left the Moon with every light on. People on Earth switched theirs off, so that they could see it better.",
+    "world": "moon",
+    "needs": [
+      {
+        "tech": "floatingHotelIdea"
+      }
+    ],
+    "months": 15,
+    "millionsEachMonth": 26,
+    "people": 14,
+    "uses": {
+      "metal": 4
+    },
+    "says": [
+      "Every liner carries half as many guests again",
+      "Guests pay a fifth more",
+      "It is one of the wonders of the Moon"
+    ],
+    "effects": [
+      {
+        "change": "tours.guestsTimes",
+        "times": 1.5
+      },
+      {
+        "change": "tours.payTimes",
+        "times": 1.2
+      }
+    ],
+    "confidence": 15,
+    "cheers": 15,
+    "science": 25,
+    "everywhere": true
   }
 ]

@@ -1,0 +1,439 @@
+{
+  "note": "Groups of people who want to live on Mars. Each asks for a home, pays half when you say yes and half when they have everything they asked for, comes on its own ship at the next window, and then costs money every month: 'eachMonth' millions for what makes them special, and for its people what everybody costs. What they bring begins when nothing is missing, and lasts for ever.",
+  "needs": [
+    {
+      "passed": "mars"
+    }
+  ],
+  "to": "mars",
+  "first": 4,
+  "low": 10,
+  "high": 16,
+  "waits": 9,
+  "again": 36,
+  "mostWaiting": 2,
+  "payTimes": 1,
+  "missing": {
+    "mood": -5,
+    "words": "People who still wait for what you promised"
+  },
+  "atHome": {
+    "confidence": 2,
+    "mood": 4
+  },
+  "refusedHelps": 1,
+  "groups": [
+    {
+      "id": "beeKeepers",
+      "name": "The beekeepers",
+      "one": "beekeepers",
+      "note": "They bring eleven queens in matchboxes, and have been told not to open them on the ship.",
+      "people": 18,
+      "millions": 30,
+      "eachMonth": 1.5,
+      "colour": "#d99a1c",
+      "needs": [],
+      "wants": [
+        {
+          "has": "greenhouse",
+          "count": 2
+        },
+        {
+          "mood": 45
+        }
+      ],
+      "gives": {
+        "words": "20% more food from every greenhouse in their town",
+        "effects": [
+          {
+            "change": "greenhouse.makes.food",
+            "times": 1.2
+          }
+        ]
+      },
+      "sight": {
+        "name": "Honey from eleven queens",
+        "points": 1
+      },
+      "home": "All eleven queens have been let out of their matchboxes. Nobody was stung, except one reporter."
+    },
+    {
+      "id": "clockMakers",
+      "name": "The clockmakers",
+      "one": "clockmakers",
+      "note": "A day on Mars is 39 minutes too long. It has bothered them for years.",
+      "people": 14,
+      "millions": 26,
+      "eachMonth": 1,
+      "colour": "#7a5a3a",
+      "needs": [],
+      "wants": [
+        {
+          "has": "workshop"
+        },
+        {
+          "mood": 50
+        }
+      ],
+      "gives": {
+        "words": "Things break 20% less often in their town",
+        "effects": [
+          {
+            "change": "settings.breakdowns.percentEachMonth",
+            "times": 0.8
+          }
+        ]
+      },
+      "home": "Every clock in town now has an extra 39 minutes between midnight and midnight. Children are in bed by then."
+    },
+    {
+      "id": "nightBakers",
+      "name": "The night bakers",
+      "one": "bakers",
+      "note": "They get up when everybody else goes to bed. On Mars nobody is quite sure when that is.",
+      "people": 16,
+      "millions": 28,
+      "eachMonth": 1.5,
+      "colour": "#b56a2c",
+      "needs": [],
+      "wants": [
+        {
+          "job": "foodTown"
+        }
+      ],
+      "gives": {
+        "words": "8% more work gets done in their town, because people have had breakfast",
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 1.08
+          }
+        ]
+      },
+      "home": "The whole town smells of bread from four in the morning. Nobody has complained, and everybody is awake."
+    },
+    {
+      "id": "oldChoir",
+      "name": "The retired choir",
+      "one": "singers",
+      "single": true,
+      "note": "Forty years of opera, and neighbours who knocked on every wall. They would like a planet with fewer walls.",
+      "people": 22,
+      "millions": 36,
+      "eachMonth": 2,
+      "colour": "#8a4b8f",
+      "needs": [],
+      "wants": [
+        {
+          "has": "clubHouse",
+          "count": 2
+        }
+      ],
+      "gives": {
+        "words": "People in their town are 6 points happier",
+        "effects": [
+          {
+            "change": "world.moodPlus",
+            "plus": 6
+          }
+        ]
+      },
+      "sight": {
+        "name": "An evening with the choir",
+        "points": 1.5
+      },
+      "home": "Their first evening ended at two in the morning. Half the town was on the stage by then."
+    },
+    {
+      "id": "footballClub",
+      "name": "The football club",
+      "one": "footballers",
+      "single": true,
+      "note": "Two teams, one goalkeeper, and a referee nobody likes. On Mars a kick goes nearly three times as far.",
+      "people": 24,
+      "millions": 40,
+      "eachMonth": 4,
+      "colour": "#2f8f3f",
+      "needs": [],
+      "wants": [
+        {
+          "has": "gardenDome"
+        },
+        {
+          "mood": 55
+        }
+      ],
+      "gives": {
+        "words": "TV pays $4M a month for their matches",
+        "effects": [
+          {
+            "change": "world.upkeepMillions.fixed",
+            "plus": -4
+          }
+        ]
+      },
+      "sight": {
+        "name": "A match on Mars",
+        "points": 1
+      },
+      "home": "The first match ended 31 to 30. The goalkeeper has asked for a second goalkeeper."
+    },
+    {
+      "id": "silentHouse",
+      "name": "The silent house",
+      "one": "people who do not talk",
+      "single": true,
+      "note": "They speak on Sundays. They would like a town that is not too full of people who do not.",
+      "people": 12,
+      "millions": 30,
+      "eachMonth": 0.5,
+      "colour": "#5f7f9c",
+      "needs": [],
+      "wants": [
+        {
+          "atMost": 70
+        },
+        {
+          "has": "lab"
+        }
+      ],
+      "gives": {
+        "words": "Labs in their town bring 40% more science. It is the quiet",
+        "effects": [
+          {
+            "change": "lab.thinks",
+            "times": 1.4
+          }
+        ]
+      },
+      "home": "They have moved in. We think they are pleased. We will know on Sunday."
+    },
+    {
+      "id": "nightNurses",
+      "name": "The night nurses",
+      "one": "nurses",
+      "note": "They have seen everything, and most of it twice. All they want is a clinic with a kettle.",
+      "people": 20,
+      "millions": 34,
+      "eachMonth": 1.5,
+      "colour": "#3a93a8",
+      "needs": [
+        {
+          "tech": "clinicIdea"
+        }
+      ],
+      "wants": [
+        {
+          "has": "clinic"
+        }
+      ],
+      "gives": {
+        "words": "10% more work gets done in their town, because nobody is ill for long",
+        "effects": [
+          {
+            "change": "settings.work.handsTimes",
+            "times": 1.1
+          }
+        ]
+      },
+      "home": "There is a kettle, and it is on. Three people have pretended to be ill to meet them."
+    },
+    {
+      "id": "islandGardeners",
+      "name": "The gardeners of a drowned island",
+      "one": "gardeners",
+      "note": "The sea took the island. They kept the seeds, and the names of all the trees.",
+      "people": 26,
+      "millions": 40,
+      "eachMonth": 3,
+      "colour": "#3f8a3a",
+      "needs": [
+        {
+          "people": 130,
+          "on": "mars"
+        }
+      ],
+      "wants": [
+        {
+          "has": "gardenDome",
+          "count": 2
+        },
+        {
+          "has": "waterPlant"
+        }
+      ],
+      "gives": {
+        "words": "Garden domes in their town cheer people up half as much again",
+        "effects": [
+          {
+            "change": "gardenDome.cheers.points",
+            "times": 1.5
+          }
+        ]
+      },
+      "sight": {
+        "name": "The island garden",
+        "points": 2
+      },
+      "home": "The first tree is as high as a child. It has the same name as the one that stood in front of the school."
+    },
+    {
+      "id": "circusPeople",
+      "name": "The circus",
+      "one": "circus people",
+      "single": true,
+      "note": "No animals, except for the one that nobody has found yet.",
+      "people": 20,
+      "millions": 34,
+      "eachMonth": 3,
+      "colour": "#cf4520",
+      "needs": [
+        {
+          "people": 130,
+          "on": "mars"
+        }
+      ],
+      "wants": [
+        {
+          "job": "touristTown"
+        }
+      ],
+      "gives": {
+        "words": "Guests pay 15% more for every tour",
+        "everywhere": true,
+        "effects": [
+          {
+            "change": "tours.payTimes",
+            "times": 1.15
+          }
+        ]
+      },
+      "sight": {
+        "name": "The circus",
+        "points": 3
+      },
+      "home": "The tent is up. The animal nobody can find has been seen twice, by people who will not say what it was."
+    },
+    {
+      "id": "mineFamilies",
+      "name": "Three mining villages",
+      "one": "miners and their families",
+      "note": "The last mine at home has become a museum. They do not feel old enough for a museum.",
+      "people": 40,
+      "millions": 62,
+      "eachMonth": 3,
+      "colour": "#6b6480",
+      "needs": [
+        {
+          "people": 160,
+          "on": "mars"
+        },
+        {
+          "tech": "schoolIdea"
+        }
+      ],
+      "wants": [
+        {
+          "job": "miningTown"
+        },
+        {
+          "has": "schoolHouse"
+        }
+      ],
+      "gives": {
+        "words": "Rare metal mines in their town dig 40% more",
+        "effects": [
+          {
+            "change": "rareMine.digsVein.times",
+            "times": 1.4
+          }
+        ]
+      },
+      "home": "They went down on the first morning and came up singing. It was the wrong shift."
+    },
+    {
+      "id": "tinyUniversity",
+      "name": "A very small university",
+      "one": "professors and students",
+      "single": true,
+      "note": "Nine professors, twenty-one students, and a dog who has a degree.",
+      "people": 30,
+      "millions": 52,
+      "eachMonth": 4,
+      "colour": "#3c3f8f",
+      "needs": [
+        {
+          "people": 160,
+          "on": "mars"
+        },
+        {
+          "tech": "schoolIdea"
+        }
+      ],
+      "wants": [
+        {
+          "has": "lab"
+        },
+        {
+          "has": "schoolHouse"
+        },
+        {
+          "mood": 55
+        }
+      ],
+      "gives": {
+        "words": "You get 15% more science from everywhere",
+        "everywhere": true,
+        "effects": [
+          {
+            "change": "science.times",
+            "times": 1.15
+          }
+        ]
+      },
+      "home": "The first lecture was about dust. All the seats were taken, one of them by the dog."
+    },
+    {
+      "id": "wholeVillage",
+      "name": "A whole village",
+      "one": "villagers",
+      "single": true,
+      "note": "The mayor, the church bell, the fire engine, and everybody who has quarrelled with the mayor.",
+      "people": 60,
+      "millions": 105,
+      "eachMonth": 5,
+      "colour": "#b1772a",
+      "needs": [
+        {
+          "people": 200,
+          "on": "mars"
+        },
+        {
+          "tech": "townSquareIdea"
+        }
+      ],
+      "wants": [
+        {
+          "has": "townSquare"
+        },
+        {
+          "mood": 60
+        }
+      ],
+      "gives": {
+        "words": "Everybody in their town costs you a quarter less",
+        "effects": [
+          {
+            "change": "world.upkeepMillions.perPerson",
+            "times": 0.75
+          }
+        ]
+      },
+      "sight": {
+        "name": "The bell that came from Earth",
+        "points": 1
+      },
+      "home": "The bell rang over Mars for the first time. It is a little too loud, and nobody would change it."
+    }
+  ]
+}

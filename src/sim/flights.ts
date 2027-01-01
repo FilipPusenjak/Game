@@ -17,6 +17,7 @@ import { peopleToSpare, takePeople } from './freight';
 import { cents, spend } from './money';
 import { freePads, grounded, noPad } from './pads';
 import { tell } from './news';
+import { does, groupOf } from './newcomers';
 import type { Cargo, Colony, Flight, GameData, GameState, Load, ShipPlan, World } from './types';
 
 const sumOf = (load: Load, what: (id: string) => number) => Object.entries(load).reduce((t, [id, n]) => t + what(id) * n, 0);
@@ -75,13 +76,16 @@ export function whyNotShip(data: GameData, s: GameState, world: World, plan: Shi
   return null;
 }
 
+/** Whether ships of the company have left for this town this month. Lorries and settlers with a ship of their own do not count. */
+export const sentThisMonth = (s: GameState, worldId: string): boolean => s.flights.some(f => f.world === worldId && !f.road && !f.group && f.launched === s.month);
+
 export function whyNotLaunch(files: GameData, s: GameState, worldId: string, ships: ShipPlan[]): string | null {
   const data = rulesFor(files, s, worldId);
   const world = worldOf(data, worldId);
   if (!isOpen(world)) return `${world.name} needs ${stillNeeds(data, s, world.opens!) ?? 'time'} first.`;
   if (!windowOpen(world, s.month)) return `The ${bodyName(data, world)} window is closed. It opens in ${monthName(data, nextWindow(world, s.month))}.`;
   if (s.hold?.world === worldId) return `You are holding every ship back until ${monthName(data, s.hold.ends)}.`;
-  if (world.windows.everyMonths > 1 && s.flights.some(f => f.world === worldId && !f.road && f.launched === s.month)) return 'This month’s ships have already left.';
+  if (world.windows.everyMonths > 1 && sentThisMonth(s, worldId)) return 'This month’s ships have already left.';
   if (ships.length === 0) return 'Add a ship first.';
   for (const ship of ships) {
     const problem = whyNotShip(data, s, world, ship);
@@ -212,7 +216,7 @@ export function landFlights(files: GameData, s: GameState): void {
       tell(
         s,
         'good',
-        flight.road ? (first ? `${townName(world)} has its first ${arrived} people` : `Lorries have arrived ${onOrIn(world)}`) : first ? `Touchdown. ${arrived} people are living ${onOrIn(world)}` : `${landed === 1 ? 'A ship has' : `${landed} ships have`} landed ${onOrIn(world)}`,
+        flight.road ? (first ? `${townName(world)} has its first ${arrived} people` : `Lorries have arrived ${onOrIn(world)}`) : first ? `Touchdown. ${arrived} people are living ${onOrIn(world)}` : flight.group ? `${does(groupOf(files, flight.group), 'has', 'have')} landed ${onOrIn(world)}` : `${landed === 1 ? 'A ship has' : `${landed} ships have`} landed ${onOrIn(world)}`,
         first ? `${world.peopleFrom ? `They came from ${worldOf(data, world.peopleFrom).name}, and it looks after them.` : 'For now everything they need came from Earth.'}${unpack}` : `${arrived > 0 ? `${arrived} people arrived. ` : ''}${!world.peopleLiveHere ? '' : c.people > 0 ? `${c.people} people live there now.` : 'Nobody lives there yet.'}${unpack}`.trim(),
         first || unpack !== '',
       );
@@ -226,6 +230,6 @@ export function landFlights(files: GameData, s: GameState): void {
 
 /** The earliest month that a ship not yet launched could land. */
 export function nextPossibleLanding(world: World, s: GameState): number {
-  const gone = s.flights.some(f => f.world === world.id && !f.road && f.launched === s.month);
+  const gone = sentThisMonth(s, world.id);
   return nextWindow(world, Math.max(grounded(s) ?? 0, gone ? s.month + 1 : s.month)) + world.travelMonths;
 }

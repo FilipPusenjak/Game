@@ -122,7 +122,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1 to 5 are done. Between step 3 and step 4 came the six steps of "Better before bigger" below.
+- Steps 1 to 6 are done. The owner plays for a while before step 7. Between step 3 and step 4 came the six steps of "Better before bigger" below.
 - The company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month. Since step 4, metal can carry that for a company that looks after its mines.
 
 **How several towns work (step 1).**
@@ -213,7 +213,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Worn and unhappy towns make and buy less** (`wornTimes`, `tradeSpirit`). Without this, routes built once paid for a company that did nothing else for ever.
 - **Wishes.** Every 9 to 15 months one town wishes for a ware that it does not get, for two and a half years. Whoever brings it gets $30M, a better mood and some confidence. Nobody is punished for a wish that is forgotten.
 - **What stands in its way:** dust storms slow the roads, the solar storm slows the ships, the fever the roads, and the fuel crisis makes ship lines dear.
-- **The screen** is the second half of Market: a map of all places and routes. Tap a place, then tap where its route should go. Price, tonnes and monthly gain are shown before anything is built (`routeGives`), and a test checks that exactly this comes. Lorries, trains and freighters are seen on the towns, in the sky and on the map of the solar system.
+- **The screen** is the second part of Market: a map of all places and routes. Tap a place, then tap where its route should go. Price, tonnes and monthly gain are shown before anything is built (`routeGives`), and a test checks that exactly this comes. Lorries, trains and freighters are seen on the towns, in the sky and on the map of the solar system.
 - **A ninth row of ideas, Trade** (seven ideas, with the question "Robot drivers" *or* "Shop windows") and a ninth big project, the grand station on Mars. Seven new cards, a race against Vane (three routes), and a big goal after the company is bought back: every place has every ware.
 - **For later:** the last test lets ships between the player's own worlds fly on. These routes are those ships.
 - **The computer players** build the route that pays for itself soonest, and the next one when they can spare the money.
@@ -227,7 +227,36 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 | Lazy | 42% (0%) | 50% (33%) | 53% (40%) |
 
 - Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy, so on Easy and Hard one company more or less moves a number by 7 or 8 points. On Normal keen and easygoing are inside their aims, and lazy is just at its aim of half. The version before trade gave 0%, 29% and 50% in the same 48 games. With `wornTimes` at 0.35 instead of 0.05 the lazy player came down to 40%: a worn town has to lose nearly all its trade. The clock stops 48 times in ten late years, as before (counted in a company that builds no routes; no news about trade stops it).
-- **Still open:** trade made a keen company richer, not poorer. On Normal it ends with about $3,400M instead of $2,900M, after paying for every route. So the plan to give late money a use has not worked yet. Steps 6 to 8 must cost much more than they bring, above all the new worlds.
+- Trade made a keen company richer, not poorer (about $3,400M at the end instead of $2,900M on Normal). Step 6 turned that round a little, see below.
+
+**How guests, settlers and sales work (step 6).** Everything here opens when Mars has passed its test. Every world keeps its own job: **tours** run through every place worth seeing, **settlers** go to Mars, the home, **rockets** for sale come from the Moon, the shipyard, and **ideas** are sold on Earth, the bank.
+- **Passenger liners** (`tours.json`, `tours.ts`). The player buys a liner for $280M, or $200M if a rocket yard on the Moon builds it. They name it, choose up to five stops, and one of three kinds of cabins. Two liners at most, three with an idea.
+- **Wonders.** Every place has things to see: the world itself, its land, its main job, its best buildings, big projects, and settlers who feel at home there. Each counts once on a tour. Six points make a star, five stars are the most. Far places make the trip longer, so a long tour is not always the best one.
+- **Wonders get old** while a liner shows them, and come back while nobody does. So a tour has to be changed now and then. New stops cost $6M, other cabins nothing.
+- **Cabins:** bunks fill up on any decent tour, pay little, and cheer up every town on the way. Suites fill only on the very best tours, pay the most, and annoy people. A test guards that each of the three is the best for some tour.
+- **Settlers** (`newcomers.json`, `newcomers.ts`). Twelve groups with a name, such as the beekeepers, the football club or a whole village, ask for a home about every 10 to 16 months. Each wants certain things in its town: a building, a mood or a main job. The player picks the town, and sees what is missing there. Beds, air and food always stand first on the list, because people die without them.
+- **Settlers pay half at once, and half when nothing is missing.** They come at the next window in a ship of their own, which needs no launch pad. From then on they cost money every month, like everybody on Mars, and a little more. What they bring lasts for ever: more food, fewer breakdowns, more science, better pay for tours. As long as something is missing, their town is unhappier. Saying no costs nothing, but Vane asks them next, and they may ask again after three years.
+- **This is what late money is for.** They pay once, and the bills never stop. Whoever welcomes everybody has a big, happy, expensive Mars.
+- **Two things keep that from being a trap.** The card says what an average month looks like after they have come, and whether the company can still pay for that in ten years, because its own bills grow every January (`monthWith`). And word gets round: while two groups still wait for what they were promised, nobody new asks (`mostWaiting`). Without both, every easygoing company in the measurements went bankrupt.
+- **The shop for rockets** (`sales.json`, `sales.ts`). One drawing from the workshop stands in the window. Buyers have a taste that changes about every two years (heavy loads, many seats, cheap, safe, and so on), and no rocket is best for all of them. The player sets one of three prices. Fewer people buy a rocket that has stood there for long, and a new one costs $18M to show. A rocket yard on the Moon makes each one a quarter cheaper, out of its own metal and fuel.
+- **Ideas for sale.** Every 9 to 15 months somebody asks for an idea that the company has finished. Selling brings cash, but investors dislike it and Vane gets faster. Giving it to everybody brings confidence and science. Nothing is ever lost: the company keeps the idea.
+- **A new building and project:** the grand hotel (at most two in each town) earns money and is a wonder, and the sky hotel over the Moon is the tenth big project. **A tenth row of ideas, Guests** has the question "Travel books" *or* "Famous guests".
+- Eight new cards, a race against Vane (the first liner), and a new goal: a home for all twelve groups. A grounding, the fever and the crash hit guests and buyers too.
+- **On the screen:** Market now has four parts (Metal, Routes, Tours, Shop), and Towns has two (Towns, Settlers). Liners fly over the towns and on the map of the solar system. There are big scenes for the first flight of a liner, and for settlers who leave and land.
+- **The money shown is the money that moves:** tests compare tours, settlers and the shop with the real accounts, and the cash forecast knows all three.
+- **The computer players:** the keen one buys liners, changes tours, welcomes settlers only where there is room, and sells rockets and ideas.
+- **Found while building this:** settlers who all moved into the first town killed about 200 people in a game, because it ran out of air. Since then air and food are on the list, and the screen warns in red.
+- **Old saved games** open, without liners, settlers or a shop.
+- **The first hour did not change:** 48 of 48 games with the old and the new rules were the same, month by month.
+
+| In trouble within 16 years after the Mars test (bankrupt) | Easy | Normal | Hard |
+|---|---|---|---|
+| Keen | 8% (0%) | 2% (2%) | 20% (13%) |
+| Easygoing | 17% (8%) | 40% (40%) | 47% (40%) |
+| Lazy | 42% (0%) | 71% (67%) | 67% (60%) |
+
+- Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy. On Normal all three are inside their aims (keen under 10%, easygoing 20 to 50%, lazy more than half). Win rates in the first hour are as before: careful 94, everyday 34, beginner 0 in 100 on Normal. The clock stops 50 times in ten late years instead of 48. Random button pressing and 16 older saved games found no errors.
+- **Still open:** a keen company on Normal ends with about $3,200M instead of $3,400M, and with about 370 people on Mars. So settlers slow the pile of money down, but do not stop it. (When they cost more, keen companies ended with $2,100M, but every easygoing one went bankrupt.) The new worlds of steps 7 and 8 must do the rest.
 
 ## Better before bigger (agreed after the owner beat the game)
 The owner reached all four worlds beyond Ceres and called it "a good start" that "needs a lot of work": too easy, repetitive, cluttered, and without much look, feel and sound. So the game gets better first. Step 4 of "Beyond Mars" begins after step 6 here. These replace anything above that disagrees.
@@ -326,7 +355,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 | Easygoing | 25% (0%) | 50% (32%) | 53% (37%) |
 | Lazy | 30% (0%) | 86% (77%) | 63% (37%) |
 
-- These were the numbers after step 6. The newest stand in "How trade routes work". "In trouble" means bankrupt, a town lost, or three in ten people gone. Aims on Normal: keen under 10%, easygoing 20 to 50%, lazy more than half.
+- These were the numbers after step 6. The newest stand in "How guests, settlers and sales work". "In trouble" means bankrupt, a town lost, or three in ten people gone. Aims on Normal: keen under 10%, easygoing 20 to 50%, lazy more than half.
 - **"Doing nothing survives" was true only for a rich company with many towns.** A company that is left alone right after the test was already bankrupt within four years (11 out of 11), before anything was changed. The rich one of the earlier tests, left alone for ten years, now ends with $237M instead of $422M, 92 dead instead of 81, and confidence at 4. 1 or 2 of 8 such companies go bankrupt, where all 8 survived before.
 - **Easy stays as it is.** The everyday player still wins about 95 in 100 there, above the aim of 90. Everything that held them back (five launch pads, less work, more emergencies) hurt beginners more.
 - **What each part is worth** to the careful player on Normal (60 games each, 95 in 100 with everything): without research 78, without own rockets 76, without the Moon 48, without good squares 90, without a happy town 93. The owner wanted the Moon to matter, so it stays. Squares and happy towns still matter less than they should.
@@ -362,7 +391,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, tours for guests, settlers, the shop for rockets and ideas, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |

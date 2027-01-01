@@ -4,8 +4,11 @@ import { missionOf } from './data';
 import { refreshContracts } from './contracts';
 import { copyMarket, freshMarket } from './market';
 import { halves, refreshOffers } from './missions';
+import { freshNewcomers } from './newcomers';
 import { freshRival } from './rival';
 import { rocketStats } from './rockets';
+import { freshSales } from './sales';
+import { freshTours } from './tours';
 import { withoutTowns } from './towns';
 import { freshTrade } from './trade';
 import type { Colony, GameData, GameState, Stock } from './types';
@@ -50,6 +53,9 @@ export function newGame(files: GameData, luck: string): GameState {
     investors: { confidence: data.investors.startAt, lastAsked: null, reached: [], profit: 0, deathsCounted: 0, bought: 0, log: [] },
     market: freshMarket(data),
     trade: freshTrade(),
+    tours: freshTours(),
+    newcomers: freshNewcomers(),
+    sales: freshSales(),
     suggested: [],
     goal: null,
     tally: { jobs: 0, rocketsLost: 0 },

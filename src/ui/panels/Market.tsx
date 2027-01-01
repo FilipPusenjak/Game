@@ -168,15 +168,14 @@ function WayHome({ s, digs }: { s: GameState; digs: ReturnType<typeof diggers> }
   );
 }
 
-/** Two things are sold: metal to Earth, and wares between the player's own worlds. */
-export const MarketTabs = ({ now, metals, trade }: { now: 'metals' | 'trade'; metals: () => void; trade: () => void }) => (
-  <div className="tabs">
-    <button type="button" className={now === 'metals' ? 'on' : ''} aria-pressed={now === 'metals'} onClick={metals}>Metal for Earth</button>
-    <button type="button" className={now === 'trade' ? 'on' : ''} aria-pressed={now === 'trade'} onClick={trade}>Trade routes</button>
-  </div>
+export type MarketPart = 'market' | 'trade' | 'tours' | 'shop';
+const PARTS: [MarketPart, string][] = [['market', 'Metal'], ['trade', 'Routes'], ['tours', 'Tours'], ['shop', 'Shop']];
+/** Four things are sold: metal to Earth, wares between the player's own worlds, tours, and rockets with their ideas. */
+export const MarketTabs = ({ now, go }: { now: MarketPart; go: (x: MarketPart) => void }) => (
+  <div className="tabs four">{PARTS.map(([id, name]) => <button key={id} type="button" className={now === id ? 'on' : ''} aria-pressed={now === id} onClick={() => now !== id && go(id)}>{name}</button>)}</div>
 );
 
-export function Market({ play, visit, trade, close }: { play: Play; visit: (world: string) => void; /** opens the trade routes */ trade: () => void; close: () => void }) {
+export function Market({ play, visit, tab, close }: { play: Play; visit: (world: string) => void; /** opens another part of the market */ tab: (x: MarketPart) => void; close: () => void }) {
   const s = play.game;
   const rules = rulesFor(data, s);
   const digs = diggers(s);
@@ -188,7 +187,7 @@ export function Market({ play, visit, trade, close }: { play: Play; visit: (worl
   const kind = (w: string) => cargoFor(rulesFor(data, s, w), s, worldOf(data, w)).find(k => k.digsVein);
   return (
     <Panel wide title="Market" note={sold >= 0.1 ? `Metal brought in about ${money(sold)} a month in the last two years.` : 'Earth pays well for metal from other worlds.'} onClose={close}>
-      <MarketTabs now="metals" metals={() => undefined} trade={trade} />
+      <MarketTabs now="market" go={tab} />
       {yours.length === 0 && (
         <section className="firstmine">
           <p><b>Nobody digs yet.</b> Send a mine on the next ship, or let a steelworks build one. {towns.length > 1 ? 'Each of your towns has its own metal:' : 'Every kind of land has its own metal:'}</p>

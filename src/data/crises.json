@@ -101,6 +101,16 @@
                 "between": "worlds"
               }
             ]
+          },
+          {
+            "change": "tours.payTimes",
+            "times": 0.3,
+            "says": "guests stay at home, and tours bring {n}% less",
+            "needs": [
+              {
+                "tours": 1
+              }
+            ]
           }
         ]
       },
@@ -320,6 +330,16 @@
                 "between": "towns"
               }
             ]
+          },
+          {
+            "change": "tours.payTimes",
+            "times": 0.3,
+            "says": "guests stay at home, and tours bring {n}% less",
+            "needs": [
+              {
+                "tours": 1
+              }
+            ]
           }
         ]
       },
@@ -415,6 +435,16 @@
               {
                 "routes": 1,
                 "between": "worlds"
+              }
+            ]
+          },
+          {
+            "change": "tours.runsTimes",
+            "times": 3,
+            "says": "liners cost {n}% more to run",
+            "needs": [
+              {
+                "tours": 1
               }
             ]
           }
@@ -537,6 +567,26 @@
             "needs": [
               {
                 "passed": "mars"
+              }
+            ]
+          },
+          {
+            "change": "tours.payTimes",
+            "times": 0.5,
+            "says": "guests pay {n}% less",
+            "needs": [
+              {
+                "tours": 1
+              }
+            ]
+          },
+          {
+            "change": "sales.models.payTimes",
+            "times": 0.5,
+            "says": "you earn {n}% less with every rocket you sell",
+            "needs": [
+              {
+                "rocketsSold": 1
               }
             ]
           }

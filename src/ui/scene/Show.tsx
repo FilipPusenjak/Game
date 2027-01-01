@@ -5,6 +5,7 @@ import { play } from '../sound/player';
 import { CRISIS, LANDING, LAUNCH } from '../sound/effects';
 import { Building } from './Building';
 import { CrisisScene } from './Crises';
+import { Liner } from './Liner';
 import { Flame, Person } from './moving';
 import { Explorer, FlyingExplorer } from './PortBuildings';
 import { Rocket } from './Rocket';
@@ -55,7 +56,7 @@ function Scenery({ at, look, children }: { at: string; look: Look; children?: Re
 }
 
 const PLACES: Record<number, { x: number[]; k: number }> = { 1: { x: [500], k: 1.24 }, 2: { x: [446, 554], k: 1.02 }, 3: { x: [404, 500, 596], k: 0.86 } };
-const Ship = ({ ship }: { ship: ShowShip }) => (ship.explorer ? <g transform="scale(1.5)"><Explorer /></g> : <Rocket parts={ship.build} paint={ship.paint} />);
+const Ship = ({ ship }: { ship: ShowShip }) => (ship.liner ? <g transform="translate(0 -150) rotate(-90) scale(2)"><Liner cabin={ship.liner} /></g> : ship.explorer ? <g transform="scale(1.5)"><Explorer /></g> : <Rocket parts={ship.build} paint={ship.paint} />);
 
 function Launching({ show }: { show: Show & { kind: 'launch' } }) {
   const look = LOOKS[show.from] ?? LOOKS.earth;
