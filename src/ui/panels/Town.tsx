@@ -1,5 +1,5 @@
 // How people in a town feel, why, and the rules the player sets for their days.
-import { calmRules, levelOf, moodReasons, moodTarget, onOrIn, planMonth, renovationPrice, rulesFor, whyNot, wornHarm, wornNow, worldOf, type GameState, type Plan, type World } from '../../sim';
+import { calmRules, levelOf, moodReasons, moodTarget, onOrIn, planMonth, renovationPrice, rulesFor, whyNoChildren, whyNot, wornHarm, wornNow, worldOf, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
 import { After, Do, money, More, Panel } from '../parts';
 import type { Play } from '../useGame';
@@ -9,6 +9,15 @@ const MOUTH: Record<string, string> = { miserable: 'M33 70q17 -15 34 0', grumpy:
 const SKIN: Record<string, string> = { miserable: '#8fa6c9', grumpy: '#e9a15f', content: '#ffcf5c', happy: '#ffc22e' };
 
 /** A round face that shows how a whole town feels. */
+/** Children who were born here, or why there are none now. */
+function Children({ game: s, world }: { game: GameState; world: World }) {
+  const { children } = s.colonies[world.id];
+  if (!worldOf(data, world.id).births?.perThousand) return null;
+  const why = whyNoChildren(data, s, world);
+  const all = children?.all ?? 0;
+  return <p className="note"><b>{all === 0 ? 'No child was born here yet' : `${all} ${all === 1 ? 'child was' : 'children were'} born here`}</b>{all > 0 && children!.year > 0 ? `, ${children!.year} of them this year` : ''}.{why && ` None now: ${why}.`}</p>;
+}
+
 export function MoodFace({ level, size = 52 }: { level: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
@@ -72,7 +81,8 @@ export function Town({ play, world, close }: { play: Play; world: World; close: 
               <h3>{c.people} {c.people === 1 ? 'person' : 'people'}, {level.name}</h3>
               <MoodBar mood={c.mood} target={target} />
               <p>Mood {Math.round(c.mood)} of 100, going to {target}</p>
-              <p className="note">{plan.hands} of them can run machines, and {plan.jobs} do. The others cook, heal, teach and mend.</p>
+              <p className="note">{plan.hands > c.people ? `They get as much done as ${plan.hands} people, and ${plan.jobs} are needed.` : `${plan.hands} of them can run machines, and ${plan.jobs} do. The others cook, heal, teach and mend.`}</p>
+              <Children game={s} world={world} />
             </div>
           </div>
           {worn > 0 && <Wear play={play} world={world} worn={worn} />}

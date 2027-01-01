@@ -7,6 +7,7 @@ import { happens, wholeNumber } from './luck';
 import { standing } from './map';
 import { tell } from './news';
 import { watchedBy } from './satellites';
+import { withoutTowns } from './towns';
 import type { GameData, GameState } from './types';
 
 export function runEvents(data: GameData, s: GameState): void {
@@ -19,7 +20,7 @@ export function runEvents(data: GameData, s: GameState): void {
   s.events = s.events.filter(e => e.ends > s.month);
 
   for (const kind of data.events) {
-    const { firstMonth, everyMonths } = worldOf(data, kind.world).windows;
+    const { firstMonth, everyMonths } = worldOf(withoutTowns(data), kind.world).windows; // as they always were, also when ships can leave more often
     const gap = Math.floor((s.month - firstMonth) / everyMonths);
     const gapStarts = firstMonth + gap * everyMonths;
     const strikes = gapStarts + wholeNumber(1, Math.max(1, everyMonths - 1), s.luck, 'eventMonth', gapStarts, kind.id);

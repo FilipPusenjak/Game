@@ -1253,7 +1253,8 @@
       "madeOf": "kits",
       "carriesTimes": 2.5,
       "seatsTimes": 2,
-      "freightMillions": 0.4
+      "freightMillions": 0.4,
+      "each": 1
     },
     "spots": [
       {
@@ -2138,6 +2139,49 @@
         "worth": 0.3,
         "words": "At the edge: the clouds are part of the show",
         "cheersTimes": 1.3
+      }
+    ]
+  },
+  {
+    "id": "airLoom",
+    "name": "Air loom",
+    "plural": "Air looms",
+    "note": "Pulls black threads out of the air and weaves them into walls. Tap it to make new buildings right here, without any ship.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 14,
+    "priceMillions": 60,
+    "onlyTo": [
+      "venusSky"
+    ],
+    "needs": [
+      {
+        "tech": "airLoomIdea"
+      }
+    ],
+    "priority": 8,
+    "workers": 4,
+    "powerKw": 60,
+    "makes": {},
+    "digs": {
+      "kits": 3
+    },
+    "builds": "kits",
+    "atMost": 2,
+    "weighs": 10,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.05,
+    "spots": [
+      {
+        "beside": "openSky",
+        "makesTimes": 1.5,
+        "words": "At the edge: half as much again, with both arms out in the clouds"
+      },
+      {
+        "beside": "habitat",
+        "bad": true,
+        "workers": 1,
+        "words": "Beside homes: 1 more worker, because it hums in the same key as the kettle"
       }
     ]
   },

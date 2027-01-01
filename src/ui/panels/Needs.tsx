@@ -1,6 +1,6 @@
 // The key screen: every vital good, how much of it still comes from Earth, and how long it lasts.
 import { useMemo } from 'react';
-import { FAR, forecast, goodOf, monthName, nextPossibleLanding, percentFromEarth, shortMonth, type GameData, type GameState, type Plan, type World } from '../../sim';
+import { FAR, forecast, goodOf, monthName, nextPossibleLanding, percentFromEarth, shortMonth, type GameData, type GameState, type Plan, type Stock, type World } from '../../sim';
 import { data } from '../data';
 import { More } from '../parts';
 import { WaitingLine } from './Staff';
@@ -48,7 +48,7 @@ export function Needs({ game: s, world, rules, plan }: { game: GameState; world:
       </ul>
       <More>
         <WaitingLine rules={rules} plan={plan} />
-        <Shared shared={c.shared} />
+        <Shared shared={c.shared} wire={c.wire} />
         <p>The next ship you could send lands in {monthName(data, help)}.</p>
       </More>
     </section>
@@ -56,12 +56,13 @@ export function Needs({ game: s, world, rules, plan }: { game: GameState; world:
 }
 
 /** What other towns gave this one last month, or got from it. */
-export function Shared({ shared }: { shared: Record<string, number> }) {
+export function Shared({ shared, wire }: { shared: Record<string, number>; /** power that comes from other towns */ wire?: Stock }) {
   const list = Object.entries(shared).filter(([, n]) => Math.abs(n) >= 0.05).map(([id, n]) => {
     const g = goodOf(data, id);
     const much = Math.abs(n) >= 10 ? Math.round(Math.abs(n)) : Math.round(Math.abs(n) * 10) / 10;
     return { gets: n > 0, words: g.eachPersonNeeds > 0 ? `${g.name.toLowerCase()} for ${Math.max(1, Math.round(Math.abs(n) / g.eachPersonNeeds))} people` : `${much} ${g.unit} of ${g.name.toLowerCase()}` };
   });
+  if (wire && wire.local + wire.earth > 0) list.push({ gets: true, words: `${wire.local + wire.earth} kW of power` });
   if (list.length === 0) return null;
   const say = (gets: boolean) => list.filter(x => x.gets === gets).map(x => x.words).join(' and ');
   return (

@@ -77,8 +77,9 @@
     }
   },
   "wear": {
-    "note": "Towns get old once a world has passed the final test. \"years\" is how long it takes until a town is as old as it can get, and \"worst\" is what it is like then. Halfway there it is half as bad. \"step\" is how finely it is counted, in percent. Renovating a town that is as old as it can get costs \"millionsForEachBuilding\" for each building, and less if it is not so old. The card \"What now?\" speaks of it from \"asksAt\" percent, and the clock stops once at \"badAt\".",
+    "note": "Towns get old once a world has passed the final test. \"years\" is how long it takes until a town is as old as it can get, \"healsEachMonth\" takes that many percent away every month, and \"worst\" is what it is like then. Halfway there it is half as bad. \"step\" is how finely it is counted, in percent. Renovating a town that is as old as it can get costs \"millionsForEachBuilding\" for each building, and less if it is not so old. The card \"What now?\" speaks of it from \"asksAt\" percent, and the clock stops once at \"badAt\".",
     "years": 10,
+    "healsEachMonth": 0,
     "step": 10,
     "worst": {
       "workTimes": 0.7,
@@ -310,7 +311,7 @@
     "allSeenConfidence": 8
   },
   "towns": {
-    "note": "Towns on the same world share food, air and spare parts by themselves. Lorries take people and crates.",
+    "note": "Towns on the same world share food, air and spare parts by themselves. Lorries take people and crates. With \"wires\" at 1 they share power too.",
     "askBelowMonths": 4,
     "giveAboveMonths": 8,
     "askBelowShare": 0.4,
@@ -319,7 +320,8 @@
     "convoyMillions": 2,
     "convoyMonths": 1,
     "stay": 8,
-    "newJobMonths": 6
+    "newJobMonths": 6,
+    "wires": 0
   },
   "voyages": {
     "note": "Explorers leave from a dock on Ceres. These numbers are multiplied with those of each world in solarSystem.json. 'stay' is how many people must stay at the port.",

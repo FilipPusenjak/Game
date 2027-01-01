@@ -9,6 +9,7 @@ const contracts = (s: GameState) => Object.values(s.contractsDone).reduce((n, x)
 const standing = (s: GameState) => Object.values(s.colonies).reduce((n, c) => n + c.machines.filter(m => m.spot !== null).length, 0);
 const earned = (s: GameState) => s.market.sales.reduce((n, x) => n + x.millions, 0);
 const deaths = (s: GameState) => Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
+const found = (s: GameState) => Object.keys(s.science.found ?? {}).length;
 const built = (s: GameState) => data.projects.filter(p => monthsBuilt(s, p.id) >= p.months).length;
 
 /** What a decision sounds like. The month is still the same. */
@@ -45,7 +46,7 @@ function passed(a: GameState, b: GameState): SoundName[] {
   if (b.crisis?.ends && a.crisis?.ends === null) return ['bigCrisis'];
   if (b.alarm && !a.alarm) return ['alarm'];
   const all: SoundName[] = [];
-  if (b.passed.length > a.passed.length || built(b) > built(a) || Object.keys(b.reached).length > Object.keys(a.reached).length || contracts(b) > contracts(a)) all.push('triumph');
+  if (b.passed.length > a.passed.length || found(b) > found(a) || built(b) > built(a) || Object.keys(b.reached).length > Object.keys(a.reached).length || contracts(b) > contracts(a)) all.push('triumph');
   else if (b.tally.rocketsLost > a.tally.rocketsLost || deaths(b) > deaths(a)) all.push('loss');
   const over = Object.keys(b.rival.over).filter(id => !a.rival.over[id] && b.rival.over[id].month === b.month);
   if (over.some(id => b.rival.over[id].first === 'they')) all.unshift('taunt');

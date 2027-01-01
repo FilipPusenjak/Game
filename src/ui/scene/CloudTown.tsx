@@ -121,6 +121,26 @@ const concertHall: Draw = (x, y, z) => {
   );
 };
 
+/** Two arms hold out a net for the clouds, and black threads come down into the loom. */
+const airLoom: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.5, y + 0.5, z);
+  const thread = '#33303d';
+  return (
+    <>
+      <Shadow p={[a, b]} r={44} />
+      <Box x={x + 0.1} y={y + 0.1} w={0.8} d={0.8} z={z} h={8} c={['#f7ead8', '#b98a63', '#96693f']} />
+      <path d={`M${a - 27} ${b - 4}v-50M${a + 27} ${b - 4}v-50`} stroke="#8a5b3f" strokeWidth={6} strokeLinecap="round" /><path d={`M${a - 30} ${b - 54}h60M${a - 27} ${b - 10}h54`} stroke="#a8703a" strokeWidth={6} strokeLinecap="round" />
+      {[-20, -14, -8, -2, 4, 10, 16, 22].map(d => <path key={d} d={`M${a + d - 1} ${b - 52}v40`} stroke={thread} strokeWidth={2} />)}
+      <path d={`M${a - 23} ${b - 30}h46v19h-46z`} fill={thread} /><path d={`M${a - 23} ${b - 25}h46M${a - 23} ${b - 18}h46`} stroke="#5d5870" strokeWidth={2} strokeDasharray="4 4" />
+      <path className="nohit" d={`M${a - 21} ${b - 33}h10`} stroke={RED} strokeWidth={5} strokeLinecap="round" />
+      <g className="nohit"><g className="sways" style={{ transformOrigin: `${a}px ${b - 54}px` }}>
+        <path d={`M${a} ${b - 54}L${a - 34} ${b - 92}M${a} ${b - 54}L${a + 34} ${b - 92}`} stroke="#8a5b3f" strokeWidth={4} strokeLinecap="round" /><path d={`M${a - 34} ${b - 92}q34 30 68 0q-34 12 -68 0z`} fill="#bfe8f4" opacity={0.75} /><path d={`M${a - 22} ${b - 84}q22 14 44 0M${a - 11} ${b - 78}v-8M${a} ${b - 75}v-10M${a + 11} ${b - 78}v-8`} stroke={CREAM} strokeWidth={1.600} fill="none" />
+      </g></g>
+      <path d={`M${a + 31} ${b + 4}l10 -5 10 5 -10 5z`} fill="#5d5870" /><path d={`M${a + 31} ${b + 4}v8l10 5v-8zM${a + 51} ${b + 4}v8l-10 5v-8z`} fill={thread} />
+    </>
+  );
+};
+
 /** A mast without a balloon: a strong post with a ring on top. */
 export const Mast = ({ p: [a, b] }: { p: Point }) => (
   <g className="nohit">
@@ -130,7 +150,7 @@ export const Mast = ({ p: [a, b] }: { p: Point }) => (
   </g>
 );
 
-export const CLOUD_DRAWINGS: Record<string, Draw> = { balloon, cloudStill, cloudHotel, sunDeck, kiteMill, concertHall };
+export const CLOUD_DRAWINGS: Record<string, Draw> = { balloon, cloudStill, cloudHotel, sunDeck, kiteMill, concertHall, airLoom };
 
 /** The silver whale, which swims to the left. */
 export const whale = () => (

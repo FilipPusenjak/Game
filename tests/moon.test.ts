@@ -137,7 +137,7 @@ describe('ships from the Moon', () => {
     expect(billFor(calm, s, [ship({ reactor: 1 })]).uses.moon.kits ?? 0).toBe(0);
   });
   test('each yard builds one ship, with enough metal and fuel, a crew and power', () => {
-    expect(why(yard(), ship({ settler: 1, habitat: 1 }), ship({ greenhouse: 1 }))).toMatch(/1 working yard/);
+    expect(why(yard(), ship({ settler: 1, habitat: 1 }), ship({ greenhouse: 1 }))).toMatch(/only one ship/);
     expect(why(yard({ metal: 5, fuel: 300, kits: 0 }), ship({ settler: 1, habitat: 1 }))).toMatch(/metal/);
     expect(why(yard(full, 0), ship({ settler: 1, habitat: 1 }))).toMatch(/no crew/);
     expect(why(rich({ month: 10 }), ship({ settler: 1, habitat: 1 }))).toMatch(/no yard/);

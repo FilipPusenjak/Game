@@ -180,6 +180,7 @@ function SeaSpot({ play, world, spot, close }: { play: Play; world: World; spot:
 export function FuelLine({ game: s, world, ships }: { game: GameState; world: World; ships: number }) {
   const stop = world.refuels;
   if (!stop) return null;
+  if (stop.tonnes === 0) return <p className="skynews">✓ {worldOf(data, stop.world).name} throws every ship, so nobody has to fill a tank.</p>;
   const name = midSentence(data, data.materials.find(m => m.id === stop.of)!.name);
   const have = Math.floor(s.colonies[stop.world].materials[stop.of]);
   const n = refuelsFor(s, world);

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  marketOpen, metalWaits, newcomersOpen, salesOpen, sentThisMonth, toursOpen, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
+  foundNow, marketOpen, metalWaits, newcomersOpen, salesOpen, sentThisMonth, toursOpen, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
   type GameState, type Idle, type Need,
 } from '../sim';
 import { data } from './data';
@@ -20,6 +20,7 @@ import { Now } from './panels/Now';
 import { Strip } from './panels/Strip';
 import { Town } from './panels/Town';
 import { Explore } from './panels/Explore';
+import { Found } from './panels/Found';
 import { Celebration, Towns } from './panels/Towns';
 import { MayorPanel } from './panels/Mayor';
 import { Welcome } from './panels/Welcome';
@@ -105,6 +106,7 @@ function Game() {
   const [ruled, setRuled] = useState(HOME);
   /** the month in which the player closed the celebration */
   const [cheered, setCheered] = useState(0);
+  const [admired, setAdmired] = useState(0);
   /** the month in which the player closed the card about a race */
   const [raced, setRaced] = useState(0);
   /** and the card about a crisis that is over */
@@ -206,9 +208,10 @@ function Game() {
   const looking = !alarm && !active && spot !== null ? c.machines.find(m => m.spot === spot) : undefined;
 
   const passedNow = s.passed.some(p => p.month === s.month);
+  const find = admired !== s.month && !passedNow ? foundNow(data, s) : undefined;
   /** Somebody was first this month. When the test is passed, that card says it. */
-  const raceEnded = raced !== s.month && !passedNow && endedNow(s).length > 0;
-  const crisisOver = !raceEnded && !(cheered !== s.month && passedNow) && reported !== s.month && crisisEnded(s) !== null;
+  const raceEnded = raced !== s.month && !passedNow && !find && endedNow(s).length > 0;
+  const crisisOver = !raceEnded && !find && !(cheered !== s.month && passedNow) && reported !== s.month && crisisEnded(s) !== null;
   const next = () => {
     const more = crates(c).filter(m => m.id !== active?.machine);
     const same = more.find(m => m.cargo === active?.cargo);
@@ -275,10 +278,11 @@ function Game() {
         {!alarm && <News play={play} />}
       </aside>
       <AlarmOver play={play} />
-      {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month && !raceEnded && !crisisOver && !(cheered !== s.month && passedNow))) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
+      {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month && !find && !raceEnded && !crisisOver && !(cheered !== s.month && passedNow))) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
       {welcomed !== s.luck && s.month === 1 && play.moves.length === 0 && <Welcome play={play} close={() => setWelcomed(s.luck)} />}
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
       {!s.outcome && !screen && !play.running && cheered !== s.month && passedNow && <Celebration game={s} towns={() => { setCheered(s.month); open('towns'); }} close={() => setCheered(s.month)} />}
+      {!s.outcome && !s.alarm && !screen && !play.running && find && <Found key={find.id} game={s} tech={find} research={() => { setAdmired(s.month); open('research'); }} close={() => setAdmired(s.month)} />}
       {!s.outcome && !s.alarm && !screen && !play.running && raceEnded && <RaceOver game={s} close={() => setRaced(s.month)} look={() => { setRaced(s.month); open('rival'); }} />}
       {!s.outcome && !s.alarm && !screen && !play.running && crisisOver && <CrisisReport game={s} close={() => setReported(s.month)} />}
       {show && <BigShow key={show.key} show={show} end={endShow} />}

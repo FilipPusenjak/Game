@@ -44,6 +44,7 @@ export { planMonth, percentFromEarth, colonyMoney, isCrewed, supplyBill, type Fl
 export { alwaysLands, bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, neverArrives, nextPossibleLanding, peopleIn, planPrice, sentThisMonth, whyNotShip } from './flights';
 export { forecast, lookAhead, FAR, type Outlook } from './outlook';
 export { packSupplies, outlookAfter, worstLoss, type Cover, type Packed } from './supplies';
+export { answersFor, answersForAll, discoveries, foundNow, whyNoChildren } from './great';
 export { asBuilt, bedsIn, beside, bestSpot, canBuildOn, canHappen, landRows, usualWorth, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';
 export { billFor, portOf, refuelsFor, refuelWords, shipStats, withYards, yardsOn, yardsThen, type Bill } from './ports';
 export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, whyStill } from './projects';

@@ -153,7 +153,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
   };
   // Whoever has no bed, is ill or is out exploring cannot work. A good commander gets a little more out of everybody else.
   const most = Math.floor(Math.min(c.people - peopleOut(data, c) - illIn(c), beds) * data.settings.work.handsTimes + TINY);
-  const job = { kinds, ready: working.map(list => list.length), first, people: c.people, hands: most, goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
+  const job = { kinds, ready: working.map(list => list.length), first, people: c.people, hands: most, goods: data.goods, power, stores: c.stores, wire: c.wire, upTime, freePower, needOf };
   const { on, handsLeft } = shareOutWork(job);
 
   // Says why the others stand idle. Power comes last, because it depends on who is left in the dark.
@@ -331,7 +331,10 @@ export function supplyBill(data: GameData, world: World, c: Colony, month: numbe
 /** What the yards need for their next ships. Nothing else may use it. */
 export function keptForShips(data: GameData, c: Colony): Record<string, number> {
   const kept: Record<string, number> = {};
-  for (const m of c.machines) if (m.spot !== null) for (const [id, n] of Object.entries(cargoOf(data, m.cargo).port?.uses ?? {})) kept[id] = (kept[id] ?? 0) + n;
+  for (const m of c.machines) {
+    const port = m.spot === null ? undefined : cargoOf(data, m.cargo).port;
+    for (const [id, n] of Object.entries(port?.uses ?? {})) kept[id] = (kept[id] ?? 0) + n * port!.each;
+  }
   return kept;
 }
 

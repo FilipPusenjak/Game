@@ -10,8 +10,8 @@ import { bedsFor, loadPrice, peopleIn } from './flights';
 import { crates, settle } from './map';
 import { cents, spend } from './money';
 import { tell } from './news';
-import { forget, rulesFor } from './rules';
-import type { Effect, GameData, GameState, Good, Load, NewTowns, TownJob, World } from './types';
+import { forget, rulesFor, withEffects } from './rules';
+import type { Effect, GameData, GameState, Good, Load, NewTowns, Tech, TownJob, World } from './types';
 
 const plain = new WeakMap<GameData, GameData>();
 const made = new WeakMap<GameData, Map<string, GameData>>();
@@ -23,6 +23,27 @@ export const keepAsRules = (data: GameData) => void rules.add(data);
 /** The data files without the towns of any game. */
 export const withoutTowns = (data: GameData): GameData => plain.get(data) ?? data;
 
+/** The few ideas that change the data files themselves, so that every rule and every screen knows at once. */
+const deep = new WeakMap<GameData, Tech[]>();
+function deepIdeas(files: GameData, s: GameState): Tech[] {
+  let list = deep.get(files);
+  if (!list) deep.set(files, (list = files.technology.filter(t => t.everywhere)));
+  return list.filter(t => s.tech.done.includes(t.id));
+}
+/** Windows and journeys always take whole months. */
+const whole = (n: number) => Math.max(1, Math.round(n));
+function withIdeas(files: GameData, ideas: Tech[]): GameData {
+  if (ideas.length === 0) return files;
+  const now = withEffects(files, ideas.flatMap(t => t.everywhere!));
+  const notes: Record<string, string> = Object.assign({}, ...ideas.map(t => t.notes ?? {}));
+  const said = <T extends { id: string; note: string }>(x: T): T => (notes[x.id] ? { ...x, note: notes[x.id] } : x);
+  return {
+    ...now,
+    cargo: now.cargo.map(said),
+    worlds: now.worlds.map(w => ({ ...said(w), travelMonths: whole(w.travelMonths), windows: { ...w.windows, everyMonths: whole(w.windows.everyMonths) } })),
+  };
+}
+
 const styleNow = (s: GameState, id: string) => s.mayors[id]?.style ?? '';
 const jobNow = (s: GameState, id: string) => (s.townJobs[id] && s.townJobs[id].from <= s.month ? s.townJobs[id].job : '');
 
@@ -31,10 +52,11 @@ export function withTowns(data: GameData, s: GameState): GameData {
   if (rules.has(data)) return data;
   const files = withoutTowns(data);
   const opened = files.worlds.filter(w => w.opens && met(s, w.opens)).map(w => w.id);
-  if (opened.length === 0 && s.towns.length === 0 && Object.keys(s.townJobs).length === 0 && Object.keys(s.mayors).length === 0) return files;
+  const ideas = deepIdeas(files, s);
+  if (opened.length === 0 && ideas.length === 0 && s.towns.length === 0 && Object.keys(s.townJobs).length === 0 && Object.keys(s.mayors).length === 0) return files;
   // A world whose supply ship may shop on another one, as long as a trade route leads there.
   const joined = files.worlds.filter(w => w.supplyLine?.routePartner && joinedTo(s, w.id, w.supplyLine.routePartner.world)).map(w => w.id);
-  const key = JSON.stringify([opened, joined, s.towns.map(t => [t.id, t.name, t.form]), [...files.worlds, ...s.towns].map(w => [jobNow(s, w.id), styleNow(s, w.id)])]);
+  const key = JSON.stringify([opened, joined, ideas.map(t => t.id), s.towns.map(t => [t.id, t.name, t.form]), [...files.worlds, ...s.towns].map(w => [jobNow(s, w.id), styleNow(s, w.id)])]);
   let sets = made.get(files);
   if (!sets) made.set(files, (sets = new Map()));
   let all = sets.get(key);
@@ -46,14 +68,15 @@ export function withTowns(data: GameData, s: GameState): GameData {
       const salary: Effect[] = mayor ? [{ change: 'world.upkeepMillions.fixed', plus: files.mayors.salaryMillions }] : [];
       return { effects: [...(job?.effects ?? []), ...(mayor?.effects ?? []), ...salary], feels: [job?.mood, mayor?.mood].filter(x => !!x), ...(job?.ware ? { ware: job.ware } : {}) };
     };
-    const worlds: World[] = files.worlds.map(w => ({ ...w, ...(opened.includes(w.id) ? { open: true } : {}), ...(joined.includes(w.id) ? { supplyLine: { ...w.supplyLine!, partner: w.supplyLine!.routePartner! } } : {}), ...(own(w.id).ware ? { ware: own(w.id).ware } : {}), localEffects: [...w.localEffects, ...own(w.id).effects], feels: [...(w.feels ?? []), ...own(w.id).feels], ...(w.towns && s.towns.some(t => t.of === w.id) ? { town: w.towns.first } : {}) }));
+    const now = withIdeas(files, ideas);
+    const worlds: World[] = now.worlds.map(w => ({ ...w, ...(opened.includes(w.id) ? { open: true } : {}), ...(joined.includes(w.id) ? { supplyLine: { ...w.supplyLine!, partner: w.supplyLine!.routePartner! } } : {}), ...(own(w.id).ware ? { ware: own(w.id).ware } : {}), localEffects: [...w.localEffects, ...own(w.id).effects], feels: [...(w.feels ?? []), ...own(w.id).feels], ...(w.towns && s.towns.some(t => t.of === w.id) ? { town: w.towns.first } : {}) }));
     for (const t of s.towns) {
-      const { towns: _, road: __, firstShip: ___, ...parent } = worldOf(files, t.of);
+      const { towns: _, road: __, firstShip: ___, ...parent } = worldOf(now, t.of);
       const ground = landformOf(files, t.form).town!;
       const { effects, feels, ware } = own(t.id);
       worlds.push({ ...parent, ...(ware ? { ware } : {}), id: t.id, of: t.of, name: t.name, note: ground.words, map: ground.map, vein: ground.vein, ship: { ...parent.ship, firstShipAlwaysLands: false }, independence: null, localEffects: [...parent.localEffects, ...effects], feels: [...feels, ground.mood].filter(x => !!x) });
     }
-    all = { ...files, worlds };
+    all = { ...now, worlds };
     plain.set(all, files);
     sets.set(key, all);
     forget(sets, 16);

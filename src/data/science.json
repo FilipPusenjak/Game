@@ -4,6 +4,19 @@
   "times": 1,
   "placeExplored": 2,
   "newPart": 3,
+  "great": {
+    "opens": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "more": 1,
+    "confidence": 6,
+    "cheers": 5
+  },
   "rows": [
     {
       "id": "rocketIdeas",

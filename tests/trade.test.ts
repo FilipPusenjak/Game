@@ -236,6 +236,8 @@ describe('what it is good for', () => {
     // On Europa they have found out everything.
     s.colonies.europa.people = 10;
     s.colonies.europa.sea = { ...s.colonies.europa.sea!, step: 5 };
+    // All great discoveries are made.
+    s.science.found = Object.fromEntries(data.technology.filter(t => t.great).map(t => [t.id, 100]));
     // Every town that could catch light has some.
     for (const c of Object.values(s.colonies)) c.beams = 80;
     const way = joined(s, ['mars', SECOND]);

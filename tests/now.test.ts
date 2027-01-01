@@ -61,6 +61,8 @@ describe('the big goal', () => {
     after.reached = Object.fromEntries(data.solarSystem.places.filter(p => p.trip).map(p => [p.id, 200]));
     expect(bigGoal(files, after)).toMatchObject({ title: 'Buy back your own company', now: 0, of: data.investors.buyOut.shares });
     after.investors.bought = data.investors.buyOut.shares;
+    expect(bigGoal(files, after)).toMatchObject({ title: 'Every great discovery', now: 0 });
+    after.science.found = Object.fromEntries(data.technology.filter(t => t.great).map(t => [t.id, 200]));
     expect(bigGoal(files, after)).toMatchObject({ title: 'Build every big project', now: 0, of: data.projects.length });
   });
 

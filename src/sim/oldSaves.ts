@@ -41,6 +41,7 @@ export function openOld(data: GameData, saved: GameState): GameState {
   }
   s.investors.bought ??= 0;
   if (s.science.answers === undefined) s.science = { ...s.science, answers: 0 };
+  s.science.found ??= {};
   if (!saved.market && marketOpen(data, s)) {
     // The market came later. Ships that landed since the last window still stand there, and can take the first metal home.
     for (const w of data.worlds) {

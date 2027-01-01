@@ -122,7 +122,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1 to 7 are done, and the first part of step 8 (Jupiter's moons). The great discoveries and Titan come next. Between step 3 and step 4 came the six steps of "Better before bigger" below.
+- Steps 1 to 7 are done, and two of the three parts of step 8 (Jupiter's moons and the great discoveries). Titan comes next. Between step 3 and step 4 came the six steps of "Better before bigger" below.
 - The company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month. Since step 4, metal can carry that for a company that looks after its mines.
 
 **How several towns work (step 1).**
@@ -322,6 +322,46 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy. On Normal keen and lazy are inside their aims, and easygoing is just at its upper limit of 50%, as before. A keen company on Normal now ends with about $800M instead of $1,400M, because the laboratory costs far more than it brings: it pays in answers. A rich company with towns on every world that is left completely alone is bankrupt after about five years, and the clock stops about five times a year, as before.
 - **For whoever adds such a world:** any world with `ice` is a slice that is melted out, any with `sea` has dark water below it, any with `refuels` needs fuel on the way. An idea or a project with `answers` costs answers, and a need with `life` waits for a step of the story.
 
+**How the great discoveries work (step 8, second part).** They show what Jupiter's job is for the other worlds: answers from the sea change the rules everywhere else.
+- **Fifteen of them**, at the end of every row but Europa's own. Each costs science and answers, and each one that is found makes the next one an answer dearer. So nobody gets all of them soon, and the order matters. Nobody sees them before an explorer has been at Jupiter.
+- **Each one changes a rule**, not a number a little. The card shows the rule before and after:
+
+| Row | Discovery | What changes |
+|---|---|---|
+| Rockets | The back door | A Mars window every 13 months instead of 26 |
+| Rockets | Torch ships | Every long journey takes half as long |
+| Power | Reactors for ever | Reactors never wear out, and no longer count as coming from Earth |
+| Power | The long wire | Towns on one world share their power |
+| Food and water | Light bread | Greenhouses need no power and never fall ill |
+| People | Star children | Children are born in happy towns on Mars with a free bed |
+| Machines | Walls that heal | Towns no longer get old, and old ones get young again |
+| Machines | Machines that think | Two people do the work of three |
+| The Moon | Ships that grow | A rocket yard builds two ships for every window |
+| Ceres | The sling | Explorers and ships for Europa need no fuel |
+| Metals | Hungry dust | Veins never run out |
+| Trade | Recipes by radio | One crate of a ware is enough to please a town |
+| Guests | Glowing cabins | Wonders never get old |
+| Venus | The air loom | A building that makes buildings out of air |
+| Mercury | The ring closes | Rails cost a tenth |
+
+- **Some need the life in the sea** (light bread, star children, hungry dust, glowing cabins), because they come from it.
+- **The day it is found** is a big day: a card with a picture, the clock stops, and investors, people and researchers enjoy it. "What now?" says when there are enough answers for the next one. Two big goals were added: the first five, and all of them.
+- **Nobody can buy a great discovery**, and Vane cannot ask for one.
+- **For whoever adds one:** `great` holds the words before and after, `answers` its price, `everywhere` what it changes in the data for every world and every screen (also windows and journeys, which the usual `effects` cannot reach), and `notes` new words for buildings. `science.great` says when they appear and how much dearer each one gets. The rules are in `great.ts`.
+- **Found while building this:** after its short wish list, the keen computer player never answered another question of the tree. So since Ceres came, every measurement of the long game was played by somebody who stopped at about 40 ideas. Now it answers them all (only after the Mars test, so the win rates stay comparable), and both versions were measured again with the same player:
+
+| In trouble within 16 years after the Mars test (bankrupt) | Easy | Normal | Hard |
+|---|---|---|---|
+| Keen | 0% (0%) | 2% (2%) | 0% (0%) |
+| Easygoing | 17% (0%) | 39% (24%) | 47% (27%) |
+| Lazy | 50% (0%) | 63% (39%) | 53% (53%) |
+
+- Measured with 48 games on Normal (46 passed the test), 32 on Hard (15 passed) and 12 on Easy. The version without the great discoveries gave the same nine numbers with the same player. On Normal all three are inside their aims.
+- **What this does not say:** how much the discoveries are worth. The keen player made some of them in 6 of 11 games, between one and seven, and the first one only about 14 years after the Mars test. So they hardly had time to change anything.
+- **Late money piles up again.** A keen company on Normal now ends with about $3,500M, not $800M, because it has all the ideas that earn money. The earlier tables made the late game look poorer than it is for somebody who plays well. This belongs to step 10 (balance).
+- Win rates on Normal (100 games): careful 94, everyday 34, beginner 0, as before, and 48 of 48 games in the first hour were the same with the old and the new rules. The clock stops about five times a year in a rich company that is left alone, as before.
+- **Old saved games** open. Nothing is found in them yet.
+
 **How guests, settlers and sales work (step 6).** Everything here opens when Mars has passed its test. Every world keeps its own job: **tours** run through every place worth seeing, **settlers** go to Mars, the home, **rockets** for sale come from the Moon, the shipyard, and **ideas** are sold on Earth, the bank.
 - **Passenger liners** (`tours.json`, `tours.ts`). The player buys a liner for $280M, or $200M if a rocket yard on the Moon builds it. They name it, choose up to five stops, and one of three kinds of cabins. Two liners at most, three with an idea.
 - **Wonders.** Every place has things to see: the world itself, its land, its main job, its best buildings, big projects, and settlers who feel at home there. Each counts once on a tour. Six points make a star, five stars are the most. Far places make the trip longer, so a long tour is not always the best one.
@@ -479,7 +519,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $2.5M, up to 100 people ($400M). While nobody lives on Mars the limit is only $80M, because a company that ignored Mars won too often. They give nothing to a company with $300M or more. After the Mars test the player can buy the company back, part by part.
 - **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%. The owner decided to keep it that way, as the reward for good planning.
 - **Help for a new player:** an opening card tells the goal and the first four things to do. The loading screen suggests a first load (`firstShip` in `worlds.json`), and packs enough to outlast a lost ship unless the player changes that.
-- **Left out for now:** births, return trips.
+- **Left out for now:** return trips. Children came with the great discoveries, and only on Mars, the home.
 
 ## How the code is organised
 | Folder | What is in it |

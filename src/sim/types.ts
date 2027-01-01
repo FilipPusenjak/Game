@@ -44,7 +44,8 @@ export type Condition =
   /** only on a card about a trip: so many others of the same kind are at home */
   | { helpers: number };
 
-export type Effect = { change: string; to?: number; times?: number; plus?: number };
+/** "to": null means never, for something that wears out. */
+export type Effect = { change: string; to?: number | null; times?: number; plus?: number };
 
 export interface Settings {
   start: {
@@ -92,7 +93,7 @@ export interface Settings {
   /** "shipsFirst" above zero: whatever the next ships still need is dug before anything else. Mayors see to that */
   work: { handsTimes: number; shipsFirst: number };
   /** towns get old after the final test */
-  wear: { years: number; step: number; worst: { workTimes: number; breaksTimes: number; mood: number }; millionsForEachBuilding: number; cheers: number; asksAt: number; badAt: number };
+  wear: { years: number; /** percent that a town gets younger by itself every month */ healsEachMonth: number; step: number; worst: { workTimes: number; breaksTimes: number; mood: number }; millionsForEachBuilding: number; cheers: number; asksAt: number; badAt: number };
   /** months until the first choice, and between one and the next */
   choices: { first: number; gapLow: number; gapHigh: number };
   breakdowns: {
@@ -111,6 +112,8 @@ export interface Settings {
     giveAboveShare: number;
     /** the most that comes in a month, compared with what the town uses in one */
     mostTimes: number;
+    /** 1 as soon as towns on one world share their power too */
+    wires: number;
     /** lorries that bring people and crates from one town to another */
     convoyMillions: number;
     convoyMonths: number;
@@ -918,6 +921,8 @@ export interface World {
   opens?: Condition[];
   /** set in the copy of the data that belongs to a game, once all of that is true */
   open?: boolean;
+  /** children who are born there every month, for every thousand people, in a town that is happy and large enough */
+  births?: { perThousand: number; moodAtLeast: number; peopleAtLeast: number };
   /** its people come from the towns on this other world, and not from Earth */
   peopleFrom?: string;
   /** more reasons to like or dislike life there: the place itself, its main job, and the land it stands on */
@@ -1403,6 +1408,8 @@ export interface Port {
   seatsTimes: number;
   /** what it costs to bring one tonne up from Earth to the ship */
   freightMillions: number;
+  /** ships that one yard builds for a window */
+  each: number;
 }
 
 /** Something dug up or made on a world that nobody eats: metal, fuel, building kits. */
@@ -1776,6 +1783,12 @@ export interface Tech {
   effects: Effect[];
   /** the only world where its effects count */
   on?: string;
+  /** a great discovery, which changes a rule of the game: how it was before, and how it is now */
+  great?: { before: string; now: string };
+  /** changes that go deeper than "effects": they count wherever the data files are read, also for windows and journeys */
+  everywhere?: Effect[];
+  /** what buildings and worlds say about themselves from then on */
+  notes?: Record<string, string>;
 }
 
 /** Where science comes from, and the rows of the tree. */
@@ -1788,6 +1801,8 @@ export interface ScienceRules {
   newPart: number;
   /** a row with "opens" is not shown before all of that is true */
   rows: { id: string; name: string; colour: string; opens?: Condition[] }[];
+  /** great discoveries: when they are shown, how many more answers each one costs after every other one, and what the day brings */
+  great: { opens: Condition[]; more: number; confidence: number; cheers: number };
   /** things nobody has done before */
   firsts: { id: string; name: string; science: number; needs: Condition[] }[];
 }
@@ -2185,6 +2200,10 @@ export interface Colony {
   shift?: Shift;
   /** kilowatts of light that reach its power dishes this month */
   beams: number;
+  /** kilowatts that come by wire from other towns this month: made there, and by machines that only Earth can replace */
+  wire?: Stock;
+  /** the share of a child that is on its way, and how many were born this year and ever */
+  children?: { part: number; year: number; all: number };
   /** what the drills do, and how much radiation there is. Only in a town in the ice. Always replaced, never changed */
   ice?: Icy;
   /** what is known about the sea below. Always replaced, never changed */
@@ -2440,8 +2459,8 @@ export interface GameState {
   hold: { world: string; started: number; ends: number; peopleAtStart: number } | null;
   /** ideas that are finished, and those the researchers will work on, in order. The last one is the goal */
   tech: { done: string[]; plan: string[] };
-  /** points nobody has used yet, the firsts that have been noticed, and answers from the deep that nobody has used yet */
-  science: { points: number; firsts: string[]; answers: number };
+  /** points nobody has used yet, the firsts that have been noticed, answers from the deep that nobody has used yet, and the month of every great discovery */
+  science: { points: number; firsts: string[]; answers: number; found: Record<string, number> };
   /** bad things going on now */
   /** the big project that is being built, and the months of work done on each */
   projects: { now: string | null; built: Record<string, number> };

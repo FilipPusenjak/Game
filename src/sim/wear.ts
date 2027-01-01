@@ -63,12 +63,12 @@ export function renovate(data: GameData, s: GameState, world: World): void {
 /** One more month, for every town. It begins when a world has passed the final test. */
 export function wearTowns(data: GameData, s: GameState): void {
   if (s.passed.length === 0) return;
-  const { years, asksAt, badAt } = data.settings.wear;
+  const { years, healsEachMonth, asksAt, badAt } = data.settings.wear;
   for (const w of data.worlds) {
     const c = s.colonies[w.id];
     if (!c) continue;
     const before = wornNow(data, c);
-    c.worn = c.people === 0 ? 0 : Math.min(100, Math.round((c.worn + 100 / (years * 12)) * 1000) / 1000);
+    c.worn = c.people === 0 ? 0 : Math.max(0, Math.min(100, Math.round((c.worn + 100 / (years * 12) - healsEachMonth) * 1000) / 1000));
     const now = wornNow(data, c);
     if (before < asksAt && now >= asksAt) tell(s, 'plain', `Old buildings ${onOrIn(w)}`, 'Paint is coming off and doors no longer close. Less work gets done and things break more often, until somebody renovates the town.', false);
     if (before < badAt && now >= badAt) tell(s, 'bad', `Things are falling apart ${onOrIn(w)}`, 'Nobody has renovated anything for years. Less and less work gets done, and something breaks every week.', true);

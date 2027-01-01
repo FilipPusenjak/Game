@@ -97,7 +97,12 @@
       "eachMonth": 0,
       "months": 7
     },
-    "ware": "redPots"
+    "ware": "redPots",
+    "births": {
+      "perThousand": 0,
+      "moodAtLeast": 65,
+      "peopleAtLeast": 40
+    }
   },
   {
     "id": "moon",

@@ -20,9 +20,19 @@ export interface Staffing {
   handsLeft: number;
 }
 
-export interface Jobs {
+/** As much as the sums about one good need to know. */
+export interface Work {
   /** every kind of machine, most important first */
   kinds: Cargo[];
+  power: Good | undefined;
+  upTime: number;
+  /** power that comes by wire from other towns */
+  wire?: Stock;
+  /** what a month needs of a good with this many machines running */
+  needOf(good: Good, on: number[]): number;
+}
+
+export interface Jobs extends Work {
   /** how many of each kind are in working order */
   ready: number[];
   /** how many of those come first */
@@ -31,21 +41,19 @@ export interface Jobs {
   /** people who can work */
   hands: number;
   goods: Good[];
-  power: Good | undefined;
   stores: Record<string, Stock>;
-  upTime: number;
   /** pretends that power never runs out */
   freePower: boolean;
-  /** what a month needs of a good with this many machines running */
-  needOf(good: Good, on: number[]): number;
 }
 
 export const outputOf = (kind: Cargo, good: Good) => kind.makes?.[good.id] ?? 0;
 
 /** What the running machines make of one good, and the most of its need that goods made here can cover. */
-export function madeNow(job: Pick<Jobs, 'kinds' | 'upTime' | 'needOf'>, good: Good, on: number[]) {
-  let local = 0;
-  let fromEarth = 0;
+export function madeNow(job: Work, good: Good, on: number[]) {
+  const { power } = job;
+  const wire = good === power ? job.wire : undefined;
+  let local = wire?.local ?? 0;
+  let fromEarth = wire?.earth ?? 0;
   job.kinds.forEach((kind, k) => {
     if (on[k] === 0) return;
     const made = outputOf(kind, good) * job.upTime * on[k];
@@ -63,7 +71,7 @@ export function shareOutWork(job: Jobs): Staffing {
   const gives = kinds.map(k => (power ? outputOf(k, power) * upTime : 0) - (k.powerKw ?? 0));
   let hands = job.hands;
   const homes = power ? people * power.eachPersonNeeds : 0;
-  let spare = power ? -homes : Infinity;
+  let spare = power ? (job.wire?.local ?? 0) + (job.wire?.earth ?? 0) - homes : Infinity;
   /** power that may be taken from the homes, so that nobody dies in a room with the lights on */
   let dark = 0;
 

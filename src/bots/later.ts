@@ -141,8 +141,10 @@ export function passTheTest(data: GameData, luck: string): GameState | null {
   return last && (last as GameState).passed.length > 0 ? last : null;
 }
 
-/** Plays on from a game that has passed the test. It changes the game it is given. */
+/** How they answer the questions that come after the first hour. Without these, whole rows of ideas stay shut for ever. */
+const ANSWERS = ['brightPanels', 'steadyBuyers', 'robotPilots', 'travelBooks', 'openPort', 'shortBreaks', 'secondHandRails', 'longBatteries'];
 
+/** Plays on from a game that has passed the test. It changes the game it is given. */
 export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: string, years: number, watch?: (s: GameState) => void): LateResult {
   let dice = 7;
   for (const c of luck) dice = (dice * 31 + c.charCodeAt(0)) >>> 0;
@@ -155,7 +157,8 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
   const lived = new Set<string>();
   const lost = new Set<string>();
   let [most, least, red, step, flown, rolling, landed] = [everybody(s), s.cash, 0, 0, 0, 0, 0];
-  const company: CompanyPlan = { ...strategies.find(b => b.id === (bot.careless ? 'everyday' : 'careful'))!.company, pads: 4, office: true, cushion: CUSHION };
+  const first = strategies.find(b => b.id === (bot.careless ? 'everyday' : 'careful'))!.company;
+  const company: CompanyPlan = { ...first, research: [...first.research, ...ANSWERS], pads: 4, office: true, cushion: CUSHION };
 
   while (!s.outcome && s.month < began + years * 12) {
     const data = withTowns(files, s);

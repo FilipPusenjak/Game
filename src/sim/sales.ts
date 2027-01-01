@@ -213,7 +213,7 @@ export function buyersMonth(data: GameData, s: GameState): void {
     return;
   }
   if (s.month < s.sales.nextBuyer || s.hold) return;
-  const list = s.tech.done.filter(id => !s.sales.ideas[id]);
+  const list = s.tech.done.filter(id => !s.sales.ideas[id] && !techOf(data, id).great); // nobody can pay for a great discovery
   if (list.length === 0) {
     s.sales = { ...s.sales, nextBuyer: nextAsk(data, s) };
     return;

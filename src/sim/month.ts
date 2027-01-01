@@ -18,6 +18,7 @@ import { copyGame } from './game';
 import { whyBankrupt } from './explain';
 import { floatMonth } from './floats';
 import { goalsMonth } from './goals';
+import { birthsMonth, wiresMonth } from './great';
 import { holidaysMonth } from './holidays';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
@@ -73,6 +74,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   holidaysMonth(data, s);
   shiftsMonth(data, s);
   missingMonth(data, s);
+  birthsMonth(data, s);
   salesMonth(data, s);
   projectsMonth(data, s);
   wearTowns(data, s);
@@ -109,6 +111,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   rivalMonth(data, s);
   mayorsMonth(data, s);
   beamsMonth(data, s);
+  wiresMonth(data, s);
   restOfMorning(data, s);
 }
 

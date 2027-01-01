@@ -36,7 +36,8 @@ Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 21. **Venus, the balcony.** The ground of Venus is hot enough to melt lead, so your town hangs from balloons, high up in the clouds. Everything in it is heavy, so hang up balloons before you build, best on the masts. Then choose how high the town should be: up there are more sun and a better view, but balloons carry less and the stills find little air. Further down balloons carry more, but acid eats the buildings. A town that is too heavy sinks, and at the very bottom the crew throws something overboard. Weather comes and goes, and your captain steers round the bad kind. **Cloud hotels** have beds for people on holiday, and you share them out: guests from Earth pay, and your own people come home happier. Whoever lives far from Earth for years without a holiday gets tired of it.
 22. **Mercury, the power station.** By day Mercury burns, by night it freezes, so your town is a train that always drives in front of the sunrise. Every month it needs one more section of rails, and rails are made of metal, so **rail drills** come first. Close to the sun the mirrors make more power and more things break. Further in front it is dark and cool, and there is more ice. Every year or so the rails split and you choose the way: cheap and dull, full of metal, full of ice, or full of silver. **Sun cannons** send power as light to **power dishes** in your other towns, which weigh far less than reactors, and Earth buys the rest. Nobody can live there for ever: you say how long a crew stays before the next one comes. If the metal runs out, the train stands still and the sun catches it.
 23. **Jupiter's moons, the laboratory.** Europa is a ball of ice with a dark sea inside, so your town is dug into the ice and you see it from the side. Near the top it is cheap, but Jupiter's **radiation** makes people ill. Tap a square of ice and the **melt drills** make a room of it. Deeper rooms are safer and take longer. Every ship fills its tanks at Ceres on the way, so keep some fuel there. At the very bottom, a **submarine dock** lets you explore the sea: tap a square with a question mark. Where the water is warmer, a **warm spring** is near. Jars of water from the springs become **answers** in a wet lab, a second kind of science that no other world can make. And something in those jars is not just water.
-24. **Your own company.** With that money, buy your company back from the investors on the **Company** screen, in five parts. After the last one nobody takes your cash in January, but nobody helps you out either.
+24. **Great discoveries.** The answers from Europa open the biggest ideas in the game. They stand at the end of the rows on the **Research** screen, in dark green with a jar. Each one changes a rule: a Mars window every 13 months, reactors that never wear out, children on Mars, towns that no longer get old. Every one you find makes the next one a little dearer, so choose which comes first.
+25. **Your own company.** When you have saved enough money, buy your company back from the investors on the **Company** screen, in five parts. After the last one nobody takes your cash in January, but nobody helps you out either.
 
 **Watch your cash.** Customers pay half when you sign and half when the rocket has flown, but the bills come every month. The number under your cash is what really comes in or goes out each month, and beside it stands the next payment. Every big purchase says how much it leaves you. If cash is short, ask your investors on the Company screen before it is gone.
 
@@ -82,9 +83,9 @@ After the Mars test the game goes on, and three other computer players show how 
 
 | Player | Easy | Normal | Hard | What it does |
 |---|---|---|---|---|
-| Keen | 8% | 5% | 20% | Looks after everything |
-| Easygoing | 25% | 50% | 67% | Kind mayors, no preparation for crises, renovates late |
-| Lazy | 42% | 90% | 93% | Stops caring after six years |
+| Keen | 0% | 2% | 0% | Looks after everything |
+| Easygoing | 17% | 39% | 47% | Kind mayors, no preparation for crises, renovates late |
+| Lazy | 50% | 63% | 53% | Stops caring after six years |
 
 ## Add a technology yourself
 You only need to copy a block of text. No programming.
@@ -120,6 +121,7 @@ What each line means:
 | `needs` | What else must be true first, all of it: people on a world, another technology `{ "tech": "betterCrops" }`, or a working machine `{ "running": "greenhouse" }`. Write `[]` for nothing |
 | `fork` | Not needed. If two technologies have the same question here, the player can only choose one of them |
 | `effects` | Which number changes. `to` sets it, `times` multiplies it, `plus` adds to it |
+| `answers`, `great`, `everywhere` | Only for a great discovery: how many answers it costs, the rule in words `before` and `now`, and which numbers change. `everywhere` looks like `effects`, but also reaches windows and journeys, such as `mars.windows.everyMonths` |
 
 Some numbers you can change with `effects`:
 

@@ -4,7 +4,7 @@ import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
 import { buysForTown, matters } from './conditions';
 import { contractOf, contractPlan } from './contracts';
-import { cargoOf, bodyOf, eventOf, goesTo, goodOf, isOpen, midSentence, onOrIn, onWorld, townName, worldOf } from './data';
+import { cargoOf, bodyOf, eventOf, goesTo, goodOf, isOpen, midSentence, onOrIn, onWorld, techOf, townName, worldOf } from './data';
 import { beamPlan, beamsOpen, litTowns, spareLight } from './beams';
 import { liftAt, skyOf, weightOf } from './floats';
 import { digsAlone, doseNow, freeRooms } from './ice';
@@ -26,7 +26,8 @@ import { does, groupOf, groupsAtHome, leavesIn, newcomersOpen, wantsIn } from '.
 import { modelPlan, salesOpen } from './sales';
 import { linerPrice, tourPlaces, tourPlan, tourRules, toursOpen } from './tours';
 import { isFlying, leaves, nextOutbid, openRaces, outbidPrice, slack } from './rival';
-import { openIdeas } from './science';
+import { openIdeas, whyNotResearch } from './science';
+import { discoveries } from './great';
 import { specialOf } from './specials';
 import { routeGives, routeName, routePrice, tradeOpen, tradePlaces, tradePlan, tradeReach, wareOf, whyNotRoute } from './trade';
 import { canHaveTowns, priceOfTown, sistersCanHelp, townsOn, whyNotHere } from './towns';
@@ -49,7 +50,7 @@ export interface Need {
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'heavy', 'rails', 'radiation', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'melt', 'dive', 'jars', 'refuel', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
+const ORDER = ['money', 'heavy', 'rails', 'radiation', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'melt', 'dive', 'jars', 'refuel', 'find', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -173,7 +174,10 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   if (free.length > 0) add('pads', false, 'missions', free.length === 1 ? 'A launch pad is empty' : `${free.length} launch pads are empty`, `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty. Small jobs earn very little.`);
   if (s.suggested.length > 0) add('goal', false, 'company', 'Your investors have a wish', 'They suggest goals that bring money and confidence. You can promise one of them, or none.');
   if (s.applicants.length > 0) add('hire', false, 'crew', `${s.applicants.length} people want to work for you`, 'You can hire one of them.');
-  if (s.tech.plan.length === 0 && openIdeas(data, s).length > 0) add('research', false, 'research', 'Your researchers need a goal', 'Their science is kept until you choose an idea.');
+  const open = openIdeas(data, s);
+  const finds = open.filter(t => t.great && whyNotResearch(data, s, t.id) === null);
+  if (finds.length > 0 && !s.tech.plan.some(id => techOf(data, id).great)) add('find', false, 'research', 'You have answers for a great discovery', `Each one changes a rule of the game. Within reach: ${finds.map(t => t.name.toLowerCase()).join(', ')}.`);
+  if (s.tech.plan.length === 0 && open.length > 0 && finds.length === 0) add('research', false, 'research', 'Your researchers need a goal', 'Their science is kept until you choose an idea.');
 
   if (metalWaits(data, s)) add('ore', false, 'market', 'Metal to sell', `On Earth wait ${tonnesInWords(data, Object.fromEntries(metals(data).map(m => [m.id, s.market.stock[m.id]])))}, and prices are good.`);
   if (whyNotBuyPart(data, s) === null && runsOut === null && s.cash - partPrice(data, s) > data.investors.buyOut.leaves) add('part', false, 'company', 'You could own more of your company', `Investors would sell you a part of it for $${partPrice(data, s)}M. Then they take less of your cash in January.`);
@@ -201,6 +205,8 @@ export interface BigGoal {
   of: number;
 }
 const RESTED = 80;
+/** great discoveries that are a goal of their own, before the company thinks of all of them */
+const FINDS = 5;
 export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   const home = data.worlds.find(w => w.independence)!;
   if (!s.passed.some(p => p.world === home.id)) {
@@ -221,12 +227,16 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   const ice = data.worlds.find(w => w.sea && s.colonies[w.id].people > 0);
   const step = ice ? s.colonies[ice.id].sea!.step : 0;
   if (ice && step < ice.sea!.story.length) return { title: 'The secret of the dark sea', now: step, of: ice.sea!.story.length };
+  const found = Object.keys(s.science.found).length;
+  const finds = discoveries(data, s).length;
+  if (ice && found < Math.min(FINDS, finds)) return { title: `The first ${FINDS} great discoveries`, now: found, of: FINDS };
   if (marketOpen(data, s) && !ownsItself(data, s)) return { title: 'Buy back your own company', now: s.investors.bought, of: data.investors.buyOut.shares };
   const reach = tradeReach(data, s);
   if (s.trade.routes.length > 0 && reach.has < reach.all) return { title: 'Everybody has every ware', now: reach.has, of: reach.all };
   const { homes, coming } = s.newcomers;
   const groups = data.newcomers.groups.length;
   if (Object.keys(homes).length + coming.length > 0 && groupsAtHome(s) < groups) return { title: 'Every group of settlers is at home', now: groupsAtHome(s), of: groups };
+  if (found < finds) return { title: 'Every great discovery', now: found, of: finds };
   const built = finished(data, s).length;
   return built < data.projects.length ? { title: 'Build every big project', now: built, of: data.projects.length } : null;
 }

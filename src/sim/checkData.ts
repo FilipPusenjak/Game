@@ -104,7 +104,9 @@ export function checkData(data: GameData): string[] {
   const effects = (file: string, thing: string, list: Effect[], on = data.worlds[0]?.id) => {
     if (!Array.isArray(list)) return say(file, thing, 'its list of effects is missing. Write [] if it has none.');
     for (const e of list) {
-      if ([e.to, e.times, e.plus].filter(x => typeof x === 'number').length !== 1) say(file, thing, `the change to "${e.change}" needs exactly one of "to", "times" or "plus", with a number.`);
+      // "to": null means never, and is good only for something that wears out.
+      const never = e.to === null && e.change.endsWith('.wearsOutAfterMonths');
+      if ([e.to, e.times, e.plus].filter(x => typeof x === 'number').length !== (never ? 0 : 1)) say(file, thing, `the change to "${e.change}" needs exactly one of "to", "times" or "plus", with a number.`);
       if (!findPlace(data, String(e.change), on)) say(file, thing, `"${e.change}" does not point at a number in the data files.${closest(String(e.change), allPlaces(data))}`);
     }
   };
@@ -392,7 +394,15 @@ export function checkData(data: GameData): string[] {
     if (weight > (floats.lifts + total(c => c.lifts ?? 0)) * (floats.levels[floats.start]?.lift ?? 1)) say('worlds.json', w.id, 'the first ship is so heavy that the town would sink at once. Pack more balloons.');
   }
   for (const c of data.cargo) if (c.levels && !(c.levels[0] >= 0 && c.levels[0] <= c.levels[1])) say('cargo.json', c.id, '"levels" must be two levels, the upper one first.');
-  for (const t of data.technology) if (t.answers !== undefined) number('technology.json', t.id, t, 'answers', 1);
+  for (const t of data.technology) {
+    if (t.answers !== undefined) number('technology.json', t.id, t, 'answers', 1);
+    if (t.everywhere) effects('technology.json', t.id, t.everywhere);
+    for (const id of Object.keys(t.notes ?? {})) mustExist('technology.json', t.id, id, [...data.cargo, ...data.worlds], 'building or world');
+    if (t.great && !(t.great.before && t.great.now)) say('technology.json', t.id, 'a great discovery needs "before" and "now", a sentence each about the rule that it changes.');
+  }
+  for (const k of ['more', 'confidence', 'cheers'] as const) number('science.json', 'great', data.science.great, k);
+  needs('science.json', 'great', data.science.great.opens);
+  for (const w of data.worlds) if (w.births) for (const k of ['perThousand', 'moodAtLeast', 'peopleAtLeast'] as const) number('worlds.json', w.id, w.births, k);
   // Holidays.
   needs('beams.json', 'needs', data.beams.needs);
   for (const k of ['kwMillions', 'kwMost']) number('beams.json', k, data.beams, k);

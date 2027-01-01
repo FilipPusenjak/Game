@@ -92,6 +92,10 @@ export function withEffects(data: GameData, effects: Effect[], worldId = ''): Ga
       if (amount === undefined) continue;
       const place = findPlace(copy, e.change, worldId);
       if (!place) continue;
+      if (amount === null) {
+        place.holder[place.key] = null;
+        continue;
+      }
       const now = place.holder[place.key] as number;
       const next = step === 'to' ? amount : step === 'times' ? now * amount : now + amount;
       place.holder[place.key] = Math.round(next * 1e6) / 1e6;

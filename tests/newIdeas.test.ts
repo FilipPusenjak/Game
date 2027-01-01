@@ -75,7 +75,7 @@ describe('ideas that help everywhere', () => {
   test('every idea of the tree does something: a rule, a building, a rocket part or a big project', () => {
     for (const t of data.technology) {
       const unlocks = [...data.cargo, ...data.rocketParts, ...data.satelliteParts, ...data.projects].some(x => x.needs.some(n => 'tech' in n && n.tech === t.id));
-      expect(t.effects.length > 0 || unlocks, t.id).toBe(true);
+      expect(t.effects.length > 0 || !!t.everywhere || unlocks, t.id).toBe(true);
     }
   });
 });

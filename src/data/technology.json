@@ -106,6 +106,89 @@
     "effects": []
   },
   {
+    "id": "backDoor",
+    "row": "rocketIdeas",
+    "after": [
+      "plasmaIdea"
+    ],
+    "name": "The back door",
+    "note": "Whoever swings round the back of Venus is thrown on to Mars for nothing. People have known that road for a century. Nobody knew how a crew could stay well on it until somebody asked the sea.",
+    "science": 130,
+    "answers": 8,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "A window to Mars opens every 26 months.",
+      "now": "It opens every 13 months, for your ships, for settlers and for your mayors too."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "mars.windows.everyMonths",
+        "times": 0.5
+      }
+    ],
+    "notes": {
+      "mars": "Help is a little more than a year away now, round the back of Venus."
+    }
+  },
+  {
+    "id": "torchShips",
+    "row": "rocketIdeas",
+    "after": [
+      "plasmaIdea"
+    ],
+    "name": "Torch ships",
+    "note": "Some springs down there keep a flame alive in ice water, with next to nothing to burn. Your engineers have built an engine that does the same. It never has to be switched off.",
+    "science": 150,
+    "answers": 8,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "Ships fall through the dark for months with their engines off.",
+      "now": "They burn all the way. Every long journey takes half as long, for explorers too."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "mars.travelMonths",
+        "times": 0.5
+      },
+      {
+        "change": "ceres.travelMonths",
+        "times": 0.5
+      },
+      {
+        "change": "venusSky.travelMonths",
+        "times": 0.5
+      },
+      {
+        "change": "dawnTrain.travelMonths",
+        "times": 0.5
+      },
+      {
+        "change": "europa.travelMonths",
+        "times": 0.5
+      },
+      {
+        "change": "settings.voyages.monthsTimes",
+        "times": 0.5
+      }
+    ]
+  },
+  {
     "id": "marsExpressIdea",
     "row": "rocketIdeas",
     "after": [
@@ -220,6 +303,69 @@
     "effects": []
   },
   {
+    "id": "endlessReactor",
+    "row": "powerIdeas",
+    "after": [
+      "fusionIdea"
+    ],
+    "name": "Reactors for ever",
+    "note": "The deep springs have been warm for four billion years, and nobody has ever brought them anything. Now your reactors know the trick.",
+    "science": 130,
+    "answers": 7,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "A reactor is used up after some years, and only Earth can make its fuel.",
+      "now": "Reactors last for ever, and their power no longer counts as coming from Earth."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "reactor.wearsOutAfterMonths",
+        "to": null
+      }
+    ],
+    "notes": {
+      "reactor": "100 kW, day and night, for ever."
+    }
+  },
+  {
+    "id": "longWire",
+    "row": "powerIdeas",
+    "after": [
+      "fusionIdea"
+    ],
+    "name": "The long wire",
+    "note": "A thread that something down there spins from spring to spring carries power and loses none. Yours runs from town to town under the sand.",
+    "science": 120,
+    "answers": 6,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "Every town lives on the power that it makes itself.",
+      "now": "Towns on one world share their power. Whoever has too much gives to whoever has too little."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "settings.towns.wires",
+        "to": 1
+      }
+    ]
+  },
+  {
     "id": "secondSunIdea",
     "row": "powerIdeas",
     "after": [
@@ -332,6 +478,46 @@
     "effects": []
   },
   {
+    "id": "lightBread",
+    "row": "foodIdeas",
+    "after": [
+      "glassForestIdea"
+    ],
+    "name": "Light bread",
+    "note": "Wheat that glows. It learned that from something small in a jar. It needs no lamps, and nobody in the kitchen needs one either.",
+    "science": 130,
+    "answers": 6,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      },
+      {
+        "life": 2
+      }
+    ],
+    "great": {
+      "before": "Greenhouses need a lot of power, and a disease can jump from one to the next.",
+      "now": "They make their own light. They need no power at all, and no disease touches them."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "greenhouse.powerKw",
+        "to": 0
+      },
+      {
+        "change": "cropDisease.percentEachGap",
+        "to": 0
+      }
+    ],
+    "notes": {
+      "greenhouse": "Grows food for 20 people. The wheat makes its own light."
+    }
+  },
+  {
     "id": "greenValleyIdea",
     "row": "foodIdeas",
     "after": [
@@ -441,6 +627,39 @@
     "science": 60,
     "needs": [],
     "effects": []
+  },
+  {
+    "id": "starBorn",
+    "row": "peopleIdeas",
+    "after": [
+      "undergroundIdea"
+    ],
+    "name": "Star children",
+    "note": "Nobody knew how a child can grow where everything weighs so little. In the sea all children have always floated. Somebody only had to look closely.",
+    "science": 150,
+    "answers": 8,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      },
+      {
+        "life": 2
+      }
+    ],
+    "great": {
+      "before": "Everybody who lives on Mars came on a ship.",
+      "now": "In every happy town there with 40 people, children are born as long as a bed is free and nothing is short."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "mars.births.perThousand",
+        "to": 4
+      }
+    ]
   },
   {
     "id": "glassCityIdea",
@@ -582,6 +801,70 @@
     ]
   },
   {
+    "id": "healingWalls",
+    "row": "machineIdeas",
+    "after": [
+      "marsElectronics"
+    ],
+    "name": "Walls that heal",
+    "note": "Ice breaks, and the sea closes the crack behind it. Your walls can do that now, and your pumps, and after some discussion your coffee machines.",
+    "science": 130,
+    "answers": 7,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "Towns get old in ten years, and only you can renovate them.",
+      "now": "They no longer get old. What is worn mends itself, a little every month."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "settings.wear.years",
+        "to": 1000
+      },
+      {
+        "change": "settings.wear.healsEachMonth",
+        "to": 1
+      }
+    ]
+  },
+  {
+    "id": "thinkingMachines",
+    "row": "machineIdeas",
+    "after": [
+      "marsElectronics"
+    ],
+    "name": "Machines that think",
+    "note": "They talk to each other in short flashes, as it is done below. Most of it is about you. It is meant kindly.",
+    "science": 150,
+    "answers": 8,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "A machine waits until somebody tells it what to do.",
+      "now": "It knows. Two people get as much done as three did before, in every town."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.5
+      }
+    ]
+  },
+  {
     "id": "giantPrinterIdea",
     "row": "machineIdeas",
     "after": [
@@ -694,6 +977,39 @@
     "science": 60,
     "needs": [],
     "effects": []
+  },
+  {
+    "id": "shipSeeds",
+    "row": "moonIdeas",
+    "after": [
+      "heliumIdea"
+    ],
+    "name": "Ships that grow",
+    "note": "Nobody welds any more. They hang a thread into a bath of Moon metal, go to bed, and in the morning there is a rocket on it.",
+    "science": 130,
+    "answers": 7,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "A rocket yard builds one ship for a window.",
+      "now": "It builds two, if there is metal and fuel for both."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "rocketYard.port.each",
+        "to": 2
+      }
+    ],
+    "notes": {
+      "rocketYard": "Grows and launches two ships for every window, out of Moon metal and Moon fuel. They need no launch pad on Earth, and carry far more."
+    }
   },
   {
     "id": "moonLiftIdea",
@@ -853,6 +1169,44 @@
       {
         "change": "settings.voyages.monthsTimes",
         "times": 0.67
+      }
+    ]
+  },
+  {
+    "id": "starSling",
+    "row": "ceresIdeas",
+    "after": [
+      "sunSails"
+    ],
+    "name": "The sling",
+    "note": "An arm forty kilometres long, spun from the thread that the sea taught us. It turns above the dock and lets go at the right moment. That is most of the work.",
+    "science": 120,
+    "answers": 6,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "Ships for Europa fill their tanks at Ceres, and explorers burn a lot of fuel.",
+      "now": "Ceres throws them. They need no fuel, and a rocket to Europa carries half as much again."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "settings.voyages.fuelTimes",
+        "to": 0
+      },
+      {
+        "change": "europa.refuels.tonnes",
+        "to": 0
+      },
+      {
+        "change": "europa.ship.carriesTimes",
+        "times": 1.5
       }
     ]
   },
@@ -1024,6 +1378,48 @@
     ]
   },
   {
+    "id": "hungryDust",
+    "row": "metalIdeas",
+    "after": [
+      "robotMiners",
+      "pureMetal"
+    ],
+    "name": "Hungry dust",
+    "note": "Grey dust that eats rock and leaves the metal behind. It comes from a jar. Your people say that it is not alive, but they have given it a name.",
+    "science": 120,
+    "answers": 6,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      },
+      {
+        "life": 1
+      }
+    ],
+    "great": {
+      "before": "A vein is empty after a few years, and the mine has to move.",
+      "now": "Veins never run out, and the empty ones are full again."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "rareMine.digsVein.lastsMonths",
+        "to": 100000
+      },
+      {
+        "change": "silverDrill.digsVein.lastsMonths",
+        "to": 100000
+      }
+    ],
+    "notes": {
+      "rareMine": "Feeds hungry dust, which finds the metal that lies under this town. The vein never runs out.",
+      "silverDrill": "Hungry dust eats the ground that rolls by and leaves silver behind. There is always more."
+    }
+  },
+  {
     "id": "cannonIdea",
     "row": "metalIdeas",
     "after": [
@@ -1188,6 +1584,37 @@
     ]
   },
   {
+    "id": "radioRecipes",
+    "row": "tradeIdeas",
+    "after": [
+      "stationMasters",
+      "fastTrack"
+    ],
+    "name": "Recipes by radio",
+    "note": "A jar can be read like a book, it turned out, and so can a cheese. Whoever gets one crate makes the rest at home.",
+    "science": 110,
+    "answers": 5,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "A town enjoys a ware only if enough of it comes.",
+      "now": "One crate is enough to please a whole town."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "trade.enough",
+        "to": 0.01
+      }
+    ]
+  },
+  {
     "id": "stationIdea",
     "row": "tradeIdeas",
     "after": [
@@ -1339,6 +1766,40 @@
       {
         "change": "tours.most",
         "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "glowCabins",
+    "row": "guestIdeas",
+    "after": [
+      "grandHotelIdea",
+      "modelShop"
+    ],
+    "name": "Glowing cabins",
+    "note": "A round lamp beside every bed shows the sea as it is right now. It answers when somebody waves. Nobody has asked for the way to the pool since.",
+    "science": 120,
+    "answers": 6,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      },
+      {
+        "life": 3
+      }
+    ],
+    "great": {
+      "before": "Guests get tired of a wonder that is shown too often.",
+      "now": "They never do. Wonders become new again even while a liner shows them."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "tours.old.eachMonth",
+        "to": -3
       }
     ]
   },
@@ -1554,6 +2015,31 @@
     ]
   },
   {
+    "id": "airLoomIdea",
+    "row": "cloudIdeas",
+    "after": [
+      "stageIdea",
+      "wingsIdea"
+    ],
+    "name": "The air loom",
+    "note": "The air of Venus is full of coal that nobody has burned yet. A loom pulls threads out of it, harder than steel, and weaves them into walls. The sea showed us the knot.",
+    "science": 140,
+    "answers": 7,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "Nothing solid comes from Venus. Every wall has to be brought.",
+      "now": "A new building there weaves walls, beds and balloons out of air."
+    },
+    "effects": []
+  },
+  {
     "id": "silverWhaleIdea",
     "row": "cloudIdeas",
     "after": [
@@ -1751,6 +2237,37 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "closedRing",
+    "row": "sunIdeas",
+    "after": [
+      "sharpBeams",
+      "sunWatchIdea"
+    ],
+    "name": "The ring closes",
+    "note": "The first piece of rail and the last one have met, with a small ceremony and a very large spanner. It no longer wears out, thanks to a skin that we know from the sea.",
+    "science": 110,
+    "answers": 5,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "great": {
+      "before": "Every section of rails costs the train tonnes of metal.",
+      "now": "The rails go all the way round. A tenth of that keeps them in order."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "dawnTrain.rolls.tonnes",
+        "times": 0.1
+      }
+    ]
   },
   {
     "id": "sunflowerIdea",

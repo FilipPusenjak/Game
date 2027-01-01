@@ -6,7 +6,7 @@ import { partOf, rocketStats, type RocketStats } from './rockets';
 import { rulesFor } from './rules';
 import type { Cargo, Colony, GameData, GameState, Load, Machine, Port, ShipPlan, World } from './types';
 
-/** How the yards on a world will do in this month or a later one, if nothing else changes: those that work, and why the others do not. */
+/** How the yards on a world will do in this month or a later one, if nothing else changes: one entry for every ship they can build, and why the others do not work. */
 export function yardsThen(files: GameData, s: GameState, worldId: string, month: number): { working: Port[]; idle: Plan['idle'] } {
   const c = s.colonies[worldId];
   const data = rulesFor(files, s, worldId);
@@ -15,10 +15,10 @@ export function yardsThen(files: GameData, s: GameState, worldId: string, month:
   // What is being mended will be ready by then.
   const machines = c.machines.map(m => (m.repair && month > s.month && s.month + m.repair.months + (m.repair.tonnes > 0 ? 1 : 0) <= month ? { ...m, repair: null } : m));
   const plan = planMonth(data, { ...c, machines }, month);
-  return { working: plan.running.flatMap(m => port(m) ?? []), idle: plan.idle.filter(i => port(i.machine)) };
+  return { working: plan.running.flatMap(m => { const p = port(m); return p ? Array.from({ length: p.each }, () => p) : []; }), idle: plan.idle.filter(i => port(i.machine)) };
 }
 
-/** Every yard on a world that has a crew and power this month. */
+/** One entry for every ship that the yards on a world can build this month. */
 export const yardsOn = (files: GameData, s: GameState, worldId: string): Port[] => yardsThen(files, s, worldId, s.month).working;
 
 const NOT_WORKING: Record<Idle, string> = {
@@ -61,8 +61,8 @@ export function whyNotBuild(files: GameData, s: GameState, target: World, ships:
     if (standing === 0) return `There is no yard on ${name} that could build a ship.`;
     if (yards.length === 0) return `The yard on ${name} ${NOT_WORKING[yardsThen(files, s, from, s.month).idle[0]?.why ?? 'noWorkers']}, so it cannot build a ship.`;
     const used = files.worlds.find(w => w.id === from)!.windows.everyMonths < target.windows.everyMonths ? gone(from) : 0;
-    if (used > 0 && wanted + used > yards.length) return `The ${yards.length === 1 ? 'yard' : 'yards'} on ${name} built ${used === 1 ? 'a ship' : `${used} ships`} for this window already.`;
-    if (wanted > yards.length) return `${name} has ${yards.length} working ${yards.length === 1 ? 'yard' : 'yards'}, and each builds one ship for a window.`;
+    if (used > 0 && wanted + used > yards.length) return `The ${standing === 1 ? 'yard' : 'yards'} on ${name} built ${used === 1 ? 'a ship' : `${used} ships`} for this window already.`;
+    if (wanted > yards.length) return `The yards on ${name} can build only ${yards.length === 1 ? 'one ship' : `${yards.length} ships`} for a window.`;
     for (const [id, n] of Object.entries(yards[0].uses)) {
       const have = Math.floor(s.colonies[from].materials[id]);
       if (have < n * wanted) return `${wanted === 1 ? 'A ship' : `${wanted} ships`} from ${name} ${wanted === 1 ? 'needs' : 'need'} ${n * wanted} t of ${files.materials.find(x => x.id === id)!.name.toLowerCase()}. You have ${have} t.`;
@@ -126,14 +126,14 @@ export function billFor(data: GameData, s: GameState, ships: ShipPlan[]): Bill {
 /** What ships on their way to a far world take out of the tanks of another one: for each of them, or for so many. */
 export function refuelWords(files: GameData, s: GameState, target: World, ships: number): string | null {
   const stop = target.refuels;
-  if (!stop) return null;
+  if (!stop?.tonnes) return null;
   const have = Math.floor(s.colonies[stop.world].materials[stop.of]);
   if (have >= stop.tonnes * ships) return null;
   const { name } = worldOf(files, stop.world);
   return `Every ship to ${target.name} fills its tanks at ${name}, with ${stop.tonnes} t of ${files.materials.find(m => m.id === stop.of)!.name.toLowerCase()}. There ${have < stop.tonnes ? 'is not enough for one' : `is enough for ${Math.floor(have / stop.tonnes)}`}: ${have} t.`;
 }
 /** How many ships there is fuel for. */
-export const refuelsFor = (s: GameState, target: World): number => (target.refuels ? Math.floor(s.colonies[target.refuels.world].materials[target.refuels.of] / target.refuels.tonnes + 1e-6) : 99);
+export const refuelsFor = (s: GameState, target: World): number => (target.refuels?.tonnes ? Math.floor(s.colonies[target.refuels.world].materials[target.refuels.of] / target.refuels.tonnes + 1e-6) : 99);
 
 export function takeMaterials(c: Colony, uses: Record<string, number>): void {
   for (const [id, n] of Object.entries(uses)) c.materials[id] = Math.max(0, Math.round((c.materials[id] - n) * 1000) / 1000);

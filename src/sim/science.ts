@@ -2,6 +2,7 @@
 // anywhere in the tree, and the researchers work through everything that lies on the way.
 import { thinkers } from './colony';
 import { met, stillNeeds } from './conditions';
+import { answersFor, answersForAll, celebrate } from './great';
 import { satellitePart, working } from './satellites';
 import { onOrIn, techOf, midSentence, worldOf } from './data';
 import { railScience } from './rails';
@@ -60,7 +61,9 @@ export function roadTo(data: GameData, s: GameState, id: string, through: string
 
 /** What an idea needs besides other ideas, such as people on a world. */
 function needsNow(data: GameData, s: GameState, id: string): string | null {
-  const { needs, answers = 0 } = techOf(data, id);
+  const tech = techOf(data, id);
+  const { needs } = tech;
+  const answers = answersFor(data, s, tech);
   return stillNeeds(data, s, needs.filter(n => !('tech' in n))) ?? (answers > s.science.answers ? `${answers} answers from the deep` : null);
 }
 
@@ -74,13 +77,12 @@ export function whyNotResearch(data: GameData, s: GameState, id: string, through
   if (instead) return `You chose ${midSentence(data, instead.name)} instead.`;
   const way = roadTo(data, s, id, through, then);
   if (!way) return 'You can no longer get there.';
-  let answers = s.science.answers;
   for (const x of way.steps) {
     const missing = needsNow(data, s, x);
     if (missing) return x === id ? `Needs ${missing} first.` : `${techOf(data, x).name} comes before it, and needs ${missing} first.`;
-    answers -= techOf(data, x).answers ?? 0;
   }
-  if (answers < 0) return `There are not enough answers from the deep for everything on the way. ${Math.ceil(-answers)} more would do.`;
+  const short = answersForAll(data, s, then ? [...plan, ...way.steps] : way.steps) - s.science.answers;
+  if (short > 0) return `There are not enough answers from the deep for everything on the way. ${Math.ceil(short)} more would do.`;
   if (way.forks.length > 0) return `First choose: ${way.forks[0].chosen.name} or ${midSentence(data, way.forks[0].other.name)}.`;
   return null;
 }
@@ -162,8 +164,12 @@ export function scienceMonth(data: GameData, s: GameState): void {
   while (s.tech.plan.length > 0) {
     const tech = techOf(data, s.tech.plan[0]);
     if (s.science.points < tech.science || needsNow(data, s, tech.id)) return;
-    s.science = { ...s.science, points: round(s.science.points - tech.science), answers: round(s.science.answers - (tech.answers ?? 0)) };
+    s.science = { ...s.science, points: round(s.science.points - tech.science), answers: round(s.science.answers - answersFor(data, s, tech)) };
     s.tech = { done: [...s.tech.done, tech.id], plan: s.tech.plan.slice(1) };
+    if (tech.great) {
+      celebrate(data, s, tech);
+      continue;
+    }
     const last = s.tech.plan.length === 0 && openIdeas(data, s).length > 0;
     const great = data.projects.find(p => p.needs.some(n => 'tech' in n && n.tech === tech.id));
     tell(s, 'good', `Research finished: ${midSentence(data, tech.name)}`, `${tech.note}${great ? ` Your engineers wait for you on ${worldOf(data, great.world).name}.` : ''}${last ? ' Your researchers need a new goal.' : ''}`, last || !!great);

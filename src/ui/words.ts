@@ -14,6 +14,9 @@ export const noteOf = (kind: Cargo, world: string): string => kind.noteOn?.[body
 /** What a square does for a building, in the words of this world. */
 export const spotWords = (r: SpotRule, world: string): string => r.wordsOn?.[bodyId(world)] ?? r.words;
 
+/** A vein that lasts longer than this, in months, never runs out. */
+export const FOR_EVER = 1200;
+
 /** What a building does where it stands, such as "Feeds 25 people". */
 export function whatItMakes(kind: Cargo, world: string): string[] {
   const out = data.goods.filter(g => kind.makes?.[g.id]).map(g => g.says.replace('#', String(round(kind.makes![g.id]))));
@@ -24,11 +27,11 @@ export function whatItMakes(kind: Cargo, world: string): string[] {
     // What lies below depends on the town. Before a town is known, only the time is.
     const { vein } = data.worlds.find(w => w.id === world) ?? {};
     const { times, lastsMonths } = kind.digsVein;
-    if (vein) out.push(`Digs ${round(vein.tonnes * times)} t of ${material(vein.of)} a month, for ${round(lastsMonths / 12)} years`);
+    if (vein) out.push(`Digs ${round(vein.tonnes * times)} t of ${material(vein.of)} a month, for ${lastsMonths > FOR_EVER ? 'ever' : `${round(lastsMonths / 12)} years`}`);
   }
   if (kind.docks) out.push('Looks after one explorer at a time');
   if (kind.burns) out.push(`Uses ${Object.entries(kind.burns).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')} a month`);
-  if (kind.port) out.push(`Builds one ship for every window, out of ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
+  if (kind.port) out.push(`Builds ${kind.port.each === 1 ? 'one ship' : `${kind.port.each} ships`} for every window, ${kind.port.each === 1 ? 'out of' : 'each out of'} ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
   if (kind.throws) out.push(`Throws ${Object.entries(kind.throws.brings).map(([id, n]) => { const g = data.goods.find(x => x.id === id)!; return g.unit === 't' ? `${n} t of ${g.name.toLowerCase()}` : `${g.name.toLowerCase()} for ${n} people`; }).join(' and ')} to ${data.worlds[0].name} every month, out of ${Object.entries(kind.throws.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);
   out.push(...(kind.saysOn?.[bodyId(world)] ?? kind.says ?? []));
   if (kind.scouts) out.push('Goes out to explore');
