@@ -7,12 +7,15 @@ import { contractOf, contractPlan } from './contracts';
 import { cargoOf, bodyOf, eventOf, goesTo, goodOf, isOpen, midSentence, onOrIn, onWorld, techOf, townName, worldOf } from './data';
 import { beamPlan, beamsOpen, litTowns, spareLight } from './beams';
 import { liftAt, skyOf, weightOf } from './floats';
+import { heatOf, warmthNow } from './heat';
 import { digsAlone, doseNow, freeRooms } from './ice';
+import { blipOf, boatsAt, sailsAlone } from './lake';
 import { picksAlone, railsLast } from './rails';
+import { rulesFor } from './rules';
 import { diveSpots, divesAlone, docksAt } from './sea';
 import { holidayPlan, tiredNow } from './holidays';
 import { crisisAhead, crisisOf, hungryMonths, measuresNow, readiness, whyNotPrepare } from './crisis';
-import { crates, standing } from './map';
+import { bestSpot, crates, standing } from './map';
 import { levelOf } from './mood';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
@@ -29,6 +32,7 @@ import { isFlying, leaves, nextOutbid, openRaces, outbidPrice, slack } from './r
 import { openIdeas, whyNotResearch } from './science';
 import { discoveries } from './great';
 import { specialOf } from './specials';
+import { mouldedTowns, pourer, sparePlastics, tankerPlan, tankersOpen } from './tankers';
 import { routeGives, routeName, routePrice, tradeOpen, tradePlaces, tradePlan, tradeReach, wareOf, whyNotRoute } from './trade';
 import { canHaveTowns, priceOfTown, sistersCanHelp, townsOn, whyNotHere } from './towns';
 import { docksOn, explorersOn, outbound, whyNotVoyage } from './voyages';
@@ -50,7 +54,7 @@ export interface Need {
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'heavy', 'rails', 'radiation', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'melt', 'dive', 'jars', 'refuel', 'find', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
+const ORDER = ['money', 'heavy', 'rails', 'radiation', 'sinking', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'melt', 'dive', 'jars', 'refuel', 'frost', 'sail', 'blip', 'cook', 'tanks', 'moulds', 'find', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -118,7 +122,9 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     port(data, s, world.id, add);
     clouds(data, s, world, add);
     train(data, s, world, add);
+    refuelling(data, s, world, add);
     under(data, s, world, add);
+    shore(data, s, world, add);
     if (!open && !holding && !passed && counts && !buysForTown(s, world.id) && padsFreeBy(s, next) === 0) add(id('padsBusy'), !!world.independence && next - s.month <= 6, 'missions', `No free pad for ${world.name}`, `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
     const shoppers = passed ? data.worlds.filter(w => bodyOf(w) === world.id && buysForTown(s, w.id) && s.colonies[w.id].people > 0).length : 0;
     if (shoppers > 0 && !open && !holding && next - s.month <= 6) {
@@ -191,6 +197,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   guests(data, s, add);
   tiredPeople(data, s, add);
   darkDishes(data, s, add);
+  moulds(data, s, add);
   const home = data.worlds[0];
   if (canHaveTowns(data, s, home.id) && townsOn(data, s, home.id).length < home.towns!.most && s.cash > 2 * priceOfTown(data, home.id) && s.colonies[home.id].land.some((_, i) => !whyNotHere(data, s, home.id, i))) {
     add('newTown', false, 'explore', `Room for a new town on ${home.name}`, `Your rovers have found a good place, and a town costs $${Math.round(priceOfTown(data, home.id))}M.`);
@@ -227,6 +234,8 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   const ice = data.worlds.find(w => w.sea && s.colonies[w.id].people > 0);
   const step = ice ? s.colonies[ice.id].sea!.step : 0;
   if (ice && step < ice.sea!.story.length) return { title: 'The secret of the dark sea', now: step, of: ice.sea!.story.length };
+  const shops = mouldedTowns(data, s);
+  if (pourer(data, s) && shops.done < shops.all) return { title: 'Plastics for every town', now: shops.done, of: shops.all };
   const found = Object.keys(s.science.found).length;
   const finds = discoveries(data, s).length;
   if (ice && found < Math.min(FINDS, finds)) return { title: `The first ${FINDS} great discoveries`, now: found, of: FINDS };
@@ -272,17 +281,67 @@ function train(data: GameData, s: GameState, world: World, add: Add): void {
   if (r.next.length > 0 && r.pick === null && !picksAlone(s, world.id)) add(`junction/${world.id}`, r.way.left <= 1, 'world', `A junction on ${world.name}`, `The rails split in ${r.way.left} ${r.way.left === 1 ? 'month' : 'months'}. Without an answer the crew chooses the way.`, world.id);
 }
 
-/** A town in the ice: radiation, drills and submarines without anything to do, jars that nobody studies, and fuel for the next ship. */
+/** Ships to far worlds fill their tanks on the way, so there has to be enough in time. */
+function refuelling(data: GameData, s: GameState, world: World, add: Add): void {
+  const { refuels } = world;
+  const next = nextWindow(world, s.month);
+  if (!refuels || refuelsFor(s, world) >= 1 || next - s.month > 4) return;
+  const fuel = midSentence(data, data.materials.find(m => m.id === refuels.of)!.name);
+  add(`refuel/${world.id}`, false, 'world', `No ${fuel} for a ship to ${world.name}`, `Every ship fills its tanks at ${worldOf(data, refuels.world).name}, with ${refuels.tonnes} t. There are ${Math.floor(s.colonies[refuels.world].materials[refuels.of])} t now, and the next window opens in ${monthName(data, next)}.`, refuels.world);
+}
+
+/** A town on frozen ground beside a lake: what freezes or sinks, boats without an order, and tanks that nobody empties. */
+function shore(data: GameData, s: GameState, world: World, add: Add): void {
+  const c = s.colonies[world.id];
+  if (!c.heat || c.people === 0) return;
+  const mayor = !!s.mayors[world.id];
+  const rules = rulesFor(data, s, world.id);
+  const heat = heatOf(rules, c)!;
+  const now = warmthNow(data, s, world.id);
+  const names = (list: typeof now) => [...new Set(list.map(x => midSentence(data, cargoOf(data, x.machine.cargo).name)))].join(', ');
+  const sinking = now.filter(x => x.feels === 'melts');
+  const soonest = Math.min(...sinking.map(x => heat.sinksIn - x.sunk));
+  if (sinking.length > 0 && (!mayor || soonest <= 2)) add(`sinking/${world.id}`, soonest <= 3, 'world', `${sinking.length === 1 ? 'A building sinks' : `${sinking.length} buildings sink`} ${onOrIn(world)}`, `The ground melts under it: ${names(sinking)}. In ${soonest} ${soonest === 1 ? 'month' : 'months'} the first is gone for ever. Move it, or put something cold beside it.`, world.id);
+  const frozen = now.filter(x => x.feels === 'frozen' && !x.machine.repair && x.machine.outUntil <= s.month && x.machine.wish !== 'rest');
+  const vital = frozen.some(x => cargoOf(data, x.machine.cargo).beds || Object.keys(cargoOf(data, x.machine.cargo).makes ?? {}).length > 0);
+  if (frozen.length > 0 && !mayor) add(`frost/${world.id}`, vital, 'world', `${frozen.length === 1 ? 'A building is' : `${frozen.length} buildings are`} frozen ${onOrIn(world)}`, `Too cold: ${names(frozen)}. Put something warm beside it, or move it to something warm.`, world.id);
+  const { lake } = c;
+  const has = worldOf(rules, world.id).lake;
+  if (!lake || !has) return;
+  const boats = boatsAt(rules, c, s.month);
+  const alone = sailsAlone(s, world.id);
+  const idle = alone ? [] : boats.filter(b => b.home > 0 && !lake.orders[b.machine.id]);
+  if (idle.length > 0) add(`sail/${world.id}`, false, 'world', idle.length === 1 ? 'A boat has nothing to do' : `${idle.length} boats have nothing to do`, `Say where it should sail on the lake ${onOrIn(world)}. It goes there again and again.`, world.id);
+  if (lake.blip && !alone && boats.length > 0 && !lake.trips.some(t => t.to === lake.blip!.spot) && !Object.values(lake.orders).some(o => o.to === lake.blip!.spot)) add(`blip/${world.id}`, false, 'world', blipOf(has, lake.blip.find).name, `${blipOf(has, lake.blip.find).note} A boat could have a look until ${monthName(data, lake.blip.ends - 1)}.`, world.id);
+  const { feeds, fills } = data.tankers;
+  const maker = data.cargo.find(k => k.digs?.[feeds] && k.usesUp);
+  const raw = Object.keys(maker?.usesUp ?? {})[0];
+  const nameOf = (id: string) => midSentence(data, data.materials.find(m => m.id === id)!.name);
+  // The button leads to the loading screen only while a ship could really leave. In every other month the text says when.
+  const leaves = windowOpen(world, s.month) && freePads(s).length > 0;
+  const order = leaves ? 'load' : 'world';
+  const when = leaves ? '' : ` The next window opens in ${monthName(data, nextWindow(world, s.month + 1))}.`;
+  if (maker && raw && c.materials[raw] >= has.holds && !c.machines.some(m => m.cargo === maker.id)) add(`cook/${world.id}`, false, order, `${Math.floor(c.materials[raw])} t of ${nameOf(raw)}, and nobody to cook it`, `A ${midSentence(data, maker.name)} ${onOrIn(world)} would make ${nameOf(feeds)} of it.${when}`, world.id);
+  const pours = data.cargo.find(k => k.pours)!;
+  const full = [feeds, fills].filter(id => c.materials[id] >= 0.9 * data.materials.find(m => m.id === id)!.most);
+  const wanted = tankerPlan(data, s);
+  // Full tanks only matter while somebody is still waiting for something.
+  if (full.length > 0 && wanted.stops.some(x => full.includes(x.of) && x.gets < x.wants - 1)) add(`tanks/${world.id}`, false, order, `The tanks ${onOrIn(world)} are full`, `There is more ${full.map(nameOf).join(' and ')} than the tankers can take, and somebody is waiting for it. Another ${midSentence(data, pours.name)} would help.${when}`, world.id);
+}
+
+/** Towns that still wait for spare parts from Earth, while there are plastics for them. */
+function moulds(data: GameData, s: GameState, add: Add): void {
+  const shop = data.cargo.find(k => k.moulds);
+  if (!shop || !tankersOpen(data, s) || !pourer(data, s) || sparePlastics(data, s) < (shop.burns?.[data.tankers.feeds] ?? 0)) return;
+  const town = data.worlds.filter(w => s.colonies[w.id].people > 0 && !buysForTown(s, w.id) && goesTo(shop, w) && !s.colonies[w.id].machines.some(m => m.cargo === shop.id) && !s.flights.some(f => f.world === w.id && f.ships.some(x => x.load[shop.id]))).sort((a, b) => s.colonies[b.id].people - s.colonies[a.id].people)[0];
+  if (town) add(`moulds/${town.id}`, false, 'world', `Plastics for ${town.name}`, `There is enough for another ${midSentence(data, shop.name)}. With one ${onOrIn(town)}, no spare part has to come from Earth any more.${bestSpot(data, town, s.colonies[town.id], shop.id) === null ? ' No square is free there, so something else has to make room.' : ''}`, town.id);
+}
+
+/** A town in the ice: radiation, drills and submarines without anything to do, and jars that nobody studies. */
 function under(data: GameData, s: GameState, world: World, add: Add): void {
   const c = s.colonies[world.id];
-  const { ice, sea, refuels } = world;
-  if (!ice || !c.ice) return;
-  const next = nextWindow(world, s.month);
-  if (refuels && refuelsFor(s, world) < 1 && next - s.month <= 4) {
-    const fuel = midSentence(data, data.materials.find(m => m.id === refuels.of)!.name);
-    add(`refuel/${world.id}`, false, 'world', `No ${fuel} for a ship to ${world.name}`, `Every ship fills its tanks at ${worldOf(data, refuels.world).name}, with ${refuels.tonnes} t. There are ${Math.floor(s.colonies[refuels.world].materials[refuels.of])} t now, and the next window opens in ${monthName(data, next)}.`, refuels.world);
-  }
-  if (c.people === 0) return;
+  const { ice, sea } = world;
+  if (!ice || !c.ice || c.people === 0) return;
   const { ill, queue, storm } = c.ice;
   const now = doseNow(data, s, world.id);
   const worst = storm && !s.mayors[world.id] ? doseNow(data, s, world.id, true) : now;

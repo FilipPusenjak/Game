@@ -32,6 +32,7 @@ import { Tours } from './panels/Tours';
 import { Trade } from './panels/Trade';
 import { HeightCard, HolidayCard } from './panels/Clouds';
 import { DrillCard, RadiationCard, SeaCard } from './panels/Deep';
+import { LakeCard, TankerCard, WarmthCard } from './panels/Lake';
 import { JunctionCard, LightCard, ShiftCard, TrainCard } from './panels/Rails';
 import { nextGoal, PORT, PortCard, SkyCard, skyIsOpen } from './panels/Sky';
 import { Research } from './panels/Research';
@@ -83,6 +84,8 @@ function Game() {
   const [spot, setSpot] = useState<number | null>(null);
   /** the square of a sea that is chosen */
   const [sea, setSea] = useState<number | null>(null);
+  /** every building on frozen ground shows how warm it is */
+  const [warm, setWarm] = useState(false);
   const [bench, setBench] = useState<Tab>('rockets');
   /** the world on the map */
   const [chosen, setPlace] = useState(s.month < worldOf(data, HOME).windows.firstMonth ? EARTH : HOME);
@@ -176,7 +179,7 @@ function Game() {
       const crate = crates(s.colonies[id]).find(m => !s.mayors[id] || m.outUntil > 0);
       if (n.where === 'unpack' && crate) setPlacing({ machine: crate.id, cargo: crate.cargo });
       if (n.where === 'town' || n.where === 'explore') setScreen(n.where);
-      if (n.where === 'world') setTimeout(() => pointAt(n.id === 'project' ? '.great-card' : '.needs'), 60);
+      if (n.where === 'world') setTimeout(() => pointAt(CARDS[n.id.split('/')[0]] ?? '.needs') || pointAt('.needs'), 60);
     } else {
       clear();
       setScreen(n.where);
@@ -254,7 +257,7 @@ function Game() {
         <Floating game={s} />
         {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : sky ? <SolarSystem game={s} port={PORT} chosen={goal.id} choose={setStar} /> : view.ice ? (
           <DeepTown game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { setSea(null); if (!active && spot === i) setSpot(null); else setSpot(i); }} onMelt={i => { if (!play.running) play.act({ do: 'melt', world: view.id, spot: i }); }} sea={sea} onSea={i => { setSpot(null); setSea(sea === i ? null : i); }} />
-        ) : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
+        ) : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} warm={warm} />}
         {!away && !alarm && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
       </main>
       <aside>
@@ -273,6 +276,7 @@ function Game() {
         {!away && !alarm && !active && !looking && view.floats && c.people > 0 && <><HeightCard key={`h${s.luck}`} play={play} world={view} /><HolidayCard key={`b${s.luck}`} play={play} world={view} /></>}
         {!away && !alarm && !active && !looking && view.rolls && c.rails && c.people > 0 && <><JunctionCard key={`j${s.luck}`} play={play} world={view} /><TrainCard key={`t${s.luck}`} play={play} world={view} /><LightCard game={s} world={view} /><ShiftCard play={play} world={worldOf(viewRules, view.id)} /></>}
         {!away && !alarm && !active && !looking && view.ice && c.people > 0 && <>{sea !== null && <SeaCard key={`w${s.luck}`} play={play} world={view} spot={sea} choose={setSea} />}<DrillCard key={`i${s.luck}`} play={play} world={view} /><RadiationCard key={`r${s.luck}`} play={play} world={view} />{sea === null && <SeaCard key={`s${s.luck}`} play={play} world={view} spot={null} choose={setSea} />}</>}
+        {!away && !alarm && !active && !looking && view.heat && c.people > 0 && <><WarmthCard key={`m${s.luck}`} play={play} world={view} shown={warm} show={setWarm} look={setSpot} />{view.lake && c.lake && <><LakeCard key={`l${s.luck}`} play={play} world={view} /><TankerCard play={play} world={view} /></>}</>}
         {away || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => (view.windows.everyMonths > 1 ? load(view.id) : open('send'))} sky={() => visit(SKY)} /> : view.peopleLiveHere ? <Needs game={s} world={worldOf(viewRules, view.id)} rules={viewRules} plan={plan} /> : null}
         {!away && !alarm && <ProjectCard play={play} world={view} />}
         {!alarm && <News play={play} />}
@@ -432,12 +436,15 @@ function Rail({ screen, passed, full, open, home, canLoad, mustLoad, free, hirin
 }
 
 /** Brings a card beside the map into view, and lets it blink once. */
-function pointAt(what: string) {
+/** The card that a thing on the list "What now?" speaks of. Everything else is on the card about the town itself. */
+const CARDS: Record<string, string> = { project: '.great-card', heavy: '.heightcard', rails: '.traincard', junction: '.junction', radiation: '.radcard', melt: '.drillcard', dive: '.seacard', jars: '.seacard', sinking: '.warmcard', frost: '.warmcard', sail: '.lakecard', blip: '.lakecard', cook: '.tankercard', tanks: '.tankercard' };
+function pointAt(what: string): boolean {
   const card = document.querySelector(`aside ${what}`);
-  if (!card) return;
+  if (!card) return false;
   card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   card.classList.add('look');
   setTimeout(() => card.classList.remove('look'), 1600);
+  return true;
 }
 
 const NEWS = 4;

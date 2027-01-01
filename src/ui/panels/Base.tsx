@@ -1,5 +1,5 @@
 // Unpacking crates and looking at buildings: the card beside the map.
-import { asBuilt, bestSpot, cargoOf, crates, landRows, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World, goesTo, veinAt } from '../../sim';
+import { asBuilt, bearsAt, bestSpot, cargoOf, crates, landRows, monthName, perksAt, stillNeeds, whyNot, type Colony, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World, goesTo, midSentence, veinAt, warmthIf, worldOf } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { whyIdle } from '../scene/WorldMap';
@@ -90,6 +90,7 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
   // Special ground is scarce, so say who else could use it.
   const better = perks.some(r => r.on) ? [] : rules.cargo.filter(x => goesTo(x, world) && !stillNeeds(rules, play.game, x.needs) && x.spots?.some(r => r.on === c.map[spot] && !r.bad));
   const nearby = neighbours(rules, world, play.game, placing, spot);
+  const hot = worldOf(rules, world.id);
   const action = { do: 'place' as const, world: world.id, machine: placing.machine, spot };
   const dug = item.digsVein ? c.dug[spot] ?? 0 : 0;
   const problem = whyNot(data, play.game, action);
@@ -98,7 +99,8 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
       <h2>{item.name} here?</h2>
       <p className="groundkind">{data.terrain.find(t => t.id === c.map[spot])!.name}</p>
       {world.rolls && item.spots?.some(r => r.beside && Object.values(world.rolls!.ways).some(w => r.beside! in w.land)) && <p className="note">{outside(world, spot) ? 'The land beside it changes every month. This is what lies there today.' : 'It stands in the middle and never sees the land. The outer rows are better for it.'}</p>}
-      {perks.length + nearby.length > 0 ? <Perks rules={[...perks, ...nearby]} world={world} /> : <p>Nothing nearby helps it or harms it.</p>}
+      {hot.heat && <WarmHere rules={rules} world={hot} c={c} cargo={placing.cargo} spot={spot} machine={placing.machine} />}
+      {perks.length + nearby.length > 0 ? <Perks rules={[...perks, ...nearby]} world={world} /> : !hot.heat && <p>Nothing nearby helps it or harms it.</p>}
       {better.length > 0 && <p className="note">This ground suits {better.map(x => x.plural.toLowerCase()).join(' and ')} better. There is not much of it.</p>}
       <p className="makes">{whatItMakes(kind, world.id).join('. ') || noteOf(item, world.id)}</p>
       <p className="note">{whatItNeeds(kind)}</p>
@@ -110,6 +112,27 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
       </div>
       {moving && <p className="note">Moving takes {data.settings.moving.monthsOut} months. It stands still until then.</p>}
     </section>
+  );
+}
+
+/** How warm a building is, or would be, on a square of frozen ground, and what it does to those beside it. */
+function WarmHere({ rules, world, c, cargo, spot, machine, stands }: { rules: GameData; world: World; c: Colony; cargo: string; spot: number; machine: string; /** it stands there already, and has been sinking for so many months */ stands?: number }) {
+  const { points, feels, ...near } = warmthIf(rules, world, c, cargo, spot, machine);
+  const heat = world.heat!;
+  const names = (list: string[]) => [...new Set(list.map(id => midSentence(data, cargoOf(data, id).name)))].join(', ');
+  const left = Math.max(1, heat.sinksIn - (stands ?? 0));
+  const kind = cargoOf(rules, cargo);
+  const most = bearsAt(heat, c.map[spot]);
+  return (
+    <div className="warmhere">
+      <p className={feels}><em>{points < 0 ? `\u2212${-points}` : points}</em><span><b>{feels === 'fine' ? 'Warm enough' : feels === 'frozen' ? 'Too cold' : 'Too warm'}</b><small>{feels === 'fine' ? (kind.hardy ? `It stands any cold. Good up to ${most}` : `Good from ${heat.cold} to ${most}`) : feels === 'frozen' ? (kind.beds ? 'People freeze in their beds' : 'It freezes and stands still') : `The ground melts. Gone in ${left} ${left === 1 ? 'month' : 'months'}`}</small></span></p>
+      {stands === undefined && <>
+        {near.melting.length > 0 && <p className="problem">Too warm then: {names(near.melting)}.</p>}
+        {near.frozen.length > 0 && <p className="problem">Freezes then: {names(near.frozen)}.</p>}
+        {near.thawed.length > 0 && <p className="good">No longer frozen: {names(near.thawed)}.</p>}
+        {near.cooled.length > 0 && <p className="good">No longer sinks: {names(near.cooled)}.</p>}
+      </>}
+    </div>
   );
 }
 
@@ -155,14 +178,15 @@ export function BuildingCard({ play, world, rules, plan, machine, why, move, clo
       <p className="makes">{whatItMakes(kind, world.id).join('. ') || noteOf(kind, world.id)}</p>
       <p className="note">{whatItNeeds(kind)}</p>
       {why && (why === 'resting' || why === 'spare' ? (
-        <p className="note">{why === 'spare' && kind.port ? yardWaits(s) : `It is ${whyIdle(why)}.`}</p>
+        <p className="note">{why === 'spare' && kind.port ? yardWaits(s) : `It is ${whyIdle(why, machine.cargo, c)}.`}</p>
       ) : (
         <p className="problem">
           {machine.repair
             ? machine.repair.tonnes > 0 ? `Broken. It waits for ${machine.repair.tonnes} t of spare parts${!world.supplyLine ? '.' : s.cash > 0 ? '. The next supply ship brings them.' : '. No supply ship comes while your cash is below zero.'}` : `Broken. Working again in ${machine.repair.months} ${machine.repair.months === 1 ? 'month' : 'months'}.`
-            : why === 'stopped' ? `Standing still until ${monthName(data, machine.outUntil)}.` : why === 'noWorkers' ? whyNoCrew(rules, s, world, plan, kind) : `It is ${whyIdle(why)}.`}
+            : why === 'stopped' ? `Standing still until ${monthName(data, machine.outUntil)}.` : why === 'noWorkers' ? whyNoCrew(rules, s, world, plan, kind) : `It is ${whyIdle(why, machine.cargo, c)}.`}
         </p>
       ))}
+      {world.heat && machine.spot !== null && <WarmHere rules={rules} world={worldOf(rules, world.id)} c={c} cargo={machine.cargo} spot={machine.spot} machine={machine.id} stands={c.heat?.sunk[machine.id] ?? 0} />}
       <StaffChoice play={play} world={world} kind={kind} machine={machine} />
       {perks.length > 0 && <Perks rules={perks} world={world} />}
       {kind.builds && <MakeList play={play} world={world} rules={rules} material={kind.builds} />}

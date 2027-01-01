@@ -5,7 +5,9 @@ import { crewDeaths } from './crew';
 import { changeConfidence } from './investors';
 import { onOrIn, bodyName, cargoOf, eventOf, isOpen, midSentence, townName } from './data';
 import { freshFloats } from './floats';
+import { freshHeat, heatOf, isFrozen } from './heat';
 import { breaksIn, freshIce, iceWork, illIn } from './ice';
+import { freshLake, waitsForTide } from './lake';
 import { freshRails } from './rails';
 import { freshShift } from './shifts';
 import { freshSea, seaWork, springsFound } from './sea';
@@ -31,7 +33,8 @@ export function newColony(data: GameData, world: World, luck: string): Colony {
   const train = freshRails(world, luck);
   const frozen = freshIce(world, luck);
   const sea = freshSea(world, luck);
-  return { people: 0, deaths: 0, stores, map: train?.map ?? frozen?.map ?? drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...train?.materials }, dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, wares: [], talk: [], ...freshMood(data), ...freshFloats(world), ...(train ? { rails: train.rails } : {}), ...freshShift(world), beams: 0, ...(frozen ? { ice: frozen.ice } : {}), ...(sea ? { sea } : {}) };
+  const lake = freshLake(world, luck);
+  return { people: 0, deaths: 0, stores, map: train?.map ?? frozen?.map ?? drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...train?.materials }, dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, wares: [], talk: [], ...freshMood(data), ...freshFloats(world), ...(train ? { rails: train.rails } : {}), ...freshShift(world), beams: 0, ...(frozen ? { ice: frozen.ice } : {}), ...(sea ? { sea } : {}), ...freshHeat(world), ...(lake ? { lake } : {}) };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -57,8 +60,9 @@ export interface Flow {
  * "stopped" means that it was just moved, or that it is sick. "resting" means that the player wants it so.
  * "empty" means that the material it runs on is used up, that no light reaches it, or that there is no warm spring for it.
  * "hiding" means that its crew has gone below, because of a radiation storm.
+ * "frozen" means that it is too cold there, and "tide" that the water of the lake is too high or too low.
  */
-export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped' | 'resting' | 'empty' | 'hiding';
+export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped' | 'resting' | 'empty' | 'hiding' | 'frozen' | 'tide';
 export interface Plan {
   flows: Record<string, Flow>;
   running: Machine[];
@@ -123,12 +127,15 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
   const urgent = (kind: Cargo) => Object.keys(kind.digs ?? {}).some(id => c.materials[id] < (forShips[id] ?? 0));
   let beds = 0;
   let springs = springsFound(c);
+  const heat = heatOf(data, c);
   for (const m of built) {
     const kind = asBuilt(data, m);
     if (wornOut(kind, m, month)) continue;
     if (m.outUntil > month) idle.push({ machine: m, why: 'stopped' });
     else if (m.repair) idle.push({ machine: m, why: 'broken' });
     else if (m.wish === 'rest') idle.push({ machine: m, why: 'resting' });
+    else if (heat && !kind.beds && isFrozen(heat, c, kind, m)) idle.push({ machine: m, why: 'frozen' });
+    else if (kind.tidal && waitsForTide(data, c, kind, m, month)) idle.push({ machine: m, why: 'tide' });
     else if (kind.catches && !c.beams) idle.push({ machine: m, why: 'empty' });
     else if (kind.springFed && springs-- <= 0) idle.push({ machine: m, why: 'empty' });
     else if (kind.workers && c.ice && m.spot! < c.ice.above) idle.push({ machine: m, why: 'hiding' });

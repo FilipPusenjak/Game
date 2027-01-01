@@ -345,6 +345,37 @@
       "points": 1.5,
       "at": "europa",
       "has": "jupiterWatch"
+    },
+    {
+      "id": "orangeSky",
+      "name": "A beach under an orange sky",
+      "note": "Slow waves, black sand, and a sign that says NO SMOKING, NO SPARKS, NO CANDLES.",
+      "points": 4,
+      "at": "kraken"
+    },
+    {
+      "id": "lakeCruise",
+      "name": "A night on the lake",
+      "note": "The boat hardly rocks. On clear nights Saturn lies in the water, rings and all.",
+      "points": 2.5,
+      "at": "kraken",
+      "has": "boatHouse"
+    },
+    {
+      "id": "flyAlone",
+      "name": "An hour with wings",
+      "note": "Everybody gets a pair. Everybody cries a little, and blames the cold.",
+      "points": 3.5,
+      "at": "kraken",
+      "has": "wingTower"
+    },
+    {
+      "id": "hotAndCold",
+      "name": "Steam and ice",
+      "note": "Ninety degrees, and then out on the rink. It is said to be healthy.",
+      "points": 1.5,
+      "at": "kraken",
+      "has": "steamHouse"
     }
   ]
 }

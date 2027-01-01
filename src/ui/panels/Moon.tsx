@@ -1,8 +1,9 @@
 // The card beside the map of a world with a small crew, such as the Moon or Ceres: what it digs up, the ships it can build and the explorers it can send.
-import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, howMany, isCrewed, joinedTo, monthName, onWorld, nextFar, nextWindow, peopleToSpare, windowOpen, percentFromEarth, portOf, rulesFor, shortMonth, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
+import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, goesTo, helpsNow, howMany, isCrewed, joinedTo, monthName, onWorld, nextFar, nextWindow, peopleToSpare, windowOpen, percentFromEarth, portOf, rulesFor, shortMonth, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
 import { money, More } from '../parts';
 import { explorersInWords, PORT } from './Sky';
+import { PlasticsLine } from './Lake';
 import { WaitingLine, yardNews } from './Staff';
 
 /** Says in plain words what a change to the rules means for the player. */
@@ -22,6 +23,9 @@ function change(s: GameState, world: World, plan: Plan, id: string): number {
     return n + (kind.digs?.[id] ?? 0) - (kind.usesUp?.[id] ?? 0) - (kind.burns?.[id] ?? 0);
   }, 0));
 }
+
+/** Materials that belong to this world: something there digs, burns or builds with them. Plastics come only to a town with a moulding shop. */
+const belongs = (s: GameState, world: World) => data.materials.filter(x => !x.sells && (s.colonies[world.id].materials[x.id] > 0 || data.cargo.some(k => goesTo(k, world) && (k.moulds ? howMany(s, world, k.id) > 0 && !!k.burns?.[x.id] : !!(k.digs?.[x.id] || k.usesUp?.[x.id] || k.port?.uses[x.id] || k.builds === x.id)))));
 
 /** Materials that something on this world digs up, or that lie there already. */
 const kept = (s: GameState, world: World) => data.materials.filter(x => s.colonies[world.id].materials[x.id] > 0 || data.cargo.some(k => k.digs?.[x.id] && k.onlyTo.includes(world.id) && (k.onlyTo.length === 1 || howMany(s, world, k.id) > 0)));
@@ -82,7 +86,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
       {beds < c.people && <p className="problem">{beds === 0 ? 'Nobody has a bed, so nobody can work.' : `Only ${beds} have a bed. The others cannot work.`}</p>}
       {dark > 0 && power.need > 0 && <p className="problem">{dark} {dark === 1 ? 'machine has' : 'machines have'} no power.</p>}
       <ul className="stocks">
-        {(near ? data.materials.filter(x => !x.sells) : kept(s, world)).filter(x => x.id !== world.sea?.of).map(x => {
+        {(near ? belongs(s, world) : kept(s, world)).filter(x => x.id !== world.sea?.of).map(x => {
           const have = Math.round(c.materials[x.id]);
           const more = change(s, world, plan, x.id);
           const need = port?.uses[x.id];
@@ -99,6 +103,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
           );
         })}
       </ul>
+      <PlasticsLine game={s} world={world} />
       {standingYards > 0 && (
         <p className={ready > 0 ? 'ready ok' : 'ready'}>
           {yards === 0 ? yardTrouble : ready === 0 ? 'Not enough metal and fuel for a ship yet.' : `${ready === 1 ? 'One ship' : `${ready} ships`} ready for the ${far.name} window in ${shortMonth(data, opens)}.`}

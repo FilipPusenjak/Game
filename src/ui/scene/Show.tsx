@@ -11,10 +11,11 @@ import { Explorer, FlyingExplorer } from './PortBuildings';
 import { Jupiter } from './DeepTown';
 import { Rocket } from './Rocket';
 import type { Show, ShowShip } from './shows';
+import { Boat, Saturn } from './ShoreTown';
 import { WorldPicture } from './SolarSystem';
 import { VIOLET } from './Vane';
 
-interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean; /** no ground at all: ships come and go from a floor in the clouds */ clouds?: boolean; /** a town on wheels: the flat wagon where ships land, its rails, and the sun behind the hills */ rails?: boolean; /** Jupiter hangs over the hills */ planet?: boolean }
+interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean; /** a lake of fuel in front, and a planet with rings in the haze */ lake?: boolean; /** no ground at all: ships come and go from a floor in the clouds */ clouds?: boolean; /** a town on wheels: the flat wagon where ships land, its rails, and the sun behind the hills */ rails?: boolean; /** Jupiter hangs over the hills */ planet?: boolean }
 const LOOKS: Record<string, Look> = {
   earth: { sky: ['#7cc3e6', '#dff0ee'], far: '#a5cf98', ground: '#8abb74', dark: '#6b9a58', dust: '#fffaf4', air: true },
   mars: { sky: ['#d9805a', '#fbdcbd'], far: '#dd8a5e', ground: '#cb6b40', dark: '#a9482c', dust: '#f3bd98', air: true },
@@ -22,6 +23,7 @@ const LOOKS: Record<string, Look> = {
   venusSky: { sky: ['#e0a548', '#fdeccb'], far: '#f3d79a', ground: '#f7e2ae', dark: '#e0b765', dust: '#fffaf0', air: true, clouds: true },
   dawnTrain: { sky: ['#17122c', '#a8502c'], far: '#6f625c', ground: '#a3958d', dark: '#756960', dust: '#d9cbbd', air: false, rails: true },
   europa: { sky: ['#0f0c22', '#33335e'], far: '#7f9fc0', ground: '#dcedf5', dark: '#9fc2d6', dust: '#f4fbfd', air: false, planet: true },
+  kraken: { sky: ['#a8622a', '#f0bd6c'], far: '#c48f4c', ground: '#d9b778', dark: '#a67c44', dust: '#f2d7a6', air: true, lake: true },
   ceres: { sky: ['#101828', '#2a3850'], far: '#66748a', ground: '#8c98a8', dark: '#6b788b', dust: '#dcebf3', air: false },
 };
 /** Where the ground begins, and where a rocket stands. */
@@ -61,6 +63,7 @@ function Scenery({ at, look, children }: { at: string; look: Look; children?: Re
   if (look.clouds) return <CloudScenery look={look}>{children}</CloudScenery>;
   return (
     <>
+      {look.lake && <g transform="translate(800 140) scale(2.1)" opacity={0.6}><Saturn /></g>}
       {look.planet && <Jupiter x={770} y={150} r={190} />}
       {look.rails && <><circle cx={150} cy={430} r={150} fill="#ffcf5a" opacity={0.35} /><circle cx={150} cy={430} r={104} fill="#ffe08a" /></>}
       <path d="M-200 432q120 -58 250 -30t230 -22 240 26 230 -30 250 30 220 -14V700H-200z" fill={look.far} />
@@ -75,6 +78,7 @@ function Scenery({ at, look, children }: { at: string; look: Look; children?: Re
         </>
       )}
       {at !== 'earth' && [[330, 30, 1], [676, 42, 1.4], [604, 88, 0.8], [402, 96, 1.2]].map(([x, y, k]) => <path key={x} transform={`translate(${x} ${FLOOR + y}) scale(${k})`} d="M-20 6l6 -18 14 -8 14 7 8 15 -8 7h-28z" fill={look.dark} />)}
+      {look.lake && <><path d={`M-200 ${FLOOR + 84}q200 -16 420 2t460 -8 540 4V1500H-200z`} fill="#4c2c42" /><path d={`M-200 ${FLOOR + 84}q200 -16 420 2t460 -8 540 4`} stroke="#ffcf8a" strokeWidth={5} fill="none" /><g transform={`translate(196 ${FLOOR + 112}) scale(1.7)`}><Boat /></g>{[[420, 116], [690, 128], [850, 108]].map(([x, y]) => <path key={x} d={`M${x} ${FLOOR + y}q16 -7 32 0t32 0`} stroke="#e39a4c" strokeWidth={4} fill="none" strokeLinecap="round" />)}</>}
       {look.rails && <>
         {Array.from({ length: 44 }, (_, i) => <path key={i} d={`M${-190 + i * 32} ${FLOOR + 37}l-9 24h12l9 -24z`} fill="#4d3a36" />)}
         <path d={`M-200 ${FLOOR + 41}H1200M-200 ${FLOOR + 56}H1200`} stroke="#d9d2dd" strokeWidth={4} />

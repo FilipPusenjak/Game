@@ -17,19 +17,25 @@ const ISLANDS: Record<string, Island> = {
 };
 /** Where the towns of one world stand, for one town, two, three and four. */
 const SPOTS: Point[][] = [[[0, 0]], [[-74, -14], [78, 10]], [[-82, -50], [82, -26], [-14, 84]], [[-84, -62], [78, -66], [-80, 62], [82, 64]]];
+/** With towns beyond Ceres the map is taller, and everybody moves up a little. */
+const FAR: Record<string, [Point, number]> = { moon: [[108, 104], 80], mars: [[300, 326], 158], ceres: [[568, 104], 80], venusSky: [[86, 556], 62], dawnTrain: [[304, 564], 58], europa: [[602, 312], 62], kraken: [[548, 556], 68] };
+const FAR_DEEP = 650;
 const STARS = Array.from({ length: 34 }, (_, i) => [(i * 379) % WIDE, (i * 211 + (i % 7) * 37) % DEEP, 0.8 + (i % 3) * 0.5]);
 
-function layOut(places: World[]): { islands: (Island & { id: string })[]; where: Map<string, Point> } {
+function layOut(places: World[]): { deep: number; islands: (Island & { id: string })[]; where: Map<string, Point> } {
   const bodies = [...new Set(places.map(bodyOf))];
-  const unknown = bodies.filter(b => !ISLANDS[b]);
-  const islands = bodies.map(id => ({ id, ...(ISLANDS[id] ?? { at: [600, 290 + 130 * unknown.indexOf(id)] as Point, r: 62, fill: data.worlds.find(w => w.id === id)?.colour ?? '#8797aa', dark: '#3a2230' }) }));
+  const far = bodies.some(b => !ISLANDS[b]);
+  const islands = bodies.map(id => {
+    const island: Island = ISLANDS[id] ?? { at: [600, 290], r: 62, fill: data.worlds.find(w => w.id === id)?.colour ?? '#8797aa', dark: '#3a2230' };
+    return far && FAR[id] ? { id, ...island, at: FAR[id][0], r: FAR[id][1] } : { id, ...island };
+  });
   const where = new Map<string, Point>();
   for (const i of islands) {
     const towns = places.filter(p => bodyOf(p) === i.id);
     const spots = SPOTS[Math.min(towns.length, SPOTS.length) - 1];
     towns.forEach((t, k) => where.set(t.id, [i.at[0] + spots[k % spots.length][0], i.at[1] + spots[k % spots.length][1]]));
   }
-  return { islands, where };
+  return { deep: far ? FAR_DEEP : DEEP, islands, where };
 }
 
 /** A bow from one town to another. */
@@ -53,20 +59,20 @@ export function Traveller({ way, back, right, seconds, later, children }: { way:
 
 export function TradeNet({ game: s, places, plan, from, to, tap, pick }: { game: GameState; places: World[]; plan: TradePlan; from: string; to: string | null; tap: (id: string) => void; pick: (r: Route) => void }) {
   const still = useStill();
-  const { islands, where } = layOut(places);
+  const { deep, islands, where } = layOut(places);
   const routes = s.trade.routes.filter(r => r.ends.every(e => where.has(e)));
   const bent = (r: { ends: [string, string] }) => (joinsTowns(s, r.ends) ? 0.1 : 0.16);
   const asked = to && where.has(from) && where.has(to) && !routes.some(r => r.ends.includes(from) && r.ends.includes(to)) ? bow(where.get(from)!, where.get(to)!, 0.12) : null;
   const press = (act: () => void) => ({ role: 'button', tabIndex: 0, onClick: act, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } } });
   return (
-    <svg className="tradenet" viewBox={`0 0 ${WIDE} ${DEEP}`} role="group" aria-label="Map of your trade routes">
-      {STARS.map(([x, y, r]) => <circle key={`${x}.${y}`} cx={x} cy={y} r={r} fill="#fff2c9" opacity={0.65} />)}
+    <svg className="tradenet" viewBox={`0 0 ${WIDE} ${deep}`} role="group" aria-label="Map of your trade routes">
+      {STARS.map(([x, y, r]) => <circle key={`${x}.${y}`} cx={x} cy={(y * deep) / DEEP} r={r} fill="#fff2c9" opacity={0.65} />)}
       {islands.map(i => (
         <g key={i.id} transform={`translate(${i.at[0]} ${i.at[1]})`}>
           <circle r={i.r} fill={i.fill} />
           {[[-0.55, 0.5, 0.17], [0.3, -0.62, 0.12], [0.62, 0.42, 0.14], [-0.2, -0.78, 0.08], [0.05, 0.78, 0.1]].map(([x, y, r]) => <ellipse key={x} cx={x * i.r} cy={y * i.r} rx={r * i.r} ry={r * i.r * 0.72} fill={i.dark} opacity={0.5} />)}
           <path d={`M${i.r * 0.25} ${-i.r * 0.968}a${i.r} ${i.r} 0 0 1 0 ${i.r * 1.936}q${i.r * 0.75} ${-i.r * 0.968} 0 ${-i.r * 1.936}z`} fill="#1a1233" opacity={0.2} />
-          {places.filter(p => bodyOf(p) === i.id).length > 1 && <text y={i.r + 24 > DEEP - i.at[1] ? i.r - 12 : i.r + 20} textAnchor="middle" className="island">{data.worlds.find(w => w.id === i.id)!.name}</text>}
+          {places.filter(p => bodyOf(p) === i.id).length > 1 && <text y={i.r + 24 > deep - i.at[1] ? i.r - 12 : i.r + 20} textAnchor="middle" className="island">{data.worlds.find(w => w.id === i.id)!.name}</text>}
         </g>
       ))}
       {asked && <path d={asked.path} className="lane asked" />}

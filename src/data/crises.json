@@ -603,6 +603,26 @@
               "on": "ceres"
             }
           ]
+        },
+        {
+          "id": "titanFuel",
+          "name": "A filling station on Titan",
+          "note": "Whoever owns a lake of fuel sleeps well.",
+          "points": 10,
+          "have": {
+            "met": [
+              {
+                "running": "fillingStation",
+                "on": "kraken"
+              }
+            ]
+          },
+          "shows": [
+            {
+              "people": 1,
+              "on": "kraken"
+            }
+          ]
         }
       ],
       "card": "fuelCard",

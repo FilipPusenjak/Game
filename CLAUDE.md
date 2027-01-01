@@ -20,7 +20,7 @@ The owner's rule, above everything else in this file: **every celestial body pla
 | Jupiter's moons | The laboratory | Seas under the ice: great research | Shelter from radiation, and fuel from Ceres |
 | Titan | The filling station | Lakes of fuel, and the plastics that end the need for Earth | Power and warmth |
 
-All eight are agreed.
+All eight are agreed and built.
 
 ## The brief
 - The player runs a private space company making humanity multiplanetary. The full game
@@ -122,7 +122,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1 to 7 are done, and two of the three parts of step 8 (Jupiter's moons and the great discoveries). Titan comes next. Between step 3 and step 4 came the six steps of "Better before bigger" below.
+- Steps 1 to 8 are done. Next is step 9, the last test, and then step 10. Between step 3 and step 4 came the six steps of "Better before bigger" below.
 - The company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month. Since step 4, metal can carry that for a company that looks after its mines.
 
 **How several towns work (step 1).**
@@ -154,7 +154,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Its people leave Mars** (`peopleFrom`), and 8 always stay in every town there. Nothing grows on Ceres, and it has no solar fields, labs, schools, rovers or workshops. A monthly ship brings food and parts: cheap ones from Mars, as long as Mars makes all it needs and keeps six months in store, or else dear ones from Earth (`supplyLine.partner`).
 - **Its buildings:** the ice works (fuel), the gravity wheel (without it people are weak and unhappy), the dock (burns fuel, sells it to passing ships, and looks after one explorer at a time), the explorer ship, and later the tanker station (rockets from Earth carry more to far worlds) and the lighthouse (explorers are lost half as often).
 - **Explorers** (`voyages.ts`, `solarSystem.json`). Venus, Mercury, Jupiter's moons and Titan can be reached, from 12 to 28 months away. Robots only: cheaper, and the ship stays there. Six people: twice the science and safer, and the ship comes home, but they can die and are away for years. The screen shows fuel, months, danger and science before anybody leaves. Every arrival is a card with three answers that belongs to the job of that world: tourists on Venus, power on Mercury, science at Jupiter, fuel and plastics on Titan.
-- **Reaching a world does not settle it.** For Jupiter's moons and Titan the card says honestly that building there comes later (step 8). `reached` remembers it, and a world can ask for it in `opens`.
+- **Reaching a world does not settle it.** `reached` remembers it, and a world can ask for it in `opens`.
 - **The map of the solar system** is a place beside Earth, the Moon, Mars and Ceres, called "Beyond". Every world on it shows its job, its treasure and its problem. It is there from step 3, so step 7 only has to add the worlds.
 - **A seventh row of ideas** (seven of them, with the question "Open port" *or* "Port of explorers") and a seventh big project, the great harbour. The row is hidden until Ceres opens, also from the computer players.
 - **Rocket yards** on the Moon now also get their crew when a Ceres window opens, and a mayor on the Moon digs what the next ship needs before anything else (`shipsFirst`). Before, a Moon with a mayor sometimes ran out of fuel for years.
@@ -362,6 +362,40 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - Win rates on Normal (100 games): careful 94, everyday 34, beginner 0, as before, and 48 of 48 games in the first hour were the same with the old and the new rules. The clock stops about five times a year in a rich company that is left alone, as before.
 - **Old saved games** open. Nothing is found in them yet.
 
+**How Titan works (step 8, third part).** Its job is the filling station: what it makes is for everybody else, and its plastics end the need for Earth.
+- **It opens when Mars has passed its test and an explorer has been there.** A window every 12 months, 14 months on the way. Every ship needs a heat shield, and fills its tanks at Ceres, with 40 t of fuel. The whole first flight lands safely. People come from Mars, and so does their food.
+- **Warm, and not too warm** (`heat` in `worlds.json`, `warms` in `cargo.json`, rules in `heat.ts`). Every building has a number: its own warmth, plus that of the four squares beside it, plus the ground. From 2 to 5 is good. Below 2 it freezes and stands still (in frozen homes people still sleep, and are very unhappy). Above 5 the ground melts under it, and after 5 months in a row it is gone. What cools down in time comes up again.
+
+| Gives warmth | Takes warmth | Stands any cold |
+|---|---|---|
+| Reactor 3, stove 3, refinery 2, steam house 2, and 1 from homes, club house, garden dome, clinic, rescue station, print shop, ice melter and moulding shop | Cooling fins 3, ice rink 2, filling station 1 | Reactor, stove, boat house, lake pump, filling station, power dish, cooling fins, ice rink, wing tower |
+
+- **The ground matters too:** old hard ice carries 3 points more, dune sand gives one, and the shore takes one. Something broken or at rest gives no warmth, so one breakdown can freeze a whole corner. Before anything is placed, the screen shows the number on every free square, and what would freeze or melt beside it. A test checks that exactly this happens.
+- **The lake** (`lake` in `worlds.json`, rules in `lake.ts`) is a chart of 11 by 7 squares, and every luck number draws another one. A long ridge cuts it in two. It has three gaps: the Throat, which is always open and dangerous, and two that need middle or high water. The water rises and falls in eight months, and the card shows that in advance. Lake pumps at the shore work only at the right tide.
+- **Boats.** Each boat house has one boat. The player taps a place on the chart and picks the quick or the careful way. Both show months, danger and tonnes. The boat goes there again and again until told otherwise, and it waits by itself when the water is too low. Two places near home have little. Two of fuel and two of tar lie behind the ridge and have much. Places fill up again slowly. A boat in trouble loses half of its load and has to be mended, and nobody dies. "The captains choose" does it all alone.
+- **Weather** of four kinds is known a month before (three with an idea): fuel rain (a point colder, higher water, one storm more), orange fog (boats half as fast), warm wind (a point warmer, lower water) and Saturn nights, when everybody is happier. Now and then something strange shows up on the lake for five months, and a boat can have a look.
+- **Plastics end the need for Earth.** Only boats bring tar, and a refinery cooks 8 t of it into 6 t of plastics. A **moulding shop** in any town turns 1.5 t of plastics a month into up to 2 t of spare parts and 1.5 t of building kits. So spare parts, the last thing that had to come from Earth, can be made in every town. This matters for the last test (step 9).
+- **Tankers** (`tankers.json`, `tankers.ts`) leave the filling station every month with 24 t. The player says who comes first: plastics for the towns, fuel for the ports (Ceres, the Moon), or strangers, who pay, and less for every further tonne.
+- **Ten new buildings:** lake pump, boat house, refinery, filling station, stove, cooling fins, steam house, ice rink, wing tower and moulding shop.
+- **A fourteenth row of ideas, Titan** (twelve ideas, with the question "Big boats" *or* "Quick boats") and a fourteenth big project, the long hose: every ship to Mars and beyond carries a third more. A sixteenth great discovery, **cold sleep**: every rocket has room for three times as many people. A ware (amber beads), a race against Vane, an emergency (burst pipes), four cards, four wonders for tours, one more way to get ready for the fuel crisis, and a big goal: plastics for every town.
+- **Mayors** put things where they are warm enough, leave a little room for bad weather, buy boats, refineries and filling stations one after the other, and moulding shops for every town when there are plastics to spare.
+- **What the first explorer learns about pumps** on Titan now helps the lake pumps there as well.
+- **On the screen:** a lake that rises and falls in front of the town, icicles on what is frozen, leaning buildings in puddles, Saturn in the sky, rain as slow as snow. Three cards: warmth, the lake with its chart, and the tankers. Titan has its own music, its own landing scene and a splash when a boat leaves. The map of trade routes is taller now, because eight places did not fit.
+- **Found while building this:** every building that waited for anything was said to be "waiting for fuel". Now the screen names what is missing, also on Europa. The Moon's card listed jars of sea water that cannot be there.
+- **Old saved games** open, without a town there.
+- **The first hour did not change:** 48 of 48 games with the old and the new rules were the same, month by month. Win rates on Normal (100 games): careful 94, everyday 34, beginner 0.
+
+| In trouble within 16 years after the Mars test (bankrupt) | Easy | Normal | Hard |
+|---|---|---|---|
+| Keen | 0% (0%) | 7% (2%) | 0% (0%) |
+| Easygoing | 17% (0%) | 37% (24%) | 47% (27%) |
+| Lazy | 50% (0%) | 65% (41%) | 53% (53%) |
+
+- Measured with 48 games on Normal (46 passed the test), 32 on Hard (15 passed) and 12 on Easy. On Normal all three are inside their aims. A keen company on Normal now ends with about $3,000M instead of $3,500M, and 7% instead of 2% get into trouble.
+- **What this does not say:** how Titan changes the game in the long run. The keen player settled Titan in 10 of 11 games, but only 12 to 15 years after the Mars test, so the measurement ends one to four years later. By then one to six of its eight or nine towns had a moulding shop (none in one game). Nobody lost the town on Titan.
+- A rich company with a town on Titan that is left completely alone is bankrupt after about five years, and the clock stops four to five times a year, as before.
+- **For whoever adds such a world:** any world with `heat` is a town on frozen ground, any with `lake` has a chart and tides. In `cargo.json`, `warms` is warmth, `hardy` stands any cold, `tidal` needs the right water, `boats` sends boats, `usesUp` eats a material, `pours` sends tankers, and `moulds` needs what the tankers bring.
+
 **How guests, settlers and sales work (step 6).** Everything here opens when Mars has passed its test. Every world keeps its own job: **tours** run through every place worth seeing, **settlers** go to Mars, the home, **rockets** for sale come from the Moon, the shipyard, and **ideas** are sold on Earth, the bank.
 - **Passenger liners** (`tours.json`, `tours.ts`). The player buys a liner for $280M, or $200M if a rocket yard on the Moon builds it. They name it, choose up to five stops, and one of three kinds of cabins. Two liners at most, three with an idea.
 - **Wonders.** Every place has things to see: the world itself, its land, its main job, its best buildings, big projects, and settlers who feel at home there. Each counts once on a tour. Six points make a star, five stars are the most. Far places make the trip longer, so a long tour is not always the best one.
@@ -524,7 +558,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, light from Mercury, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, tours for guests, holidays, settlers, the shop for rockets and ideas, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, light from Mercury, tankers from Titan, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, tours for guests, holidays, settlers, the shop for rockets and ideas, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |

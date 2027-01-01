@@ -299,12 +299,12 @@ export function checkData(data: GameData): string[] {
   for (const w of data.worlds) {
     const { shape, around, wide, deep } = w.map;
     if (shape && (shape.length !== deep || shape.some(row => row.length !== wide))) say('worlds.json', w.id, `its "shape" needs ${deep} rows with ${wide} signs each.`);
-    if (shape && !around && !w.rolls && !w.ice) say('worlds.json', w.id, 'a map with a "shape" needs "around", the kind of ground where nothing is.');
+    if (shape && !around && !w.rolls && !w.ice && !w.heat) say('worlds.json', w.id, 'a map with a "shape" needs "around", the kind of ground where nothing is.');
     if (around) mustExist('worlds.json', w.id, around, data.terrain, 'kind of ground');
     const loads = Object.entries(w.firstShip ?? {}).map(([id, n]) => ({ kind: data.cargo.find(c => c.id === id), n }));
     /** what the first ship brings, all together */
     const total = (of: (c: (typeof data.cargo)[number]) => number) => loads.reduce((n, l) => n + (l.kind ? of(l.kind) * l.n : 0), 0);
-    const { floats, rolls, shifts, ice, sea, refuels } = w;
+    const { floats, rolls, shifts, ice, sea, refuels, heat, lake } = w;
     if (refuels) {
       mustExist('worlds.json', w.id, refuels.world, data.worlds, 'world');
       mustExist('worlds.json', w.id, refuels.of, data.materials, 'material');
@@ -350,6 +350,48 @@ export function checkData(data: GameData): string[] {
       }
       for (const [k, what] of [['dives', 'sends out submarines'], ['studies', 'studies jars']] as const) if (!data.cargo.some(c => c[k] && c.onlyTo?.includes(w.id))) say('worlds.json', w.id, `nothing that can go there ${what}.`);
     }
+    if (heat) {
+      if (!shape) say('worlds.json', w.id, 'a town on frozen ground needs a "shape" that says where the special ground is.');
+      for (const k of ['cold', 'hot', 'sinksIn', 'mood']) number('worlds.json', w.id, heat, k);
+      for (const k of [...Object.values(heat.floors), ...Object.keys(heat.grounds), ...Object.keys(heat.bears)]) mustExist('worlds.json', w.id, k, data.terrain, 'kind of ground');
+      if (heat.cold + 2 > heat.hot) say('worlds.json', w.id, '"hot" must be at least 2 more than "cold", or else no building can stand anywhere.');
+      const kinds = data.cargo.filter(c => c.warms && c.onlyTo?.includes(w.id)).map(c => c.warms!);
+      if (!kinds.some(n => n > 1) || !kinds.some(n => n < -1)) say('worlds.json', w.id, 'the town needs a building that "warms" a lot, and another one that cools ("warms" below zero).');
+    }
+    if (lake) {
+      if (!heat) say('worlds.json', w.id, 'a "lake" lies beside a town on frozen ground, so the world needs "heat" too.');
+      for (const k of ['wide', 'deep', 'islands', 'storms', 'stormRisk', 'riskMost', 'riskTimes', 'tideFree', 'warnMonths', 'gapLow', 'gapHigh']) number('worlds.json', w.id, lake, k);
+      for (const k of ['holds', 'speed', 'worthIt']) number('worlds.json', w.id, lake, k, 1);
+      for (const k of ['speedTimes', 'riskTimes']) number('worlds.json', w.id, lake.careful, k, 0.01);
+      for (const k of ['gapLow', 'gapHigh', 'lasts']) number('worlds.json', w.id, lake.blips, k, 1);
+      if (lake.gapLow > lake.gapHigh || lake.blips.gapLow > lake.blips.gapHigh) say('worlds.json', w.id, '"gapLow" must not be more than "gapHigh".');
+      if (lake.tides.length === 0 || lake.tides.some(n => n !== 0 && n !== 1 && n !== 2)) say('worlds.json', w.id, '"tides" is a list of 0 (low), 1 (usual) and 2 (high).');
+      for (const [k, at] of Object.entries(lake.shores)) {
+        mustExist('worlds.json', w.id, k, data.terrain, 'kind of ground');
+        if (!at.some(n => lake.tides.includes(n))) say('worlds.json', k, 'a pump could never work there, because that tide never comes.');
+      }
+      if (lake.waters[0]?.land || lake.waters[0]?.tide || lake.waters[1]?.land || lake.waters.filter(x => x.land).length !== 3) say('worlds.json', w.id, 'its "waters" begin with the open lake, then shallow water, and three of them are "land": the coast, islands and the ridge.');
+      for (const x of lake.waters) number('worlds.json', x.id, x, 'risk');
+      for (const g of lake.gaps) mustExist('worlds.json', w.id, g, lake.waters.filter(x => !x.land), 'kind of water');
+      if (!lake.gaps.some(g => !lake.waters.find(x => x.id === g)?.tide)) say('worlds.json', w.id, 'one of the "gaps" must always be open.');
+      for (const p of lake.places) {
+        mustExist('worlds.json', p.id, p.of, data.materials, 'material');
+        for (const k of ['most', 'refills']) number('worlds.json', p.id, p, k, 0.1);
+      }
+      for (const x of lake.weather) {
+        for (const k of ['often', 'monthsLow', 'monthsHigh']) number('worlds.json', x.id, x, k, 1);
+        if (x.monthsLow > x.monthsHigh) say('worlds.json', x.id, '"monthsLow" must not be more than "monthsHigh".');
+        if (!x.note || !x.over) say('worlds.json', x.id, 'it needs a "note", and words for when it is "over".');
+        effects('worlds.json', x.id, x.effects, w.id);
+      }
+      for (const f of lake.blips.finds) {
+        if (f.card) mustExist('worlds.json', f.id, f.card, data.choices, 'card');
+        else if (!f.says) say('worlds.json', f.id, 'it needs "says", or a "card".');
+        needs('worlds.json', f.id, f.needs ?? []);
+      }
+      for (const [k, what] of [['boats', 'sends out boats'], ['pours', 'sends out tankers']] as const) if (!data.cargo.some(c => c[k] && c.onlyTo?.includes(w.id))) say('worlds.json', w.id, `nothing that can go there ${what}.`);
+      if (lake.names.length < 4) say('worlds.json', w.id, 'there are too few names for the boats.');
+    }
     if (shifts) {
       for (const k of ['fixedMillions', 'perPersonMillions', 'fresh', 'eachMonth']) number('worlds.json', w.id, shifts, k);
       for (const o of shifts.options) number('worlds.json', o.id, o, 'months', 1);
@@ -394,6 +436,18 @@ export function checkData(data: GameData): string[] {
     if (weight > (floats.lifts + total(c => c.lifts ?? 0)) * (floats.levels[floats.start]?.lift ?? 1)) say('worlds.json', w.id, 'the first ship is so heavy that the town would sink at once. Pack more balloons.');
   }
   for (const c of data.cargo) if (c.levels && !(c.levels[0] >= 0 && c.levels[0] <= c.levels[1])) say('cargo.json', c.id, '"levels" must be two levels, the upper one first.');
+  // Tankers from Titan.
+  needs('tankers.json', 'needs', data.tankers.needs);
+  for (const k of ['shopMonths', 'portTonnes', 'tonneMillions', 'tonnesMost']) number('tankers.json', k, data.tankers, k);
+  for (const k of ['feeds', 'fills'] as const) mustExist('tankers.json', k, data.tankers[k], data.materials, 'material');
+  for (const k of ['shops', 'ports', 'sale'] as const) if (data.tankers.first.filter(f => f.serves === k).length !== 1) say('tankers.json', 'first', `exactly one entry must serve "${k}".`);
+  for (const c of data.cargo) {
+    for (const k of c.standsOn ?? []) mustExist('cargo.json', c.id, k, data.terrain, 'kind of ground');
+    if (c.warms !== undefined) number('cargo.json', c.id, c, 'warms', -9);
+    for (const k of ['boats', 'pours'] as const) if (c[k] !== undefined) number('cargo.json', c.id, c, k);
+    if (c.moulds && !c.burns?.[data.tankers.feeds]) say('cargo.json', c.id, `a building that "moulds" also "burns" ${data.tankers.feeds}.`);
+    if (c.tidal && !c.standsOn) say('cargo.json', c.id, 'a building that is "tidal" needs "standsOn", so that it stands at the water.');
+  }
   for (const t of data.technology) {
     if (t.answers !== undefined) number('technology.json', t.id, t, 'answers', 1);
     if (t.everywhere) effects('technology.json', t.id, t.everywhere);
@@ -665,6 +719,7 @@ function allPlaces(data: GameData): string[] {
   walk(data.sales, 'sales');
   walk(data.holidays, 'holidays');
   walk(data.beams, 'beams');
+  walk(data.tankers, 'tankers');
   return out;
 }
 

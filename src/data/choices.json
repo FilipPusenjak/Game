@@ -2144,14 +2144,14 @@
   {
     "id": "reachTitan",
     "title": "Rain on Titan",
-    "text": "It rains fuel here. It runs down the hills in rivers and stands in lakes as wide as a country. The sky is orange, and your explorer is the only thing that shines.",
+    "text": "It rains fuel here. It runs down the hills in rivers and stands in lakes as wide as a country. The sky is orange, and your explorer is the only thing that shines. Nothing is as cold as this ground. A cold house would freeze on it, and a hot one would sink into it. A warm one could stand.",
     "art": "lakes",
     "often": 0,
     "needs": [],
     "options": [
       {
         "label": "Learn how to pump a lake",
-        "note": "Fuel works on the Moon and ice works on Ceres make 30% more, for ever.",
+        "note": "Fuel works on the Moon, ice works on Ceres and lake pumps on Titan make 30% more, for ever.",
         "now": {
           "says": "The new pumps look like the legs of a spider. They never freeze.",
           "name": "Pumps from Titan",
@@ -2162,6 +2162,10 @@
             },
             {
               "change": "iceWorks.digs.fuel",
+              "times": 1.3
+            },
+            {
+              "change": "lakePump.digs.fuel",
               "times": 1.3
             }
           ]
@@ -5876,6 +5880,191 @@
             }
           },
           "slows": 2
+        }
+      }
+    ],
+    "rival": true
+  },
+  {
+    "id": "magicIsland",
+    "title": "The island that was not there",
+    "about": "kraken",
+    "art": "magicIsland",
+    "often": 0,
+    "needs": [],
+    "text": "The boat has reached it. It is an island of white foam, as long as a street, and it hums. The captain put one foot on it, and the foot came back clean for the first time in months. In a few weeks it will be gone.",
+    "options": [
+      {
+        "label": "Measure it, day and night",
+        "note": "Nobody has ever been so close to one.",
+        "now": {
+          "says": "It breathes in and out, once a day, when Saturn pulls. Now everybody knows what the astronomers saw in 2013, and nobody quite believes it.",
+          "science": 32
+        }
+      },
+      {
+        "label": "Put a flag on it",
+        "note": "An island of your own. It may take the flag along.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "For nineteen days it was the newest country of all, and it had its own stamps.",
+            "cash": 30,
+            "confidence": 8
+          },
+          "bad": {
+            "says": "It went down on the second night, with the flag, the tent and somebody’s trousers.",
+            "confidence": -2,
+            "mood": 5
+          }
+        }
+      },
+      {
+        "label": "Have a picnic",
+        "note": "Everybody from the town, in two boats.",
+        "now": {
+          "says": "They danced on an island that did not exist. Four people have asked each other to marry, and two of them meant it.",
+          "mood": 14
+        }
+      }
+    ]
+  },
+  {
+    "id": "slowRainCard",
+    "title": "Rain in slow motion",
+    "about": "kraken",
+    "art": "lakes",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "kraken"
+      }
+    ],
+    "text": "It rains fuel. The drops are as big as cherries, and they come down as slowly as snow. You can walk between them if you are careful. Half of the town stands outside and tries.",
+    "options": [
+      {
+        "label": "Put out every bucket you have",
+        "note": "40 t of fuel for nothing.",
+        "now": {
+          "says": "Buckets, bathtubs, a helmet and somebody’s boots.",
+          "materials": {
+            "kraken": {
+              "fuel": 40
+            }
+          }
+        }
+      },
+      {
+        "label": "Film it for the cinemas",
+        "note": "People on Earth have only ever seen quick rain.",
+        "now": {
+          "says": "Two hours, no words. People came out and stood in their own rain for a while.",
+          "cash": 28
+        }
+      },
+      {
+        "label": "Give everybody the day off",
+        "note": "Work can wait. This cannot.",
+        "now": {
+          "says": "Somebody crossed the whole square without getting wet. It took fifty minutes, and there was applause.",
+          "mood": 11
+        }
+      }
+    ]
+  },
+  {
+    "id": "homeWings",
+    "title": "Wings made of tent",
+    "about": "kraken",
+    "art": "wings",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "kraken"
+      }
+    ],
+    "text": "Two mechanics have sewn wings out of a tent. They say that it has to work: the air is four times as thick as at home, and here a person weighs as much as a cat. They are standing on the roof of the refinery. They would like to know whether you are looking.",
+    "options": [
+      {
+        "label": "Look",
+        "note": "It will probably work.",
+        "chance": {
+          "percent": 80,
+          "good": {
+            "says": "They flew. Not fell slowly: flew, with their arms, round the whole town and back. Nobody has been the same since.",
+            "mood": 15,
+            "confidence": 7,
+            "science": 5
+          },
+          "bad": {
+            "says": "It did work. Landing did not. One of them walks on sticks now, and is already sewing the next pair.",
+            "mood": 4,
+            "science": 3
+          }
+        }
+      },
+      {
+        "label": "First with a rope",
+        "note": "Safer, and a little sad.",
+        "now": {
+          "says": "They flew like two very large kites. The children’s club has asked for the rope.",
+          "mood": 7
+        }
+      },
+      {
+        "label": "Forbid it",
+        "note": "Somebody has to do the work.",
+        "now": {
+          "says": "The tent is a tent again. It looks at the roof.",
+          "mood": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "violetBoat",
+    "title": "Out of fuel",
+    "about": "kraken",
+    "art": "violetBoat",
+    "often": 2,
+    "needs": [
+      {
+        "rivalOn": "kraken"
+      },
+      {
+        "running": "boatHouse",
+        "on": "kraken"
+      }
+    ],
+    "text": "A violet boat drifts past your town. It has run out of fuel, on a lake of fuel. Augusta Vane is on the radio. She says that she is admiring the view, and that she will go on admiring it until somebody brings a funnel.",
+    "options": [
+      {
+        "label": "Bring her a funnel",
+        "note": "It is a good deed. She leaves your customers and your people alone for a year.",
+        "now": {
+          "says": "She sent the funnel back, painted gold.",
+          "confidence": 6,
+          "truce": 12
+        }
+      },
+      {
+        "label": "Sell her a funnel",
+        "note": "For $30M. It is a very good funnel.",
+        "now": {
+          "says": "“I have paid more for less,” she said, “but never for a funnel.”",
+          "cash": 30,
+          "confidence": -2
+        }
+      },
+      {
+        "label": "Admire the view too",
+        "note": "From the shore, with sandwiches. She loses two months.",
+        "now": {
+          "says": "After nine hours the tide brought her home. You waved. She waved back, with one finger less than usual.",
+          "slows": 2,
+          "mood": 4
         }
       }
     ],

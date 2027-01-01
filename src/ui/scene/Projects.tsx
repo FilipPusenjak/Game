@@ -1,4 +1,5 @@
 // The big projects, drawn around the map. While one is being built it grows, and its plan shines through.
+import { hose } from './ShoreTown';
 import type { ReactNode } from 'react';
 import { data } from '../data';
 import { bodyOf, finished, isFinished, monthsBuilt, projectsOn, type GameState, type World } from '../../sim';
@@ -212,6 +213,7 @@ const ART: Record<string, Art> = {
   grandStation: { box: [-162, -112, 324, 214], across: true, behind: true, size: 0.66, spot: (_, deep) => [-deep * 53 + 109, -19], draw: grandHall },
   marsCannon: { box: [-174, -84, 330, 164], across: true, behind: true, size: 0.72, spot: (_, deep) => [-deep * 53 + 126, 104], draw: () => <g transform="scale(-1 1)">{cannon()}</g> },
   marsExpress: { box: [-134, -62, 268, 124], across: true, behind: true, size: 0.82, spot: (_, deep) => [-deep * 53 + 156, -50], draw: express },
+  longHose: { box: [-66, -198, 132, 312], small: [-96, -200, 192, 314], behind: true, size: 0.78, spot: wide => [wide * 53 - 60, 40], draw: hose },
   moonLift: { box: [-54, -196, 108, 252], small: [-86, -196, 172, 246], behind: true, spot: wide => [wide * 53 - 62, 60], draw: lift },
   secondSun: {
     box: [-84, -72, 168, 144], behind: true, spot: wide => [wide * 53 - 74, -14], draw: sun,

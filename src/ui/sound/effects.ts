@@ -294,6 +294,12 @@ export const SOUNDS = {
     horns(r, t + 0.98, [48, 55, 64, 67, 72, 76], 2.8, 0.62);
     chime(r, t + 1.05, [79, 84, 88, 91, 96], 0.1, 0.12, 2.2);
   },
+  /** a boat leaves: a small horn, and a slow wave against the shore */
+  splash: (r: Room, t: number) => {
+    horns(r, t, [55, 62], 0.5, 0.26);
+    hiss(r, t + 0.3, { loud: 0.12, long: 1.1, rise: 0.35, from: 300, to: 900, echo: 0.3 });
+    hiss(r, t + 1, { loud: 0.08, long: 1.3, rise: 0.4, from: 800, to: 250, echo: 0.3 });
+  },
   drive: (r: Room, t: number) => {
     engine(r, t, 1.3, 0.12, { rise: 0.25, far: 500 });
     tone(r, t, 40, { loud: 0.1, long: 1.1, rise: 0.2, to: 47, kind: 'triangle' });

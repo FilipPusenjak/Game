@@ -14,7 +14,7 @@ import { Rocket } from './Rocket';
 import { LampGarden } from './Projects';
 import { SkyLine } from './Traffic';
 import { TheirDomes } from './Vane';
-import { BADGE, useNew, type MapProps } from './WorldMap';
+import { BADGE, useNew, whyIdle, type MapProps } from './WorldMap';
 
 /** One room, and one square of the sea. Rooms are wider where there is space for them. */
 const ROOM = 112;
@@ -226,12 +226,12 @@ export function DeepTown({ game, world: plain, idle, placing, chosen, onChoose, 
         className={can ? 'tile can' : 'tile'}
         role={can ? 'button' : undefined}
         tabIndex={can ? 0 : undefined}
-        aria-label={can ? `${say}, ${rules.levels[level].name}, place ${(i % wide) + 1}${bad ? `, strength ${bad.strength}${bad.trapped ? `, ${bad.trapped} inside` : ''}` : why ? `, ${BADGE[why].words}` : ''}` : undefined}
+        aria-label={can ? `${say}, ${rules.levels[level].name}, place ${(i % wide) + 1}${bad ? `, strength ${bad.strength}${bad.trapped ? `, ${bad.trapped} inside` : ''}` : why ? `, ${whyIdle(why, m?.cargo, c)}` : ''}` : undefined}
         onPointerEnter={() => setOver(i)}
         onClick={act}
         onKeyDown={e => { if (can && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act(); } }}
       >
-        <title>{why ? `${name}: ${BADGE[why].words}` : digs ? say : name}</title>
+        <title>{why ? `${name}: ${whyIdle(why, m?.cargo, c)}` : digs ? say : name}</title>
         {/* Something to tap on. */}
         <rect x={x} y={level === 0 ? y + 4 : y} width={W} height={H} fill="#fff" opacity={0} />
         {digs && waits < 0 && !digsAlone(game, world.id) && (

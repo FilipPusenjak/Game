@@ -126,6 +126,19 @@
           "seen": "jupiterMoons"
         }
       ]
+    },
+    {
+      "id": "titanIdeas",
+      "name": "Titan",
+      "colour": "#b3701a",
+      "opens": [
+        {
+          "passed": "mars"
+        },
+        {
+          "seen": "titan"
+        }
+      ]
     }
   ],
   "firsts": [
@@ -392,6 +405,27 @@
         {
           "running": "subDock",
           "on": "europa"
+        }
+      ]
+    },
+    {
+      "id": "firstOnTitan",
+      "name": "The first people live on Titan",
+      "science": 14,
+      "needs": [
+        {
+          "people": 1,
+          "on": "kraken"
+        }
+      ]
+    },
+    {
+      "id": "firstPlastics",
+      "name": "The first moulding shop",
+      "science": 14,
+      "needs": [
+        {
+          "running": "mouldShop"
         }
       ]
     }

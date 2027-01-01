@@ -2,7 +2,9 @@
 import { met, placesOn } from './conditions';
 import { refreshContracts } from './contracts';
 import { freshFloats } from './floats';
+import { freshHeat } from './heat';
 import { freshIce } from './ice';
+import { freshLake } from './lake';
 import { freshRails } from './rails';
 import { freshSea } from './sea';
 import { freshShift } from './shifts';
@@ -28,6 +30,9 @@ export function openOld(data: GameData, saved: GameState): GameState {
     if (frozen) Object.assign(c, frozen);
     const sea = c.sea ? null : freshSea(w, s.luck);
     if (sea) c.sea = sea;
+    if (!c.heat) Object.assign(c, freshHeat(w));
+    const lake = c.lake ? null : freshLake(w, s.luck);
+    if (lake) c.lake = lake;
   }
   for (const w of data.worlds) if (w.floats) Object.assign(s.colonies[w.id], { ...freshFloats(w), ...(saved.colonies[w.id]?.floats ? { floats: saved.colonies[w.id].floats } : {}) });
   for (const c of Object.values(s.colonies)) {

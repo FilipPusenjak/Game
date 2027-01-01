@@ -32,7 +32,7 @@ describe('weather belongs to one world', () => {
   });
 
   test('a square beside high ground shelters a solar field on Mars only', () => {
-    for (const world of data.worlds.filter(w => !w.floats)) {
+    for (const world of data.worlds.filter(w => !w.floats && !w.lake)) {
       const c = { ...newGame(data, 'a').colonies[world.id], machines: [], map: drawMap(data, world, 'a') };
       const rules = c.map.flatMap((_, i) => perksAt(data, world, c, 'solarField', i));
       expect(rules.some(r => r.sheltered)).toBe(world.id === 'mars');

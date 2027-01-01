@@ -7,6 +7,7 @@ import { bodyOf, eventOf, techOf } from './data';
 import { beamEffects, beamKey } from './beams';
 import { floatEffects, floatKey } from './floats';
 import { iceEffects, iceKey } from './ice';
+import { lakeEffects, lakeKey } from './lake';
 import { railEffects, railKey } from './rails';
 import { townEffects, townKey } from './mood';
 import { newcomerEffects, newcomerKey } from './newcomers';
@@ -28,7 +29,7 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     const kind = eventOf(base, e.id);
     return { kind, seen: !!kind.ifWatched && watchedBy(base, s, kind.ifWatched.by) };
   });
-  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), wornKey(base, s, worldId), newcomerKey(s), s.passed.length, helpKey(base, s, worldId), projectKey(base, s), crisisKey(s), floatKey(base, s, worldId), railKey(base, s, worldId), iceKey(base, s, worldId), beamKey(base, s, worldId), s.changes.map(x => x.key).join()].join('|');
+  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), wornKey(base, s, worldId), newcomerKey(s), s.passed.length, helpKey(base, s, worldId), projectKey(base, s), crisisKey(s), floatKey(base, s, worldId), railKey(base, s, worldId), iceKey(base, s, worldId), lakeKey(base, s, worldId), beamKey(base, s, worldId), s.changes.map(x => x.key).join()].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
@@ -37,7 +38,7 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     const body = here ? bodyOf(here) : worldId;
     const effects = s.tech.done.map(id => techOf(base, id)).filter(t => !t.on || t.on === body).flatMap(t => t.effects);
     effects.push(...crewEffects(base, s, body), ...s.changes.filter(x => !x.on || x.on === body).flatMap(x => x.effects));
-    effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...wornEffects(base, s, worldId), ...newcomerEffects(base, s, worldId), ...cheaperEffects(base, s), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId), ...crisisEffects(base, s), ...floatEffects(base, s, worldId), ...railEffects(base, s, worldId), ...iceEffects(base, s, worldId), ...beamEffects(base, s, worldId));
+    effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...wornEffects(base, s, worldId), ...newcomerEffects(base, s, worldId), ...cheaperEffects(base, s), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId), ...crisisEffects(base, s), ...floatEffects(base, s, worldId), ...railEffects(base, s, worldId), ...iceEffects(base, s, worldId), ...lakeEffects(base, s, worldId), ...beamEffects(base, s, worldId));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);
     if (here) effects.push(...here.localEffects);
     for (const { kind, seen } of now) if (kind.world === body) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));
@@ -75,7 +76,7 @@ function alsoInTowns(data: GameData, effects: Effect[]): Effect[] {
 export const calmRules = (data: GameData, s: GameState, worldId = ''): GameData => rulesFor(data, s.events.length || s.crisis ? { ...s, events: [], crisis: null } : s, worldId);
 
 /** Everything that an effect can point at. */
-const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises', 'market', 'trade', 'tours', 'newcomers', 'sales', 'holidays', 'beams'] as const;
+const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises', 'market', 'trade', 'tours', 'newcomers', 'sales', 'holidays', 'beams', 'tankers'] as const;
 const LISTS = ['cargo', 'goods', 'worlds', 'missions', 'rocketParts', 'satelliteParts', 'events'] as const;
 
 /** A copy of the data with the effects applied: every "to" first, then "times", then "plus". */

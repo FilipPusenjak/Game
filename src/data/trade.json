@@ -200,6 +200,16 @@
       "near": 0.18,
       "far": 0.5,
       "wish": "The soup {in} tastes of nothing. Somebody has heard of a red salt."
+    },
+    {
+      "id": "amberBeads",
+      "name": "Amber beads",
+      "note": "Plastics that had no time to become something useful. They are warm in the hand, and no two are the same.",
+      "colour": "#e08a1e",
+      "makesEach": 0.3,
+      "near": 0.18,
+      "far": 0.5,
+      "wish": "Every child {in} wants one of those beads that glow like honey. So do most of the grown-ups."
     }
   ]
 }

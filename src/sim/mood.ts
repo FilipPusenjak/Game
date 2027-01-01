@@ -2,6 +2,7 @@
 // Every month the mood moves a little towards what life there is like now.
 import { onOrIn, bodyOf, worldOf } from './data';
 import { changeConfidence } from './investors';
+import { heatReasons } from './heat';
 import { iceReasons } from './ice';
 import { asBuilt } from './map';
 import { tell } from './news';
@@ -58,7 +59,7 @@ export function moodReasons(data: GameData, world: World, c: Colony, month: numb
     const months = awayFor(c, month);
     add(months < 3 ? 'They have just come' : `${months} months without going home`, shiftMood(world, months));
   }
-  for (const r of iceReasons(data, world, c)) add(r.words, r.points);
+  for (const r of [...iceReasons(data, world, c), ...heatReasons(data, world, c)]) add(r.words, r.points);
   add('A big town wants more', -bigTown.points * Math.min(1, c.people / bigTown.people));
   add('Not enough beds', -noBeds * Math.max(0, 1 - plan.beds / c.people));
   for (const g of data.goods) {

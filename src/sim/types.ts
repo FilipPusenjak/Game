@@ -974,6 +974,10 @@ export interface World {
   ice?: IceRules;
   /** the dark water under that ice */
   sea?: SeaRules;
+  /** a town on frozen ground: every building warms those beside it. Too cold, and it stands still. Too warm, and it sinks */
+  heat?: HeatRules;
+  /** the lake in front of that town, which rises and falls. Boats fetch what lies on the other side */
+  lake?: LakeRules;
   /** every rocket on its way there fills its tanks on this other world */
   refuels?: { world: string; of: string; tonnes: number };
   peopleLiveHere: boolean;
@@ -1084,6 +1088,97 @@ export interface IceLevel {
   /** what people think of living here */
   mood: number;
 }
+
+/** Warmth on frozen ground, in points. A building gets its own, that of its neighbours, and that of the ground. */
+export interface HeatRules {
+  /** which kind of ground each sign in the "shape" of the map stands for. All others are drawn by luck */
+  floors: Record<string, string>;
+  /** below this a building is frozen and stands still */
+  cold: number;
+  /** above this the ground under it melts */
+  hot: number;
+  /** points that the weather adds or takes away */
+  outside: number;
+  /** points that some ground adds, and how many points more some ground can take before it melts */
+  grounds: Record<string, number>;
+  bears: Record<string, number>;
+  /** a building that sinks for so many months is gone */
+  sinksIn: number;
+  /** points of mood if every home were frozen */
+  mood: number;
+}
+
+/** A lake with tides, storms and places worth a journey. Its map is its own, and the town lies at the bottom of it. */
+export interface LakeRules {
+  wide: number;
+  deep: number;
+  /** how high the water stands, month after month, again and again: 0 is low, 1 is usual, 2 is high. The weather moves it */
+  tides: number[];
+  tideBy: number;
+  /** the kinds of ground at the water, and the tides at which a pump can work there */
+  shores: Record<string, number[]>;
+  /** 1 or more if pumps work at every tide */
+  tideFree: number;
+  /** what the water is like. Without "tide" it can always be crossed, with "tide" only when the water is at least so high */
+  waters: LakeWater[];
+  /** how many islands there are, and how many gaps there are in the long ridge, by kind of water */
+  islands: number;
+  gaps: string[];
+  places: LakePlace[];
+  /** months that the forecast can see, this one included */
+  sees: number;
+  /** how many storms cross the lake, and how much every square in one adds to the danger */
+  storms: number;
+  stormRisk: number;
+  riskMost: number;
+  /** tonnes that a boat holds, and squares that it sails in a month */
+  holds: number;
+  speed: number;
+  /** a careful captain goes round every danger: so much slower, and with so much less danger on every square */
+  careful: { speedTimes: number; riskTimes: number };
+  riskTimes: number;
+  /** a boat waits at home until there is at least this much to fetch */
+  worthIt: number;
+  /** things that show up for a few months and then are gone again. Each comes only once */
+  blips: { gapLow: number; gapHigh: number; lasts: number; finds: LakeFind[] };
+  weather: LakeWeather[];
+  warnMonths: number;
+  gapLow: number;
+  gapHigh: number;
+  /** names of boats */
+  names: string[];
+}
+export interface LakeWater { id: string; name: string; note: string; risk: number; tide?: number; /** nobody can cross it */ land?: boolean }
+export interface LakePlace {
+  id: string;
+  name: string;
+  note: string;
+  /** the material that lies there, how much of it there can be, and how much comes back every month */
+  of: string;
+  most: number;
+  refills: number;
+  /** true if it lies behind the long ridge */
+  far: boolean;
+}
+export interface LakeFind { id: string; name: string; note: string; says?: string; card?: string; science?: number; cash?: number; confidence?: number; mood?: number; /** nobody looks for it before this is true */ needs?: Condition[] }
+export type LakeWeather = Omit<Weather, 'from' | 'to'>;
+
+/** Tankers that bring fuel and plastics to the other towns. */
+export interface TankerRules {
+  needs: Condition[];
+  /** the material for the moulding shops, and the one that ships and docks burn */
+  feeds: string;
+  fills: string;
+  /** moulding shops get enough for so many months, and ports get fuel up to so many tonnes */
+  shopMonths: number;
+  portTonnes: number;
+  /** what strangers pay for the first tonne in a month. Every further one is worth less, and after so many it is worth nothing */
+  tonneMillions: number;
+  tonnesMost: number;
+  /** what can leave first, in the order of the buttons */
+  first: { id: string; serves: TankerFor; name: string; note: string }[];
+}
+export type TankerFor = 'shops' | 'ports' | 'sale';
 
 /** A sea that nobody has ever seen. Submarines explore it square by square, and look for warm springs. */
 export interface SeaRules {
@@ -1339,6 +1434,20 @@ export interface Cargo {
   levels?: [number, number];
   /** worked out from where it stands: how much of the radiation still gets in */
   shield?: number;
+  /** points of warmth that it gives to itself and to everything beside it, in a town on frozen ground. Below zero it cools */
+  warms?: number;
+  /** it works however cold it is */
+  hardy?: boolean;
+  /** the only kinds of ground where it can stand, if it cannot stand on all of them */
+  standsOn?: string[];
+  /** it drinks from a lake, so it needs the right tide */
+  tidal?: boolean;
+  /** boats that have their home there */
+  boats?: number;
+  /** tonnes that its tankers take away every month */
+  pours?: number;
+  /** it turns plastics into what a town needs, so that nothing has to come from Earth */
+  moulds?: boolean;
   /** emergencies never start here and never jump here */
   safe?: boolean;
   /** what it does, where the numbers above do not show it */
@@ -1910,6 +2019,7 @@ export interface GameData {
   sales: SalesRules;
   holidays: HolidayRules;
   beams: BeamRules;
+  tankers: TankerRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -2139,6 +2249,57 @@ export interface Machine {
 /** "first" gets its crew, power and repairs before the others. "rest" gets nobody, and so it never breaks. */
 export type Wish = 'first' | 'rest';
 
+/** How warm it is in a town on frozen ground. */
+export interface Warm {
+  /** the world with the rules */
+  at: string;
+  month: number;
+  /** points of warmth for every building that stands, by its permanent name, without the weather */
+  points: Record<string, number>;
+  /** months that buildings have been sinking */
+  sunk: Record<string, number>;
+}
+
+/** A lake, and everything that sails on it. */
+export interface Lake {
+  /** the kind of water on every square, row by row */
+  chart: string[];
+  /** where the places are, and how much there is now */
+  places: { place: string; spot: number; has: number }[];
+  /** the last thing that showed up, and when the next one will */
+  blip: { find: string; spot: number; ends: number } | null;
+  nextBlip: number;
+  found: string[];
+  trips: Sailing[];
+  /** where every boat goes, again and again, by the building where it lives */
+  orders: Record<string, SailOrder>;
+  /** the captains choose for themselves */
+  auto: boolean;
+  /** who gets something from the tankers first. Nobody has chosen yet: the first button */
+  first: string | null;
+  weather: { id: string; starts: number; ends: number } | null;
+  next: number;
+  /** tonnes that boats have brought home so far */
+  brought: number;
+}
+export type SailWay = 'quick' | 'careful';
+/** "to" is the square on the map of the lake */
+export interface SailOrder { to: number; way: SailWay }
+export interface Sailing {
+  /** the building where the boat lives */
+  from: string;
+  to: number;
+  way: SailWay;
+  /** the squares from the harbour to the place */
+  path: number[];
+  left: number;
+  back: number;
+  /** tonnes that it will bring, and of what. Nothing if it looks for something */
+  of: string | null;
+  tonnes: number;
+  trouble: boolean;
+}
+
 /** Goods in store, kept apart by where they came from. */
 export interface Stock {
   earth: number;
@@ -2208,6 +2369,12 @@ export interface Colony {
   ice?: Icy;
   /** what is known about the sea below. Always replaced, never changed */
   sea?: Sea;
+  /** how warm every building stands. Only on frozen ground. Always replaced, never changed */
+  heat?: Warm;
+  /** the lake in front of the town, and the boats on it. Always replaced, never changed */
+  lake?: Lake;
+  /** whether plastics from Titan have ever come here */
+  moulded?: boolean;
 }
 
 export interface Icy {
@@ -2546,6 +2713,11 @@ export type Action =
   /** sends a submarine to a dark place, or to a spring for water */
   | { do: 'dive'; world: string; from: string; spot: number }
   | { do: 'divers'; world: string; on: boolean }
+  /** tells a boat where to go again and again, or nowhere, and which way */
+  | { do: 'sail'; world: string; from: string; to: number | null; way: SailWay }
+  | { do: 'captains'; world: string; auto: boolean }
+  /** what the tankers take first */
+  | { do: 'tankers'; world: string; first: string }
   /** begins a new town on a place that a rover has seen */
   | { do: 'found'; world: string; spot: number; name: string; job: string | null }
   | { do: 'townJob'; world: string; job: string }

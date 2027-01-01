@@ -30,7 +30,7 @@ interface Mood {
   heart?: [number, number][];
 }
 
-export type MoodName = 'earth' | 'moon' | 'mars' | 'ceres' | 'venus' | 'mercury' | 'deep' | 'sky' | 'quiet' | 'danger' | 'over';
+export type MoodName = 'earth' | 'moon' | 'mars' | 'ceres' | 'venus' | 'mercury' | 'deep' | 'lake' | 'sky' | 'quiet' | 'danger' | 'over';
 
 export const MOODS: Record<MoodName, Mood> = {
   earth: {
@@ -63,6 +63,11 @@ export const MOODS: Record<MoodName, Mood> = {
   deep: {
     beat: 1.56, busy: 0.28, bright: 850, from: 73, scale: [1, 4, 6, 8, 11], heart: [[0, 0.22], [2.6, 0.16]],
     chords: [[37, [56, 59, 64, 68]], [37, [56, 61, 63, 68]], [33, [57, 61, 64, 68]], [40, [56, 59, 66, 68]], [42, [57, 61, 64, 69]], [37, [56, 59, 63, 68]]],
+  },
+  // A boat on a slow lake: two chords that rock to and fro, and a low sun that never quite comes through.
+  lake: {
+    beat: 1.2, busy: 0.42, bright: 1000, from: 67, scale: [7, 9, 11, 2, 4],
+    chords: [[43, [50, 55, 59, 62]], [43, [52, 55, 59, 64]], [36, [52, 55, 60, 64]], [43, [50, 55, 59, 62]], [40, [52, 55, 59, 67]], [38, [50, 54, 57, 62]], [36, [55, 59, 64, 67]], [38, [54, 57, 62, 66]]],
   },
   sky: {
     beat: 1.5, busy: 0.3, bright: 900, from: 70, scale: [10, 0, 2, 5, 7],

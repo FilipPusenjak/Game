@@ -280,6 +280,7 @@ describe('power that travels as light', () => {
     s.colonies.venusSky = { ...s.colonies.venusSky, people: 10 };
     s.holidays = { ...s.holidays, rested: 100 };
     s.colonies.europa = { ...s.colonies.europa, people: 10 };
+    s.colonies.kraken = { ...s.colonies.kraken, people: 10 };
     expect(bigGoal(withTowns(still, s), s)!.title).toMatch(/Light for every town/);
   });
 });

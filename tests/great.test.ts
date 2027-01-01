@@ -44,8 +44,8 @@ const settleOn = (s: GameState, world: string, people: number, list: Record<stri
 };
 
 describe('how they are found', () => {
-  test('there are fifteen, in every row but the one of the laboratory itself', () => {
-    expect(great).toHaveLength(15);
+  test('there are sixteen, in every row but the one of the laboratory itself', () => {
+    expect(great).toHaveLength(16);
     const rows = data.science.rows.map(r => r.id).filter(id => !great.some(t => t.row === id));
     expect(rows).toEqual(['iceIdeas']);
     for (const t of great) {
@@ -58,7 +58,7 @@ describe('how they are found', () => {
   });
   test('nobody sees them before somebody has been at Jupiter', () => {
     expect(discoveries(still, { ...passed(), reached: {} })).toHaveLength(0);
-    expect(discoveries(still, passed())).toHaveLength(15);
+    expect(discoveries(still, passed())).toHaveLength(16);
     expect(openIdeas(still, { ...passed(), reached: {}, science: { ...passed().science, answers: 99 } }).some(t => t.great)).toBe(false);
   });
   test('each one makes the next one dearer, and the plan counts that', () => {

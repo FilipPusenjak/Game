@@ -28,6 +28,8 @@ const NOT_WORKING: Record<Idle, string> = {
   stopped: 'was just moved and stands still',
   resting: 'is resting, because you asked for it',
   hiding: 'has sent its crew below',
+  frozen: 'is frozen',
+  tide: 'waits for the tide',
   spare: 'has no crew',
   empty: 'has run out of fuel',
 };

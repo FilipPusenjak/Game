@@ -22,7 +22,9 @@ import { birthsMonth, wiresMonth } from './great';
 import { holidaysMonth } from './holidays';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
+import { heatMonth } from './heat';
 import { iceMonth } from './ice';
+import { lakeMonth } from './lake';
 import { marketMonth, officeMonth } from './market';
 import { missingMonth, newcomersMonth } from './newcomers';
 import { handOver, leadTeams, mayorsBuy, mayorsMonth } from './mayors';
@@ -37,6 +39,7 @@ import { rulesFor } from './rules';
 import { shiftsMonth } from './shifts';
 import { buyersMonth, salesMonth } from './sales';
 import { newLiners, toursMonth } from './tours';
+import { tankersLeave } from './tankers';
 import { shareGoods, withTowns } from './towns';
 import { voyagesMonth } from './voyages';
 import { routesMonth, tradeMonth } from './trade';
@@ -67,6 +70,7 @@ export function finishMonth(files: GameData, s: GameState): void {
     payForColony(rules, s, worldOf(rules, id));
     runColony(rules, s, worldOf(rules, id));
   }
+  tankersLeave(data, s);
   throwThings(data, s);
   shareGoods(data, s);
   tradeMonth(data, s);
@@ -98,6 +102,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   railsMonth(data, s);
   iceMonth(data, s);
   landFlights(data, s);
+  lakeMonth(data, s);
   marketMonth(data, s);
   routesMonth(data, s);
   newLiners(data, s);
@@ -112,6 +117,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   mayorsMonth(data, s);
   beamsMonth(data, s);
   wiresMonth(data, s);
+  heatMonth(data, s);
   restOfMorning(data, s);
 }
 

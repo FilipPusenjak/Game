@@ -137,8 +137,8 @@
       "name": "Titan",
       "colour": "#dcb35c",
       "job": "The filling station",
-      "note": "A moon of Saturn with rivers, rain and lakes, and all of them are fuel.",
-      "problem": "Very cold and very dark",
+      "note": "A moon of Saturn with rivers, rain and lakes, and all of them are fuel. Plastics from Titan let every town mend and build by itself, without Earth.",
+      "problem": "So cold that houses freeze, and the ground melts under whatever is warm",
       "treasure": "Lakes of fuel, and plastics",
       "trip": {
         "months": 28,
@@ -152,7 +152,8 @@
         "card": "reachTitan",
         "postcard": "“Today we saw the rings with our own eyes. Nobody spoke for an hour. Then somebody asked about lunch.”",
         "arrives": "It came down softly, on a beach."
-      }
+      },
+      "world": "kraken"
     }
   ]
 }

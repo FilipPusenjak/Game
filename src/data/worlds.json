@@ -1606,5 +1606,473 @@
     },
     "moodPlus": 0,
     "ware": "redSalt"
+  },
+  {
+    "id": "kraken",
+    "name": "Titan",
+    "note": "A moon of Saturn with rain, rivers and lakes, and all of them are fuel. The sky is orange, and it is colder than anywhere you have ever been.",
+    "opens": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "colour": "#d99a3a",
+    "travelMonths": 14,
+    "windows": {
+      "firstMonth": 9,
+      "everyMonths": 12
+    },
+    "ship": {
+      "mustHave": [
+        "heatShield"
+      ],
+      "firstShipAlwaysLands": true,
+      "withAllOthers": true,
+      "carriesTimes": 0.6,
+      "seatsTimes": 0.7
+    },
+    "refuels": {
+      "world": "ceres",
+      "of": "fuel",
+      "tonnes": 40
+    },
+    "map": {
+      "wide": 9,
+      "deep": 7,
+      "shape": [
+        ".........",
+        ".........",
+        ".........",
+        ".........",
+        ".........",
+        "hhllhhllh",
+        "~~~~~~~~~"
+      ],
+      "ground": {
+        "duneSand": {
+          "patches": 1,
+          "tilesLow": 5,
+          "tilesHigh": 7
+        },
+        "graniteIce": {
+          "patches": 2,
+          "tilesLow": 2,
+          "tilesHigh": 3
+        },
+        "boulders": {
+          "patches": 3,
+          "tilesLow": 1,
+          "tilesHigh": 1
+        },
+        "landingSite": {
+          "patches": 1,
+          "tilesLow": 1,
+          "tilesHigh": 1
+        }
+      }
+    },
+    "heat": {
+      "floors": {
+        "h": "shoreHigh",
+        "l": "shoreLow",
+        "~": "lakeEdge"
+      },
+      "cold": 2,
+      "hot": 5,
+      "outside": 0,
+      "grounds": {
+        "duneSand": 1,
+        "shoreHigh": -1,
+        "shoreLow": -1
+      },
+      "bears": {
+        "graniteIce": 3
+      },
+      "sinksIn": 5,
+      "mood": 25
+    },
+    "lake": {
+      "wide": 11,
+      "deep": 7,
+      "tides": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      "tideBy": 0,
+      "tideFree": 0,
+      "shores": {
+        "shoreLow": [
+          0,
+          1
+        ],
+        "shoreHigh": [
+          1,
+          2
+        ]
+      },
+      "waters": [
+        {
+          "id": "openLake",
+          "name": "Open lake",
+          "note": "Deep, dark and nearly flat. The waves are slow.",
+          "risk": 0.7
+        },
+        {
+          "id": "shallows",
+          "name": "Shallows",
+          "note": "Only open at middle and high water.",
+          "risk": 1,
+          "tide": 1
+        },
+        {
+          "id": "mudFlats",
+          "name": "Mud flats",
+          "note": "Only open at high water.",
+          "risk": 1,
+          "tide": 2
+        },
+        {
+          "id": "theThroat",
+          "name": "The Throat",
+          "note": "A narrow gap that is always open. The tide races through it, and it is dangerous.",
+          "risk": 10
+        },
+        {
+          "id": "lakeCoast",
+          "name": "Land",
+          "note": "Hills of ice.",
+          "risk": 0,
+          "land": true
+        },
+        {
+          "id": "lakeIsland",
+          "name": "Island",
+          "note": "Nobody lives there.",
+          "risk": 0,
+          "land": true
+        },
+        {
+          "id": "lakeRidge",
+          "name": "The long ridge",
+          "note": "It cuts the lake in two.",
+          "risk": 0,
+          "land": true
+        }
+      ],
+      "islands": 4,
+      "gaps": [
+        "theThroat",
+        "shallows",
+        "mudFlats"
+      ],
+      "places": [
+        {
+          "id": "ligeia",
+          "name": "Ligeia Mare",
+          "note": "The cleanest fuel there is. You could read a book through thirty metres of it.",
+          "of": "fuel",
+          "most": 200,
+          "refills": 14,
+          "far": true
+        },
+        {
+          "id": "punga",
+          "name": "Punga Mare",
+          "note": "Tar has been falling from the sky here since there were dinosaurs.",
+          "of": "tar",
+          "most": 170,
+          "refills": 10,
+          "far": true
+        },
+        {
+          "id": "vidFlumina",
+          "name": "Vid Flumina",
+          "note": "A river of fuel, four hundred kilometres long, runs into the lake here.",
+          "of": "fuel",
+          "most": 140,
+          "refills": 9,
+          "far": true
+        },
+        {
+          "id": "mayda",
+          "name": "Mayda Insula",
+          "note": "An island with brown cliffs. The cliffs are tar, and the waves do the work.",
+          "of": "tar",
+          "most": 130,
+          "refills": 8,
+          "far": true
+        },
+        {
+          "id": "moray",
+          "name": "Moray Sinus",
+          "note": "A quiet bay, close to home. There is not much in it.",
+          "of": "fuel",
+          "most": 45,
+          "refills": 4,
+          "far": false
+        },
+        {
+          "id": "jingpo",
+          "name": "Jingpo Beach",
+          "note": "A small beach of tar, close to home.",
+          "of": "tar",
+          "most": 45,
+          "refills": 3.5,
+          "far": false
+        }
+      ],
+      "sees": 2,
+      "storms": 2,
+      "stormRisk": 5,
+      "riskMost": 70,
+      "riskTimes": 1,
+      "holds": 30,
+      "speed": 8,
+      "careful": {
+        "speedTimes": 0.75,
+        "riskTimes": 0.5
+      },
+      "worthIt": 8,
+      "blips": {
+        "gapLow": 12,
+        "gapHigh": 20,
+        "lasts": 5,
+        "finds": [
+          {
+            "id": "magicIsland",
+            "name": "An island that was not there",
+            "note": "The newest picture of the lake shows an island. Last month there was only water. Astronomers have seen such things since 2013, and nobody knows what they are.",
+            "card": "magicIsland"
+          },
+          {
+            "id": "oldParachute",
+            "name": "Something round and white",
+            "note": "It floats, it is eight metres wide, and it is not from here.",
+            "says": "A parachute from the year 2005. Huygens hung on it, the first probe that ever landed here. It still stands in the dunes, and it was here long before all of you.",
+            "science": 14,
+            "confidence": 8
+          },
+          {
+            "id": "bubbleField",
+            "name": "A field of bubbles",
+            "note": "The lake is fizzing, like a drink.",
+            "says": "Nitrogen comes out of the lake wherever it gets a little warmer. The boat went very slowly, and everybody on board held their breath.",
+            "science": 18
+          },
+          {
+            "id": "amberFloe",
+            "name": "A floe of amber",
+            "note": "Something yellow drifts along, and it shines.",
+            "says": "Nine metres of solid amber. Nobody knew that it could float. Jewellers on Earth have stopped sleeping.",
+            "cash": 35
+          },
+          {
+            "id": "waxForest",
+            "name": "A forest of wax",
+            "note": "White columns stand in the lake, as tall as trees.",
+            "says": "They rang like bells when the boat went by. The crew came home and could not describe it, so they sang it.",
+            "mood": 12
+          },
+          {
+            "id": "tarTurtle",
+            "name": "Something with a shell",
+            "note": "It is as big as a house. It moves, or the camera does.",
+            "says": "It was a lump of tar, and the camera did. The captain still says that it blinked.",
+            "mood": 7,
+            "science": 5
+          }
+        ]
+      },
+      "weather": [
+        {
+          "id": "slowRain",
+          "name": "Fuel rain",
+          "note": "The drops are as big as cherries, and fall as slowly as snow. Everything is one point colder, the water stands higher, and there is one storm more on the lake.",
+          "over": "Heavy orange clouds come over the hills.",
+          "often": 3,
+          "monthsLow": 2,
+          "monthsHigh": 4,
+          "effects": [
+            {
+              "change": "kraken.heat.outside",
+              "plus": -1
+            },
+            {
+              "change": "kraken.lake.tideBy",
+              "plus": 1
+            },
+            {
+              "change": "kraken.lake.storms",
+              "plus": 1
+            }
+          ]
+        },
+        {
+          "id": "orangeFog",
+          "name": "Orange fog",
+          "note": "Nobody sees the end of their own boat. All boats sail half as fast.",
+          "over": "Far out the lake has disappeared.",
+          "often": 3,
+          "monthsLow": 2,
+          "monthsHigh": 3,
+          "effects": [
+            {
+              "change": "kraken.lake.speed",
+              "times": 0.5
+            }
+          ]
+        },
+        {
+          "id": "dryWind",
+          "name": "Warm wind",
+          "note": "It comes from the dunes. Everything is one point warmer, and the water stands lower.",
+          "over": "The flags have turned round.",
+          "often": 2,
+          "monthsLow": 2,
+          "monthsHigh": 3,
+          "effects": [
+            {
+              "change": "kraken.heat.outside",
+              "plus": 1
+            },
+            {
+              "change": "kraken.lake.tideBy",
+              "plus": -1
+            }
+          ]
+        },
+        {
+          "id": "saturnNights",
+          "name": "Saturn nights",
+          "note": "The haze has opened. Saturn hangs over the lake with all its rings, and nobody wants to go to bed. People here are 10 points happier.",
+          "over": "The haze is getting thin.",
+          "good": true,
+          "often": 2,
+          "monthsLow": 1,
+          "monthsHigh": 2,
+          "effects": [
+            {
+              "change": "kraken.moodPlus",
+              "plus": 10
+            }
+          ]
+        }
+      ],
+      "warnMonths": 1,
+      "gapLow": 3,
+      "gapHigh": 8,
+      "names": [
+        "Good Soup",
+        "The Duck",
+        "Auntie Ligeia",
+        "No Hurry",
+        "Second Breakfast",
+        "The Small Giant",
+        "Mostly Dry",
+        "Tuesday"
+      ]
+    },
+    "peopleFrom": "mars",
+    "firstShip": {
+      "settler": 12,
+      "habitat": 1,
+      "reactor": 1,
+      "iceMelter": 1,
+      "boatHouse": 1,
+      "refinery": 1,
+      "fillingStation": 1
+    },
+    "peopleLiveHere": true,
+    "stores": {
+      "air": 300,
+      "food": 300,
+      "parts": 25
+    },
+    "eachPersonBrings": {
+      "air": 6
+    },
+    "feels": [
+      {
+        "words": "So cold and far that letters take a year",
+        "points": -8
+      }
+    ],
+    "localEffects": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.7
+      },
+      {
+        "change": "settler.priceMillions",
+        "to": 0
+      }
+    ],
+    "independence": null,
+    "incomeName": "Films of the lakes, for cinemas",
+    "upkeepMillions": {
+      "fixed": 4,
+      "perPerson": 0.12
+    },
+    "earnsMillions": {
+      "perPerson": 0,
+      "firstPeople": 0
+    },
+    "spendingIs": "investment",
+    "supplyLine": {
+      "priceMillions": {
+        "food": 0.5,
+        "parts": 2.4
+      },
+      "monthsKept": 4,
+      "keeps": {
+        "parts": 8
+      },
+      "partner": {
+        "world": "mars",
+        "priceMillions": {
+          "food": 0.09,
+          "parts": 0.55
+        },
+        "leavesMonths": 6
+      },
+      "mayorsCrew": 26
+    },
+    "road": {
+      "first": "Power and warmth, water, and a boat. Then a refinery and a filling station, and the first tanker leaves.",
+      "title": "The filling station",
+      "steps": [
+        {
+          "cargo": "iceMelter",
+          "words": "An ice melter, for air and water"
+        },
+        {
+          "cargo": "boatHouse",
+          "words": "A boat house on the shore. Only boats bring tar"
+        },
+        {
+          "cargo": "refinery",
+          "words": "A refinery, which makes plastics out of tar"
+        },
+        {
+          "cargo": "fillingStation",
+          "words": "A filling station, which sends everything to your other worlds"
+        },
+        {
+          "cargo": "lakePump",
+          "words": "Lake pumps, for fuel without a boat"
+        }
+      ]
+    },
+    "moodPlus": 0,
+    "ware": "amberBeads"
   }
 ]

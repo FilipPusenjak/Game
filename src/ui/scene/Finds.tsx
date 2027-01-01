@@ -147,6 +147,16 @@ const FINDS: Record<string, ReactNode> = {
       <g transform="translate(58 62) rotate(-3)"><rect x={-22} y={-9} width={13} height={9} rx={2} fill="#4fa3b8" /><rect x={-7} y={-9} width={13} height={9} rx={2} fill="#f0a52c" /><path d="M8 0v-9h8q5 2 5 9z" fill={RED} /></g>
     </>
   ),
+  // Long drawers in a cold wall. One is open, and somebody sleeps in it with a hot water bottle.
+  coldSleep: (
+    <>
+      <rect x={14} y={12} width={92} height={70} rx={8} fill="#bcd6df" /><path d="M14 74h92v4a8 8 0 0 1 -8 8h-76a8 8 0 0 1 -8 -8z" fill="#86a9b8" />
+      {[0, 1, 2].map(r => [0, 1].map(k => (r === 1 && k === 1 ? null : <g key={`${r}${k}`}><rect x={19 + k * 42} y={17 + r * 20} width={40} height={17} rx={4} fill="#eaf6f9" /><circle cx={27 + k * 42} cy={25.5 + r * 20} r={3.600} fill={GLOW} className="glows" /><path d={`M${37 + k * 42} ${23 + r * 20}h16M${37 + k * 42} ${28 + r * 20}h10`} stroke="#86a9b8" strokeWidth={2.400} strokeLinecap="round" /></g>)))}
+      <rect x={61} y={37} width={40} height={17} rx={4} fill={DARK} /><path d="M56 42h48l6 18h-60z" fill="#eaf6f9" /><path d="M50 60h60v9h-60z" fill="#a9c8d4" />
+      <path d="M62 47h36l3 11h-42z" fill={RED} /><circle cx={63} cy={51} r={5} fill="#f0c19a" /><path d="M58 50a5 5 0 0 1 9 -3z" fill="#8a5a34" /><rect x={83} y={48} width={10} height={7} rx={3} fill="#ffb52e" />
+      <path d="M68 34h6l-6 7h6M79 24h7.500l-7.500 8h7.500" fill="none" stroke={PALE} strokeWidth={2.600} strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
 };
 
 export const FindPicture = ({ id, width = 120 }: { id: string; width?: number }) => (

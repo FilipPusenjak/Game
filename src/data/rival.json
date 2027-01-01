@@ -531,6 +531,50 @@
       "sulk": "I do not even like swimming."
     },
     {
+      "id": "raceToLakes",
+      "name": "First crew on Titan",
+      "plan": "put a crew on Titan",
+      "there": "Vane has a crew on Titan",
+      "needs": [
+        {
+          "people": 1,
+          "on": "kraken"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        },
+        {
+          "seen": "titan"
+        }
+      ],
+      "months": 36,
+      "window": "kraken",
+      "lands": true,
+      "place": "kraken",
+      "won": {
+        "says": "The first beach house on Titan is yours. Nobody has gone swimming so far.",
+        "cash": 45,
+        "confidence": 7,
+        "science": 10
+      },
+      "lost": {
+        "says": "There is a violet deckchair on a beach on Titan.",
+        "confidence": -7,
+        "name": "Vane was first on Titan",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "Lakefront, darling. One simply has to have something at the lake.",
+      "sulk": "The beach is brown. I have nothing to wear with brown."
+    },
+    {
       "id": "raceToJupiterMoons",
       "name": "First at Jupiter’s moons",
       "plan": "reach Jupiter’s moons",

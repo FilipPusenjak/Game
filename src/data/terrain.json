@@ -185,5 +185,35 @@
     "name": "Warm room",
     "note": "The walls drip. An ice melter makes half as much again here.",
     "build": true
+  },
+  {
+    "id": "duneSand",
+    "name": "Dune sand",
+    "note": "Dark sand, as soft as coffee. It keeps buildings a little warmer.",
+    "build": true
+  },
+  {
+    "id": "graniteIce",
+    "name": "Old hard ice",
+    "note": "As hard as granite. It can stand three points more warmth before it melts.",
+    "build": true
+  },
+  {
+    "id": "shoreLow",
+    "name": "Low shore",
+    "note": "Pumps here drink at low and middle water. At high water they stand in the lake.",
+    "build": true
+  },
+  {
+    "id": "shoreHigh",
+    "name": "High shore",
+    "note": "Pumps here drink at middle and high water. At low water they stand on dry ground.",
+    "build": true
+  },
+  {
+    "id": "lakeEdge",
+    "name": "The lake",
+    "note": "Nothing can stand in the lake.",
+    "build": false
   }
 ]

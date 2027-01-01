@@ -9,6 +9,7 @@ import { choose, whyNotChoose } from './choices';
 import { setHeight, whyNotHeight } from './floats';
 import { setIceRules, setMelt, whyNotIceRules, whyNotMelt } from './ice';
 import { setDrive, setWay, whyNotDrive, whyNotWay } from './rails';
+import { setCaptains, setSail, whyNotCaptains, whyNotSail } from './lake';
 import { dive, setDivers, whyNotDive, whyNotDivers } from './sea';
 import { setShift, whyNotShift } from './shifts';
 import { takeGoal, whyNotGoal } from './goals';
@@ -135,6 +136,12 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotDive(data, s, a);
     case 'divers':
       return whyNotDivers(data, s, a.world);
+    case 'sail':
+      return whyNotSail(data, s, a);
+    case 'captains':
+      return whyNotCaptains(data, s, a.world);
+    case 'tankers':
+      return data.tankers.first.some(f => f.id === a.first) ? whyNotCaptains(data, s, a.world) : 'The tankers cannot do that.';
     case 'found':
       return whyNotFound(data, s, a);
     case 'townJob':
@@ -316,6 +323,7 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       const m = s.colonies[a.world].machines.find(x => x.id === a.machine)!;
       if (a.wish) m.wish = a.wish;
       else delete m.wish;
+      settle(data, worldOf(data, a.world), s.colonies[a.world]);
       break;
     }
     case 'townRule':
@@ -348,6 +356,15 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'divers':
       setDivers(s, a);
+      break;
+    case 'sail':
+      setSail(files, s, a);
+      break;
+    case 'captains':
+      setCaptains(s, a);
+      break;
+    case 'tankers':
+      s.colonies[a.world].lake = { ...s.colonies[a.world].lake!, first: a.first };
       break;
     case 'found':
       found(data, s, a);

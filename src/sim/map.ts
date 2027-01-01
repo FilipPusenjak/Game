@@ -1,6 +1,7 @@
 // The ground of a world: which squares are ice or high ground, and what a
 // building gains or loses from where it stands.
-import { bodyOf, cargoOf, goesTo } from './data';
+import { bodyOf, cargoOf, goesTo, midSentence } from './data';
+import { comfortWith, warmUp } from './heat';
 import { breaksIn, depthAt, exposure, levelFits, levelWords, wallsKeep } from './ice';
 import { wholeNumber } from './luck';
 import type { Cargo, Colony, GameData, Machine, SpotRule, World } from './types';
@@ -21,7 +22,8 @@ export function beside(world: World, spot: number): number[] {
 /** Draws the map of a world. The same luck number always gives the same map. */
 export function drawMap(data: GameData, world: World, luck: string): string[] {
   const { wide, deep, shape, around } = world.map;
-  const map: string[] = Array.from({ length: wide * deep }, (_, i) => (shape && around && shape[(i - (i % wide)) / wide][i % wide] === '.' ? around : data.terrain[0].id));
+  const sign = (i: number) => shape?.[(i - (i % wide)) / wide][i % wide] ?? '';
+  const map: string[] = Array.from({ length: wide * deep }, (_, i) => world.heat?.floors[sign(i)] ?? (around && sign(i) === '.' ? around : data.terrain[0].id));
   const isFree = (i: number) => map[i] === data.terrain[0].id;
   const far = (i: number) => (i % wide) + (i - (i % wide)) / wide <= (wide + deep) / 2 - 3;
   let n = 0;
@@ -55,6 +57,9 @@ export function drawMap(data: GameData, world: World, luck: string): string[] {
 export const canBuildOn = (data: GameData, world: World, c: Colony, spot: number): boolean =>
   !!data.terrain.find(t => t.id === c.map[spot])?.build && (!world.rolls || Object.values(world.rolls.floors).includes(c.map[spot]));
 
+/** Some buildings can stand only on certain ground, such as the shore of a lake. */
+export const fitsGround = (item: Cargo, c: Colony, spot: number): boolean => !item.standsOn || item.standsOn.includes(c.map[spot]);
+
 export const standing = (c: Colony) => c.machines.filter(m => m.spot !== null);
 export const crates = (c: Colony) => c.machines.filter(m => m.spot === null);
 
@@ -82,6 +87,7 @@ const whatStands = (c: Colony) => {
 export function settle(data: GameData, world: World, c: Colony): void {
   const stands = whatStands(c);
   for (const m of c.machines) m.perks = m.spot === null ? '' : rulesAt(world, c, stands, cargoOf(data, m.cargo), m.spot).join();
+  warmUp(data, world, c);
 }
 
 /** What a building of this kind would gain or lose on this square. */
@@ -141,6 +147,7 @@ export function whyNotPlace(data: GameData, world: World, c: Colony, id: string,
   const ground = data.terrain.find(t => t.id === c.map[spot])!;
   if (!canBuildOn(data, world, c, spot)) return `${ground.name}: ${world.rolls ? 'the train only drives past' : ground.note.toLowerCase()}`;
   if (!levelFits(world, cargoOf(data, m.cargo), spot)) return `It can only stand ${levelWords(world, cargoOf(data, m.cargo))}.`;
+  if (!fitsGround(cargoOf(data, m.cargo), c, spot)) return `It can only stand here: ${cargoOf(data, m.cargo).standsOn!.map(id => midSentence(data, data.terrain.find(t => t.id === id)!.name)).join(' or ')}.`;
   if (c.machines.some(x => x.spot === spot && x !== m)) return 'Something already stands there.';
   if (m.spot === spot) return 'It already stands there.';
   return null;
@@ -150,7 +157,7 @@ export function whyNotPlace(data: GameData, world: World, c: Colony, id: string,
 export function spotWorth(data: GameData, world: World, c: Colony, cargo: string, spot: number, stands = whatStands(c)): number {
   const worth = (item: Cargo, at: number) => {
     // A square where a mine has dug before has less to give.
-    let sum = item.digsVein ? -Math.min(1, (c.dug[at] ?? 0) / item.digsVein.lastsMonths) * 2 : 0;
+    let sum = (item.digsVein ? -Math.min(1, (c.dug[at] ?? 0) / item.digsVein.lastsMonths) * 2 : 0) + comfortWith(data, world, c, stands, item, at);
     for (const i of rulesAt(world, c, stands, item, at)) {
       const r = item.spots![i];
       sum += (r.makesTimes ?? 1) - 1 + (r.liftsTimes ?? 1) - 1 + ((r.guestsTimes ?? 1) - 1) * 2 + (r.beds ?? 0) / 10 - (r.workers ?? 0) / 12 + (r.cheers ?? 0) / 50 + (r.worth ?? 0);
@@ -167,7 +174,7 @@ export function spotWorth(data: GameData, world: World, c: Colony, cargo: string
   stands.delete(spot);
   // Special ground is scarce, so it is kept for the buildings that gain from it.
   const usual = world.rolls ? Object.values(world.rolls.floors)[0] : world.ice ? world.ice.kinds[0].becomes : data.terrain[0].id;
-  const wasted = c.map[spot] !== usual && !(world.ice && depthAt(world, spot) === 0) && !(item.spots ?? []).some(r => r.on === c.map[spot]) ? 0.5 : 0;
+  const wasted = c.map[spot] !== usual && !(world.ice && depthAt(world, spot) === 0) && !(item.spots ?? []).some(r => r.on === c.map[spot]) && !item.standsOn && !(world.heat && (world.heat.grounds[c.map[spot]] ?? 0) > 0) ? 0.5 : 0;
   return own + after - before - wasted - exposure(world, item, spot, wallsKeep(world, c, spot)) - (breaksIn(world, c, spot) - 1) / 4;
 }
 
@@ -201,7 +208,7 @@ export function bestSpot(data: GameData, world: World, c: Colony, cargo: string)
   let best: number | null = null;
   let most = -Infinity;
   for (let i = 0; i < c.map.length; i++) {
-    if (stands.has(i) || !canBuildOn(data, world, c, i) || !levelFits(world, cargoOf(data, cargo), i)) continue;
+    if (stands.has(i) || !canBuildOn(data, world, c, i) || !levelFits(world, cargoOf(data, cargo), i) || !fitsGround(cargoOf(data, cargo), c, i)) continue;
     const worth = usualWorth(data, world, c, cargo, i, stands);
     if (worth > most) [best, most] = [i, worth];
   }
@@ -211,7 +218,7 @@ export function bestSpot(data: GameData, world: World, c: Colony, cargo: string)
 /** Whether this can ever be true on a world: some of it has no high ground, or nobody may build a dock there. */
 export function canHappen(data: GameData, world: World, r: SpotRule): boolean {
   if (r.only && r.only !== bodyOf(world)) return false;
-  const ground = world.ice ? Object.fromEntries([...Object.values(world.ice.floors), ...world.ice.kinds.flatMap(k => [k.id, k.becomes])].map(id => [id, 1])) : world.rolls ? Object.fromEntries([...Object.values(world.rolls.floors), ...world.rolls.ways.flatMap(w => Object.keys(w.land))].map(id => [id, 1])) : world.map.ground ?? Object.fromEntries(data.terrain.filter(t => t.patches).map(t => [t.id, 1]));
+  const ground = world.ice ? Object.fromEntries([...Object.values(world.ice.floors), ...world.ice.kinds.flatMap(k => [k.id, k.becomes])].map(id => [id, 1])) : world.rolls ? Object.fromEntries([...Object.values(world.rolls.floors), ...world.rolls.ways.flatMap(w => Object.keys(w.land))].map(id => [id, 1])) : world.heat ? Object.fromEntries([...Object.values(world.heat.floors), ...Object.keys(world.map.ground ?? {})].map(id => [id, 1])) : world.map.ground ?? Object.fromEntries(data.terrain.filter(t => t.patches).map(t => [t.id, 1]));
   return [r.on, r.beside].every(x => {
     if (x === undefined || x === world.map.around) return true;
     const kind = data.cargo.find(c => c.id === x);

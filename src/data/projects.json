@@ -456,5 +456,62 @@
     "confidence": 18,
     "cheers": 15,
     "science": 40
+  },
+  {
+    "id": "longHose",
+    "name": "The long hose",
+    "note": "Two hundred kilometres of hose, held up by eleven balloons. In air as thick as this that works. At the top end somebody sits with a hand on the tap.",
+    "done": "Fuel runs up into the sky, day and night, and nobody has to carry it any more. Every ship that flies far fills its tanks at the top.",
+    "world": "kraken",
+    "needs": [
+      {
+        "tech": "longHoseIdea"
+      }
+    ],
+    "months": 15,
+    "millionsEachMonth": 22,
+    "people": 24,
+    "says": [
+      "Every ship to Mars and beyond carries a third more",
+      "A filling station sends half as much again",
+      "People here look up, and wave"
+    ],
+    "effects": [
+      {
+        "change": "mars.ship.carriesTimes",
+        "times": 1.33
+      },
+      {
+        "change": "ceres.ship.carriesTimes",
+        "times": 1.33
+      },
+      {
+        "change": "venusSky.ship.carriesTimes",
+        "times": 1.33
+      },
+      {
+        "change": "dawnTrain.ship.carriesTimes",
+        "times": 1.33
+      },
+      {
+        "change": "europa.ship.carriesTimes",
+        "times": 1.33
+      },
+      {
+        "change": "kraken.ship.carriesTimes",
+        "times": 1.33
+      },
+      {
+        "change": "fillingStation.pours",
+        "times": 1.5
+      },
+      {
+        "change": "kraken.moodPlus",
+        "plus": 6
+      }
+    ],
+    "confidence": 15,
+    "cheers": 15,
+    "science": 25
   }
 ]

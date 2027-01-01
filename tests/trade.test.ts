@@ -236,6 +236,12 @@ describe('what it is good for', () => {
     // On Europa they have found out everything.
     s.colonies.europa.people = 10;
     s.colonies.europa.sea = { ...s.colonies.europa.sea!, step: 5 };
+    // On Titan people live, and every town has a moulding shop with something in it.
+    s.colonies.kraken.people = 10;
+    for (const [id, c] of Object.entries(s.colonies)) {
+      c.machines = [...c.machines, { id: `${id}/mouldShop/1`, cargo: 'mouldShop', arrived: 100, spot: 0, perks: '', outUntil: 0, hitBy: null, repair: null }];
+      c.materials = { ...c.materials, plastics: 20 };
+    }
     // All great discoveries are made.
     s.science.found = Object.fromEntries(data.technology.filter(t => t.great).map(t => [t.id, 100]));
     // Every town that could catch light has some.
@@ -243,7 +249,7 @@ describe('what it is good for', () => {
     const way = joined(s, ['mars', SECOND]);
     const reach = tradeReach(all(way), way);
     expect(bigGoal(all(way), way)).toMatchObject({ now: reach.has, of: reach.all });
-    expect(reach.all).toBe(7 * 6);
+    expect(reach.all).toBe(8 * 7);
   });
   test('Vane wants to be first with it too', () => {
     const s = worlds(data);

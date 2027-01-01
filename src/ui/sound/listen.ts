@@ -25,6 +25,7 @@ function decided(a: GameState, b: GameState): SoundName[] {
   if (a.sales.buyer && !b.sales.buyer) return [b.sales.ideas[a.sales.buyer.idea] === 'sold' ? 'coins' : b.sales.ideas[a.sales.buyer.idea] ? 'idea' : 'choose'];
   if (b.trade.routes !== a.trade.routes) return [b.trade.routes.length < a.trade.routes.length ? 'crate' : 'sign'];
   if (earned(b) > earned(a)) return ['coins'];
+  if (Object.keys(b.colonies).some(w => b.colonies[w].lake && Object.keys(b.colonies[w].lake!.orders).length + b.colonies[w].lake!.trips.length > Object.keys(a.colonies[w]?.lake?.orders ?? {}).length + (a.colonies[w]?.lake?.trips.length ?? 0))) return ['splash'];
   if (b.flights.length > a.flights.length) return [b.flights[b.flights.length - 1].road ? 'drive' : 'launch'];
   if (b.voyages.length > a.voyages.length) return ['launch'];
   if (b.towns.length > a.towns.length) return ['drive'];
@@ -73,7 +74,7 @@ export function soundsOf(a: GameState, b: GameState, stopped = false): SoundName
   return [...all, ...(stopped && !calls ? ['ding' as const] : [])].slice(0, 3);
 }
 
-const PLACES: Record<string, MoodName> = { earth: 'earth', moon: 'moon', mars: 'mars', ceres: 'ceres', venusSky: 'venus', dawnTrain: 'mercury', europa: 'deep', sky: 'sky' };
+const PLACES: Record<string, MoodName> = { earth: 'earth', moon: 'moon', mars: 'mars', ceres: 'ceres', venusSky: 'venus', dawnTrain: 'mercury', europa: 'deep', kraken: 'lake', sky: 'sky' };
 
 /** Which music belongs to this moment. "place" is a world (not a town), "earth" for the launch site, or "sky" for the map of all worlds. */
 export function moodOf(s: GameState, place: string): MoodName {

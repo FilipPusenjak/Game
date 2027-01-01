@@ -10,7 +10,8 @@
       "ceres",
       "venusSky",
       "dawnTrain",
-      "europa"
+      "europa",
+      "kraken"
     ],
     "needs": [],
     "title": "Fire!",
@@ -99,7 +100,8 @@
       "ceres",
       "venusSky",
       "dawnTrain",
-      "europa"
+      "europa",
+      "kraken"
     ],
     "needs": [],
     "title": "Sparks everywhere",
@@ -325,5 +327,44 @@
     },
     "sealNote": "The room fills with water, and somebody has to thaw it out later",
     "over": "The crack is frozen shut"
+  },
+  {
+    "id": "burstPipes",
+    "name": "Burst pipes",
+    "look": "jets",
+    "often": 4,
+    "worlds": [
+      "kraken"
+    ],
+    "needs": [],
+    "title": "The pipes have burst",
+    "text": "Water has frozen in the pipes, and ice needs more room than water. Somewhere behind a wall it goes bang, and bang again, and the next house hears it coming.",
+    "starts": {
+      "low": 1,
+      "high": 2,
+      "onePerPeople": 26,
+      "strengthLow": 1,
+      "strengthHigh": 3
+    },
+    "growsPercent": 60,
+    "spreadPercent": 14,
+    "wrecks": true,
+    "trapped": {
+      "low": 0,
+      "high": 2,
+      "percentWhenItSpreads": 30
+    },
+    "risk": [
+      1,
+      3,
+      8
+    ],
+    "orders": {
+      "fight": "Thaw the pipes",
+      "rescue": "Bring people out",
+      "seal": "Turn the water off"
+    },
+    "sealNote": "The whole house freezes, so it needs a big repair",
+    "over": "The pipes are warm again"
   }
 ]

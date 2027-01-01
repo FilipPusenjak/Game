@@ -2558,5 +2558,357 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "weatherGlass",
+    "row": "titanIdeas",
+    "after": [],
+    "name": "Weather glass",
+    "note": "You hear of rain, fog and wind on Titan two months earlier, and boats keep away from storms in time: storms are half as dangerous.",
+    "science": 35,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "kraken.lake.warnMonths",
+        "plus": 2
+      },
+      {
+        "change": "kraken.lake.stormRisk",
+        "times": 0.5
+      }
+    ]
+  },
+  {
+    "id": "houseLegs",
+    "row": "titanIdeas",
+    "after": [],
+    "name": "Houses on legs",
+    "note": "Thin legs, and wind under the floor. On Titan the ground melts one point of warmth later.",
+    "science": 35,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "kraken.heat.hot",
+        "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "bigBoats",
+    "row": "titanIdeas",
+    "after": [
+      "weatherGlass",
+      "houseLegs"
+    ],
+    "fork": "lakeRoad",
+    "name": "Big boats",
+    "note": "Every boat holds 50 t instead of 30.",
+    "science": 50,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "kraken.lake.holds",
+        "to": 50
+      }
+    ]
+  },
+  {
+    "id": "quickBoats",
+    "row": "titanIdeas",
+    "after": [
+      "weatherGlass",
+      "houseLegs"
+    ],
+    "fork": "lakeRoad",
+    "name": "Quick boats",
+    "note": "Boats that stand on thin blades and hardly touch the lake. They sail two thirds faster.",
+    "science": 50,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "kraken.lake.speed",
+        "times": 1.67
+      }
+    ]
+  },
+  {
+    "id": "longPipes",
+    "row": "titanIdeas",
+    "after": [
+      "bigBoats",
+      "quickBoats"
+    ],
+    "name": "Long pipes",
+    "note": "The pumps follow the lake, wherever it goes. They work at every tide.",
+    "science": 65,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "kraken.lake.tideFree",
+        "to": 1
+      }
+    ]
+  },
+  {
+    "id": "warmPipes",
+    "row": "titanIdeas",
+    "after": [
+      "bigBoats",
+      "quickBoats"
+    ],
+    "name": "Warm pipes",
+    "note": "Warm water runs through every wall. On Titan buildings freeze one point of warmth later.",
+    "science": 65,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "kraken.heat.cold",
+        "plus": -1
+      }
+    ]
+  },
+  {
+    "id": "skatesIdea",
+    "row": "titanIdeas",
+    "after": [
+      "bigBoats",
+      "quickBoats"
+    ],
+    "name": "Skates",
+    "note": "A new building for Titan: an ice rink. It is fun, and it cools what stands beside it.",
+    "science": 65,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "doubleHulls",
+    "row": "titanIdeas",
+    "after": [
+      "longPipes",
+      "warmPipes"
+    ],
+    "name": "Double hulls",
+    "note": "If one wall breaks, there is another one. Boats have half as many accidents.",
+    "science": 80,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "kraken.lake.riskTimes",
+        "times": 0.5
+      }
+    ]
+  },
+  {
+    "id": "wingsForAll",
+    "row": "titanIdeas",
+    "after": [
+      "warmPipes",
+      "skatesIdea"
+    ],
+    "name": "Wings that carry",
+    "note": "A new building for Titan: a tower to jump off. In air as thick as this, a person with wings can fly.",
+    "science": 80,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "betterMoulds",
+    "row": "titanIdeas",
+    "after": [
+      "doubleHulls",
+      "wingsForAll"
+    ],
+    "name": "Better moulds",
+    "note": "Every moulding shop makes half as many spare parts again, and twice as many building kits.",
+    "science": 90,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "mouldShop.makes.parts",
+        "times": 1.5
+      },
+      {
+        "change": "mouldShop.digs.kits",
+        "times": 2
+      }
+    ]
+  },
+  {
+    "id": "longTankers",
+    "row": "titanIdeas",
+    "after": [
+      "doubleHulls"
+    ],
+    "name": "Long tankers",
+    "note": "A filling station sends 40 t a month instead of 24, and strangers buy half as much again.",
+    "science": 90,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      }
+    ],
+    "effects": [
+      {
+        "change": "fillingStation.pours",
+        "to": 40
+      },
+      {
+        "change": "tankers.tonnesMost",
+        "times": 1.5
+      }
+    ]
+  },
+  {
+    "id": "longHoseIdea",
+    "row": "titanIdeas",
+    "after": [
+      "betterMoulds",
+      "longTankers"
+    ],
+    "name": "The long hose",
+    "note": "On Titan: a hose from the lake right up to the ships. Everything that flies to your far worlds carries a third more.",
+    "science": 110,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      },
+      {
+        "tech": "tankerIdea"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "coldSleep",
+    "row": "titanIdeas",
+    "after": [
+      "betterMoulds",
+      "longTankers"
+    ],
+    "name": "Cold sleep",
+    "note": "Something in the sea of Europa freezes every winter, and wakes up hungry. Doctors on Titan asked it how. Now people do the same, in long drawers, with a name on each and a hot water bottle for afterwards.",
+    "science": 150,
+    "answers": 8,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "titan"
+      },
+      {
+        "seen": "jupiterMoons"
+      },
+      {
+        "life": 2
+      }
+    ],
+    "great": {
+      "before": "Everybody needs a seat, a window and something to do, for months. A big rocket is full with a few dozen people.",
+      "now": "They sleep all the way, in drawers. Every rocket has room for three times as many people."
+    },
+    "effects": [],
+    "everywhere": [
+      {
+        "change": "mars.ship.seatsTimes",
+        "times": 3
+      },
+      {
+        "change": "ceres.ship.seatsTimes",
+        "times": 3
+      },
+      {
+        "change": "venusSky.ship.seatsTimes",
+        "times": 3
+      },
+      {
+        "change": "dawnTrain.ship.seatsTimes",
+        "times": 3
+      },
+      {
+        "change": "europa.ship.seatsTimes",
+        "times": 3
+      },
+      {
+        "change": "kraken.ship.seatsTimes",
+        "times": 3
+      }
+    ]
   }
 ]

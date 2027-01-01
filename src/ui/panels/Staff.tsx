@@ -32,6 +32,8 @@ export function yardNews(s: GameState, world: World): { ready: number; text: str
     spare: '',
     empty: `${name} has nothing to work with.`,
     hiding: `Everybody hides from the radiation, and ${name.toLowerCase()} stands empty.`,
+    frozen: `${name} is frozen.`,
+    tide: `${name} waits for the tide.`,
   };
   return { ready: 0, text: why[idle[0].why] };
 }

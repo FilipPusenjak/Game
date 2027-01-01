@@ -101,5 +101,19 @@
     "note": "Water from the warm springs on Europa. A wet lab turns every jar into answers.",
     "most": 60,
     "colour": "#7fd6c8"
+  },
+  {
+    "id": "tar",
+    "name": "Tar",
+    "note": "Brown, sticky, and it lies on the beaches of Titan. Only boats bring it. A refinery turns it into plastics.",
+    "most": 240,
+    "colour": "#8a5a2b"
+  },
+  {
+    "id": "plastics",
+    "name": "Plastics",
+    "note": "Little amber beads, made of tar from Titan. Tankers bring them to the moulding shops of your towns.",
+    "most": 160,
+    "colour": "#f0a03c"
   }
 ]

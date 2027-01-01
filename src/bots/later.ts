@@ -76,6 +76,13 @@ const TO_EUROPA: Load[] = [
   { settler: 8, habitat: 1, subDock: 1, deepLab: 1, glassBell: 1, springTurbine: 1 },
 ];
 const EUROPA = 'europa';
+/** What goes to Titan: everything for the first tanker at once, then more of each. */
+const TO_TITAN: Load[] = [
+  { settler: 12, habitat: 1, reactor: 1, iceMelter: 1, boatHouse: 1, refinery: 1, fillingStation: 1 },
+  { settler: 10, habitat: 1, reactor: 1, iceMelter: 1, lakePump: 2, steamHouse: 1, boatHouse: 1 },
+  { settler: 8, habitat: 1, reactor: 1, refinery: 1, boatHouse: 1, fillingStation: 1, iceMelter: 1 },
+];
+const TITAN = 'kraken';
 const CERES = 'ceres';
 const PEOPLE = 'settler';
 /** cash that these players keep for a bad year */
@@ -142,7 +149,7 @@ export function passTheTest(data: GameData, luck: string): GameState | null {
 }
 
 /** How they answer the questions that come after the first hour. Without these, whole rows of ideas stay shut for ever. */
-const ANSWERS = ['brightPanels', 'steadyBuyers', 'robotPilots', 'travelBooks', 'openPort', 'shortBreaks', 'secondHandRails', 'longBatteries'];
+const ANSWERS = ['brightPanels', 'steadyBuyers', 'robotPilots', 'travelBooks', 'openPort', 'shortBreaks', 'secondHandRails', 'longBatteries', 'bigBoats'];
 
 /** Plays on from a game that has passed the test. It changes the game it is given. */
 export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: string, years: number, watch?: (s: GameState) => void): LateResult {
@@ -156,7 +163,8 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
   const diedBefore = Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
   const lived = new Set<string>();
   const lost = new Set<string>();
-  let [most, least, red, step, flown, rolling, landed] = [everybody(s), s.cash, 0, 0, 0, 0, 0];
+  let [most, least, red, step, flown, rolling] = [everybody(s), s.cash, 0, 0, 0, 0];
+  const landed: Record<string, number> = { [EUROPA]: 0, [TITAN]: 0 };
   const first = strategies.find(b => b.id === (bot.careless ? 'everyday' : 'careful'))!.company;
   const company: CompanyPlan = { ...first, research: [...first.research, ...ANSWERS], pads: 4, office: true, cushion: CUSHION };
 
@@ -291,17 +299,18 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     if (c.people > 0 && (c.rails!.goal !== goal || !c.rails!.auto)) tryTo(files, s, { do: 'train', world: MERCURY, goal, auto: true });
   }
 
-  /** The town under the ice of Europa. A mayor digs, dives and does the rest. */
-  function laboratory(data: GameData, s: GameState, earns: boolean): void {
-    const europa = worldOf(data, EUROPA);
-    if (!isOpen(europa)) return;
-    const c = s.colonies[EUROPA];
+  /** The town under the ice of Europa, and the one beside the lake of Titan. A mayor digs, dives, sails and does the rest. */
+  function outpost(data: GameData, s: GameState, earns: boolean, id: string, loads: Load[]): void {
+    const world = worldOf(data, id);
+    if (!isOpen(world)) return;
+    const c = s.colonies[id];
     for (const m of crates(c)) {
-      const spot = bestSpot(data, europa, c, m.cargo);
-      if (spot !== null) tryTo(files, s, { do: 'place', world: EUROPA, machine: m.id, spot });
+      const spot = bestSpot(data, world, c, m.cargo);
+      if (spot !== null) tryTo(files, s, { do: 'place', world: id, machine: m.id, spot });
     }
-    const load = TO_EUROPA[landed] && Object.fromEntries(Object.entries(TO_EUROPA[landed]).filter(([id]) => cargoOf(data, id).needs.every(n => met(s, [n]))));
-    if (windowOpen(europa, s.month) && load && s.cash > bot.rich && earns && freePads(s).length + yardsOn(data, s, MOON).length > 0 && sendTo(files, s, EUROPA, load, bot.rich / 3)) landed++;
+    const wanted = loads[landed[id]];
+    const load = wanted && Object.fromEntries(Object.entries(wanted).filter(([what]) => cargoOf(data, what).needs.every(n => met(s, [n]))));
+    if (windowOpen(world, s.month) && load && s.cash > bot.rich && earns && freePads(s).length + yardsOn(data, s, MOON).length > 0 && sendTo(files, s, id, load, bot.rich / 3)) landed[id]++;
   }
 
   /** Mayors, towns, Ceres and explorers: what is new after the Mars test. */
@@ -331,7 +340,8 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     if (s.towns.length + 1 >= bot.towns && s.cash - partPrice(data, s) > AFTER_BUYING && earns) tryTo(files, s, { do: 'buyPart' });
     resort(data, s, earns);
     station(data, s, earns);
-    laboratory(data, s, earns);
+    outpost(data, s, earns, EUROPA, TO_EUROPA);
+    outpost(data, s, earns, TITAN, TO_TITAN);
     const ceres = worldOf(data, CERES);
     if (!isOpen(ceres)) return;
     const c = s.colonies[CERES];

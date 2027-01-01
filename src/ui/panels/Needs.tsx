@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { FAR, forecast, goodOf, monthName, nextPossibleLanding, percentFromEarth, shortMonth, type GameData, type GameState, type Plan, type Stock, type World } from '../../sim';
 import { data } from '../data';
 import { More } from '../parts';
+import { PlasticsLine } from './Lake';
 import { WaitingLine } from './Staff';
 
 export function Needs({ game: s, world, rules, plan }: { game: GameState; world: World; rules: GameData; plan: Plan }) {
@@ -46,6 +47,7 @@ export function Needs({ game: s, world, rules, plan }: { game: GameState; world:
           );
         })}
       </ul>
+      <PlasticsLine game={s} world={world} />
       <More>
         <WaitingLine rules={rules} plan={plan} />
         <Shared shared={c.shared} wire={c.wire} />

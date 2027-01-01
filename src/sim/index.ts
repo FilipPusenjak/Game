@@ -13,6 +13,9 @@ export { afterLanding, asIfAt, liftAt, loadWeighs, skyOf, spareLift, weightOf } 
 export { beamPlan, beamsOpen, litTowns, spareLight, type BeamPlan } from './beams';
 export { asIfOn, foremansWay, picksAlone, railsFor, railsLast, rideOn, sectionCosts, type Ride } from './rails';
 export { canMelt, foremansIce, deepest, digsAlone, doseNow, drillsDo, exposure, freeRooms, isSolid, depthAt, levelFits, radiationOn, stormTimes, workAt, type Dose } from './ice';
+export { airOf, bestSail, blipOf, boatsAt, harbour, opensAgain, sailPlan, shoreOf, sailsAlone, stormsAt, tideAt, waterAt, whyWaits, type SailPlan } from './lake';
+export { bearsAt, heatOf, warmthIf, warmthNow, type Chill, feelsAt, pointsAt } from './heat';
+export { firstFor, mouldedTowns, pourer, shopsUse, sparePlastics, tankerPlan, tankersOpen, type TankerPlan, type TankerStop } from './tankers';
 export { answersEachMonth, bestDive, diveMonths, diveRisk, divesAlone, diveSpots, docksAt, isAtSea, isMeasured, jarsFrom, seaBeside, seaLevel, springsFound, springsLeft, stepsDown, storyNeeds, warmth, warmWords, waterOf } from './sea';
 export { awayFor, shiftMood, shiftMoney, swapCosts, swapIn } from './shifts';
 export { holidayMood, holidayPlan, holidaysOpen, tiredNow, type HolidayPlan } from './holidays';

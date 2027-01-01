@@ -204,6 +204,17 @@
       ]
     },
     {
+      "id": "titanCrew",
+      "name": "People live on Titan",
+      "points": 10,
+      "needs": [
+        {
+          "people": 1,
+          "on": "kraken"
+        }
+      ]
+    },
+    {
       "id": "firstNewWorld",
       "name": "Your explorer reached a new world",
       "points": 10,

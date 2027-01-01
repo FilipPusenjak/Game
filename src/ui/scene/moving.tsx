@@ -1,6 +1,7 @@
 // Everything on the map that moves: people, rovers, smoke, and rockets coming and going.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Colony, World } from '../../sim';
+import { Flyer } from './ShoreTown';
 import { at } from './iso';
 
 /** True if the player has asked their computer for less movement. */
@@ -195,6 +196,18 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
       return <circle cx={at(x + 0.86, y + 0.86, z + 5)[0]} cy={at(x + 0.86, y + 0.86, z + 5)[1]} r={3} fill="#7fffb0" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
     case 'heliumMine':
       return <circle cx={a + 10} cy={b - 38} r={10} fill="#bff5e2" className="glow" style={{ animationDelay: `${-seed * 0.4}s` }} />;
+    case 'refinery':
+      return <Puffs a={a + 39} b={b - 66} fill="#f6d9a8" />;
+    case 'steamHouse':
+      return <Puffs a={at(x + 0.32, y + 0.4, z + 43)[0]} b={at(x + 0.32, y + 0.4, z + 43)[1] - 18} />;
+    case 'glowStove':
+      return <Puffs a={a + 23} b={b - 78} fill="#e9d6c6" />;
+    case 'mouldShop':
+      return <circle cx={at(x + 0.36, y + 0.66, z + 16)[0]} cy={at(x + 0.36, y + 0.66, z + 16)[1]} r={4} fill="#ffb36b" className="blink" style={{ animationDelay: `${-seed * 0.4}s` }} />;
+    case 'coolFins':
+      return <path d={`M${a - 14} ${b - 22}l18 -9`} stroke="#fff" strokeWidth={4} strokeLinecap="round" className="glint" style={{ animationDelay: `${-seed * 0.8}s` }} />;
+    case 'wingTower':
+      return <g transform={`translate(${a} ${b - 92})`}><g className="soars" style={{ animationDelay: `${-seed * 1.3}s` }}><g transform="scale(0.72)"><Flyer paint={SUITS[seed % SUITS.length]} /></g></g></g>;
     default:
       return null;
   }

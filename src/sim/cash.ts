@@ -6,6 +6,7 @@ import { worldOf } from './data';
 import { unload } from './flights';
 import { copyColony } from './game';
 import { beamMoney } from './beams';
+import { tankerMoney } from './tankers';
 import { holidayMoney } from './holidays';
 import { shiftsAhead } from './shifts';
 import { landingsAhead } from './newcomers';
@@ -58,7 +59,7 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
   const closed = grounded(s) ?? 0;
   let trade = tradeMoney(data, s);
   let holidays = holidayMoney(data, s);
-  const light = beamMoney(data, s);
+  const light = beamMoney(data, s) + tankerMoney(data, s);
   const shifts = shiftsAhead(data, s);
   const tours = toursAhead(data, s);
   const shop = salesAhead(data, s);

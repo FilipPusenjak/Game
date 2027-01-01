@@ -1,0 +1,37 @@
+{
+  "note": "Tankers leave a building that \"pours\" on Titan every month. They bring what stands under \"feeds\" to every building that \"moulds\", so that it has enough for 'shopMonths', and what stands under \"fills\" to the ports, up to 'portTonnes'. What is left is sold: 'tonneMillions' is what the first tonne brings, and the price falls until strangers have had 'tonnesMost' in a month. \"first\" is the list of buttons, and \"serves\" says who gets something first: \"shops\", \"ports\" or \"sale\".",
+  "needs": [
+    {
+      "passed": "mars"
+    },
+    {
+      "seen": "titan"
+    }
+  ],
+  "feeds": "plastics",
+  "fills": "fuel",
+  "shopMonths": 4,
+  "portTonnes": 300,
+  "tonneMillions": 0.25,
+  "tonnesMost": 60,
+  "first": [
+    {
+      "id": "plasticsFirst",
+      "serves": "shops",
+      "name": "Plastics",
+      "note": "For the moulding shops in your towns."
+    },
+    {
+      "id": "portsFirst",
+      "serves": "ports",
+      "name": "Fuel for your ports",
+      "note": "For ships that fill their tanks, and for docks and yards."
+    },
+    {
+      "id": "strangersFirst",
+      "serves": "sale",
+      "name": "Fuel for strangers",
+      "note": "Passing ships pay for it. Every further tonne brings less."
+    }
+  ]
+}
