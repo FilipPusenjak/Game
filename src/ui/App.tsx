@@ -30,6 +30,7 @@ import { Shop } from './panels/Shop';
 import { Tours } from './panels/Tours';
 import { Trade } from './panels/Trade';
 import { HeightCard, HolidayCard } from './panels/Clouds';
+import { JunctionCard, LightCard, ShiftCard, TrainCard } from './panels/Rails';
 import { nextGoal, PORT, PortCard, SkyCard, skyIsOpen } from './panels/Sky';
 import { Research } from './panels/Research';
 import { endedNow, RaceOver, Rival } from './panels/Rival';
@@ -211,7 +212,7 @@ function Game() {
   };
 
   return (
-    <div className={`app at-${away ? place : body} ${!away && c.floats ? `high-${c.floats.at}` : ''} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
+    <div className={`app at-${away ? place : body} ${!away && c.floats ? `high-${c.floats.at}` : ''} ${!away && c.rails ? `lead-${c.rails.lead}` : ''} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
       <TopBar play={play} canLoad={canLoad} sent={!homeLoads || mine.length === 0 || unsent.length < homes.length} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
       <Rail screen={screen} passed={passed} full={metalWaits(data, s)} open={open} canLoad={canLoad} mustLoad={canLoad && mine.length + hungry.length > 0} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (away || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
       <main>
@@ -260,6 +261,7 @@ function Game() {
         {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
         {!away && !alarm && view.peopleLiveHere && <Strip game={s} world={view} plan={plan} town={() => open('town')} mayor={() => askMayor(view.id)} explore={() => open('explore')} />}
         {!away && !alarm && !active && !looking && view.floats && c.people > 0 && <><HeightCard key={`h${s.luck}`} play={play} world={view} /><HolidayCard key={`b${s.luck}`} play={play} world={view} /></>}
+        {!away && !alarm && !active && !looking && view.rolls && c.rails && c.people > 0 && <><JunctionCard key={`j${s.luck}`} play={play} world={view} /><TrainCard key={`t${s.luck}`} play={play} world={view} /><LightCard game={s} world={view} /><ShiftCard play={play} world={worldOf(viewRules, view.id)} /></>}
         {away || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => (view.windows.everyMonths > 1 ? load(view.id) : open('send'))} sky={() => visit(SKY)} /> : view.peopleLiveHere ? <Needs game={s} world={worldOf(viewRules, view.id)} rules={viewRules} plan={plan} /> : null}
         {!away && !alarm && <ProjectCard play={play} world={view} />}
         {!alarm && <News play={play} />}
@@ -290,7 +292,7 @@ function Game() {
       {screen === 'hold' && !passed && <HoldPanel play={play} world={world} close={shut} />}
       {screen === 'send' && !away && body !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
       {screen === 'town' && !away && c.people > 0 && <Town play={play} world={view} close={shut} />}
-      {screen === 'explore' && !away && c.people > 0 && <Explore play={play} world={view} visit={visit} close={shut} />}
+      {screen === 'explore' && !away && c.people > 0 && c.land.length > 1 && <Explore play={play} world={view} visit={visit} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
       {screen === 'load' && canLoad && <Launch key={loading.id} play={play} world={loadWorld} towns={targets} draft={draft.month === s.month && draft.world === loading.id ? draft : freshDraft(s.month, loading.id)} setDraft={setDraft} close={shut} />}
     </div>

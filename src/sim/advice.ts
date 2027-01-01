@@ -4,8 +4,10 @@ import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
 import { buysForTown, matters } from './conditions';
 import { contractOf, contractPlan } from './contracts';
-import { cargoOf, bodyOf, eventOf, goodOf, isOpen, midSentence, onOrIn, onWorld, townName, worldOf } from './data';
+import { cargoOf, bodyOf, eventOf, goesTo, goodOf, isOpen, midSentence, onOrIn, onWorld, townName, worldOf } from './data';
+import { beamPlan, beamsOpen, litTowns, spareLight } from './beams';
 import { liftAt, skyOf, weightOf } from './floats';
+import { picksAlone, railsLast } from './rails';
 import { holidayPlan, tiredNow } from './holidays';
 import { crisisAhead, crisisOf, hungryMonths, measuresNow, readiness, whyNotPrepare } from './crisis';
 import { crates, standing } from './map';
@@ -45,7 +47,7 @@ export interface Need {
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'heavy', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
+const ORDER = ['money', 'heavy', 'rails', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -112,6 +114,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     if (world.of) continue;
     port(data, s, world.id, add);
     clouds(data, s, world, add);
+    train(data, s, world, add);
     if (!open && !holding && !passed && counts && !buysForTown(s, world.id) && padsFreeBy(s, next) === 0) add(id('padsBusy'), !!world.independence && next - s.month <= 6, 'missions', `No free pad for ${world.name}`, `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
     const shoppers = passed ? data.worlds.filter(w => bodyOf(w) === world.id && buysForTown(s, w.id) && s.colonies[w.id].people > 0).length : 0;
     if (shoppers > 0 && !open && !holding && next - s.month <= 6) {
@@ -180,6 +183,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   trading(data, s, add);
   guests(data, s, add);
   tiredPeople(data, s, add);
+  darkDishes(data, s, add);
   const home = data.worlds[0];
   if (canHaveTowns(data, s, home.id) && townsOn(data, s, home.id).length < home.towns!.most && s.cash > 2 * priceOfTown(data, home.id) && s.colonies[home.id].land.some((_, i) => !whyNotHere(data, s, home.id, i))) {
     add('newTown', false, 'explore', `Room for a new town on ${home.name}`, `Your rovers have found a good place, and a town costs $${Math.round(priceOfTown(data, home.id))}M.`);
@@ -209,6 +213,8 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   if (seen < trips.length) return { title: 'Explorers reach every new world', now: seen, of: trips.length };
   const guests = data.worlds.some(w => w.floats && s.colonies[w.id].people > 0);
   if (guests && s.holidays.rested < RESTED) return { title: 'Holidays for everybody', now: Math.round(s.holidays.rested), of: RESTED };
+  const { lit, all } = litTowns(data, s);
+  if (data.worlds.some(w => w.rolls && s.colonies[w.id].people > 0) && lit < all) return { title: 'Light for every town', now: lit, of: all };
   if (marketOpen(data, s) && !ownsItself(data, s)) return { title: 'Buy back your own company', now: s.investors.bought, of: data.investors.buyOut.shares };
   const reach = tradeReach(data, s);
   if (s.trade.routes.length > 0 && reach.has < reach.all) return { title: 'Everybody has every ware', now: reach.has, of: reach.all };
@@ -231,9 +237,42 @@ function clouds(data: GameData, s: GameState, world: World, add: Add): void {
   if (!sky) return;
   const { kind, starts } = sky;
   const touched = (l: number) => l >= kind.from && l <= kind.to;
-  const when = starts > s.month ? `comes in ${monthName(data, starts)}` : 'is here';
-  if (kind.good && !touched(c.floats.goal) && floats.levels.some((_, l) => touched(l) && weight <= liftAt(data, s, world.id, l))) add(`weather/${kind.id}`, false, 'world', `${kind.name} ${when}`, kind.note, world.id);
-  if (!kind.good && !c.floats.captain && touched(c.floats.goal) && floats.levels.some((_, l) => !touched(l))) add(`weather/${kind.id}`, false, 'world', `${kind.name} ${when}`, `${kind.note} Your captain may not leave the height you chose.`, world.id);
+  const when = starts > s.month ? monthName(data, starts) : 'now';
+  if (kind.good && !touched(c.floats.goal) && floats.levels.some((_, l) => touched(l) && weight <= liftAt(data, s, world.id, l))) add(`weather/${kind.id}`, false, 'world', `${kind.name}: ${when}`, kind.note, world.id);
+  if (!kind.good && !c.floats.captain && touched(c.floats.goal) && floats.levels.some((_, l) => !touched(l))) add(`weather/${kind.id}`, false, 'world', `${kind.name}: ${when}`, `${kind.note} Your captain may not leave the height you chose.`, world.id);
+}
+
+/** A train that runs out of rails, and a junction where somebody has to choose. */
+function train(data: GameData, s: GameState, world: World, add: Add): void {
+  const c = s.colonies[world.id];
+  const { rolls } = world;
+  const r = c.rails;
+  if (!rolls || !r || c.people === 0) return;
+  const last = railsLast(data, s, world.id);
+  const metal = midSentence(data, data.materials.find(m => m.id === rolls.of)!.name);
+  const help = 'More drills in the outer rows, a way that needs fewer rails, or a smaller lead would help.';
+  if (r.lead === 0) add(`rails/${world.id}`, true, 'world', `The sun has caught the train on ${world.name}`, `Things break all the time. Two sections of rails a month would bring it back in front. ${last !== null && last < 6 ? help : ''}`, world.id);
+  else if (last !== null && last <= 4) add(`rails/${world.id}`, true, 'world', `${last < 1 ? 'No more rails' : `Rails for ${last} ${last === 1 ? 'month' : 'months'}`} on ${world.name}`, `The rails take more ${metal} than the drills dig, and then the sun comes closer every month. ${help}`, world.id);
+  if (r.next.length > 0 && r.pick === null && !picksAlone(s, world.id)) add(`junction/${world.id}`, r.way.left <= 1, 'world', `A junction on ${world.name}`, `The rails split in ${r.way.left} ${r.way.left === 1 ? 'month' : 'months'}. Without an answer the crew chooses the way.`, world.id);
+}
+
+/** Power dishes without light, and light without a dish. */
+function darkDishes(data: GameData, s: GameState, add: Add): void {
+  if (!beamsOpen(data, s)) return;
+  const { towns, sent } = beamPlan(data, s);
+  const lacks = towns.reduce((n, t) => n + t.could - t.gets, 0);
+  const from = data.worlds.find(w => s.colonies[w.id].people > 0 && s.colonies[w.id].machines.some(m => cargoOf(data, m.cargo).beams));
+  const where = data.worlds.find(w => w.rolls)!;
+  if (lacks > 1) {
+    add('dark', false, 'world', 'Power dishes in the dark', `${Math.round(lacks)} kW more could be caught than ${sent === 0 ? 'arrive' : `the ${sent} kW that arrive`}. More sun cannons ${onWorld(where)} would help, and the mirrors to feed them.`, where.id);
+    return;
+  }
+  const dish = data.cargo.find(k => k.catches)!;
+  const { lit, all } = litTowns(data, s);
+  if (from && lit < all && spareLight(data, s) >= dish.catches!) {
+    const town = data.worlds.filter(w => s.colonies[w.id].people > 0 && s.colonies[w.id].beams === 0 && goesTo(dish, w)).sort((a, b) => s.colonies[b.id].people - s.colonies[a.id].people)[0];
+    add('light', false, 'world', 'Light that nobody catches', `${where.name} sends more light than your towns catch. A ${midSentence(data, dish.name)} ${onOrIn(town)} would turn it into ${dish.catches} kW.`, town.id);
+  }
 }
 
 /** People who have not had a holiday for years. */

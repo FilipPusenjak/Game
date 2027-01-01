@@ -71,5 +71,41 @@
     "name": "Open sky",
     "note": "Nothing but clouds.",
     "build": false
+  },
+  {
+    "id": "wagon",
+    "name": "Wagon",
+    "note": "A flat wagon with room for one building.",
+    "build": true
+  },
+  {
+    "id": "sunWagon",
+    "name": "Sun wagon",
+    "note": "At the end of the train, where the light comes first.",
+    "build": true
+  },
+  {
+    "id": "dustPlain",
+    "name": "Grey plain",
+    "note": "Dust, stones, and a little iron.",
+    "build": false
+  },
+  {
+    "id": "glassPlain",
+    "name": "Glass",
+    "note": "Old lava, as smooth as a mirror.",
+    "build": false
+  },
+  {
+    "id": "silverCliff",
+    "name": "Silver cliff",
+    "note": "A dark wall with bright veins.",
+    "build": false
+  },
+  {
+    "id": "hollowGround",
+    "name": "Blue hollow",
+    "note": "A bright blue hole in the ground. It was smaller last year.",
+    "build": false
   }
 ]

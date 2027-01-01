@@ -28,9 +28,9 @@
       "name": "Mercury",
       "colour": "#b3937a",
       "job": "The power station",
-      "note": "So close to the sun that a small field of mirrors could light a whole country.",
-      "problem": "Burning days and freezing nights",
-      "treasure": "Power and metals",
+      "note": "So close to the Sun that a few mirrors could light a whole town, even one on another world.",
+      "problem": "Burning days and freezing nights, so nobody can stay in one place",
+      "treasure": "More sunlight than anywhere, and silver",
       "trip": {
         "months": 16,
         "uses": {
@@ -43,7 +43,8 @@
         "card": "reachMercury",
         "postcard": "“We have turned our white side to the sun. The other side is where we keep the chocolate.”",
         "arrives": "It is warm there."
-      }
+      },
+      "world": "dawnTrain"
     },
     {
       "id": "venus",

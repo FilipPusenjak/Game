@@ -50,6 +50,10 @@ export function drawMap(data: GameData, world: World, luck: string): string[] {
   return map;
 }
 
+/** Whether anything can be built on a square. Beside a train there is only land that passes by. */
+export const canBuildOn = (data: GameData, world: World, c: Colony, spot: number): boolean =>
+  !!data.terrain.find(t => t.id === c.map[spot])?.build && (!world.rolls || Object.values(world.rolls.floors).includes(c.map[spot]));
+
 export const standing = (c: Colony) => c.machines.filter(m => m.spot !== null);
 export const crates = (c: Colony) => c.machines.filter(m => m.spot === null);
 
@@ -102,6 +106,7 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
     let lasts = 1;
     let lifts = base.lifts ?? 0;
     let guests = base.guestBeds ?? 0;
+    const beams = base.beams;
     for (const r of rules) {
       lifts *= r.liftsTimes ?? 1;
       guests *= r.guestsTimes ?? 1;
@@ -118,7 +123,7 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
     const digs: Record<string, number> = {};
     for (const id in base.digs) digs[id] = Math.round(base.digs[id] * times * 1000) / 1000;
     const vein = base.digsVein && { ...base.digsVein, times: Math.round(base.digsVein.times * times * 1000) / 1000, lastsMonths: Math.round(base.digsVein.lastsMonths * lasts) };
-    kind = { ...base, homeCheers, ...(base.lifts ? { lifts: Math.round(lifts) } : {}), ...(base.guestBeds ? { guestBeds: Math.round(guests) } : {}), ...(vein ? { digsVein: vein } : {}), ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, ...(base.thinks ? { thinks: Math.round(base.thinks * times * 100) / 100 } : {}), earnsMillions: Math.round(earns * 100) / 100 };
+    kind = { ...base, homeCheers, ...(base.lifts ? { lifts: Math.round(lifts) } : {}), ...(base.guestBeds ? { guestBeds: Math.round(guests) } : {}), ...(beams ? { beams: Math.round(beams * times) } : {}), ...(vein ? { digsVein: vein } : {}), ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, ...(base.thinks ? { thinks: Math.round(base.thinks * times * 100) / 100 } : {}), earnsMillions: Math.round(earns * 100) / 100 };
     kinds.set(m.perks, kind);
   }
   return kind;
@@ -129,7 +134,7 @@ export function whyNotPlace(data: GameData, world: World, c: Colony, id: string,
   if (!m) return 'That building is not there.';
   if (!Number.isInteger(spot) || c.map[spot] === undefined) return 'That is off the map.';
   const ground = data.terrain.find(t => t.id === c.map[spot])!;
-  if (!ground.build) return `${ground.name}: ${ground.note.toLowerCase()}`;
+  if (!canBuildOn(data, world, c, spot)) return `${ground.name}: ${world.rolls ? 'the train only drives past' : ground.note.toLowerCase()}`;
   if (c.machines.some(x => x.spot === spot && x !== m)) return 'Something already stands there.';
   if (m.spot === spot) return 'It already stands there.';
   return null;
@@ -154,18 +159,43 @@ export function spotWorth(data: GameData, world: World, c: Colony, cargo: string
   const own = worth(item, spot);
   stands.delete(spot);
   // Special ground is scarce, so it is kept for the buildings that gain from it.
-  const wasted = c.map[spot] !== data.terrain[0].id && !(item.spots ?? []).some(r => r.on === c.map[spot]) ? 0.5 : 0;
+  const usual = world.rolls ? Object.values(world.rolls.floors)[0] : data.terrain[0].id;
+  const wasted = c.map[spot] !== usual && !(item.spots ?? []).some(r => r.on === c.map[spot]) ? 0.5 : 0;
   return own + after - before - wasted;
 }
 
 /** The best free square for a building, or null if the map is full. */
+/** The rows beside a train, where land passes by. None in a town that stands still. */
+export const landRows = (world: World): number[] => (world.rolls ? world.map.shape!.map((row, y) => (row[0] in world.rolls!.floors ? -1 : y)).filter(y => y >= 0) : []);
+
+/** The map of a train if only this kind of ground lay beside it. */
+export function overLand(world: World, map: string[], kind: string): string[] {
+  const rows = landRows(world);
+  return map.map((g, i) => (rows.includes(Math.floor(i / world.map.wide)) ? kind : g));
+}
+
+/** What a square is worth for a building. A train drives past every kind of ground, so there the average counts. */
+export function usualWorth(data: GameData, world: World, c: Colony, cargo: string, spot: number, stands = whatStands(c)): number {
+  if (!world.rolls) return spotWorth(data, world, c, cargo, spot, stands);
+  let [sum, all] = [0, 0];
+  for (const { land, often } of world.rolls.ways) {
+    const total = Object.values(land).reduce((a, b) => a + b, 0);
+    for (const [kind, n] of Object.entries(land)) {
+      const share = (often * n) / total;
+      sum += share * spotWorth(data, world, { ...c, map: overLand(world, c.map, kind) }, cargo, spot, stands);
+      all += share;
+    }
+  }
+  return sum / all;
+}
+
 export function bestSpot(data: GameData, world: World, c: Colony, cargo: string): number | null {
   const stands = whatStands(c);
   let best: number | null = null;
   let most = -Infinity;
   for (let i = 0; i < c.map.length; i++) {
-    if (stands.has(i) || !data.terrain.find(t => t.id === c.map[i])!.build) continue;
-    const worth = spotWorth(data, world, c, cargo, i, stands);
+    if (stands.has(i) || !canBuildOn(data, world, c, i)) continue;
+    const worth = usualWorth(data, world, c, cargo, i, stands);
     if (worth > most) [best, most] = [i, worth];
   }
   return best;
@@ -174,7 +204,7 @@ export function bestSpot(data: GameData, world: World, c: Colony, cargo: string)
 /** Whether this can ever be true on a world: some of it has no high ground, or nobody may build a dock there. */
 export function canHappen(data: GameData, world: World, r: SpotRule): boolean {
   if (r.only && r.only !== bodyOf(world)) return false;
-  const ground = world.map.ground ?? Object.fromEntries(data.terrain.filter(t => t.patches).map(t => [t.id, 1]));
+  const ground = world.rolls ? Object.fromEntries([...Object.values(world.rolls.floors), ...world.rolls.ways.flatMap(w => Object.keys(w.land))].map(id => [id, 1])) : world.map.ground ?? Object.fromEntries(data.terrain.filter(t => t.patches).map(t => [t.id, 1]));
   return [r.on, r.beside].every(x => {
     if (x === undefined || x === world.map.around) return true;
     const kind = data.cargo.find(c => c.id === x);

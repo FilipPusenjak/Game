@@ -1,6 +1,6 @@
 // Three ways of playing on after the Mars test, used to check that the long game stays tense and fair.
 import {
-  bestSpot, comingTo, crates, finishMonth, freePads, groupOf, holidayPlan, homesFor, isOpen, landformOf, liftAt, linerPrice, metals, modelPlan, monthWith, oldTowns, partPrice, placesOn, renovationPrice, routeGives, routePrice, salesEachMonth, standing, tourPlaces, tourPlan, tourRules, tradeOpen, tradePlaces, tradeRules, tryTo, usualMonthlyNet, usualPrice, wantsIn, weightOf, whyNot, windowOpen, withTowns, worldOf, yardForRoute, yardsOn,
+  bestSpot, cargoOf, comingTo, crates, finishMonth, freePads, groupOf, holidayPlan, homesFor, isOpen, landformOf, liftAt, linerPrice, met, metals, modelPlan, monthWith, oldTowns, partPrice, placesOn, renovationPrice, routeGives, routePrice, salesEachMonth, standing, tourPlaces, tourPlan, tourRules, tradeOpen, tradePlaces, tradeRules, tryTo, usualMonthlyNet, usualPrice, wantsIn, weightOf, whyNot, windowOpen, withTowns, worldOf, yardForRoute, yardsOn,
   type GameData, type GameState, type Load, type ShipPlan,
 } from '../sim';
 import { answerAlarm } from './alarm';
@@ -60,6 +60,14 @@ const TO_VENUS: Load[] = [
   { balloon: 3, settler: 8, habitat: 1, solarField: 2, cloudHotel: 1, clinic: 1 },
 ];
 const VENUS = 'venusSky';
+/** What goes to Mercury: first what the train needs to drive, then mirrors and cannons in pairs. */
+const TO_MERCURY: Load[] = [
+  { settler: 10, railDrill: 2, iceCatcher: 1, habitat: 1, mirrorWagon: 2, sunCannon: 1, clubHouse: 1 },
+  { settler: 10, railDrill: 1, habitat: 1, iceCatcher: 1, mirrorWagon: 2, sunCannon: 2 },
+  { settler: 8, habitat: 1, mirrorWagon: 2, sunCannon: 2, iceBar: 1, silverDrill: 1, railCrane: 1 },
+  { settler: 8, habitat: 1, mirrorWagon: 2, sunCannon: 2, silverDrill: 1 },
+];
+const MERCURY = 'dawnTrain';
 const CERES = 'ceres';
 const PEOPLE = 'settler';
 /** cash that these players keep for a bad year */
@@ -138,7 +146,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
   const diedBefore = Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
   const lived = new Set<string>();
   const lost = new Set<string>();
-  let [most, least, red, step, flown] = [everybody(s), s.cash, 0, 0, 0];
+  let [most, least, red, step, flown, rolling] = [everybody(s), s.cash, 0, 0, 0, 0];
   const company: CompanyPlan = { ...strategies.find(b => b.id === (bot.careless ? 'everyday' : 'careful'))!.company, pads: 4, office: true, cushion: CUSHION };
 
   while (!s.outcome && s.month < began + years * 12) {
@@ -257,6 +265,21 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     if (!bot.careless && own !== s.holidays.own) tryTo(files, s, { do: 'holidays', own });
   }
 
+  /** The train on Mercury: the foreman chooses the ways, and a mayor does the rest. */
+  function station(data: GameData, s: GameState, earns: boolean): void {
+    const mercury = worldOf(data, MERCURY);
+    if (!isOpen(mercury)) return;
+    const c = s.colonies[MERCURY];
+    for (const m of crates(c)) {
+      const spot = bestSpot(data, mercury, c, m.cargo);
+      if (spot !== null) tryTo(files, s, { do: 'place', world: MERCURY, machine: m.id, spot });
+    }
+    const load = TO_MERCURY[rolling] && Object.fromEntries(Object.entries(TO_MERCURY[rolling]).filter(([id]) => cargoOf(data, id).needs.every(n => met(s, [n]))));
+    if (windowOpen(mercury, s.month) && load && s.cash > bot.rich && earns && freePads(s).length + yardsOn(data, s, MOON).length > 0 && sendTo(files, s, MERCURY, load, bot.rich / 3)) rolling++;
+    const goal = mercury.rolls!.start;
+    if (c.people > 0 && (c.rails!.goal !== goal || !c.rails!.auto)) tryTo(files, s, { do: 'train', world: MERCURY, goal, auto: true });
+  }
+
   /** Mayors, towns, Ceres and explorers: what is new after the Mars test. */
   function look(data: GameData, s: GameState): void {
     for (const w of data.worlds) {
@@ -283,6 +306,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     // First the towns, then the company itself.
     if (s.towns.length + 1 >= bot.towns && s.cash - partPrice(data, s) > AFTER_BUYING && earns) tryTo(files, s, { do: 'buyPart' });
     resort(data, s, earns);
+    station(data, s, earns);
     const ceres = worldOf(data, CERES);
     if (!isOpen(ceres)) return;
     const c = s.colonies[CERES];

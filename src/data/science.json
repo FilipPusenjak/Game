@@ -87,6 +87,19 @@
           "seen": "venus"
         }
       ]
+    },
+    {
+      "id": "sunIdeas",
+      "name": "Mercury",
+      "colour": "#a8641e",
+      "opens": [
+        {
+          "passed": "mars"
+        },
+        {
+          "seen": "mercury"
+        }
+      ]
     }
   ],
   "firsts": [
@@ -260,6 +273,17 @@
         {
           "people": 1,
           "on": "venusSky"
+        }
+      ]
+    },
+    {
+      "id": "firstOnMercury",
+      "name": "The first people live on Mercury",
+      "science": 12,
+      "needs": [
+        {
+          "people": 1,
+          "on": "dawnTrain"
         }
       ]
     },

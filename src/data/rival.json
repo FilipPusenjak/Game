@@ -443,6 +443,50 @@
       "sulk": "Far too hot. I would not go if you paid me."
     },
     {
+      "id": "raceToDawn",
+      "name": "First crew on Mercury",
+      "plan": "put a train on Mercury",
+      "there": "Vane has a train on Mercury",
+      "needs": [
+        {
+          "people": 1,
+          "on": "dawnTrain"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        },
+        {
+          "seen": "mercury"
+        }
+      ],
+      "months": 32,
+      "window": "dawnTrain",
+      "lands": true,
+      "place": "dawnTrain",
+      "won": {
+        "says": "The first train on Mercury is yours. It left on time, and it can never be late.",
+        "cash": 40,
+        "confidence": 6,
+        "science": 8
+      },
+      "lost": {
+        "says": "There is a violet train on Mercury. It has curtains.",
+        "confidence": -6,
+        "name": "Vane was first on Mercury",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "All aboard! I have bought a whistle.",
+      "sulk": "Trains. My grandmother had trains."
+    },
+    {
       "id": "raceToJupiterMoons",
       "name": "First at Jupiter’s moons",
       "plan": "reach Jupiter’s moons",

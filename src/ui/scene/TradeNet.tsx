@@ -13,6 +13,7 @@ const ISLANDS: Record<string, Island> = {
   mars: { at: [316, 322], r: 172, fill: '#d9663c', dark: '#b54a28' },
   ceres: { at: [566, 132], r: 86, fill: '#8797aa', dark: '#6b7a8e' },
   venusSky: { at: [88, 420], r: 62, fill: '#e6bd6e', dark: '#c99a48' },
+  dawnTrain: { at: [574, 412], r: 62, fill: '#b3937a', dark: '#8f7059' },
 };
 /** Where the towns of one world stand, for one town, two, three and four. */
 const SPOTS: Point[][] = [[[0, 0]], [[-74, -14], [78, 10]], [[-82, -50], [82, -26], [-14, 84]], [[-84, -62], [78, -66], [-80, 62], [82, 64]]];

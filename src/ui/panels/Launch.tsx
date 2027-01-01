@@ -9,6 +9,7 @@ import {
 } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
+import { LightLine } from './Rails';
 import { Face } from '../scene/Face';
 import { talents } from './Crew';
 import { ProjectPicture } from '../scene/Projects';
@@ -129,6 +130,7 @@ export function Launch({ play, world, towns = [], draft, setDraft, close }: { pl
           {loss && <p className="note">If {designOf(s, packed.ships[loss.ship].design)!.name} (ship {loss.ship + 1}) were lost, {rules.goods.find(g => g.id === loss.good)!.name.toLowerCase()} would run short in {monthName(data, loss.month)}.</p>}
         </section>
       )}
+      <LightLine game={s} world={world} />
       <WhatIsWhat items={cargoFor(rules, s, world)} world={world.id} />
       </div>
       </div>

@@ -81,5 +81,18 @@
       "recoversPercent": 8,
       "swing": 3
     }
+  },
+  {
+    "id": "silver",
+    "name": "Silver",
+    "note": "For spoons, mirrors and medals. Everybody knows what it is worth, so the price moves slowly.",
+    "most": 200,
+    "colour": "#cfd3d8",
+    "sells": {
+      "millions": 3.5,
+      "depth": 50,
+      "recoversPercent": 8,
+      "swing": 3
+    }
   }
 ]

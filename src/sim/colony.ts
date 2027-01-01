@@ -5,6 +5,8 @@ import { crewDeaths } from './crew';
 import { changeConfidence } from './investors';
 import { onOrIn, bodyName, cargoOf, eventOf, isOpen, midSentence, townName } from './data';
 import { freshFloats } from './floats';
+import { freshRails } from './rails';
+import { freshShift } from './shifts';
 import { takeGoods } from './freight';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
@@ -24,7 +26,8 @@ export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, wares: [], talk: [], ...freshMood(data), ...freshFloats(world) };
+  const train = freshRails(world, luck);
+  return { people: 0, deaths: 0, stores, map: train?.map ?? drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...train?.materials }, dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, wares: [], talk: [], ...freshMood(data), ...freshFloats(world), ...(train ? { rails: train.rails } : {}), ...freshShift(world), beams: 0 };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -48,7 +51,7 @@ export interface Flow {
  * "spare" means there is nobody to run it, but this world already makes all it needs of that good.
  * A yard is spare as long as no ship can leave.
  * "stopped" means that it was just moved, or that it is sick. "resting" means that the player wants it so.
- * "empty" means that the material it runs on is used up.
+ * "empty" means that the material it runs on is used up, or that no light reaches it.
  */
 export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped' | 'resting' | 'empty';
 export interface Plan {
@@ -120,6 +123,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     if (m.outUntil > month) idle.push({ machine: m, why: 'stopped' });
     else if (m.repair) idle.push({ machine: m, why: 'broken' });
     else if (m.wish === 'rest') idle.push({ machine: m, why: 'resting' });
+    else if (kind.catches && !c.beams) idle.push({ machine: m, why: 'empty' });
     else if (kind.burns && Object.entries(kind.burns).some(([id, n]) => tank[id] < n)) idle.push({ machine: m, why: 'empty' });
     else {
       for (const [id, n] of Object.entries(kind.burns ?? {})) tank[id] -= n;
@@ -160,7 +164,8 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
         }
         if (kind.powerKw && crew <= hands && !morePower) {
           hands -= crew;
-          wanted += kind.powerKw;
+          // A cannon that has no power to send away is no shortage.
+          if (!kind.beams) wanted += kind.powerKw;
           idle.push({ machine, why: 'noPower' });
           continue;
         }
@@ -246,9 +251,9 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   supplyLine(data, s, world, c);
   const plan = planMonth(data, c, s.month);
   c.idleNow = plan.idle.map(i => i.machine.id);
-  dig(data, c, plan);
+  dig(data, world, c, plan);
   digVeins(data, s, world, c, plan.running);
-  c.shortNow = data.goods.filter(g => plan.flows[g.id].missing > plan.flows[g.id].need * ENOUGH || plan.idle.some(i => i.why === 'noPower' && g.whenShort.rule === 'machinesStop')).map(g => g.id);
+  c.shortNow = data.goods.filter(g => plan.flows[g.id].missing > plan.flows[g.id].need * ENOUGH || plan.idle.some(i => i.why === 'noPower' && !cargoOf(data, i.machine.cargo).beams && g.whenShort.rule === 'machinesStop')).map(g => g.id);
   for (const good of data.goods) {
     if (good.whenShort.rule !== 'peopleDie') continue;
     const flow = plan.flows[good.id];
@@ -320,8 +325,10 @@ export function keptForShips(data: GameData, c: Colony): Record<string, number> 
 }
 
 /** Mines dig, fuel works brew and factories build. Factories also leave alone what is thrown to another world this month. */
-function dig(data: GameData, c: Colony, plan: Plan): void {
+function dig(data: GameData, world: World, c: Colony, plan: Plan): void {
   const kept = keptForShips(data, c);
+  /** a train has less room than a town */
+  const most = (id: string) => (world.rolls?.of === id ? world.rolls.room : data.materials.find(x => x.id === id)!.most);
   for (const m of plan.running) {
     const { throws, burns } = cargoOf(data, m.cargo);
     for (const [id, n] of Object.entries(throws?.uses ?? {})) kept[id] = (kept[id] ?? 0) + n;
@@ -333,7 +340,7 @@ function dig(data: GameData, c: Colony, plan: Plan): void {
     for (const [id, n] of Object.entries(kind.usesUp ?? {})) share = Math.max(0, Math.min(share, (c.materials[id] - (kept[id] ?? 0)) / n));
     if (!kind.digs || share === 0) continue;
     for (const [id, n] of Object.entries(kind.usesUp ?? {})) c.materials[id] = tidy(c.materials[id] - n * share);
-    for (const [id, n] of Object.entries(kind.digs)) c.materials[id] = tidy(Math.min(data.materials.find(x => x.id === id)!.most, c.materials[id] + n * share));
+    for (const [id, n] of Object.entries(kind.digs)) c.materials[id] = tidy(Math.min(most(id), c.materials[id] + n * share));
   }
 }
 

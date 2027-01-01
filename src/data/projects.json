@@ -392,5 +392,37 @@
     "confidence": 15,
     "cheers": 15,
     "science": 25
+  },
+  {
+    "id": "sunflower",
+    "name": "The sunflower",
+    "note": "Four hundred mirrors on one stem, as wide as a city. It stands on the ground that the train leaves behind, and turns its face to the Sun all by itself.",
+    "done": "It opened on a Tuesday, one leaf after the other. Since then there is a second morning star, and it is yours.",
+    "world": "dawnTrain",
+    "needs": [
+      {
+        "tech": "sunflowerIdea"
+      }
+    ],
+    "months": 15,
+    "millionsEachMonth": 22,
+    "people": 24,
+    "says": [
+      "Power dishes everywhere make twice as much",
+      "People everywhere look up in the evening"
+    ],
+    "effects": [
+      {
+        "change": "sunDish.makes.power",
+        "times": 2
+      },
+      {
+        "change": "dawnTrain.moodPlus",
+        "plus": 6
+      }
+    ],
+    "confidence": 15,
+    "cheers": 15,
+    "science": 25
   }
 ]

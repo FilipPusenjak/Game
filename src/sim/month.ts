@@ -4,6 +4,7 @@ import { monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
 import { runCompany, startOfMonth } from './company';
 import { payForColony, runColony } from './colony';
+import { beamsMonth, payForBeams } from './beams';
 import { answerForThem, drawCard } from './choices';
 import { mayorLeads, startAlarm } from './alarms';
 import { exploreMonth } from './exploring';
@@ -26,9 +27,11 @@ import { handOver, leadTeams, mayorsBuy, mayorsMonth } from './mayors';
 import { watchPrices } from './missions';
 import { throwThings } from './outposts';
 import { projectsMonth } from './projects';
+import { railsMonth } from './rails';
 import { rivalMonth } from './race';
 import { scienceMonth } from './science';
 import { rulesFor } from './rules';
+import { shiftsMonth } from './shifts';
 import { buyersMonth, salesMonth } from './sales';
 import { newLiners, toursMonth } from './tours';
 import { shareGoods, withTowns } from './towns';
@@ -55,6 +58,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   mayorsBuy(data, s);
   runCompany(rulesFor(data, s), s);
   officeMonth(data, s);
+  payForBeams(data, s);
   for (const { id } of data.worlds) {
     const rules = rulesFor(data, s, id);
     payForColony(rules, s, worldOf(rules, id));
@@ -65,6 +69,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   tradeMonth(data, s);
   toursMonth(data, s);
   holidaysMonth(data, s);
+  shiftsMonth(data, s);
   missingMonth(data, s);
   salesMonth(data, s);
   projectsMonth(data, s);
@@ -86,6 +91,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   crewMonth(data, s);
   // A town in the sky sinks before new ships land, so the player can always hang up new balloons first.
   floatMonth(data, s);
+  railsMonth(data, s);
   landFlights(data, s);
   marketMonth(data, s);
   routesMonth(data, s);
@@ -98,6 +104,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   finishHold(data, s);
   rivalMonth(data, s);
   mayorsMonth(data, s);
+  beamsMonth(data, s);
   restOfMorning(data, s);
 }
 

@@ -6,6 +6,7 @@ import { asBuilt } from './map';
 import { tell } from './news';
 import type { Colony, Effect, GameData, GameState, MoodLevel, World } from './types';
 import type { Plan } from './colony';
+import { awayFor, shiftMood } from './shifts';
 import { wornHarm, wornNow } from './wear';
 
 export const levelOf = (data: GameData, c: Colony): MoodLevel => data.settings.mood.levels.find(l => l.id === c.level)!;
@@ -50,6 +51,12 @@ export function moodReasons(data: GameData, world: World, c: Colony, month: numb
   for (const f of world.feels ?? []) add(f.words, f.points);
   const height = world.floats && c.floats && world.floats.levels[c.floats.at];
   if (height) add(`Living in the ${height.name[0].toLowerCase()}${height.name.slice(1)}`, height.mood);
+  const lead = world.rolls && c.rails && world.rolls.leads[c.rails.lead];
+  if (lead) add(lead.name, lead.mood);
+  if (world.shifts && c.shift) {
+    const months = awayFor(c, month);
+    add(months < 3 ? 'They have just come' : `${months} months without going home`, shiftMood(world, months));
+  }
   add('A big town wants more', -bigTown.points * Math.min(1, c.people / bigTown.people));
   add('Not enough beds', -noBeds * Math.max(0, 1 - plan.beds / c.people));
   for (const g of data.goods) {

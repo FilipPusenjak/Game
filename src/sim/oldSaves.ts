@@ -2,6 +2,8 @@
 import { met, placesOn } from './conditions';
 import { refreshContracts } from './contracts';
 import { freshFloats } from './floats';
+import { freshRails } from './rails';
+import { freshShift } from './shifts';
 import { copyGame, newGame } from './game';
 import { marketOpen } from './market';
 import { restOfMorning } from './month';
@@ -15,6 +17,12 @@ export function openOld(data: GameData, saved: GameState): GameState {
   const usual = newGame(data, saved.luck);
   // Worlds that came later are still empty.
   const s = copyGame({ ...usual, ...saved, colonies: { ...usual.colonies, ...saved.colonies } });
+  for (const w of data.worlds) {
+    const c = s.colonies[w.id];
+    const train = freshRails(w, s.luck);
+    if (train && !c.rails) Object.assign(c, { map: train.map, rails: train.rails, materials: { ...c.materials, ...train.materials } });
+    if (!c.shift) Object.assign(c, freshShift(w));
+  }
   for (const w of data.worlds) if (w.floats) Object.assign(s.colonies[w.id], { ...freshFloats(w), ...(saved.colonies[w.id]?.floats ? { floats: saved.colonies[w.id].floats } : {}) });
   for (const c of Object.values(s.colonies)) {
     c.shared ??= {};
@@ -22,6 +30,7 @@ export function openOld(data: GameData, saved: GameState): GameState {
     c.dug ??= {};
     c.wares ??= [];
     c.talk ??= [];
+    c.beams ??= 0;
     c.materials = { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...c.materials };
   }
   s.investors.bought ??= 0;

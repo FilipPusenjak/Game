@@ -1575,5 +1575,204 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "shadowMaps",
+    "row": "sunIdeas",
+    "after": [],
+    "name": "Maps of the shadows",
+    "note": "Somebody has drawn every hill on Mercury, and what hides behind it. Rails go round the worst stones, and every section takes a tenth less metal.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "effects": [
+      {
+        "change": "dawnTrain.rolls.tonnes",
+        "times": 0.9
+      }
+    ]
+  },
+  {
+    "id": "iceBarIdea",
+    "row": "sunIdeas",
+    "after": [],
+    "name": "Ice bar",
+    "note": "A new building for the train. Everything in it is made of ice, the piano too.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "secondHandRails",
+    "row": "sunIdeas",
+    "after": [
+      "shadowMaps",
+      "iceBarIdea"
+    ],
+    "fork": "sunRoad",
+    "name": "Second-hand rails",
+    "note": "What lies behind the train belongs to nobody. Every section of rails takes 30% less metal.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "effects": [
+      {
+        "change": "dawnTrain.rolls.tonnes",
+        "times": 0.7
+      }
+    ]
+  },
+  {
+    "id": "bigMirrors",
+    "row": "sunIdeas",
+    "after": [
+      "shadowMaps",
+      "iceBarIdea"
+    ],
+    "fork": "sunRoad",
+    "name": "Bigger mirrors",
+    "note": "They fold out like a fan, and somebody has to dust them. Mirror wagons make 40% more power.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "effects": [
+      {
+        "change": "mirrorWagon.makes.power",
+        "times": 1.4
+      }
+    ]
+  },
+  {
+    "id": "craneIdea",
+    "row": "sunIdeas",
+    "after": [
+      "secondHandRails",
+      "bigMirrors"
+    ],
+    "name": "Rail crane",
+    "note": "A new building for the train. It lifts the rails from behind and lays them down in front.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "silverIdea",
+    "row": "sunIdeas",
+    "after": [
+      "secondHandRails",
+      "bigMirrors"
+    ],
+    "name": "Silver drills",
+    "note": "A new building for the train. Mercury has silver in its cliffs, and the train drives past it anyway.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "sharpBeams",
+    "row": "sunIdeas",
+    "after": [
+      "craneIdea",
+      "silverIdea"
+    ],
+    "name": "Sharp beams",
+    "note": "A lens that took eleven years to polish. Every sun cannon sends 30% more light with the same power.",
+    "science": 75,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "effects": [
+      {
+        "change": "sunCannon.beams",
+        "times": 1.3
+      }
+    ]
+  },
+  {
+    "id": "sunWatchIdea",
+    "row": "sunIdeas",
+    "after": [
+      "craneIdea",
+      "silverIdea"
+    ],
+    "name": "Sun watch",
+    "note": "A new building for the train. It looks at the Sun all day, and it is good to know in time when a great solar storm is coming.",
+    "science": 75,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "sunflowerIdea",
+    "row": "sunIdeas",
+    "after": [
+      "sharpBeams",
+      "sunWatchIdea"
+    ],
+    "name": "The sunflower",
+    "note": "On Mercury: a flower of mirrors as wide as a city, which turns with the Sun by itself. Power dishes everywhere make twice as much.",
+    "science": 90,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      },
+      {
+        "tech": "fusionIdea"
+      }
+    ],
+    "effects": []
   }
 ]

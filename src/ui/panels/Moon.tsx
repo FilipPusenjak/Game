@@ -79,7 +79,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
   return (
     <section className="card needs outpost">
       <h2>{c.people} people {onWorld(world)}</h2>
-      {beds < c.people && <p className="problem">Only {beds} have a bed. The others cannot work.</p>}
+      {beds < c.people && <p className="problem">{beds === 0 ? 'Nobody has a bed, so nobody can work.' : `Only ${beds} have a bed. The others cannot work.`}</p>}
       {dark > 0 && power.need > 0 && <p className="problem">{dark} {dark === 1 ? 'machine has' : 'machines have'} no power.</p>}
       <ul className="stocks">
         {(near ? data.materials.filter(x => !x.sells) : kept(s, world)).map(x => {

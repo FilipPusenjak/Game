@@ -16,7 +16,7 @@ The owner's rule, above everything else in this file: **every celestial body pla
 | Mars | The home | People and food. The only place that can live without Earth | Ships, until it passes its test |
 | Ceres | The port | Fuel from ice, and the way to everything beyond | Food and people from Mars |
 | Venus | The balcony | Holidays for everybody: happier towns everywhere, and guests who pay | Everything solid, food too |
-| Mercury | The power station | Power for all other towns, and metals | Rails, food, and people for short stays |
+| Mercury | The power station | Power for all other towns, and silver | Food, and people for short stays |
 | Jupiter's moons | The laboratory | Seas under the ice: great research | Shelter from radiation, and fuel from Ceres |
 | Titan | The filling station | Lakes of fuel, and the plastics that end the need for Earth | Power and warmth |
 
@@ -122,7 +122,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1 to 6 are done, and the first half of step 7 (Venus). Mercury comes next. Between step 3 and step 4 came the six steps of "Better before bigger" below.
+- Steps 1 to 7 are done. Step 8 (Jupiter's moons and Titan) comes next. Between step 3 and step 4 came the six steps of "Better before bigger" below.
 - The company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month. Since step 4, metal can carry that for a company that looks after its mines.
 
 **How several towns work (step 1).**
@@ -154,7 +154,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Its people leave Mars** (`peopleFrom`), and 8 always stay in every town there. Nothing grows on Ceres, and it has no solar fields, labs, schools, rovers or workshops. A monthly ship brings food and parts: cheap ones from Mars, as long as Mars makes all it needs and keeps six months in store, or else dear ones from Earth (`supplyLine.partner`).
 - **Its buildings:** the ice works (fuel), the gravity wheel (without it people are weak and unhappy), the dock (burns fuel, sells it to passing ships, and looks after one explorer at a time), the explorer ship, and later the tanker station (rockets from Earth carry more to far worlds) and the lighthouse (explorers are lost half as often).
 - **Explorers** (`voyages.ts`, `solarSystem.json`). Venus, Mercury, Jupiter's moons and Titan can be reached, from 12 to 28 months away. Robots only: cheaper, and the ship stays there. Six people: twice the science and safer, and the ship comes home, but they can die and are away for years. The screen shows fuel, months, danger and science before anybody leaves. Every arrival is a card with three answers that belongs to the job of that world: tourists on Venus, power on Mercury, science at Jupiter, fuel and plastics on Titan.
-- **Reaching a world does not settle it.** The card says honestly that building there comes later (steps 7 and 8). `reached` remembers it, and a world can ask for it in `opens`.
+- **Reaching a world does not settle it.** For Jupiter's moons and Titan the card says honestly that building there comes later (step 8). `reached` remembers it, and a world can ask for it in `opens`.
 - **The map of the solar system** is a place beside Earth, the Moon, Mars and Ceres, called "Beyond". Every world on it shows its job, its treasure and its problem. It is there from step 3, so step 7 only has to add the worlds.
 - **A seventh row of ideas** (seven of them, with the question "Open port" *or* "Port of explorers") and a seventh big project, the great harbour. The row is hidden until Ceres opens, also from the computer players.
 - **Rocket yards** on the Moon now also get their crew when a Ceres window opens, and a mayor on the Moon digs what the next ship needs before anything else (`shipsFirst`). Before, a Moon with a mayor sometimes ran out of fuel for years.
@@ -257,6 +257,40 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy. On Normal all three are inside their aims. People who get tired hurt a company that has stopped caring, and that is what lazy companies now feel (90% instead of 71%).
 - A keen company on Normal now ends with about $2,200M instead of $3,200M, because Venus costs more than it brings. A company that was left alone with a town there stopped the clock about four times a year, as before.
 - **For whoever adds such a world:** any world with `floats` in the data hangs in the sky, and any building with `guestBeds` takes part in the holidays. `map.shape` cuts squares out of a map.
+
+**How Mercury works (step 7, second half).**
+- **It opens when Mars has passed its test and an explorer has been there.** A window every 4 months, 4 months on the way. The whole first flight lands safely. People come from Mars, and so does their food.
+- **The town is a train** (`rolls` in `worlds.json`, rules in `rails.ts`). Its map has three rows of wagons, and two rows of land on each side. The wagons stand still on the screen, and the land rolls by: one new column for every section of rails. What a building gets from the land beside it therefore changes every month. Buildings stand on wagons only, and the last two wagons are the best place for mirrors.
+- **Every month the sun comes one section closer.** One section of rails takes about 10 t of metal. Laying one a month keeps the train where it is, two bring it forward, none lets it fall back. The player says how far in front it should be:
+
+| | Power from mirrors | Air | Breakdowns |
+|---|---|---|---|
+| Sunrise, 1 month in front | 35% more | 15% less | more than twice as many |
+| Dawn, 2 months | as usual | as usual | as usual |
+| Twilight, 3 months | 35% less | 15% more | fewer |
+| Deep night, 4 months | 70% less | 30% more | a few more |
+
+- **Without metal the train stands still**, and the sun catches it. Nobody is killed at once: things break five times as often, and the mood falls by 25. Then the crew takes a building apart for its metal and drives on over it, first what makes nothing and what there are two of.
+- **Junctions.** Every 9 to 14 months the rails split into three ways: smooth plain (cheap and dull), iron hills (metal), dark craters (ice, little light), glass flats (more breaks), silver cliffs (dear rails), blue hollows (science). One of the three is always an easy one. The screen shows for each way how much metal is left over, and how much air and power there will be, worked out with the same rules (`rideOn`). Whoever does not choose gets what a good foreman would take, and the foreman can do it always. The land of the next three months is seen in front of the train.
+- **Power travels as light** (`beams.json`, `beams.ts`). A sun cannon turns 90 kW into 80 kW of light. A power dish in any town on the Moon, Mars, Ceres or Venus turns 80 kW of light into power again: it weighs 5 t and costs $9M, where a reactor weighs 12 t and costs $25M. Every town gets light for one dish before any town gets it for two. Light works in every month, also in dust storms and at night. Earth buys what is left, and pays less for every further kilowatt. When the train stands dark, so do the dishes.
+- **Crews stay for one shift** (`shifts`, `shifts.ts`): 4, 8 or 12 months. A new crew is 10 points happier, and loses a point and a half every month. Changing it costs $4M and half a million for each person. Below zero cash nobody comes, and the old crew has to stay. So short shifts mean a happy, dear train.
+- **Mayors** keep the train running: metal and air first, then mirrors, then sun cannons for dishes that stand in the dark. They choose the ways too. Mayors of other towns buy dishes when there is light to spare.
+- **Nothing here pays for the whole.** A big train earns about $3M a month from Earth and costs more than that. What it gives is power everywhere else.
+- **A twelfth row of ideas, Mercury** (nine ideas, with the question "Second-hand rails" *or* "Bigger mirrors") and a twelfth big project, the sunflower: power dishes make twice as much. A new metal (silver, from silver drills), a ware (pocket suns), a race against Vane, an emergency (hot axles), four cards, four wonders for tours, and a big goal: light for every town.
+- **On the screen:** a train with the sun behind it and the night in front, land that slides by, rails that are laid as far as there is metal, and beams of light that leave Mercury and come down on the dishes. Four cards: which way, how far in front of the sun, who gets the light, and how long a shift is. Mercury has its own music and its own landing scene.
+- **Found while building this:** a mayor never bought a sun cannon, because nothing told it that light is worth something, and then left the cannon without a worker.
+- **Old saved games** open, without a town there.
+- **The first hour did not change:** 48 of 48 games with the old and the new rules were the same, month by month. Win rates on Normal (100 games): careful 94, everyday 34, beginner 0.
+
+| In trouble within 16 years after the Mars test (bankrupt) | Easy | Normal | Hard |
+|---|---|---|---|
+| Keen | 0% (0%) | 2% (2%) | 20% (13%) |
+| Easygoing | 17% (8%) | 50% (45%) | 67% (60%) |
+| Lazy | 42% (0%) | 90% (88%) | 93% (93%) |
+
+- Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy. On Normal keen and lazy are inside their aims, and easygoing is just at its upper limit of 50%. If an easygoing company should have it easier, look here first.
+- A keen company on Normal now ends with about $1,400M instead of $2,200M. A rich company with towns on Venus and Mercury that is left completely alone is bankrupt after four to eight years, and the clock stops about five times a year. Twenty small trains with the suggested first load, never looked after, were all alive after eight years.
+- **For whoever adds such a world:** any world with `rolls` is a train, any with `shifts` changes its crew, any building with `beams` sends light, and any with `catches` needs it.
 
 **How guests, settlers and sales work (step 6).** Everything here opens when Mars has passed its test. Every world keeps its own job: **tours** run through every place worth seeing, **settlers** go to Mars, the home, **rockets** for sale come from the Moon, the shipyard, and **ideas** are sold on Earth, the bank.
 - **Passenger liners** (`tours.json`, `tours.ts`). The player buys a liner for $280M, or $200M if a rocket yard on the Moon builds it. They name it, choose up to five stops, and one of three kinds of cabins. Two liners at most, three with an idea.
@@ -420,7 +454,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, tours for guests, holidays, settlers, the shop for rockets and ideas, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, light from Mercury, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, tours for guests, holidays, settlers, the shop for rockets and ideas, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |

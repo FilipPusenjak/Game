@@ -1,5 +1,5 @@
 // Unpacking crates and looking at buildings: the card beside the map.
-import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World, goesTo, veinAt } from '../../sim';
+import { asBuilt, bestSpot, cargoOf, crates, landRows, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World, goesTo, veinAt } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { whyIdle } from '../scene/WorldMap';
@@ -19,6 +19,9 @@ const Perks = ({ rules, world }: { rules: SpotRule[]; world: World }) => (
     ))}
   </ul>
 );
+
+/** On a train: whether land rolls by right beside this square. */
+const outside = (world: World, spot: number): boolean => { const rows = landRows(world); const y = Math.floor(spot / world.map.wide); return rows.includes(y - 1) || rows.includes(y + 1); };
 
 /** Buildings nearby that this one would help or harm. */
 function neighbours(rules: GameData, world: World, game: GameState, placing: Placing, spot: number): SpotRule[] {
@@ -94,6 +97,7 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
     <section className="card choice" aria-live="polite">
       <h2>{item.name} here?</h2>
       <p className="groundkind">{data.terrain.find(t => t.id === c.map[spot])!.name}</p>
+      {world.rolls && item.spots?.some(r => r.beside && Object.values(world.rolls!.ways).some(w => r.beside! in w.land)) && <p className="note">{outside(world, spot) ? 'The land beside it changes every month. This is what lies there today.' : 'It stands in the middle and never sees the land. The outer rows are better for it.'}</p>}
       {perks.length + nearby.length > 0 ? <Perks rules={[...perks, ...nearby]} world={world} /> : <p>Nothing nearby helps it or harms it.</p>}
       {better.length > 0 && <p className="note">This ground suits {better.map(x => x.plural.toLowerCase()).join(' and ')} better. There is not much of it.</p>}
       <p className="makes">{whatItMakes(kind, world.id).join('. ') || noteOf(item, world.id)}</p>

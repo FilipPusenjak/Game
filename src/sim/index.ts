@@ -10,6 +10,9 @@ export { freshTrade, routeBetween, routeGives, routeKind, routeName, routePrice,
 export { cabinOf, changeCosts, flyingLiners, freshTours, linerPrice, tourMoney, tourPlaces, tourPlan, tourRules, toursOpen, wondersAt, type Seen, type Sight, type TourPlan } from './tours';
 export { buildingsWanted, comingTo, costsEachMonth, costsOnTheWay, does, freshNewcomers, groupOf, groupsAtHome, halfPay, homesFor, leavesIn, newcomersOpen, stillWaiting, wantsIn, type Asked } from './newcomers';
 export { afterLanding, asIfAt, liftAt, loadWeighs, skyOf, spareLift, weightOf } from './floats';
+export { beamPlan, beamsOpen, litTowns, spareLight, type BeamPlan } from './beams';
+export { asIfOn, foremansWay, picksAlone, railsFor, railsLast, rideOn, sectionCosts, type Ride } from './rails';
+export { awayFor, shiftMood, shiftMoney, swapCosts, swapIn } from './shifts';
 export { holidayMood, holidayPlan, holidaysOpen, tiredNow, type HolidayPlan } from './holidays';
 export { fitsTaste, freshSales, modelKey, modelPlan, priceTag, salesEachMonth, salesOpen, showCosts, tasteNow, yardForSale, type ModelPlan } from './sales';
 export { canHaveTowns, priceOfTown, townJobOf, townsOn, whyNotHere, withoutTowns, withTowns } from './towns';
@@ -39,7 +42,7 @@ export { planMonth, percentFromEarth, colonyMoney, isCrewed, supplyBill, type Fl
 export { alwaysLands, bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, neverArrives, nextPossibleLanding, peopleIn, planPrice, sentThisMonth, whyNotShip } from './flights';
 export { forecast, lookAhead, FAR, type Outlook } from './outlook';
 export { packSupplies, outlookAfter, worstLoss, type Cover, type Packed } from './supplies';
-export { asBuilt, bedsIn, beside, bestSpot, canHappen, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';
+export { asBuilt, bedsIn, beside, bestSpot, canBuildOn, canHappen, landRows, usualWorth, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';
 export { billFor, portOf, shipStats, withYards, yardsOn, yardsThen, type Bill } from './ports';
 export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, whyStill } from './projects';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';

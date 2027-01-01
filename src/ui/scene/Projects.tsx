@@ -6,6 +6,7 @@ import { whale } from './CloudTown';
 import { at, points, type Point } from './iso';
 import { floating } from './Liner';
 import { harbour } from './PortBuildings';
+import { flower } from './RailTown';
 import { Box } from './shapes';
 import { Train } from './Wares';
 
@@ -204,6 +205,7 @@ const ART: Record<string, Art> = {
   greenValley: { box: [-176, -104, 352, 220], across: true, spot: () => [-196, 432], draw: valley },
   giantPrinter: { box: [-150, -152, 300, 252], spot: () => [330, 452], draw: printer },
   silverWhale: { box: [-146, -80, 328, 160], across: true, behind: true, size: 0.9, spot: (wide, deep) => [(wide - deep) * 26 - 20, -64], draw: whale },
+  sunflower: { box: [-84, -84, 168, 236], small: [-92, -88, 184, 190], behind: true, size: 0.9, spot: (_, deep) => [-deep * 53 + 62, 38], draw: flower },
   greatHarbour: { box: [-130, -96, 260, 172], across: true, behind: true, size: 0.86, spot: wide => [wide * 53 - 96, -8], draw: harbour },
   glassCity: { box: [-homeMap.deep * 53 - 8, -60, (homeMap.wide + homeMap.deep) * 53 + 16, 510], across: true, spot: () => [0, 0], draw: () => glass(homeMap.wide, homeMap.deep) },
 };

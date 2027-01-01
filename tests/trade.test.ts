@@ -232,10 +232,13 @@ describe('what it is good for', () => {
     s.investors.bought = quiet.investors.buyOut.shares;
     s.colonies.venusSky.people = 10;
     s.holidays.rested = 100;
+    s.colonies.dawnTrain.people = 10;
+    // Every town that could catch light has some.
+    for (const c of Object.values(s.colonies)) c.beams = 80;
     const way = joined(s, ['mars', SECOND]);
     const reach = tradeReach(all(way), way);
     expect(bigGoal(all(way), way)).toMatchObject({ now: reach.has, of: reach.all });
-    expect(reach.all).toBe(5 * 4);
+    expect(reach.all).toBe(6 * 5);
   });
   test('Vane wants to be first with it too', () => {
     const s = worlds(data);

@@ -46,7 +46,7 @@ function helpingHere(base: GameData, s: GameState, worldId: string): Cargo[] {
   const kinds = new Map<string, Cargo>();
   for (const m of c.machines) {
     const kind = cargoOf(base, m.cargo);
-    if (kind.helpsHere && !kinds.has(kind.id) && isCrewed(kind, c, m) && helpsNow(kind, m, s.month)) kinds.set(kind.id, kind);
+    if (kind.helpsHere && !kinds.has(kind.id) && (!kind.catches || c.beams > 0) && isCrewed(kind, c, m) && helpsNow(kind, m, s.month)) kinds.set(kind.id, kind);
   }
   return [...kinds.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
 }

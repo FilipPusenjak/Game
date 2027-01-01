@@ -4,6 +4,7 @@ import { thinkers } from './colony';
 import { met, stillNeeds } from './conditions';
 import { satellitePart, working } from './satellites';
 import { onOrIn, techOf, midSentence, worldOf } from './data';
+import { railScience } from './rails';
 import { rulesFor } from './rules';
 import { tell } from './news';
 import type { GameData, GameState, Tech } from './types';
@@ -116,6 +117,7 @@ export function scienceSources(files: GameData, s: GameState): Source[] {
       add(`${same.length === 1 ? same[0].name : same[0].plural} ${onOrIn(world)}`, same.map(k => k.thinks!), same[0].nextOneTimes);
     }
   }
+  list.push(...railScience(files, s));
   const jobs = working(s).flatMap(b => Object.values(b.build)).map(id => satellitePart(everywhere, id)).filter(p => p.thinks);
   for (const id of new Set(jobs.map(p => p.id))) {
     const same = jobs.filter(p => p.id === id);

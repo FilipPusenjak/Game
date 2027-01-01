@@ -182,6 +182,17 @@
       ]
     },
     {
+      "id": "mercuryCrew",
+      "name": "People live on Mercury",
+      "points": 8,
+      "needs": [
+        {
+          "people": 1,
+          "on": "dawnTrain"
+        }
+      ]
+    },
+    {
       "id": "firstNewWorld",
       "name": "Your explorer reached a new world",
       "points": 10,

@@ -744,5 +744,412 @@
     },
     "moodPlus": 0,
     "ware": "bottledSunsets"
+  },
+  {
+    "id": "dawnTrain",
+    "name": "Mercury",
+    "opens": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "mercury"
+      }
+    ],
+    "note": "Power for everybody. By day the ground melts tin, by night it freezes air, so the town is a train that always drives in front of the sunrise.",
+    "colour": "#c9a27e",
+    "travelMonths": 4,
+    "windows": {
+      "firstMonth": 3,
+      "everyMonths": 4
+    },
+    "ship": {
+      "mustHave": [
+        "legs"
+      ],
+      "firstShipAlwaysLands": true,
+      "withAllOthers": true,
+      "carriesTimes": 0.7,
+      "seatsTimes": 0.8
+    },
+    "peopleFrom": "mars",
+    "firstShip": {
+      "settler": 10,
+      "habitat": 1,
+      "railDrill": 2,
+      "iceCatcher": 1,
+      "mirrorWagon": 2,
+      "sunCannon": 1,
+      "clubHouse": 1
+    },
+    "map": {
+      "wide": 8,
+      "deep": 7,
+      "shape": [
+        "........",
+        "........",
+        "sswwwwww",
+        "sswwwpww",
+        "sswwwwww",
+        "........",
+        "........"
+      ]
+    },
+    "rolls": {
+      "note": "Every month the sun comes one section closer, so the train has to lay one section of rails a month just to stay where it is. 'tonnes' is what a section takes. 'leads' says what it is like so many months in front of the sun. The land beside the rails is drawn by luck, and 'ways' says how often each kind of ground turns up.",
+      "floors": {
+        "w": "wagon",
+        "s": "sunWagon",
+        "p": "landingSite"
+      },
+      "of": "metal",
+      "tonnes": 10,
+      "startTonnes": 80,
+      "room": 160,
+      "start": 2,
+      "ahead": 3,
+      "legLow": 9,
+      "legHigh": 14,
+      "staysPercent": 35,
+      "leads": [
+        {
+          "name": "In the sun",
+          "note": "Paint boils, rails bend, and nobody has slept for days. Drive!",
+          "mood": -25,
+          "effects": [
+            {
+              "change": "mirrorWagon.makes.power",
+              "times": 1.35
+            },
+            {
+              "change": "iceCatcher.makes.air",
+              "times": 0.5
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 5
+            }
+          ]
+        },
+        {
+          "name": "Sunrise",
+          "note": "The first light touches the last wagon. The mirrors love it, the wheels do not.",
+          "mood": -6,
+          "effects": [
+            {
+              "change": "mirrorWagon.makes.power",
+              "times": 1.35
+            },
+            {
+              "change": "iceCatcher.makes.air",
+              "times": 0.85
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 2.2
+            }
+          ]
+        },
+        {
+          "name": "Dawn",
+          "note": "Long shadows, and a red line on the horizon behind you.",
+          "mood": 0,
+          "effects": []
+        },
+        {
+          "name": "Twilight",
+          "note": "Cool and quiet. The mirrors stand on long legs to see the sun at all.",
+          "mood": 3,
+          "effects": [
+            {
+              "change": "mirrorWagon.makes.power",
+              "times": 0.65
+            },
+            {
+              "change": "iceCatcher.makes.air",
+              "times": 1.15
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 0.8
+            }
+          ]
+        },
+        {
+          "name": "Deep night",
+          "note": "More stars than anywhere else, and a cold that makes steel sing.",
+          "mood": -4,
+          "effects": [
+            {
+              "change": "mirrorWagon.makes.power",
+              "times": 0.3
+            },
+            {
+              "change": "iceCatcher.makes.air",
+              "times": 1.3
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 1.1
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "id": "smoothPlain",
+          "name": "Smooth plain",
+          "note": "Flat, grey and boring. Nothing ever breaks here.",
+          "often": 3,
+          "mild": true,
+          "land": {
+            "dustPlain": 8,
+            "iceField": 1,
+            "metalGround": 1
+          },
+          "effects": [
+            {
+              "change": "world.rolls.tonnes",
+              "times": 0.85
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 0.7
+            }
+          ]
+        },
+        {
+          "id": "ironHills",
+          "name": "Iron hills",
+          "note": "The drills sing, and the hills stand in the light.",
+          "often": 3,
+          "mild": true,
+          "land": {
+            "metalGround": 5,
+            "dustPlain": 5
+          },
+          "effects": [
+            {
+              "change": "world.rolls.tonnes",
+              "times": 1.1
+            },
+            {
+              "change": "mirrorWagon.makes.power",
+              "times": 0.85
+            }
+          ]
+        },
+        {
+          "id": "darkCraters",
+          "name": "Dark craters",
+          "note": "The sun has never been down there. There is ice, and not much else.",
+          "often": 3,
+          "land": {
+            "iceField": 7,
+            "dustPlain": 3
+          },
+          "effects": [
+            {
+              "change": "world.rolls.tonnes",
+              "times": 1.25
+            },
+            {
+              "change": "mirrorWagon.makes.power",
+              "times": 0.7
+            }
+          ]
+        },
+        {
+          "id": "glassFlats",
+          "name": "Glass flats",
+          "note": "An old lava sea, as smooth as a mirror. Everything shines, and everything slips.",
+          "often": 2,
+          "land": {
+            "glassPlain": 6,
+            "dustPlain": 4
+          },
+          "effects": [
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 1.6
+            }
+          ]
+        },
+        {
+          "id": "silverCliffs",
+          "name": "Silver cliffs",
+          "note": "Bright veins in a dark wall. The rails climb, and climb.",
+          "often": 2,
+          "land": {
+            "silverCliff": 5,
+            "dustPlain": 3,
+            "metalGround": 2
+          },
+          "effects": [
+            {
+              "change": "world.rolls.tonnes",
+              "times": 1.4
+            }
+          ]
+        },
+        {
+          "id": "blueHollows",
+          "name": "Blue hollows",
+          "note": "Bright blue holes that grow a little every year. Nobody knows why, and everybody wants to.",
+          "often": 2,
+          "science": 4,
+          "land": {
+            "hollowGround": 6,
+            "dustPlain": 3,
+            "iceField": 1
+          },
+          "effects": [
+            {
+              "change": "world.rolls.tonnes",
+              "times": 1.2
+            }
+          ]
+        }
+      ],
+      "names": [
+        "Bach",
+        "Hokusai",
+        "Sappho",
+        "Tolstoj",
+        "Vivaldi",
+        "Matisse",
+        "Homer",
+        "Murasaki",
+        "Rembrandt",
+        "Chopin",
+        "Goethe",
+        "Mozart",
+        "Botticelli",
+        "Shakespeare",
+        "Mahler",
+        "Raphael",
+        "Dickens",
+        "Cervantes",
+        "Dürer",
+        "Verdi"
+      ]
+    },
+    "shifts": {
+      "note": "Nobody can live there for ever. At the end of a shift everybody goes home and others take over.",
+      "start": "eightMonths",
+      "fixedMillions": 4,
+      "perPersonMillions": 0.5,
+      "fresh": 10,
+      "eachMonth": 1.5,
+      "least": -20,
+      "options": [
+        {
+          "id": "fourMonths",
+          "name": "4 months",
+          "note": "Always fresh, and always packing.",
+          "months": 4
+        },
+        {
+          "id": "eightMonths",
+          "name": "8 months",
+          "note": "Long enough to learn all the songs.",
+          "months": 8
+        },
+        {
+          "id": "twelveMonths",
+          "name": "12 months",
+          "note": "The cheapest way, and everybody counts the days.",
+          "months": 12
+        }
+      ]
+    },
+    "peopleLiveHere": true,
+    "stores": {
+      "air": 480,
+      "food": 240,
+      "parts": 25
+    },
+    "eachPersonBrings": {
+      "air": 6
+    },
+    "feels": [
+      {
+        "words": "It never stops rattling",
+        "points": -8
+      }
+    ],
+    "localEffects": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.7
+      },
+      {
+        "change": "settler.priceMillions",
+        "to": 0
+      }
+    ],
+    "independence": null,
+    "incomeName": "Letters and pictures from Mercury",
+    "upkeepMillions": {
+      "fixed": 4,
+      "perPerson": 0.1
+    },
+    "earnsMillions": {
+      "perPerson": 0,
+      "firstPeople": 0
+    },
+    "spendingIs": "investment",
+    "vein": {
+      "of": "silver",
+      "tonnes": 0.9
+    },
+    "freight": {
+      "note": "The ship that brings food takes a little along.",
+      "eachShip": 0,
+      "eachMonth": 6,
+      "months": 4
+    },
+    "supplyLine": {
+      "priceMillions": {
+        "food": 0.3,
+        "parts": 1.6
+      },
+      "monthsKept": 3,
+      "keeps": {
+        "parts": 6
+      },
+      "partner": {
+        "world": "mars",
+        "priceMillions": {
+          "food": 0.06,
+          "parts": 0.4
+        },
+        "leavesMonths": 6
+      }
+    },
+    "road": {
+      "first": "Two drills for the rails, water, light, and the first sun cannon. Power dishes go to your other towns.",
+      "title": "What the train needs",
+      "steps": [
+        {
+          "cargo": "railDrill",
+          "words": "Two rail drills, in the outer rows"
+        },
+        {
+          "cargo": "iceCatcher",
+          "words": "An ice catcher, for air and water"
+        },
+        {
+          "cargo": "mirrorWagon",
+          "words": "Mirrors on the last two wagons, close to the sun"
+        },
+        {
+          "cargo": "sunCannon",
+          "words": "Sun cannons, one for every power dish elsewhere"
+        }
+      ]
+    },
+    "moodPlus": 0,
+    "ware": "pocketSuns"
   }
 ]

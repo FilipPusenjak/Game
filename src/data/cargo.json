@@ -11,7 +11,8 @@
       "mars",
       "moon",
       "ceres",
-      "venusSky"
+      "venusSky",
+      "dawnTrain"
     ],
     "needs": []
   },
@@ -59,7 +60,8 @@
       "mars",
       "moon",
       "ceres",
-      "venusSky"
+      "venusSky",
+      "dawnTrain"
     ],
     "needs": [],
     "priority": 1,
@@ -131,6 +133,29 @@
         "beside": "sunDeck",
         "cheers": 8,
         "words": "Beside a sun deck: breakfast outside, with a mask on"
+      },
+      {
+        "on": "sunWagon",
+        "cheers": -10,
+        "bad": true,
+        "words": "On a sun wagon: too bright to sleep, and too hot to try"
+      },
+      {
+        "beside": "iceBar",
+        "cheers": 6,
+        "words": "Beside the ice bar: a short way home"
+      },
+      {
+        "beside": "railDrill",
+        "cheers": -8,
+        "bad": true,
+        "words": "Beside a rail drill: the beds walk through the room at night"
+      },
+      {
+        "beside": "sunCannon",
+        "cheers": -6,
+        "bad": true,
+        "words": "Beside a sun cannon: it is never dark"
       }
     ],
     "kit": true,
@@ -306,7 +331,8 @@
       "mars",
       "moon",
       "ceres",
-      "venusSky"
+      "venusSky",
+      "dawnTrain"
     ],
     "needs": [],
     "priority": 0,
@@ -367,7 +393,8 @@
       "mars",
       "moon",
       "ceres",
-      "venusSky"
+      "venusSky",
+      "dawnTrain"
     ],
     "needs": [],
     "priority": 7,
@@ -402,7 +429,8 @@
       "mars",
       "moon",
       "ceres",
-      "venusSky"
+      "venusSky",
+      "dawnTrain"
     ],
     "needs": [],
     "priority": 7,
@@ -447,7 +475,8 @@
       "mars",
       "moon",
       "ceres",
-      "venusSky"
+      "venusSky",
+      "dawnTrain"
     ],
     "needs": [],
     "priority": 6,
@@ -761,7 +790,8 @@
     "onlyTo": [
       "mars",
       "moon",
-      "venusSky"
+      "venusSky",
+      "dawnTrain"
     ],
     "needs": [
       {
@@ -950,7 +980,8 @@
       "mars",
       "moon",
       "ceres",
-      "venusSky"
+      "venusSky",
+      "dawnTrain"
     ],
     "needs": [
       {
@@ -982,7 +1013,8 @@
       }
     ],
     "noteOn": {
-      "venusSky": "Six printers in a hut. It makes small spare parts out of what the clouds leave behind in the stills."
+      "venusSky": "Six printers in a hut. It makes small spare parts out of what the clouds leave behind in the stills.",
+      "dawnTrain": "Six printers in a wagon. It makes small spare parts out of what the drills leave over."
     }
   },
   {
@@ -2071,6 +2103,398 @@
         "worth": 0.3,
         "words": "At the edge: the clouds are part of the show",
         "cheersTimes": 1.3
+      }
+    ]
+  },
+  {
+    "id": "railDrill",
+    "name": "Rail drill",
+    "plural": "Rail drills",
+    "note": "An arm on each side of the train that scrapes iron out of the ground. Without rails the train stands still, and the sun does not.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 12,
+    "priceMillions": 26,
+    "onlyTo": [
+      "dawnTrain"
+    ],
+    "needs": [],
+    "priority": 1,
+    "workers": 2,
+    "powerKw": 30,
+    "makes": {},
+    "partsEachMonth": 0.04,
+    "spots": [
+      {
+        "beside": "metalGround",
+        "makesTimes": 4,
+        "worth": 0.8,
+        "words": "Beside metal ground: four times as much iron"
+      },
+      {
+        "beside": "dustPlain",
+        "makesTimes": 2.2,
+        "worth": 0.8,
+        "words": "Beside a grey plain: more than twice as much"
+      },
+      {
+        "beside": "silverCliff",
+        "makesTimes": 2.6,
+        "worth": 0.8,
+        "words": "Beside a silver cliff: more than twice as much"
+      },
+      {
+        "beside": "glassPlain",
+        "makesTimes": 1.5,
+        "worth": 0.8,
+        "words": "Beside glass: half as much again, it is hard"
+      },
+      {
+        "beside": "hollowGround",
+        "makesTimes": 1.5,
+        "worth": 0.8,
+        "words": "Beside a blue hollow: half as much again, the ground crumbles"
+      }
+    ],
+    "digs": {
+      "metal": 2.4
+    }
+  },
+  {
+    "id": "iceCatcher",
+    "name": "Ice catcher",
+    "plural": "Ice catchers",
+    "note": "A cold wagon that catches frost and melts ice. It makes air and water for 12 people, and for many more beside ice.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 9,
+    "priceMillions": 16,
+    "onlyTo": [
+      "dawnTrain"
+    ],
+    "needs": [],
+    "priority": 2,
+    "workers": 1,
+    "powerKw": 15,
+    "makes": {
+      "air": 12
+    },
+    "partsEachMonth": 0.03,
+    "spots": [
+      {
+        "beside": "iceField",
+        "makesTimes": 2.5,
+        "words": "Beside ice: two and a half times as much"
+      },
+      {
+        "on": "sunWagon",
+        "makesTimes": 0.6,
+        "bad": true,
+        "words": "On a sun wagon: 40% less, everything melts too early"
+      }
+    ]
+  },
+  {
+    "id": "mirrorWagon",
+    "name": "Mirror wagon",
+    "plural": "Mirror wagons",
+    "note": "A mirror as big as a sports field, and a boiler. One mirror wagon feeds one sun cannon.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 8,
+    "priceMillions": 16,
+    "onlyTo": [
+      "dawnTrain"
+    ],
+    "needs": [],
+    "priority": 0,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {
+      "power": 90
+    },
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "on": "sunWagon",
+        "makesTimes": 1.5,
+        "words": "On a sun wagon: half as much power again"
+      },
+      {
+        "beside": "glassPlain",
+        "makesTimes": 1.4,
+        "words": "Beside glass: 40% more, it shines from below too"
+      },
+      {
+        "beside": "railDrill",
+        "makesTimes": 0.8,
+        "bad": true,
+        "words": "Beside a rail drill: a fifth less, dust on the mirror"
+      }
+    ]
+  },
+  {
+    "id": "sunCannon",
+    "name": "Sun cannon",
+    "plural": "Sun cannons",
+    "note": "Turns 90 kW into a beam of light that crosses the sky. One cannon lights one power dish in another town. What nobody catches is sold to Earth.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 10,
+    "priceMillions": 28,
+    "onlyTo": [
+      "dawnTrain"
+    ],
+    "needs": [],
+    "priority": 9,
+    "workers": 1,
+    "powerKw": 90,
+    "makes": {},
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "beside": "mirrorWagon",
+        "makesTimes": 1.1,
+        "words": "Beside a mirror wagon: a tenth more light, because the cables are short"
+      },
+      {
+        "beside": "railDrill",
+        "makesTimes": 0.75,
+        "bad": true,
+        "words": "Beside a rail drill: a quarter less light, everything shakes"
+      }
+    ],
+    "beams": 80
+  },
+  {
+    "id": "railCrane",
+    "name": "Rail crane",
+    "plural": "Rail cranes",
+    "note": "Picks up the rails behind the train and lays them down again in front. People on board call it the knitting needle.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 14,
+    "priceMillions": 40,
+    "onlyTo": [
+      "dawnTrain"
+    ],
+    "needs": [
+      {
+        "tech": "craneIdea"
+      }
+    ],
+    "priority": 1,
+    "workers": 2,
+    "powerKw": 25,
+    "makes": {},
+    "partsEachMonth": 0.02,
+    "spots": [],
+    "atMost": 1,
+    "helpsHere": [
+      {
+        "change": "world.rolls.tonnes",
+        "times": 0.75
+      }
+    ],
+    "says": [
+      "Every section of rails takes a quarter less metal"
+    ]
+  },
+  {
+    "id": "silverDrill",
+    "name": "Silver drill",
+    "plural": "Silver drills",
+    "note": "A thin drill with a long nose. Silver goes to Earth with the ship that brings the food.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 9,
+    "priceMillions": 26,
+    "onlyTo": [
+      "dawnTrain"
+    ],
+    "needs": [
+      {
+        "tech": "silverIdea"
+      }
+    ],
+    "priority": 6,
+    "workers": 2,
+    "powerKw": 30,
+    "makes": {},
+    "partsEachMonth": 0.04,
+    "spots": [
+      {
+        "beside": "silverCliff",
+        "makesTimes": 4,
+        "words": "Beside a silver cliff: four times as much silver"
+      },
+      {
+        "beside": "metalGround",
+        "makesTimes": 1.5,
+        "words": "Beside metal ground: half as much again"
+      }
+    ],
+    "digsVein": {
+      "times": 1,
+      "lastsMonths": 40,
+      "thenTimes": 0.2
+    },
+    "atMost": 2
+  },
+  {
+    "id": "iceBar",
+    "name": "Ice bar",
+    "plural": "Ice bars",
+    "note": "Chairs, tables and glasses, all made of ice. Nobody stays long, and everybody comes back.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 4,
+    "priceMillions": 9,
+    "onlyTo": [
+      "dawnTrain"
+    ],
+    "needs": [
+      {
+        "tech": "iceBarIdea"
+      }
+    ],
+    "priority": 7,
+    "workers": 0,
+    "powerKw": 6,
+    "makes": {},
+    "partsEachMonth": 0.01,
+    "spots": [
+      {
+        "beside": "iceField",
+        "cheersTimes": 1.5,
+        "worth": 0.3,
+        "words": "Beside ice: half as much fun again, with fresh chairs every evening"
+      },
+      {
+        "on": "sunWagon",
+        "cheersTimes": 0.3,
+        "bad": true,
+        "worth": -0.5,
+        "words": "On a sun wagon: it is called the water bar there"
+      }
+    ],
+    "cheers": {
+      "points": 9,
+      "people": 40
+    }
+  },
+  {
+    "id": "sunWatch",
+    "name": "Sun watch",
+    "plural": "Sun watches",
+    "note": "A telescope behind very dark glass. Nobody has ever looked at the Sun from so near.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 8,
+    "priceMillions": 22,
+    "onlyTo": [
+      "dawnTrain"
+    ],
+    "needs": [
+      {
+        "tech": "sunWatchIdea"
+      }
+    ],
+    "priority": 6,
+    "workers": 2,
+    "powerKw": 15,
+    "makes": {},
+    "partsEachMonth": 0.01,
+    "spots": [
+      {
+        "on": "sunWagon",
+        "makesTimes": 1.5,
+        "words": "On a sun wagon: half as much science again"
+      },
+      {
+        "beside": "hollowGround",
+        "makesTimes": 1.5,
+        "words": "Beside a blue hollow: half as much science again, there is so much to ask"
+      },
+      {
+        "beside": "railDrill",
+        "makesTimes": 0.7,
+        "bad": true,
+        "words": "Beside a rail drill: 30% less science, the pictures shake"
+      }
+    ],
+    "thinks": 2.5,
+    "atMost": 1
+  },
+  {
+    "id": "sunDish",
+    "name": "Power dish",
+    "plural": "Power dishes",
+    "note": "Catches the light of one sun cannon on Mercury and turns it into 80 kW. It needs nobody, never wears out, and no dust storm bothers it. Without light it stays dark.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 5,
+    "priceMillions": 9,
+    "onlyTo": [
+      "mars",
+      "moon",
+      "ceres",
+      "venusSky"
+    ],
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "people": 1,
+        "on": "dawnTrain"
+      }
+    ],
+    "priority": 0,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {
+      "power": 80
+    },
+    "catches": 80,
+    "weighs": 3,
+    "partsEachMonth": 0.01,
+    "helpsHere": [
+      {
+        "change": "greenhouse.makes.food",
+        "times": 1.1
+      },
+      {
+        "change": "world.moodPlus",
+        "plus": 4
+      }
+    ],
+    "says": [
+      "Greenhouses in this town grow 10% more, because it is never quite dark",
+      "People like the soft light: 4 points of mood"
+    ],
+    "spots": [
+      {
+        "on": "highGround",
+        "makesTimes": 1.25,
+        "words": "On high ground: a quarter more power, it sees Mercury longer",
+        "wordsOn": {
+          "venusSky": "On high ground: there is none in the clouds"
+        }
+      },
+      {
+        "beside": "habitat",
+        "worth": 0.1,
+        "words": "Beside homes: children can read outside at night"
       }
     ]
   }

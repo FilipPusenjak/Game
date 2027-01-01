@@ -283,6 +283,37 @@
       "points": 1,
       "at": "venusSky",
       "has": "kiteMill"
+    },
+    {
+      "id": "endlessDawn",
+      "name": "The endless dawn",
+      "note": "The Sun comes up all day long, and never arrives.",
+      "points": 4,
+      "at": "dawnTrain"
+    },
+    {
+      "id": "mirrorRide",
+      "name": "Through the wall of mirrors",
+      "note": "You see yourself nine hundred times. One of you waves too late.",
+      "points": 2,
+      "at": "dawnTrain",
+      "has": "mirrorWagon"
+    },
+    {
+      "id": "iceBarNight",
+      "name": "An evening in the ice bar",
+      "note": "The glasses melt at midnight, and then you have to go.",
+      "points": 1.5,
+      "at": "dawnTrain",
+      "has": "iceBar"
+    },
+    {
+      "id": "sunFace",
+      "name": "Face to face with the Sun",
+      "note": "Through very dark glass. It is bigger than you think, and it moves.",
+      "points": 2,
+      "at": "dawnTrain",
+      "has": "sunWatch"
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "note": "Power that travels as light. A building with \"beams\" sends it, and a building with \"catches\" turns it into power again. Your own towns come first. What is left goes to Earth: 'kwMillions' is what the first kilowatt brings in a month, and the price falls until Earth has had 'kwMost'.",
+  "needs": [
+    {
+      "passed": "mars"
+    },
+    {
+      "seen": "mercury"
+    }
+  ],
+  "kwMillions": 0.01,
+  "kwMost": 800
+}

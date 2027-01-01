@@ -72,7 +72,7 @@ export function soundsOf(a: GameState, b: GameState, stopped = false): SoundName
   return [...all, ...(stopped && !calls ? ['ding' as const] : [])].slice(0, 3);
 }
 
-const PLACES: Record<string, MoodName> = { earth: 'earth', moon: 'moon', mars: 'mars', ceres: 'ceres', venusSky: 'venus', sky: 'sky' };
+const PLACES: Record<string, MoodName> = { earth: 'earth', moon: 'moon', mars: 'mars', ceres: 'ceres', venusSky: 'venus', dawnTrain: 'mercury', sky: 'sky' };
 
 /** Which music belongs to this moment. "place" is a world (not a town), "earth" for the launch site, or "sky" for the map of all worlds. */
 export function moodOf(s: GameState, place: string): MoodName {

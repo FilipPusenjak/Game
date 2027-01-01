@@ -5,7 +5,9 @@ import { colonyMoney, supplyBill } from './colony';
 import { worldOf } from './data';
 import { unload } from './flights';
 import { copyColony } from './game';
+import { beamMoney } from './beams';
 import { holidayMoney } from './holidays';
+import { shiftsAhead } from './shifts';
 import { landingsAhead } from './newcomers';
 import { payoutOn } from './investors';
 import { placeAll } from './map';
@@ -56,6 +58,8 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
   const closed = grounded(s) ?? 0;
   let trade = tradeMoney(data, s);
   let holidays = holidayMoney(data, s);
+  const light = beamMoney(data, s);
+  const shifts = shiftsAhead(data, s);
   const tours = toursAhead(data, s);
   const shop = salesAhead(data, s);
   // Settlers who were told yes and have not left yet will cost money too.
@@ -82,7 +86,7 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
       placeAll(t.rules, t.world, t.colony);
       t.net = bill(t, month);
     }
-    let net = work + trade + holidays + (tours.next().value as number) + (shop.next().value as number) - officeBill(data, s, month);
+    let net = work + trade + holidays + light + (shifts.next().value as number) + (tours.next().value as number) + (shop.next().value as number) - officeBill(data, s, month);
     for (const t of towns) net += t.net;
     for (const n of satelliteEarnings(data, [...s.satellites, ...coming].filter(b => b.worksFrom <= month && b.endsMonth > month)).values()) net += n;
     for (const { job, readyMonth } of s.pads) {

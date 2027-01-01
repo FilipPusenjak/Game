@@ -180,6 +180,16 @@
       "near": 0.18,
       "far": 0.5,
       "wish": "The lamps {in} are white and very bright. People dream of something yellow."
+    },
+    {
+      "id": "pocketSuns",
+      "name": "Pocket suns",
+      "note": "A warm stone in a small bag. It has lain in the morning of Mercury, and stays warm for a year.",
+      "colour": "#f4b429",
+      "makesEach": 0.3,
+      "near": 0.18,
+      "far": 0.5,
+      "wish": "The heating {in} has a mind of its own. Everybody wants something warm in their pocket."
     }
   ]
 }

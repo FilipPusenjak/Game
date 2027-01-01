@@ -38,7 +38,8 @@ export function walks(world: World, c: Colony, heights: number[]): Map<number, S
   if (c.people === 0 || built.length === 0) return out;
   const stops = [...new Set([...built, ...c.map.flatMap((g, i) => (g === 'landingSite' ? [i] : []))])].sort((a, b) => a - b);
   const people = Math.min(9, 1 + Math.floor(c.people / 9));
-  const rovers = c.people >= 40 ? 2 : c.people >= 4 ? 1 : 0;
+  // Nobody drives a rover through the dining car.
+  const rovers = world.rolls ? 0 : c.people >= 40 ? 2 : c.people >= 4 ? 1 : 0;
   for (let n = 0; n < people + rovers; n++) {
     const kind = n < people ? 'person' : 'rover';
     const a = stops[(n * 5 + 1) % stops.length];
@@ -52,10 +53,11 @@ export function walks(world: World, c: Colony, heights: number[]): Map<number, S
     const goY = () => { for (let y = line[line.length - 1][1]; y !== y1;) { y += Math.sign(y1 - y); push(line[line.length - 1][0], y); } };
     if (acrossFirst) { goX(); goY(); } else { goY(); goX(); }
     // Nobody walks where there is no ground. A town in the sky has round corners.
-    const edge = line.findIndex(([x, y]) => c.map[(y - 1) * wide + x - 1] === world.map.around);
-    if (world.map.around && edge >= 0) line.length = edge;
+    const floors = world.rolls && Object.values(world.rolls.floors);
+    const edge = line.findIndex(([x, y]) => { const ground = c.map[(y - 1) * wide + x - 1]; return floors ? !floors.includes(ground) : ground === world.map.around; });
+    if ((world.map.around || floors) && edge >= 0) line.length = edge;
     if (line.length === 0) continue;
-    if (line.length < 3 && !world.map.around) push(line[line.length - 1][0] > 1 ? line[line.length - 1][0] - 1 : line[line.length - 1][0] + 1, line[line.length - 1][1]);
+    if (line.length < 3 && !world.map.around && !floors) push(line[line.length - 1][0] > 1 ? line[line.length - 1][0] - 1 : line[line.length - 1][0] + 1, line[line.length - 1][1]);
     walk(out, line.slice(0, kind === 'person' ? 6 : 10).filter(([x, y]) => x <= wide && y <= deep), kind, n, wide, heights);
   }
   return out;
@@ -149,6 +151,16 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
     }
     case 'moonMine':
       return <><circle cx={a - 20} cy={b - 50} r={3} fill="#e4572e" className="blink" /><g className="drill"><path d={`M${a - 25} ${b - 14}h10l-5 16z`} fill="#6b6478" /></g></>;
+    case 'railDrill': {
+      const [p, q] = y < 3 ? at(x + 0.5, y - 0.1, 2) : at(x + 0.5, y + 1.02, 2);
+      return <>{[0, 1, 2].map(i => <circle key={i} className="puff" cx={p - 6 + i * 6} cy={q} r={6} fill="#d9cbbd" style={{ animationDelay: `${-i * 1.1 - seed * 0.3}s` }} />)}</>;
+    }
+    case 'iceCatcher':
+      return <Puffs a={at(x + 0.72, y + 0.6, z)[0]} b={at(x + 0.72, y + 0.6, z)[1] - 36} fill="#e6f6fb" />;
+    case 'mirrorWagon':
+      return <path d={`M${a - 24} ${b - 42}l16 -24`} stroke="#fff" strokeWidth={6} strokeLinecap="round" className="glint" style={{ animationDelay: `${-seed * 0.7}s` }} />;
+    case 'silverDrill':
+      return <>{[[-16, 2], [20, 8], [6, 13]].map(([dx, dy], i) => <path key={dx} className="blink" d={`M${a + dx} ${b + dy - 6}l1.6 4.400 4.400 1.600 -4.400 1.600 -1.600 4.400 -1.600 -4.400 -4.400 -1.600 4.400 -1.600z`} fill="#fff" style={{ animationDelay: `${-i * 0.7}s` }} />)}</>;
     case 'moonFactory':
       return <Puffs a={a + 22} b={b - 36} fill="#eaf6f8" />;
     case 'fuelWorks':

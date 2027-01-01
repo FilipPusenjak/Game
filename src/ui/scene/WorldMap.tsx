@@ -1,12 +1,13 @@
 // The map of a world: its ground, the buildings on it, and the squares you can choose.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { bodyOf, builtOn, cargoOf, crisisHere, crisisOf, emergencyOf, eventOf, threatened, portOf, skyOf, spotWorth, townName, whyNotPlace, wornNow, type GameState, type Machine, type Ship, type Idle, type World } from '../../sim';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { bodyOf, builtOn, cargoOf, crisisHere, crisisOf, emergencyOf, eventOf, threatened, portOf, skyOf, townName, usualWorth, whyNotPlace, wornNow, type GameState, type Machine, type Ship, type Idle, type World } from '../../sim';
 import { data } from '../data';
 import { at, points, TILE, type Shades } from './iso';
 import { LedgeRoad, SkyLine } from './Traffic';
 import { Box, Building } from './Building';
 import { CloudSea, Keel, Mast, SkyWeather, TownBalloon } from './CloudTown';
 import { CrisisSky } from './Crises';
+import { Ahead, DawnSky, FLOOR, LandMarks, LightBeam, litShades, Wagon } from './RailTown';
 import { Alive, Feeling, Flame, GroundCloud, Takeoff, Trouble, useStill, Walker, walks, type Step } from './moving';
 import { GreatWorks, whaleDone } from './Projects';
 import { TheirTown } from './Vane';
@@ -36,9 +37,21 @@ const LOOK: Record<string, Record<string, Ground>> = {
   venusSky: {
     openGround: { tops: ['#f3dfbb', '#efd9b2', '#f6e4c4'], sides: ['#c08a4c', '#a06f38'], high: 0 },
   },
+  dawnTrain: {
+    openGround: { tops: ['#a89b93', '#a3958d', '#aea199'], sides: ['#756960', '#62574f'], high: 0 },
+    dustPlain: { tops: ['#a89b93', '#a3958d', '#aea199'], sides: ['#756960', '#62574f'], high: 0 },
+    metalGround: { tops: ['#93675a', '#8d6255', '#996d60'], sides: ['#694439', '#58372e'], high: 9 },
+    iceField: { tops: ['#d3f1fb', '#c8ecf8', '#dcf5fd'], sides: ['#7dbfd8', '#66a8c4'], high: -6 },
+    glassPlain: { tops: ['#5b6d8a', '#556783', '#617390'], sides: ['#3d4b64', '#323e54'], high: 1 },
+    silverCliff: { tops: ['#aeb1c4', '#a8abbe', '#b5b8ca'], sides: ['#7f8299', '#6c6f87'], high: 24 },
+    hollowGround: { tops: ['#9fc9de', '#97c3d9', '#a7cfe3'], sides: ['#6793ac', '#567f97'], high: 0 },
+    wagon: { tops: ['#a3958d', '#a3958d', '#a3958d'], sides: ['#756960', '#62574f'], high: FLOOR },
+    sunWagon: { tops: ['#a3958d', '#a3958d', '#a3958d'], sides: ['#756960', '#62574f'], high: FLOOR },
+    landingSite: { tops: ['#a3958d', '#a3958d', '#a3958d'], sides: ['#756960', '#62574f'], high: FLOOR },
+  },
 };
 /** What a landing ship stirs up. */
-const DUST: Record<string, string> = { mars: '#f0b48c', moon: '#dedbe2', ceres: '#dcebf3', venusSky: '#fff3d8' };
+const DUST: Record<string, string> = { mars: '#f0b48c', moon: '#dedbe2', ceres: '#dcebf3', venusSky: '#fff3d8', dawnTrain: '#d9cbbd' };
 const groundOf = (world: World, kind: string): Ground => LOOK[bodyOf(world)]?.[kind] ?? LOOK[bodyOf(world)]?.openGround ?? LOOK.mars.openGround;
 
 const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
@@ -101,6 +114,9 @@ const FOOT = 52;
 /** A town in the sky has balloons above it and a keel below it. */
 const SKY_HEAD = 138;
 const SKY_FOOT = 70;
+/** A train needs room for its light, and for the land in front of it. */
+const TRAIN_HEAD = 138;
+const IN_SIGHT = 2.6;
 /** How thick the ground is. A floor in the sky is thin. */
 const THICK = 46;
 const THIN = 13;
@@ -125,7 +141,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const worth = useMemo(() => {
     if (!placing) return null;
     const others = { ...c, machines: c.machines.filter(m => m.id !== placing.machine) };
-    return c.map.map((_, i) => (whyNotPlace(data, world, c, placing.machine, i) ? null : spotWorth(data, world, others, placing.cargo, i)));
+    return c.map.map((_, i) => (whyNotPlace(data, world, c, placing.machine, i) ? null : usualWorth(data, world, others, placing.cargo, i)));
   }, [placing, c, world]);
 
   const still = useStill();
@@ -135,14 +151,18 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const steps = useMemo(() => (still ? new Map<number, Step[]>() : walks(world, c, heights)), [crowd, still]);
   const afloat = c.floats;
   const deep0 = afloat ? THIN : THICK;
-  const [head, foot] = afloat ? [SKY_HEAD, SKY_FOOT] : [HEAD, FOOT];
+  const rails = c.rails;
+  const [head, foot] = afloat ? [SKY_HEAD, SKY_FOOT] : rails ? [TRAIN_HEAD, FOOT] : [HEAD, FOOT];
   const weather = afloat ? skyOf(data, game, world.id) : null;
   // Before anybody lives there, a town in the sky is only a plan.
   const plan = afloat && c.people === 0 ? 0.4 : undefined;
+  /** squares of a train, which do not roll by */
+  const wagons = rails ? new Set(Object.values(world.rolls!.floors)) : null;
   // Drawn from the back to the front, so nearer things cover those behind.
   const order = c.map.map((_, i) => i).filter(i => c.map[i] !== world.map.around).sort((a, b) => (a % wide) + Math.floor(a / wide) - (b % wide) - Math.floor(b / wide) || a - b);
-  const width = ((wide + deep) * TILE.w) / 2;
-  const height = ((wide + deep) * TILE.h) / 2;
+  const sight = rails ? IN_SIGHT : 0;
+  const width = ((wide + deep + sight) * TILE.w) / 2;
+  const height = ((wide + deep + sight) * TILE.h) / 2;
   const middle = ((wide - deep) * TILE.w) / 4;
   const crisis = game.colonies[world.id].people > 0 ? crisisHere(game) : null;
   const storm = game.events.some(e => eventOf(data, e.id).world === bodyOf(world) && !eventOf(data, e.id).hits);
@@ -156,25 +176,43 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const shown = game.designs[Math.min(1, game.designs.length - 1)];
   const alarm = game.alarm?.world === world.id ? game.alarm : null;
   const reach = useMemo(() => (alarm ? threatened(data, alarm, builtOn(data, game, world.id)) : new Map<number, number>()), [alarm]);
+  /** One square of land that is still in front of the train. */
+  const square = (kind: string, x: number, y: number, n: number, gone: number) => {
+    const look = groundOf(world, kind);
+    return <><Box x={x} y={y} w={1} d={1} z={-deep0} h={deep0 + look.high} c={litShades([look.tops[n % 3], ...look.sides], x, rails!.lead, wide + 3, gone)} /><g opacity={1 - gone}><LandMarks kind={kind} x={x} y={y} z={look.high} n={n} /></g></>;
+  };
+  /** The land beside a train comes in from the front, one section every month, while the wagons stand still. */
+  const inRows = (list: number[], draw: (i: number) => ReactNode): ReactNode => {
+    if (!rails) return list.map(draw);
+    const rows = list.slice().sort((a, b) => a - b);
+    const isWagon = (i: number) => wagons!.has(c.map[i]);
+    const from = rows.findIndex(isWagon);
+    const land = (part: number[], side: string) => <g key={`${side}${rails.total}`} className={rails.laid > 0 && !still ? 'rolls-in' : undefined} style={{ '--n': rails.laid } as CSSProperties}>{part.map(draw)}</g>;
+    return <>{land(rows.filter((i, k) => !isWagon(i) && k < from), 'back')}<g className={rails.laid > 0 && !still && c.people > 0 ? 'rattles' : undefined}>{rows.filter(isWagon).map(draw)}</g>{land(rows.filter((i, k) => !isWagon(i) && k > from), 'front')}<g key={`ahead${rails.total}`} className={rails.laid > 0 && !still ? 'rolls-in' : undefined} style={{ '--n': rails.laid } as CSSProperties}><Ahead game={game} world={world} c={c} draw={square} /></g></>;
+  };
   const ghostAt = placing ? (over !== null && worth?.[over] !== null ? over : chosen) : null;
 
   return (
     <svg className={`map ${placing ? 'placing' : ''}`} viewBox={`${(-deep * TILE.w) / 2 - 6} ${-head} ${width + 12} ${height + head + foot}`} role="group" aria-label={`Map of ${townName(world)}`} onPointerLeave={() => setOver(null)}>
       {afloat && <CloudSea level={afloat.at} wide={wide} deep={deep} />}
       {weather?.here && <SkyWeather id={weather.kind.id} middle={middle} width={width} height={height} behind />}
+      {rails && <DawnSky lead={rails.lead} wide={wide} deep={deep} />}
       <TheirTown game={game} body={bodyOf(world)} wide={wide} />
       {afloat && <g opacity={plan}>{!whaleDone(game) && <TownBalloon wide={wide} deep={deep} />}<Keel wide={wide} deep={deep} /></g>}
       {afloat && <SkyLine game={game} world={world} />}
       <GreatWorks game={game} world={world} behind />
       {!afloat && <SkyLine game={game} world={world} />}
-      <g opacity={plan}>{order.map(i => {
+      <g opacity={plan} className={rails && c.people === 0 ? 'nobody' : undefined}>{inRows(order, i => {
         const x = i % wide;
         const y = Math.floor(i / wide);
         const kind = c.map[i];
         const look = groundOf(world, kind);
         const z = look.high;
-        const top = look.tops[(x * 7 + y * 13) % 3];
-        const shades: Shades = [top, ...look.sides];
+        const wagon = wagons?.has(kind);
+        // Land that rolls by keeps its colour, so it belongs to its place and not to the square.
+        const own = rails && !wagon ? x + rails.total : x;
+        const top = look.tops[(own * 7 + y * 13) % 3];
+        const shades: Shades = rails ? litShades([top, ...look.sides], x, rails.lead, wide + 3) : [top, ...look.sides];
         const m = standsOn.get(i);
         const value = worth?.[i];
         const bad = alarm?.at[i];
@@ -201,8 +239,9 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             }}
           >
             <title>{why ? `${name}: ${BADGE[why].words}` : name}</title>
-            <Box x={x} y={y} w={1} d={1} z={-deep0} h={deep0 + z} c={shades} />
-            <polygon points={face} fill="none" stroke="#fff" strokeOpacity={0.12} />
+            <Box x={x} y={y} w={1} d={1} z={-deep0} h={deep0 + (wagon ? 0 : z)} c={shades} />
+            {wagon ? <Wagon kind={kind} x={x} y={y} first={x === 0} last={x === wide - 1} turns={!still && rails!.laid > 0 && c.people > 0} /> : <polygon points={face} fill="none" stroke="#fff" strokeOpacity={0.12} />}
+            {rails && !wagon && <LandMarks kind={kind} x={x} y={y} z={z} n={own + y * 5} />}
             {kind === 'metalGround' && !m && [[0.3, 0.3], [0.65, 0.55], [0.35, 0.7]].map(([q, w]) => <Box key={q} x={x + q} y={y + w} w={0.14} d={0.14} z={z} h={7} c={['#f0b94a', '#c58a26', '#a87018']} />)}
             {kind === 'iceField' && !m && <path d={`M${a - 18} ${b}l14 -6M${a + 2} ${b + 7}l16 -7`} stroke="#fff" strokeWidth={3} strokeLinecap="round" />}
             {kind === 'warmGround' && !m && (
@@ -239,7 +278,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             {value !== null && value !== undefined && <polygon points={face} className={`spot ${value > 0.05 ? 'good' : value < -0.05 ? 'poor' : 'fine'}`} />}
             {chosen === i && <polygon points={face} className="chosen" />}
             {m && fresh.has(m.id) && <g transform={`translate(${a} ${b})`}><GroundCloud fill={DUST[bodyOf(world)] ?? DUST.moon} /></g>}
-            {m && m.id !== placing?.machine && <g className={fresh.has(m.id) ? 'pops' : undefined} style={fresh.has(m.id) ? { transformOrigin: `${a}px ${b + 14}px` } : undefined} opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={c.trips.some(t => t.machine === m.id) ? 'emptyPlace' : m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}{!alarm && !!cargoOf(data, m.cargo).beds && c.people > 0 && <Feeling level={c.level} x={x} y={y} z={z} n={i} />}</g>}
+            {m && m.id !== placing?.machine && <g className={fresh.has(m.id) ? 'pops' : undefined} style={fresh.has(m.id) ? { transformOrigin: `${a}px ${b + 14}px` } : undefined} opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={c.trips.some(t => t.machine === m.id) ? 'emptyPlace' : m.cargo} x={x} y={y} z={z} />{!why && !(cargoOf(data, m.cargo).catches && c.beams === 0) && <Alive kind={m.cargo} x={x} y={y} z={z} />}{!alarm && !!cargoOf(data, m.cargo).beds && c.people > 0 && <Feeling level={c.level} x={x} y={y} z={z} n={i} />}</g>}
             {m && m.id !== placing?.machine && worn >= data.settings.wear.asksAt && (i * 7 + 3) % 10 < worn / 10 && <OldMarks x={a} y={b} n={i} sand={DUST[bodyOf(world)] ?? DUST.moon} />}
             {m && yards.includes(m.id) && m.id !== placing?.machine && (
               <g transform={`translate(${a + 4} ${b + 2}) scale(0.42)`} className="nohit">
@@ -260,6 +299,14 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
           </g>
         );
       })}</g>
+      {!alarm && c.people > 0 && order.map(i => {
+        // Light is drawn last, because nothing stands in its way.
+        const m = standsOn.get(i);
+        const kind = m && m.id !== placing?.machine && !idle.has(m.id) ? cargoOf(data, m.cargo) : null;
+        if (!kind || !(kind.beams || (kind.catches && c.beams > 0))) return null;
+        const [a, b] = at((i % wide) + 0.5, Math.floor(i / wide) + 0.5, heights[i]);
+        return <LightBeam key={i} p={kind.beams ? [a + 18, b - 68] : [a, b - 34]} up={!!kind.beams} />;
+      })}
       <LedgeRoad game={game} world={world} ground={[groundOf(world, c.map[0]).tops[1], ...groundOf(world, c.map[0]).sides]} />
       <GreatWorks game={game} world={world} behind={false} />
       {alarm && order.map(i => {

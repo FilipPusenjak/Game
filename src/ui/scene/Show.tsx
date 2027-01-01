@@ -13,12 +13,13 @@ import type { Show, ShowShip } from './shows';
 import { WorldPicture } from './SolarSystem';
 import { VIOLET } from './Vane';
 
-interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean; /** no ground at all: ships come and go from a floor in the clouds */ clouds?: boolean }
+interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean; /** no ground at all: ships come and go from a floor in the clouds */ clouds?: boolean; /** a town on wheels: the flat wagon where ships land, its rails, and the sun behind the hills */ rails?: boolean }
 const LOOKS: Record<string, Look> = {
   earth: { sky: ['#7cc3e6', '#dff0ee'], far: '#a5cf98', ground: '#8abb74', dark: '#6b9a58', dust: '#fffaf4', air: true },
   mars: { sky: ['#d9805a', '#fbdcbd'], far: '#dd8a5e', ground: '#cb6b40', dark: '#a9482c', dust: '#f3bd98', air: true },
   moon: { sky: ['#17142a', '#37314e'], far: '#9b97a8', ground: '#c6c3cd', dark: '#96919f', dust: '#e6e4ea', air: false },
   venusSky: { sky: ['#e0a548', '#fdeccb'], far: '#f3d79a', ground: '#f7e2ae', dark: '#e0b765', dust: '#fffaf0', air: true, clouds: true },
+  dawnTrain: { sky: ['#17122c', '#a8502c'], far: '#6f625c', ground: '#a3958d', dark: '#756960', dust: '#d9cbbd', air: false, rails: true },
   ceres: { sky: ['#101828', '#2a3850'], far: '#66748a', ground: '#8c98a8', dark: '#6b788b', dust: '#dcebf3', air: false },
 };
 /** Where the ground begins, and where a rocket stands. */
@@ -58,6 +59,7 @@ function Scenery({ at, look, children }: { at: string; look: Look; children?: Re
   if (look.clouds) return <CloudScenery look={look}>{children}</CloudScenery>;
   return (
     <>
+      {look.rails && <><circle cx={150} cy={430} r={150} fill="#ffcf5a" opacity={0.35} /><circle cx={150} cy={430} r={104} fill="#ffe08a" /></>}
       <path d="M-200 432q120 -58 250 -30t230 -22 240 26 230 -30 250 30 220 -14V700H-200z" fill={look.far} />
       {children}
       <path d={`M-200 ${FLOOR - 8}q350 -16 700 -4t700 0V1500H-200z`} fill={look.ground} />
@@ -70,6 +72,16 @@ function Scenery({ at, look, children }: { at: string; look: Look; children?: Re
         </>
       )}
       {at !== 'earth' && [[330, 30, 1], [676, 42, 1.4], [604, 88, 0.8], [402, 96, 1.2]].map(([x, y, k]) => <path key={x} transform={`translate(${x} ${FLOOR + y}) scale(${k})`} d="M-20 6l6 -18 14 -8 14 7 8 15 -8 7h-28z" fill={look.dark} />)}
+      {look.rails && <>
+        {Array.from({ length: 44 }, (_, i) => <path key={i} d={`M${-190 + i * 32} ${FLOOR + 37}l-9 24h12l9 -24z`} fill="#4d3a36" />)}
+        <path d={`M-200 ${FLOOR + 41}H1200M-200 ${FLOOR + 56}H1200`} stroke="#d9d2dd" strokeWidth={4} />
+        {[-190, 322, 834].map(x => <g key={x}>
+          {[40, 84, 272, 316].map(d => <g key={d}><circle cx={x + d} cy={FLOOR + 43} r={13} fill="#3b2430" /><circle cx={x + d} cy={FLOOR + 43} r={5} fill="#d9d2dd" /></g>)}
+          <path d={`M${x + 356} ${FLOOR + 24}h156`} stroke="#3b2430" strokeWidth={8} />
+          <path d={`M${x} ${FLOOR - 14}h356v46h-356z`} fill="#e4572e" /><path d={`M${x} ${FLOOR + 20}h356v12h-356z`} fill="#b93c19" /><path d={`M${x} ${FLOOR - 14}h356v9h-356z`} fill="#fffaf4" />
+          {x !== 322 && <><path d={`M${x + 24} ${FLOOR - 14}v-62q0 -14 14 -14h280q14 0 14 14v62z`} fill="#fffaf4" /><path d={`M${x + 24} ${FLOOR - 26}h308v12h-308z`} fill="#dccfc8" />{[0, 1, 2, 3, 4].map(k => <rect key={k} x={x + 46 + k * 56} y={FLOOR - 70} width={38} height={26} rx={6} fill="#ffe08a" />)}</>}
+        </g>)}
+      </>}
       <ellipse cx={500} cy={FLOOR + 10} rx={136} ry={20} fill="#efe6dc" /><ellipse cx={500} cy={FLOOR + 10} rx={112} ry={14} fill="none" stroke="#e4572e" strokeWidth={5} />
     </>
   );

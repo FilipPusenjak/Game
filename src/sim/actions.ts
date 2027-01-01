@@ -7,6 +7,8 @@ import { monthName, nextWindow } from './calendar';
 import { goodOf, missionOf, worldOf } from './data';
 import { choose, whyNotChoose } from './choices';
 import { setHeight, whyNotHeight } from './floats';
+import { setDrive, setWay, whyNotDrive, whyNotWay } from './rails';
+import { setShift, whyNotShift } from './shifts';
 import { takeGoal, whyNotGoal } from './goals';
 import { whyNotShare } from './holidays';
 import { assign, hire, whyNotAssign, whyNotHire } from './crew';
@@ -117,6 +119,12 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotHeight(data, s, a);
     case 'holidays':
       return whyNotShare(data, s, a.own);
+    case 'train':
+      return whyNotDrive(data, s, a);
+    case 'way':
+      return whyNotWay(data, s, a);
+    case 'shift':
+      return whyNotShift(data, s, a);
     case 'found':
       return whyNotFound(data, s, a);
     case 'townJob':
@@ -309,6 +317,15 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'holidays':
       s.holidays = { ...s.holidays, own: a.own };
+      break;
+    case 'train':
+      setDrive(s, a);
+      break;
+    case 'way':
+      setWay(data, s, a);
+      break;
+    case 'shift':
+      setShift(s, a);
       break;
     case 'found':
       found(data, s, a);

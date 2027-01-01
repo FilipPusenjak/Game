@@ -122,6 +122,17 @@
                 "on": "venusSky"
               }
             ]
+          },
+          {
+            "change": "sunCannon.beams",
+            "times": 0.3,
+            "says": "sun cannons send {n}% less light",
+            "needs": [
+              {
+                "running": "sunCannon",
+                "on": "dawnTrain"
+              }
+            ]
           }
         ]
       },
@@ -192,6 +203,25 @@
           "have": {
             "building": "undergroundHomes"
           }
+        },
+        {
+          "id": "stormWatch",
+          "name": "A sun watch on Mercury",
+          "note": "It is so near that it sees the storm get up in the morning.",
+          "points": 10,
+          "have": {
+            "met": [
+              {
+                "running": "sunWatch",
+                "on": "dawnTrain"
+              }
+            ]
+          },
+          "needs": [
+            {
+              "tech": "sunWatchIdea"
+            }
+          ]
         }
       ],
       "card": "stormCard",
@@ -620,6 +650,17 @@
               {
                 "running": "cloudHotel",
                 "on": "venusSky"
+              }
+            ]
+          },
+          {
+            "change": "beams.kwMillions",
+            "times": 0.5,
+            "says": "Earth pays {n}% less for light",
+            "needs": [
+              {
+                "running": "sunCannon",
+                "on": "dawnTrain"
               }
             ]
           }

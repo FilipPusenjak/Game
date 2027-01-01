@@ -953,6 +953,10 @@ export interface World {
   map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }>; shape?: string[]; around?: string };
   /** a town that hangs from balloons, as high as the player wants */
   floats?: FloatRules;
+  /** a town on rails, which always drives in front of the sunrise */
+  rolls?: RailRules;
+  /** crews who stay for one shift and then go home */
+  shifts?: ShiftRules;
   peopleLiveHere: boolean;
   /** points of mood that people here have for ever, because of things that happened */
   moodPlus: number;
@@ -971,6 +975,70 @@ export interface World {
   incomeName: string;
   /** whether flights there count as a cost or as an investment for the yearly letter */
   spendingIs: 'cost' | 'investment';
+}
+
+/** A town on rails. The sun follows it, and the land beside it rolls by. */
+export interface RailRules {
+  /** which kind of ground each sign in the "shape" of the map stands for. All other squares are land that passes by */
+  floors: Record<string, string>;
+  /** the material that rails are made of, what one section takes, what the train has at the start, and how much it can carry */
+  of: string;
+  tonnes: number;
+  startTonnes: number;
+  room: number;
+  /** how far in front of the sun it can be, in months, from 0 on */
+  leads: Lead[];
+  start: number;
+  /** how many sections of land can be seen in front. The next junction is known as early as that */
+  ahead: number;
+  /** sections between two junctions */
+  legLow: number;
+  legHigh: number;
+  /** how often the ground stays the same from one section to the next, in a hundred */
+  staysPercent: number;
+  /** the first one is where the train is built */
+  ways: Way[];
+  /** the craters that the ways lead past */
+  names: string[];
+}
+export interface Lead {
+  name: string;
+  note: string;
+  mood: number;
+  effects: Effect[];
+}
+export interface Way {
+  id: string;
+  name: string;
+  note: string;
+  often: number;
+  /** true if it never takes more rails than two drills can make */
+  mild?: boolean;
+  /** how often each kind of ground lies beside the rails, compared with the others */
+  land: Record<string, number>;
+  /** science points in every month on this way */
+  science?: number;
+  effects: Effect[];
+}
+
+/** Crews who take turns. */
+export interface ShiftRules {
+  options: { id: string; name: string; note: string; months: number }[];
+  start: string;
+  fixedMillions: number;
+  perPersonMillions: number;
+  /** points of mood when a crew has just come, and how many are lost every month */
+  fresh: number;
+  eachMonth: number;
+  least: number;
+}
+
+/** Power that is sent as light from one world to all others. */
+export interface BeamRules {
+  needs: Condition[];
+  /** what Earth pays in a month for the first kilowatt that nobody else catches, and how many it can use */
+  kwMillions: number;
+  kwMost: number;
 }
 
 /** A town in the sky. Everything that stands in it has a weight, and balloons carry it. */
@@ -1140,6 +1208,10 @@ export interface Cargo {
   weighs?: number;
   /** beds for people on holiday */
   guestBeds?: number;
+  /** kilowatts that it sends away as light. It uses them too, and stands still if there are none to spare */
+  beams?: number;
+  /** kilowatts of light that it catches. What it "makes" counts only as far as light comes */
+  catches?: number;
   /** emergencies never start here and never jump here */
   safe?: boolean;
   /** what it does, where the numbers above do not show it */
@@ -1698,6 +1770,7 @@ export interface GameData {
   newcomers: NewcomerRules;
   sales: SalesRules;
   holidays: HolidayRules;
+  beams: BeamRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -1982,6 +2055,45 @@ export interface Colony {
   talk: { words: string; points: number }[];
   /** how high it hangs. Only in a town that floats. Always replaced, never changed */
   floats?: Floating;
+  /** where the train is. Only in a town on rails. Always replaced, never changed */
+  rails?: Rolling;
+  /** how long the crew has been there. Only where people take turns. Always replaced, never changed */
+  shift?: Shift;
+  /** kilowatts of light that reach its power dishes this month */
+  beams: number;
+}
+
+/** A part of the way: what land it goes through, the crater it is named after, and how many sections are left. */
+export interface Leg {
+  id: string;
+  name: string;
+  left: number;
+}
+export interface Rolling {
+  /** how many months the train is in front of the sun, and how many it should be */
+  lead: number;
+  goal: number;
+  /** true if the foreman chooses the way at every junction */
+  auto: boolean;
+  way: Leg;
+  /** the three ways behind the next junction, once it can be seen, and the one that was chosen */
+  next: Leg[];
+  pick: number | null;
+  /** the land in front of the train, one column after the other */
+  coming: string[][];
+  /** sections laid this month, and since the train was built */
+  laid: number;
+  total: number;
+  /** how many names of craters have been used */
+  names: number;
+  /** the month since when it has been standing still because there are no rails */
+  stood: number | null;
+}
+export interface Shift {
+  id: string;
+  since: number;
+  /** true if the next crew should have come already, but there was no money */
+  late: boolean;
 }
 
 export interface Floating {
@@ -2229,6 +2341,11 @@ export type Action =
   | { do: 'height'; world: string; level: number; captain: boolean }
   /** how many in a hundred holiday beds are for the player's own people. The others are for guests who pay */
   | { do: 'holidays'; own: number }
+  /** how far a town on rails should be in front of the sun, and whether the foreman chooses the ways */
+  | { do: 'train'; world: string; goal: number; auto: boolean }
+  /** the way at the next junction */
+  | { do: 'way'; world: string; pick: number }
+  | { do: 'shift'; world: string; option: string }
   /** begins a new town on a place that a rover has seen */
   | { do: 'found'; world: string; spot: number; name: string; job: string | null }
   | { do: 'townJob'; world: string; job: string }

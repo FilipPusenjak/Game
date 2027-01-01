@@ -2574,6 +2574,250 @@
     ]
   },
   {
+    "id": "gotOffTheTrain",
+    "title": "Somebody got off",
+    "about": "dawnTrain",
+    "art": "train",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "dawnTrain"
+      }
+    ],
+    "text": "A young engineer jumped off to pick up a pretty stone. The train is doing four kilometres an hour. So is she, but she is getting tired.",
+    "options": [
+      {
+        "label": "Stop the train",
+        "note": "You lose the metal for one section of rails. She gets home for certain.",
+        "now": {
+          "says": "She is back on board. The stone is really very pretty, and hangs in the dining car.",
+          "mood": 8,
+          "materials": {
+            "dawnTrain": {
+              "metal": -10
+            }
+          },
+          "on": "dawnTrain"
+        }
+      },
+      {
+        "label": "Send a rover back",
+        "note": "Costs $3M.",
+        "chance": {
+          "percent": 85,
+          "good": {
+            "says": "The rover was faster. She had even found a second stone.",
+            "cash": -3,
+            "mood": 5
+          },
+          "bad": {
+            "says": "The rover broke down, and then there were two people walking. One of them did not make it.",
+            "cash": -3,
+            "dead": 1,
+            "mood": -6
+          }
+        }
+      },
+      {
+        "label": "Tell her to run",
+        "note": "It costs nothing.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "She ran. She now holds the record for the longest run on Mercury.",
+            "mood": 3
+          },
+          "bad": {
+            "says": "The sun came up behind her. They have named a crater after her.",
+            "dead": 1,
+            "mood": -12,
+            "confidence": -4
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "oneLook",
+    "title": "One look at the sun",
+    "about": "dawnTrain",
+    "art": "sun",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "dawnTrain"
+      }
+    ],
+    "text": "The crew would like to stop for a day, open all the shutters and look at the sunrise. Just once. They have asked very nicely, and in writing.",
+    "options": [
+      {
+        "label": "Stop, and look",
+        "note": "Costs the metal for one section of rails.",
+        "now": {
+          "says": "Nobody said a word for an hour. Life on the train is a little nicer, for ever.",
+          "materials": {
+            "dawnTrain": {
+              "metal": -10
+            }
+          },
+          "on": "dawnTrain",
+          "mood": 10,
+          "name": "The day of the sunrise",
+          "effects": [
+            {
+              "change": "dawnTrain.moodPlus",
+              "plus": 4
+            }
+          ]
+        }
+      },
+      {
+        "label": "Show them a film of it",
+        "note": "Costs $2M, with popcorn.",
+        "now": {
+          "says": "The popcorn was good.",
+          "cash": -2,
+          "mood": 3
+        }
+      },
+      {
+        "label": "Keep driving",
+        "note": "The sun does not wait for anybody.",
+        "now": {
+          "says": "Somebody has painted a sunrise on your door. It is not a friendly one.",
+          "mood": -7
+        }
+      }
+    ]
+  },
+  {
+    "id": "noMoreNight",
+    "title": "A city without night",
+    "about": "dawnTrain",
+    "art": "nightCity",
+    "often": 2,
+    "needs": [
+      {
+        "running": "sunCannon",
+        "on": "dawnTrain"
+      }
+    ],
+    "text": "A city far in the north has three months of night every winter, and would like to have none. The mayor asks for a beam on the market square. The owls have sent a letter too.",
+    "options": [
+      {
+        "label": "Light up the market square",
+        "note": "Earth will pay more for light. Some people will not like it.",
+        "chance": {
+          "percent": 70,
+          "good": {
+            "says": "They dance at midnight, with sunglasses on. Earth pays a quarter more for your light, for ever.",
+            "cash": 10,
+            "name": "The city without night",
+            "effects": [
+              {
+                "change": "beams.kwMillions",
+                "times": 1.25
+              }
+            ]
+          },
+          "bad": {
+            "says": "Nobody has slept for two weeks, and all of them are writing to you.",
+            "cash": 10,
+            "confidence": -6
+          }
+        }
+      },
+      {
+        "label": "Only for the winter festival",
+        "note": "One evening, and it is paid at once.",
+        "now": {
+          "says": "Nine minutes of sun in December. People still talk about it.",
+          "cash": 25,
+          "confidence": 2
+        }
+      },
+      {
+        "label": "Side with the owls",
+        "note": "It is free.",
+        "now": {
+          "says": "The owls have thanked you in their own way. It was loud.",
+          "confidence": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "violetWagon",
+    "title": "There is a wagon on your track",
+    "about": "dawnTrain",
+    "rival": true,
+    "art": "train",
+    "often": 2,
+    "needs": [
+      {
+        "rivalOn": "dawnTrain"
+      },
+      {
+        "people": 8,
+        "on": "dawnTrain"
+      }
+    ],
+    "text": "It is violet, it stands right in front of your train, and there is a note on it: “Broke down. Terribly sorry. Kisses, A. V.” The sun is four days behind you.",
+    "options": [
+      {
+        "label": "Push it along",
+        "note": "Your people can do that. Things may break.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "You pushed it for a month, and then sent a bill. She paid it, with a bow.",
+            "cash": 20,
+            "mood": 6,
+            "on": "dawnTrain"
+          },
+          "bad": {
+            "says": "Its brakes were still on. So was the smell.",
+            "mood": -4,
+            "stops": {
+              "count": 2,
+              "months": 2
+            }
+          }
+        }
+      },
+      {
+        "label": "Cut it up for rails",
+        "note": "It is made of good steel. She will notice.",
+        "now": {
+          "says": "Eleven sections of violet rails. It is the prettiest piece of the whole way.",
+          "materials": {
+            "dawnTrain": {
+              "metal": 40
+            }
+          },
+          "on": "dawnTrain",
+          "confidence": -2,
+          "slows": 1
+        }
+      },
+      {
+        "label": "Lay the rails around it",
+        "note": "Takes the metal for one section.",
+        "now": {
+          "says": "You waved as you went by. Somebody inside waved back, with a cup in the hand.",
+          "materials": {
+            "dawnTrain": {
+              "metal": -10
+            }
+          },
+          "on": "dawnTrain"
+        }
+      }
+    ]
+  },
+  {
     "id": "rescueDoor",
     "title": "The door is stuck",
     "text": "Your ship floats beside the broken station. Four faces look out of a small window. The door has melted into its frame.",
