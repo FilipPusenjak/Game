@@ -29,7 +29,7 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     const kind = eventOf(base, e.id);
     return { kind, seen: !!kind.ifWatched && watchedBy(base, s, kind.ifWatched.by) };
   });
-  const key = [worldId, s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), wornKey(base, s, worldId), newcomerKey(s), s.passed.length, helpKey(base, s, worldId), projectKey(base, s), crisisKey(s), floatKey(base, s, worldId), railKey(base, s, worldId), iceKey(base, s, worldId), lakeKey(base, s, worldId), beamKey(base, s, worldId), s.changes.map(x => x.key).join()].join('|');
+  const key = [worldId, s.silence ? 'silent' : '', s.tech.done.join(), now.map(e => e.kind.id + (e.seen ? '+' : '')).join(), parts.join(), crewKey(s), outpostKey(base, s), townKey(base, s, worldId), wornKey(base, s, worldId), newcomerKey(s), s.passed.length, helpKey(base, s, worldId), projectKey(base, s), crisisKey(s), floatKey(base, s, worldId), railKey(base, s, worldId), iceKey(base, s, worldId), lakeKey(base, s, worldId), beamKey(base, s, worldId), s.changes.map(x => x.key).join()].join('|');
   let sets = known.get(base);
   if (!sets) known.set(base, (sets = new Map()));
   let rules = sets.get(key);
@@ -40,6 +40,7 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
     effects.push(...crewEffects(base, s, body), ...s.changes.filter(x => !x.on || x.on === body).flatMap(x => x.effects));
     effects.push(...outpostEffects(base, s), ...townEffects(base, s, worldId), ...wornEffects(base, s, worldId), ...newcomerEffects(base, s, worldId), ...cheaperEffects(base, s), ...helpEffects(base, s, worldId), ...projectEffects(base, s, worldId), ...crisisEffects(base, s), ...floatEffects(base, s, worldId), ...railEffects(base, s, worldId), ...iceEffects(base, s, worldId), ...lakeEffects(base, s, worldId), ...beamEffects(base, s, worldId));
     for (const id of parts) effects.push(...satellitePart(base, id).effects);
+    if (s.silence) effects.push(...base.silence.effects);
     if (here) effects.push(...here.localEffects);
     for (const { kind, seen } of now) if (kind.world === body) effects.push(...(seen ? kind.ifWatched!.effects : kind.effects));
     effects.push(...alsoInTowns(base, effects));
@@ -76,47 +77,69 @@ function alsoInTowns(data: GameData, effects: Effect[]): Effect[] {
 export const calmRules = (data: GameData, s: GameState, worldId = ''): GameData => rulesFor(data, s.events.length || s.crisis ? { ...s, events: [], crisis: null } : s, worldId);
 
 /** Everything that an effect can point at. */
-const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises', 'market', 'trade', 'tours', 'newcomers', 'sales', 'holidays', 'beams', 'tankers'] as const;
+const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises', 'market', 'trade', 'tours', 'newcomers', 'sales', 'holidays', 'beams', 'tankers', 'silence'] as const;
 const LISTS = ['cargo', 'goods', 'worlds', 'missions', 'rocketParts', 'satelliteParts', 'events'] as const;
+
+/** Where every named thing stands in the data: in which list, and at which place. Worked out once for each set of data files. */
+const shelves = new WeakMap<GameData, Map<string, [(typeof LISTS)[number], number]>>();
+function shelfOf(data: GameData, id: string): [(typeof LISTS)[number], number] | undefined {
+  let all = shelves.get(data);
+  if (!all) {
+    all = new Map();
+    for (const list of LISTS) for (const [i, item] of (data[list] as { id: string }[]).entries()) if (!all.has(item.id)) all.set(item.id, [list, i]);
+    shelves.set(data, all);
+  }
+  return all.get(id);
+}
+type Holder = Record<string, unknown>;
+
+/** The steps from the top of the data down to what holds the number, and the name of the number itself. */
+function stepsTo(data: GameData, path: string, worldId: string): { steps: string[]; key: string } | null {
+  const [first, ...rest] = path.split('.');
+  if (rest.length === 0) return null;
+  const key = rest.pop()!;
+  if (SECTIONS.some(x => x === first)) return { steps: [first, ...rest], key };
+  const shelf = shelfOf(data, first === 'world' ? worldId : first);
+  return shelf ? { steps: [shelf[0], String(shelf[1]), ...rest], key } : null;
+}
 
 /** A copy of the data with the effects applied: every "to" first, then "times", then "plus". */
 export function withEffects(data: GameData, effects: Effect[], worldId = ''): GameData {
-  // Only what an effect points at is copied. Everything else is shared, which makes this quick.
-  const touched = new Set(effects.map(e => e.change.split('.')[0]).map(id => (id === 'world' ? worldId : id)));
-  const copyOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-  const copy: GameData = { ...data };
-  for (const part of SECTIONS) if (touched.has(part)) (copy as unknown as Record<string, unknown>)[part] = copyOf(data[part]);
-  for (const part of LISTS) (copy as unknown as Record<string, unknown>)[part] = (data[part] as { id: string }[]).map(item => (touched.has(item.id) ? copyOf(item) : item));
+  // Only what lies on the way to a changed number is copied. Everything else is shared, which makes this quick.
+  const copy = { ...data } as unknown as Holder;
+  const mine = new Set<unknown>([copy]);
+  const places = effects.map(e => stepsTo(data, e.change, worldId));
   for (const step of ['to', 'times', 'plus'] as const) {
-    for (const e of effects) {
+    for (const [i, e] of effects.entries()) {
       const amount = e[step];
-      if (amount === undefined) continue;
-      const place = findPlace(copy, e.change, worldId);
-      if (!place) continue;
+      const place = places[i];
+      if (amount === undefined || !place) continue;
+      let holder: Holder | undefined = copy;
+      for (const x of place.steps) holder = holder?.[x] as Holder | undefined;
+      if (typeof holder?.[place.key] !== 'number') continue;
+      holder = copy;
+      for (const x of place.steps) {
+        const next: unknown = holder[x];
+        if (!mine.has(next)) mine.add((holder[x] = Array.isArray(next) ? next.slice() : { ...(next as Holder) }));
+        holder = holder[x] as Holder;
+      }
       if (amount === null) {
-        place.holder[place.key] = null;
+        holder[place.key] = null;
         continue;
       }
-      const now = place.holder[place.key] as number;
+      const now = holder[place.key] as number;
       const next = step === 'to' ? amount : step === 'times' ? now * amount : now + amount;
-      place.holder[place.key] = Math.round(next * 1e6) / 1e6;
+      holder[place.key] = Math.round(next * 1e6) / 1e6;
     }
   }
-  return copy;
+  return copy as unknown as GameData;
 }
 
 /** Finds the number that "greenhouse.makes.food" points at. Null if there is no such number. */
 export function findPlace(data: GameData, path: string, worldId = ''): { holder: Record<string, unknown>; key: string } | null {
-  const [first, ...rest] = path.split('.');
-  if (rest.length === 0) return null;
-  const id = first === 'world' ? worldId : first;
-  const section = SECTIONS.find(x => x === first);
-  let holder: unknown = section && data[section];
-  for (const list of LISTS) {
-    for (const item of data[list] as { id: string }[]) if (holder === undefined && item.id === id) holder = item;
-  }
-  const key = rest[rest.length - 1];
-  for (const step of rest.slice(0, -1)) holder = (holder as Record<string, unknown> | undefined)?.[step];
-  if (typeof (holder as Record<string, unknown> | undefined)?.[key] !== 'number') return null;
-  return { holder: holder as Record<string, unknown>, key };
+  const place = stepsTo(data, path, worldId);
+  if (!place) return null;
+  let holder: unknown = data;
+  for (const x of place.steps) holder = (holder as Holder | undefined)?.[x];
+  return typeof (holder as Holder | undefined)?.[place.key] === 'number' ? { holder: holder as Holder, key: place.key } : null;
 }

@@ -75,6 +75,7 @@ export function whyNotExplore(data: GameData, s: GameState, worldId: string, mac
   const c = s.colonies[worldId];
   const { teamPeople, stayHome } = rulesFor(data, s, worldId).settings.exploring;
   if (s.hold) return 'Nobody leaves town during the final test.';
+  if (s.silence) return 'Nobody goes exploring while Earth is silent. Everybody is needed at home.';
   if (!c.land[spot]) return 'There is no such place.';
   if (c.land[spot].seen) return 'You know this place already.';
   const m = vehicles(data, c).find(x => x.id === machine);
@@ -108,7 +109,7 @@ export function exploreMonth(data: GameData, s: GameState): void {
         if (!s.card) s.card = { id: data.exploring.stuckCard, who: null, world: world.id, trip: t.machine };
       } else if (s.month >= t.back) comeHome(data, s, world, t);
     }
-    while (c.roaming && !s.hold) {
+    while (c.roaming && !s.hold && !s.silence) {
       const [m] = atHome(data, c);
       const spot = easiest(data, s, world.id);
       if (!m || spot === undefined || whyNotExplore(data, s, world.id, m.id, spot)) break;

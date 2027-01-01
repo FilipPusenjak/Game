@@ -22,7 +22,7 @@ export const monthsFor = (data: GameData, s: GameState, kind: Mission) => Math.m
 export function payPercent(data: GameData, s: GameState, month = s.month): number {
   const { fullPayYears, payFallsEachJanuaryPercent, lowestPayPercent, fameForEachPersonPercent } = data.settings.missions;
   const people = settlers(data, s);
-  const fallen = Math.max(lowestPayPercent, 100 - payFallsEachJanuaryPercent * Math.max(0, januariesSoFar(data, month) - fullPayYears));
+  const fallen = Math.max(lowestPayPercent, 100 - payFallsEachJanuaryPercent * Math.max(0, januariesSoFar(data, month - s.waited) - fullPayYears));
   return Math.min(100, Math.round(fallen + people * fameForEachPersonPercent));
 }
 

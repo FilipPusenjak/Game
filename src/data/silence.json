@@ -1,0 +1,244 @@
+{
+  "note": "The last test, the long silence. For \"months\" Earth neither calls nor answers, and money stands still. It opens when \"needs\" are met, on \"worlds\" settled worlds with \"people\" people away from Earth. It is passed if somebody lives on every world that was settled on the first day, and \"aliveOf100\" in a hundred are alive. In month \"deadAt\" the emergency line goes dead: then it is no longer only a test, and nobody can call it off. \"effects\" change the rules while it lasts. \"larder\" are the goods that the home world makes for everybody: mayors who get ready build for them there, and for everything else at home. \"story\" are cards that come in a fixed month, \"after\" comes when a silence that turned real is over, and \"endings\" are the last words about each world.",
+  "name": "The long silence",
+  "needs": [
+    {
+      "passed": "mars"
+    }
+  ],
+  "worlds": 5,
+  "people": 150,
+  "months": 60,
+  "aliveOf100": 75,
+  "larder": [
+    "food"
+  ],
+  "again": 12,
+  "deadAt": 30,
+  "deadCard": "lineIsDead",
+  "callCosts": 10,
+  "effects": [
+    {
+      "change": "settings.pads.open",
+      "to": 0
+    },
+    {
+      "change": "dock.burns.fuel",
+      "to": 0
+    },
+    {
+      "change": "tankerDock.burns.fuel",
+      "to": 0
+    },
+    {
+      "change": "tugStation.burns.fuel",
+      "to": 0
+    }
+  ],
+  "longing": {
+    "words": "No letters from Earth",
+    "everyMonths": 5,
+    "most": 12,
+    "times": 1
+  },
+  "fleet": {
+    "note": "Freighters carry goods between the worlds while Earth is silent. \"loads\" is how many loads one ship brings to a world in a month, \"unit\" how much one load is. Every ship that flies burns \"each\" tonnes of fuel a month, from the first place in \"from\" that has any. \"fills\" is for how many months they fill the stores. A special trip takes one ship away from that, with people or with buildings made from kits. \"loadsTimes\" makes all ships faster or slower.",
+    "name": "Freighter",
+    "plural": "Freighters",
+    "millions": 60,
+    "most": 24,
+    "loads": {
+      "moon": 3,
+      "mars": 3,
+      "ceres": 3,
+      "venusSky": 3,
+      "dawnTrain": 2.5,
+      "europa": 2,
+      "kraken": 1.5
+    },
+    "unit": {
+      "air": 12,
+      "food": 12,
+      "parts": 1
+    },
+    "fuel": {
+      "of": "fuel",
+      "each": 1.5,
+      "from": [
+        "ceres",
+        "kraken",
+        "moon"
+      ]
+    },
+    "keeps": [
+      {
+        "id": "keepsSome",
+        "name": "Three months",
+        "note": "Fair to both sides.",
+        "months": 3
+      },
+      {
+        "id": "keepsMuch",
+        "name": "Half a year",
+        "note": "Nobody gives away what they may need themselves.",
+        "months": 6
+      },
+      {
+        "id": "keepsLittle",
+        "name": "One month",
+        "note": "Everybody lives from hand to mouth, and together.",
+        "months": 1
+      }
+    ],
+    "fills": 6,
+    "trip": {
+      "carries": 30,
+      "seats": 12,
+      "of": "kits",
+      "paint": 3
+    },
+    "loadsTimes": 1
+  },
+  "stores": {
+    "millions": {
+      "air": 0.06,
+      "food": 0.06,
+      "parts": 2
+    }
+  },
+  "renovate": {
+    "good": "parts",
+    "eachMillion": 0.25
+  },
+  "advice": {
+    "running": [
+      "deepLab",
+      "wetLab",
+      "lab"
+    ],
+    "help": 15
+  },
+  "chain": [
+    {
+      "world": "moon",
+      "gives": "Ships and kits",
+      "shows": {
+        "yard": true
+      },
+      "note": "Its yards build freighters, and its factories the kits for new buildings."
+    },
+    {
+      "world": "mars",
+      "gives": "Food and people",
+      "shows": {
+        "good": "food"
+      },
+      "note": "Its greenhouses feed everybody who lives where nothing grows."
+    },
+    {
+      "world": "ceres",
+      "gives": "Fuel for the fleet",
+      "shows": {
+        "running": [
+          "iceWorks"
+        ]
+      },
+      "note": "Every freighter fills its tanks here first."
+    },
+    {
+      "world": "venusSky",
+      "gives": "Holidays",
+      "shows": {
+        "holidays": true
+      },
+      "note": "A holiday in the clouds is the best thing against homesickness."
+    },
+    {
+      "world": "dawnTrain",
+      "gives": "Light and power",
+      "shows": {
+        "light": true
+      },
+      "note": "Its light does not need a ship, and a reactor that wears out cannot be replaced now."
+    },
+    {
+      "world": "europa",
+      "gives": "Good advice",
+      "shows": {
+        "running": [
+          "deepLab",
+          "wetLab"
+        ]
+      },
+      "note": "Whatever goes wrong, somebody in the laboratory has an idea. Every chance is better for it."
+    },
+    {
+      "world": "kraken",
+      "gives": "Plastics",
+      "shows": {
+        "running": [
+          "refinery"
+        ]
+      },
+      "note": "Moulding shops turn them into spare parts and kits, which used to come from Earth."
+    }
+  ],
+  "story": [
+    {
+      "month": 0,
+      "card": "lastCall"
+    },
+    {
+      "month": 42,
+      "card": "violetGuests"
+    },
+    {
+      "month": 52,
+      "card": "faintVoice"
+    }
+  ],
+  "after": "earthCalls",
+  "troubles": {
+    "first": 5,
+    "low": 6,
+    "high": 10
+  },
+  "prize": {
+    "confidence": 40,
+    "cheers": 25,
+    "science": 300
+  },
+  "lost": {
+    "confidence": -10
+  },
+  "endings": {
+    "moon": {
+      "lived": "Somebody has painted a name on the newest freighter: Nobody Called.",
+      "gone": "The lights in the yards are still on. Somebody will have to go and turn them off."
+    },
+    "mars": {
+      "lived": "They cooked for everybody, and nobody there wants to see a potato for a while.",
+      "gone": "The greenhouses are still green. There is nobody left to water them."
+    },
+    "ceres": {
+      "lived": "Not one ship left with empty tanks. The harbour master has asked for a holiday.",
+      "gone": "The tanks are full, and the port is quiet."
+    },
+    "venusSky": {
+      "lived": "Whoever came for a week in the sun is still looking for their shoes.",
+      "gone": "The balloons still hang there, a little lower every month."
+    },
+    "dawnTrain": {
+      "lived": "The train was never late. The sun was, twice.",
+      "gone": "The train stands still, and the sun has caught it."
+    },
+    "europa": {
+      "lived": "They had an answer for everything, and mostly for the right question.",
+      "gone": "Something down there still glows, and nobody writes it down."
+    },
+    "kraken": {
+      "lived": "Everything that was mended in these years smells a little of Titan.",
+      "gone": "The boats are tied up at the pier, and the lake goes up and down without them."
+    }
+  }
+}

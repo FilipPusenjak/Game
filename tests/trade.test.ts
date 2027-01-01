@@ -242,6 +242,8 @@ describe('what it is good for', () => {
       c.machines = [...c.machines, { id: `${id}/mouldShop/1`, cargo: 'mouldShop', arrived: 100, spot: 0, perks: '', outUntil: 0, hitBy: null, repair: null }];
       c.materials = { ...c.materials, plastics: 20 };
     }
+    // They have lived for five years without Earth.
+    s.silences = [{ started: 10, ended: 70, worlds: [], of: 200, alive: 200, lost: [], won: true, called: false, real: true }];
     // All great discoveries are made.
     s.science.found = Object.fromEntries(data.technology.filter(t => t.great).map(t => [t.id, 100]));
     // Every town that could catch light has some.

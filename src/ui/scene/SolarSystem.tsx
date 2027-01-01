@@ -1,10 +1,11 @@
 // The map of the solar system: the sun, every world with its job, the roads between them and the explorers on their way.
 import type { ReactNode } from 'react';
-import { arrival, bodyOf, flyingLiners, isFlying, joinsTowns, leaves, unfinished, docksOn, monthName, peopleOn, type GameState, type Place, type Voyage } from '../../sim';
+import { arrival, bodyOf, fleetPlan, flyingLiners, isFlying, joinsTowns, leaves, unfinished, docksOn, monthName, peopleOn, type GameState, type Place, type Voyage } from '../../sim';
 import { data } from '../data';
 import { FlyingExplorer } from './PortBuildings';
 import { THEIR_PAINT, THEIR_ROCKET, VaneFlag } from './Vane';
 import { Liner } from './Liner';
+import { useMemo } from 'react';
 import { useStill } from './moving';
 import { Rocket } from './Rocket';
 import { Traveller } from './TradeNet';
@@ -81,16 +82,28 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
     return { id: p.id, r: Math.sqrt(dx * dx + (dy * dy) / 0.6) };
   });
   // Ship lines between worlds. Several towns on one world share a lane.
-  const lanes = s.trade.routes.filter(r => r.level > 0 && !joinsTowns(s, r.ends)).map(r => {
+  const lanes = s.silence ? [] : s.trade.routes.filter(r => r.level > 0 && !joinsTowns(s, r.ends)).map(r => {
     const [a, b] = r.ends.map(e => where(places.find(p => p.world === bodyOf(data.worlds.find(w => w.id === e)!))!.id));
     return { id: r.id, level: r.level, right: b[0] >= a[0], way: road(a, b) };
   });
   // A liner goes from Earth to every world on its tour, one after the other, and home again.
-  const cruises = flyingLiners(s).map(l => {
+  const cruises = (s.silence ? [] : flyingLiners(s)).map(l => {
     const ids = [places[places.findIndex(p => !p.world && !p.trip)].id, ...new Set(l.stops.map(id => places.find(p => p.world === bodyOf(data.worlds.find(w => w.id === id)!))!.id))];
     const spots = ids.map(where);
     return { id: l.id, cabin: l.cabin, n: spots.length, way: [...spots, spots[0]].slice(1).reduce((d, to, i) => `${d}${road(spots[i], to).path.replace(/^M[^Q]*/, '')}`, `M${spots[0].join(' ')}`), half: road(spots[0], spots[1] ?? spots[0]) };
   });
+  // While Earth is silent: who sends what to whom this month.
+  const fleet = useMemo(() => {
+    if (!s.silence) return [];
+    const plan = fleetPlan(data, s);
+    const body = (id: string) => bodyOf(data.worlds.find(w => w.id === id)!);
+    const loads = new Map<string, number>();
+    for (const m of plan.moves) if (body(m.from) !== body(m.to)) loads.set(`${body(m.from)}>${body(m.to)}`, (loads.get(`${body(m.from)}>${body(m.to)}`) ?? 0) + m.amount);
+    return [...loads].map(([key]) => {
+      const [a, b] = key.split('>').map(id => where(places.find(p => p.world === id)!.id));
+      return { key, right: b[0] >= a[0], way: road(a, b), ships: Math.min(2, Math.max(1, Math.round((plan.stops.find(x => x.world === key.split('>')[1])?.busy ?? 1) / 3))) };
+    });
+  }, [s]);
   return (
     <svg className="map system" viewBox="0 0 1000 620" role="group" aria-label="Map of the solar system">
       {STARS.map(([x, y, r]) => <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="#fff2c9" opacity={0.7} />)}
@@ -115,7 +128,8 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
           }}>
             <circle r={small ? 30 : Math.max(r + 14, 56)} fill="transparent" />
             {on && <circle className="halo" r={r + (p.id === 'titan' ? 44 : 13)} />}
-            <g className="disc">{draw}</g>
+            <g className={s.silence && !p.world && !p.trip ? 'disc hushed' : 'disc'}>{draw}</g>
+            {s.silence && !p.world && !p.trip && <path d={`M${-r * 0.5} ${r * 0.1}h${r}`} stroke="#fffaf4" strokeWidth={6} strokeLinecap="round" opacity={0.85} />}
             {ring && <><ellipse rx={r + 17} ry={(r + 17) * 0.34} fill="none" stroke="#fffaf4" strokeWidth={5} strokeDasharray="17 7" transform="rotate(-14)" /><path d={`M${-r} 0a${r} ${r} 0 0 1 ${2 * r} 0z`} fill="#8797aa" transform="rotate(-14)" /></>}
             {!known && <text y={9} textAnchor="middle" className="mark">?</text>}
             {known && p.trip && <g transform={`translate(${r * 0.2} ${-r * 0.9})`}><path d="M0 4v-34" stroke="#fffaf4" strokeWidth={4} strokeLinecap="round" /><path d="M2 -30l24 7 -24 8z" fill="#e4572e" /></g>}
@@ -128,6 +142,12 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
       {lanes.map((l, i) => (
         <g key={l.id} className="nohit">
           {still ? <g transform={`translate(${l.way.along(0.5).join(' ')}) scale(0.42)`}><Freighter /></g> : Array.from({ length: l.level }, (_, k) => <Traveller key={k} way={l.way.path} back={l.way.back} right={l.right} seconds={34} later={i * 9 + k * 11}><g transform="scale(0.42)"><Freighter /></g></Traveller>)}
+        </g>
+      ))}
+      {fleet.map((l, i) => (
+        <g key={l.key} className="nohit">
+          <path d={l.way.path} className="link-road trade" />
+          {still ? <g transform={`translate(${l.way.along(0.5).join(' ')}) scale(0.42)`}><Freighter paint="#e4572e" /></g> : Array.from({ length: l.ships }, (_, k) => <Traveller key={k} way={l.way.path} back={l.way.back} right={l.right} seconds={16 + (i % 3) * 4} later={i * 3 + k * 8}><g transform="scale(0.42)"><Freighter paint="#e4572e" /></g></Traveller>)}
         </g>
       ))}
       {cruises.map((l, i) => (

@@ -44,7 +44,7 @@ export function shiftsMonth(data: GameData, s: GameState): void {
       continue;
     }
     if (s.month < swapIn(world, c)) continue;
-    if (s.cash <= 0) {
+    if (s.cash <= 0 && !s.silence) {
       if (!c.shift.late) tell(s, 'bad', `Nobody came to take over ${onOrIn(world)}`, 'The shift is over, but your cash is below zero. The crew stays, and is not happy about it.', true);
       c.shift = { ...c.shift, late: true };
       continue;

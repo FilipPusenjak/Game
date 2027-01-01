@@ -14,6 +14,8 @@ import { crisisMonth } from './crises';
 import { isOpen, worldOf } from './data';
 import { landFlights, peopleIn } from './flights';
 import { runEvents } from './events';
+import { fleetMonth } from './fleet';
+import { homesick, silenceMonth, warnOfShort } from './silence';
 import { copyGame } from './game';
 import { whyBankrupt } from './explain';
 import { floatMonth } from './floats';
@@ -62,8 +64,12 @@ export function finishMonth(files: GameData, s: GameState): void {
   handOver(data, s);
   answerForThem(data, s);
   mayorsBuy(data, s);
-  runCompany(rulesFor(data, s), s);
-  officeMonth(data, s);
+  // While Earth is silent, everything that waits for an answer from there stands still.
+  const earth = !s.silence;
+  if (earth) {
+    runCompany(rulesFor(data, s), s);
+    officeMonth(data, s);
+  }
   payForBeams(data, s);
   for (const { id } of data.worlds) {
     const rules = rulesFor(data, s, id);
@@ -73,18 +79,20 @@ export function finishMonth(files: GameData, s: GameState): void {
   tankersLeave(data, s);
   throwThings(data, s);
   shareGoods(data, s);
+  fleetMonth(data, s);
   tradeMonth(data, s);
   toursMonth(data, s);
   holidaysMonth(data, s);
   shiftsMonth(data, s);
   missingMonth(data, s);
+  homesick(data, s);
   birthsMonth(data, s);
-  salesMonth(data, s);
+  if (earth) salesMonth(data, s);
   projectsMonth(data, s);
   wearTowns(data, s);
-  investorsWatch(data, s);
+  if (earth) investorsWatch(data, s);
   if (!s.outcome) checkSomebodyLeft(data, s);
-  if (!s.outcome) checkBankruptcy(data, s);
+  if (!s.outcome && earth) checkBankruptcy(data, s);
 
   const net = cents(s.money.reduce((sum, l) => sum + l.amount, 0));
   s.history.push({ month: s.month, cash: s.cash, net, people: settlers(data, s) });
@@ -94,8 +102,12 @@ export function finishMonth(files: GameData, s: GameState): void {
 
   s.month += 1;
   data = withTowns(files, s); // a new main job may help from today
-  crisisMonth(data, s);
-  startOfMonth(data, s);
+  silenceMonth(data, s);
+  data = withTowns(files, s);
+  if (!s.silence) {
+    crisisMonth(data, s);
+    startOfMonth(data, s);
+  }
   crewMonth(data, s);
   // A town in the sky sinks before new ships land, so the player can always hang up new balloons first.
   floatMonth(data, s);
@@ -103,17 +115,17 @@ export function finishMonth(files: GameData, s: GameState): void {
   iceMonth(data, s);
   landFlights(data, s);
   lakeMonth(data, s);
-  marketMonth(data, s);
+  if (!s.silence) marketMonth(data, s);
   routesMonth(data, s);
   newLiners(data, s);
   newcomersMonth(data, s);
-  buyersMonth(data, s);
+  if (!s.silence) buyersMonth(data, s);
   voyagesMonth(data, s);
   seaMonth(data, s);
   scienceMonth(data, s);
   runEvents(data, s);
   finishHold(data, s);
-  rivalMonth(data, s);
+  if (!s.silence) rivalMonth(data, s);
   mayorsMonth(data, s);
   beamsMonth(data, s);
   wiresMonth(data, s);
@@ -127,6 +139,8 @@ export function restOfMorning(data: GameData, s: GameState): void {
   exploreMonth(data, s);
   startAlarm(data, s);
   if (mayorLeads(data, s)) leadTeams(data, s);
+  warnOfShort(data, s);
+  if (s.silence) return;
   watchPrices(data, s);
   investorsJudge(data, s);
   goalsMonth(data, s);
@@ -192,6 +206,8 @@ export function mustStop(data: GameData, before: GameState, s: GameState): boole
   if (s.alarm && !before.alarm) return true;
   const seen = new Set(before.news);
   if (s.news.some(n => n.stop && !seen.has(n)) || (!shortOfCash(data, before) && shortOfCash(data, s))) return true;
+  // While Earth is silent, "warnOfShort" says it.
+  if (s.silence) return false;
   // Something will run out before help can come. That is worth knowing once, as early as possible.
   const short = runsShort(withTowns(data, s), s);
   if (short.length === 0) return false;

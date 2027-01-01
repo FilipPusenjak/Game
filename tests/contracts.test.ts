@@ -191,8 +191,8 @@ describe('special missions', () => {
     expect(there.card).toMatchObject({ id: 'rescueDoor', who: 1, help: 15 + data.specials.leaderHelps });
     expect(there.crew[0]).toMatchObject({ flying: false, job: 'engineer', where: null });
     const [cut] = cardOf(data, 'rescueDoor').options;
-    expect(chanceOf(there, cut)).toBe(cut.chance!.percent + 15 + data.specials.leaderHelps);
-    expect(chanceOf({ ...there, card: { id: 'rescueDoor', who: null } }, cut)).toBe(cut.chance!.percent);
+    expect(chanceOf(data, there, cut)).toBe(cut.chance!.percent + 15 + data.specials.leaderHelps);
+    expect(chanceOf(data, { ...there, card: { id: 'rescueDoor', who: null } }, cut)).toBe(cut.chance!.percent);
     const show = showFor(go(helps, sent, 1), there, 'big', false);
     expect(show).toMatchObject({ kind: 'launch', from: 'earth', to: 'earthPlace' });
     expect(showFor(go(helps, sent, 1), there, 'first', false)).toBeNull();

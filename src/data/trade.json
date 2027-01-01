@@ -58,7 +58,8 @@
           "millions": 150,
           "carries": 5,
           "runs": 1,
-          "months": 6
+          "months": 6,
+          "freighters": 1
         },
         {
           "name": "Three freighters",
@@ -66,7 +67,8 @@
           "millions": 330,
           "carries": 14,
           "runs": 2,
-          "months": 8
+          "months": 8,
+          "freighters": 3
         },
         {
           "name": "A fleet",
@@ -74,7 +76,8 @@
           "millions": 800,
           "carries": 40,
           "runs": 4.5,
-          "months": 10
+          "months": 10,
+          "freighters": 8
         }
       ]
     }

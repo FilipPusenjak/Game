@@ -179,7 +179,7 @@ export function crewMonth(data: GameData, s: GameState): void {
     const { leavesAfterMonths } = flawOf(data, p.flaw);
     return !leavesAfterMonths || p.where !== null || p.flying || p.joined + leavesAfterMonths > s.month;
   });
-  if (!isHiringMonth(data, s.month)) return;
+  if (s.silence || !isHiringMonth(data, s.month)) return;
   s.applicants = applicants(data, s);
   tell(s, 'plain', `${s.applicants.length} people want to work for you`, 'You can hire one of them. They wait until the next ones come.', s.crew.length < FEW);
 }

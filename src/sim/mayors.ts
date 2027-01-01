@@ -7,6 +7,7 @@ import { cashAhead } from './cash';
 import { buildingsWanted } from './newcomers';
 import { planMonth } from './colony';
 import { buysForTown } from './conditions';
+import { forOthers } from './chain';
 import { bodyOf, cargoOf, midSentence, onOrIn, worldOf } from './data';
 import { addCrate, cargoFor, launch, planPrice, sentThisMonth, unload, whyNotLaunch } from './flights';
 import { beamPlan, spareLight } from './beams';
@@ -294,6 +295,8 @@ interface Draft {
   dark: number;
   /** tonnes of plastics a month that no shop needs yet */
   toMould: number;
+  /** while everybody gets ready for the long silence: what this town should make for others */
+  forOthers: Record<string, number> | null;
 }
 
 function promisedIn(files: GameData, s: GameState, id: string): Record<string, number> {
@@ -324,7 +327,7 @@ function newDraft(files: GameData, s: GameState, id: string, only?: Cargo[]): Dr
   settle(data, world, c);
   const storms = files.events.filter(e => e.world === bodyOf(world) && e.effects.length > 0).map(e => rulesFor(files, { ...s, events: [{ id: e.id, ends: s.month + 1 }] }, id));
   const after = until + (world.windows.everyMonths > 1 ? world.windows.everyMonths : data.mayors.nearOrdersEveryMonths);
-  return { files, data, storms, world, month: s.month, until, after, c, stood, bedsNow, kinds: only ?? cargoFor(data, s, world).filter(k => k.type === 'machine'), list: [], room: Infinity, money: Infinity, seats: 0, big: true, freight: 0, promised: promisedIn(files, s, id), favours: (townJobOf(files, s, id)?.effects ?? []).map(e => e.change.split('.')[0]), toMould: sparePlastics(files, s), ...lightFor(files, s, id, c) };
+  return { files, data, storms, world, month: s.month, until, after, c, stood, bedsNow, kinds: only ?? cargoFor(data, s, world).filter(k => k.type === 'machine'), list: [], room: Infinity, money: Infinity, seats: 0, big: true, freight: 0, promised: promisedIn(files, s, id), favours: (townJobOf(files, s, id)?.effects ?? []).map(e => e.change.split('.')[0]), toMould: sparePlastics(files, s), forOthers: s.fleet.ready ? forOthers(files, s, id) : null, ...lightFor(files, s, id, c) };
 }
 
 /** Plastics that a moulding shop uses in a month. */
@@ -358,9 +361,11 @@ function balance(d: Draft): Map<string, Balance> {
   const { flows } = planMonth(d.data, d.c, d.month);
   const stand = standing(d.c);
   for (const g of d.data.goods) {
-    if (d.world.supplyLine?.priceMillions[g.id] !== undefined) continue;
+    // Whoever gets ready does not count on supply ships, except for what only the home world can grow.
+    if (d.world.supplyLine?.priceMillions[g.id] !== undefined && !(d.forOthers && !d.files.silence.larder.includes(g.id) && d.kinds.some(k => k.makes?.[g.id]))) continue;
     const sum = (rules: GameData) => stand.reduce((n, m) => n + (asBuilt(rules, m).makes?.[g.id] ?? 0), 0);
-    const need = g.whenShort.rule === 'machinesStop' ? d.c.people * g.eachPersonNeeds + stand.reduce((n, m) => n + (cargoOf(d.data, m.cargo).powerKw ?? 0), 0) : g.whenShort.rule === 'peopleDie' ? d.c.people * g.eachPersonNeeds : (flows[g.id].need * g.localAtMostPercent) / 100;
+    const own = g.whenShort.rule === 'machinesStop' ? d.c.people * g.eachPersonNeeds + stand.reduce((n, m) => n + (cargoOf(d.data, m.cargo).powerKw ?? 0), 0) : g.whenShort.rule === 'peopleDie' ? d.c.people * g.eachPersonNeeds : (flows[g.id].need * g.localAtMostPercent) / 100;
+    const need = own + (d.forOthers?.[g.id] ?? 0);
     const makes = sum(d.data);
     const lasting = stand.reduce((n, m) => n + (m.arrived + (cargoOf(d.data, m.cargo).wearsOutAfterMonths ?? Infinity) > d.after ? asBuilt(d.data, m).makes?.[g.id] ?? 0 : 0), 0);
     out.set(g.id, { need, makes, lasting, inStorm: Math.min(makes, ...d.storms.map(sum)), sources: stand.filter(m => (cargoOf(d.data, m.cargo).makes?.[g.id] ?? 0) > 0).length });
@@ -753,6 +758,7 @@ function sentAlready(files: GameData, s: GameState, id: string): boolean {
 /** At the end of a month with an open window the mayors send for what their towns need. The player has had the whole month to go first. */
 export function mayorsBuy(files: GameData, s: GameState): Record<string, Order> {
   const done: Record<string, Order> = {};
+  if (s.silence) return done;
   const list = buyers(files, s);
   list.forEach((id, i) => {
     const order = orderFor(files, s, id, list.length - 1 - i);

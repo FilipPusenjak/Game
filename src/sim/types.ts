@@ -594,6 +594,12 @@ export interface Result {
   fills?: number;
   /** materials that come or go, for each world */
   materials?: Record<string, Record<string, number>>;
+  /** people in every town feel this much better, or worse */
+  moodEverywhere?: number;
+  /** freighters that are lost, or come back */
+  freighters?: number;
+  /** tonnes of spare parts, or months of food and air, for every town */
+  forAll?: Record<string, number>;
   /** what happens to the team that the card is about: it goes on as planned, or comes home without what it drove */
   scouts?: 'home' | 'gone';
   /** another card that may come later, and what the news says then if it does not */
@@ -620,6 +626,8 @@ export interface Card {
   /** true if it is about the other company. These come at their own pace, and those that hire people away wait during a truce */
   rival?: boolean;
   hires?: boolean;
+  /** true if it only comes while Earth is silent */
+  silent?: boolean;
   /** the world it happens on, if that is not the first one */
   about?: string;
   needs: Condition[];
@@ -1625,6 +1633,8 @@ export interface RouteSize {
   runs: number;
   /** how long it takes to build */
   months: number;
+  /** ships that join the fleet while Earth is silent */
+  freighters?: number;
 }
 export interface RouteKind {
   name: string;
@@ -2020,6 +2030,7 @@ export interface GameData {
   holidays: HolidayRules;
   beams: BeamRules;
   tankers: TankerRules;
+  silence: SilenceRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -2040,6 +2051,75 @@ export interface GameData {
   emergencies: Emergency[];
   exploring: Exploring;
   solarSystem: SolarSystem;
+}
+
+/** The last test. Everything about it is in silence.json. */
+export interface SilenceRules {
+  name: string;
+  needs: Condition[];
+  /** so many worlds have to be settled, and so many people have to live away from Earth */
+  worlds: number;
+  people: number;
+  /** goods that the home world makes for everybody */
+  larder: string[];
+  months: number;
+  /** the test is passed if so many in a hundred are alive, and somebody on every world */
+  aliveOf100: number;
+  /** months before it can be tried again */
+  again: number;
+  /** the month in which it is no longer only a test */
+  deadAt: number;
+  deadCard: string;
+  /** confidence that it costs to call Earth before the time is over */
+  callCosts: number;
+  /** changes to the rules while it lasts */
+  effects: Effect[];
+  longing: { words: string; everyMonths: number; most: number; times: number };
+  fleet: FleetRules;
+  /** filling every store to the top, at these prices */
+  stores: { millions: Record<string, number> };
+  /** renovating a town takes a material or a good instead of money */
+  renovate: { good: string; eachMillion: number };
+  /** the buildings whose crew knows an answer to nearly everything, and what that adds to every chance */
+  advice: { running: string[]; help: number };
+  /** what every world does for the others, in the order of the ring on the screen */
+  chain: ChainLink[];
+  story: { month: number; card: string }[];
+  /** the card that comes when Earth speaks again, if it was no longer only a test */
+  after: string;
+  troubles: { first: number; low: number; high: number };
+  prize: { confidence: number; cheers: number; science: number };
+  lost: { confidence: number };
+  /** what became of every world, for the last page */
+  endings: Record<string, { lived: string; gone: string }>;
+}
+export interface FleetRules {
+  name: string;
+  plural: string;
+  millions: number;
+  /** the most freighters there can be */
+  most: number;
+  /** how many loads one freighter brings to each world in a month. Far worlds get less, because the way is longer */
+  loads: Record<string, number>;
+  /** makes all ships faster or slower */
+  loadsTimes: number;
+  /** how much of each good is one load */
+  unit: Record<string, number>;
+  /** what each freighter burns in a month, and where the tanks are filled, one place after the other */
+  fuel: { of: string; each: number; from: string[] };
+  /** how many months those who give keep for themselves */
+  keeps: { id: string; name: string; note: string; months: number }[];
+  /** they bring enough for so many months, and no more */
+  fills: number;
+  /** a special trip: how much one ship carries, how many people, and the material that the buildings are made of */
+  trip: { carries: number; seats: number; of: string; paint: number };
+}
+export interface ChainLink {
+  world: string;
+  gives: string;
+  /** how the screen knows whether it works today */
+  shows: { good: string } | { material: string } | { running: string[] } | { light: true } | { holidays: true } | { yard: true };
+  note: string;
 }
 
 /** The map of the solar system, from the sun outwards. */
@@ -2225,6 +2305,8 @@ export interface Flight {
   road?: boolean;
   /** settlers who come on a ship of their own */
   group?: string;
+  /** a special trip of a freighter, which comes back to the fleet afterwards */
+  freighter?: boolean;
 }
 
 export interface Machine {
@@ -2353,6 +2435,8 @@ export interface Colony {
   wares: string[];
   /** other things that people talked about last month: guests, and settlers who still wait for what they were promised */
   talk: { words: string; points: number }[];
+  /** what freighters brought last month, or took away if it is below zero */
+  shipped?: Record<string, number>;
   /** how high it hangs. Only in a town that floats. Always replaced, never changed */
   floats?: Floating;
   /** where the train is. Only in a town on rails. Always replaced, never changed */
@@ -2571,7 +2655,7 @@ export interface GameState {
   nextAlarm: number;
   nextCard: number;
   /** old decisions that will come back */
-  coming: { month: number; card: string | null; who: number | null; says: string; world?: string; help?: number; /** only while this crisis is here */ crisis?: string }[];
+  coming: { month: number; card: string | null; who: number | null; says: string; world?: string; help?: number; /** only while this crisis is here */ crisis?: string; /** it waits until Earth speaks again */ waits?: boolean }[];
   /** changes to the rules that came from decisions */
   changes: { key: string; name: string; effects: Effect[]; ends: number | null; on?: string }[];
   fallen: { name: string; look: number; month: number; how: string }[];
@@ -2657,6 +2741,52 @@ export interface GameState {
   /** explorers on their way, and the month in which each new world was reached */
   voyages: Voyage[];
   reached: Record<string, number>;
+  /** the last test while it lasts, how earlier tries ended, and the months in which the clocks on Earth stood still */
+  silence: Silence | null;
+  silences: SilenceOver[];
+  waited: number;
+  /** freighters that carry food, air and spare parts between the worlds while Earth is silent */
+  fleet: Fleet;
+}
+
+/** The last test: Earth neither calls nor answers. */
+export interface Silence {
+  started: number;
+  ends: number;
+  /** the worlds on which somebody lived on the first day, and how many people that were */
+  worlds: string[];
+  people: number;
+  nextTrouble: number;
+  /** when the clock last stopped because a world runs short, or because people there are in need */
+  warned: Record<string, number>;
+  /** nobody answers any more, so it can no longer be called off */
+  dead: boolean;
+}
+export interface SilenceOver {
+  started: number;
+  ended: number;
+  won: boolean;
+  /** the player called Earth before the time was over */
+  called: boolean;
+  /** it was no longer only a test */
+  real: boolean;
+  worlds: string[];
+  /** worlds on which nobody is left */
+  lost: string[];
+  alive: number;
+  of: number;
+}
+export interface Fleet {
+  /** freighters besides those of the ship lines */
+  ships: number;
+  /** how many fly to each world */
+  at: Record<string, number>;
+  /** the harbour master sends them where they are needed most */
+  auto: boolean;
+  /** how much those who give keep for themselves */
+  keeps: string;
+  /** mayors build what all worlds together still lack */
+  ready: boolean;
 }
 
 // ---------- everything a player can decide ----------
@@ -2697,6 +2827,17 @@ export type Action =
   | { do: 'roam'; world: string; on: boolean }
   | { do: 'handOver' }
   | { do: 'hold'; world: string }
+  /** asks Earth to be silent, or calls Earth before the time is over */
+  | { do: 'silence'; on: boolean }
+  /** buys a freighter, or has a yard on another world build one */
+  | { do: 'freighter'; yard?: string }
+  | { do: 'fleet'; at: Record<string, number>; auto: boolean; keeps: string }
+  /** tells every mayor to get ready for the long silence, or to stop that */
+  | { do: 'getReady'; on: boolean }
+  /** one freighter brings people, or buildings made from kits */
+  | { do: 'ferry'; to: string; load: Load }
+  /** fills the stores of every town for the long silence */
+  | { do: 'fillUp' }
   /** says how high a floating town should hang, and whether the captain may leave that height when it has to be */
   | { do: 'height'; world: string; level: number; captain: boolean }
   /** how many in a hundred holiday beds are for the player's own people. The others are for guests who pay */

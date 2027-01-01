@@ -18,6 +18,10 @@ describe('the data files', () => {
     const d: GameData = structuredClone(data);
     d.worlds.push({ ...structuredClone(d.worlds[0]), id: 'pluto', name: 'Pluto', travelMonths: 2, windows: { firstMonth: 3, everyMonths: 5 }, localEffects: [{ change: 'solarField.makes.power', times: 0.1 }] });
     for (const c of d.cargo) if (c.onlyTo.includes('mars')) c.onlyTo.push('pluto');
+    // Every world has to do something for the others while Earth is silent.
+    d.silence.fleet.loads.pluto = 1;
+    d.silence.chain.push({ world: 'pluto', gives: 'Mushrooms', shows: { good: 'food' }, note: 'They grow in the dark.' });
+    d.silence.endings.pluto = { lived: 'x', gone: 'x' };
     d.cargo.push({ ...(structuredClone(d.cargo.find(c => c.id === 'greenhouse')!) as Cargo), id: 'mushroomCave', name: 'Mushroom cave', plural: 'Mushroom caves', needs: [{ tech: 'fungus' }] });
     d.technology.push({ id: 'fungus', name: 'Fungus', row: 'foodIdeas', after: [], note: 'x', science: 1, needs: [], effects: [{ change: 'mushroomCave.makes.food', times: 3 }] });
     expect(checkData(d)).toEqual([]);

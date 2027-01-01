@@ -219,6 +219,7 @@ export function sellLiner(files: GameData, s: GameState, id: number): void {
 /** At the end of a month guests have paid, towns have an opinion about them, and the wonders are a little older. */
 export function toursMonth(files: GameData, s: GameState): void {
   for (const c of Object.values(s.colonies)) if (c.talk.length > 0) c.talk = [];
+  if (s.silence) return;
   const flying = flyingLiners(s);
   if (flying.length === 0 && Object.keys(s.tours.old).length === 0) return;
   const rules = tourRules(files, s);

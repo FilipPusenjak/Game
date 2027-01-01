@@ -3,8 +3,8 @@ import { monthName } from './calendar';
 import type { GameData, GameState, Pad } from './types';
 
 export const padIsBuilt = (s: GameState, pad: Pad) => pad.readyMonth <= s.month;
-/** While a crisis keeps every rocket on Earth: the month in which they may fly again. Otherwise null. */
-export const grounded = (s: GameState): number | null => (s.crisis?.grounds && s.crisis.ends !== null && s.month < s.crisis.ends ? s.crisis.ends : null);
+/** While a crisis or the long silence keeps every rocket on Earth: the month in which they may fly again. Otherwise null. */
+export const grounded = (s: GameState): number | null => s.silence?.ends ?? (s.crisis?.grounds && s.crisis.ends !== null && s.month < s.crisis.ends ? s.crisis.ends : null);
 export const freePads = (s: GameState) => (grounded(s) ? [] : s.pads.filter(p => padIsBuilt(s, p) && p.job === null));
 /** Why there is no pad for a rocket now. */
 export const noPad = (data: GameData, s: GameState): string => (grounded(s) ? `Nobody may launch from Earth until ${monthName(data, grounded(s)!)}.` : 'Every launch pad is busy.');

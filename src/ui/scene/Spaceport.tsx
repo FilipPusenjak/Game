@@ -57,7 +57,7 @@ export function Spaceport({ game: s, leaving, choose }: { game: GameState; leavi
   const height = ((WIDE + DEEP) * 55) / 2;
   const squares = Array.from({ length: WIDE * DEEP }, (_, i) => [i % WIDE, Math.floor(i / WIDE)] as [number, number]).sort((a, b) => a[0] + a[1] - b[0] - b[1] || a[0] - b[0]);
   return (
-    <svg className={leaving.length > 0 ? 'map trembles' : 'map'} viewBox={`${(-DEEP * 106) / 2 - 6} -150 ${width + 12} ${height + 206}`} role="group" aria-label="The launch site on Earth">
+    <svg className={leaving.length > 0 ? 'map spaceport trembles' : 'map spaceport'} viewBox={`${(-DEEP * 106) / 2 - 6} -150 ${width + 12} ${height + 206}`} role="group" aria-label="The launch site on Earth">
       <g className="clouds">{[[-150, -96, 1], [120, -124, 0.8], [330, -70, 1.15]].map(([x, y, k]) => <g key={x} transform={`translate(${x} ${y}) scale(${k})`} fill="#fff" opacity={0.75}><ellipse rx={52} ry={15} /><ellipse cx={-14} cy={-11} rx={26} ry={15} /><ellipse cx={18} cy={-8} rx={22} ry={12} /></g>)}</g>
       <TheirHill game={s} />
       {squares.map(([x, y]) => {

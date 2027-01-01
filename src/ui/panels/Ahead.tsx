@@ -15,12 +15,13 @@ const ICON = {
 
 export function Ahead({ game: s }: { game: GameState }) {
   const home = data.worlds[0];
-  const opens = nextWindow(home, s.month);
-  const from = opens - home.windows.everyMonths;
+  // While Earth is silent, nothing matters as much as the month in which it speaks again.
+  const opens = s.silence?.ends ?? nextWindow(home, s.month);
+  const from = s.silence?.started ?? opens - home.windows.everyMonths;
   const start = Math.max(1, from);
   const long = opens - start || 1;
-  const marks: Mark[] = [{ month: opens, icon: ICON.window, words: `${home.name} window`, tone: 'window' }];
-  for (const w of data.worlds) if (!w.of && w !== home && w.windows.everyMonths > 1 && matters(s, w)) marks.push({ month: nextWindow(w, s.month), icon: ICON.window, words: `${w.name} window`, tone: 'window other' });
+  const marks: Mark[] = [{ month: opens, icon: ICON.window, words: s.silence ? 'Earth speaks again' : `${home.name} window`, tone: 'window' }];
+  for (const w of data.worlds) if (!s.silence && !w.of && w !== home && w.windows.everyMonths > 1 && matters(s, w)) marks.push({ month: nextWindow(w, s.month), icon: ICON.window, words: `${w.name} window`, tone: 'window other' });
   for (const v of s.voyages) marks.push(v.arrives > s.month ? { month: v.arrives, icon: ICON.ship, words: `An explorer reaches ${placeOf(data, v.to)!.name}`, tone: 'ship' } : { month: v.back ?? v.arrives, icon: ICON.ship, words: 'Explorers come home', tone: 'ship' });
   for (const f of s.flights) marks.push({ month: f.lands, icon: ICON.ship, words: `${f.group ? 'Settlers land' : f.road ? 'Lorries arrive' : f.ships.length === 1 ? 'A ship lands' : `${f.ships.length} ships land`} ${onOrIn(worldOf(data, f.world))}`, tone: 'ship' });
   for (const x of whenReady(data, s)) marks.push({ month: s.month + x.months, icon: ICON.tech, words: `Research done: ${techOf(data, x.id).name}`, tone: 'tech' });
@@ -28,8 +29,8 @@ export function Ahead({ game: s }: { game: GameState }) {
     const p = projectOf(data, s.projects.now);
     marks.push({ month: s.month + p.months - monthsBuilt(s, p.id), icon: ICON.great, words: `${p.name} is finished`, tone: 'great' });
   }
-  if (s.goal) marks.push({ month: s.goal.due, icon: ICON.goal, words: 'Your promise is due', tone: 'goal' });
-  if (s.crisis) marks.push(crisisHere(s) ? { month: s.crisis.ends!, icon: ICON.crisis, words: `${crisisOf(data, s.crisis.id).name} is over`, tone: 'crisis' } : { month: s.crisis.strikes, icon: ICON.crisis, words: crisisOf(data, s.crisis.id).name, tone: 'crisis' });
+  if (s.goal && !s.silence) marks.push({ month: s.goal.due, icon: ICON.goal, words: 'Your promise is due', tone: 'goal' });
+  if (s.crisis && !s.silence) marks.push(crisisHere(s) ? { month: s.crisis.ends!, icon: ICON.crisis, words: `${crisisOf(data, s.crisis.id).name} is over`, tone: 'crisis' } : { month: s.crisis.strikes, icon: ICON.crisis, words: crisisOf(data, s.crisis.id).name, tone: 'crisis' });
   // A radiation storm is seen coming, and it ends again.
   for (const w of data.worlds) {
     const storm = s.colonies[w.id]?.ice?.storm;

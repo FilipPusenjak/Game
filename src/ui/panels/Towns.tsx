@@ -1,6 +1,6 @@
 // After the final test: all towns of one world, what each is for, how they help each other, and the lorries between them.
 import { useState } from 'react';
-import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, oldTowns, peopleOn, priceOfTown, raceOf, renovationPrice, rulesFor, townJobOf, townName, townsOn, whyNotHere, whyNotRenovate, wornNow, type GameState, type Load, type TownJob, type World, metalOf, midSentence, newcomersOpen, usualPrice,
+import { bedsIn, silenceNeeds, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, oldTowns, peopleOn, priceOfTown, raceOf, renovationParts, renovationPrice, rulesFor, townJobOf, townName, townsOn, whyNotHere, whyNotRenovate, wornNow, type GameState, type Load, type TownJob, type World, metalOf, midSentence, newcomersOpen, usualPrice,
 } from '../../sim';
 import { data } from '../data';
 import { Ingot } from '../scene/Ingot';
@@ -9,6 +9,7 @@ import { After, Do, money, More, Panel, Stepper } from '../parts';
 import { Face } from '../scene/Face';
 import { Confetti } from '../scene/moving';
 import { Picture } from '../scene/Picture';
+import { shipIcon } from '../scene/Silence';
 import { FlagIcon } from '../scene/Vane';
 import type { Play } from '../useGame';
 import { firstName, MayorsPads, NoFace } from './Mayor';
@@ -39,7 +40,7 @@ export const TownTabs = ({ now, towns, settlers, asks }: { now: 'towns' | 'settl
   </div>
 );
 
-export function Towns({ play, home, visit, mayor, trade, explore, settlers, close }: { /** opens the groups who want to come */ settlers: () => void; trade: () => void; play: Play; home: World; visit: (id: string) => void; mayor: (id: string) => void; explore: () => void; close: () => void }) {
+export function Towns({ silence, play, home, visit, mayor, trade, explore, settlers, close }: { /** opens the last test */ silence: () => void; /** opens the groups who want to come */ settlers: () => void; trade: () => void; play: Play; home: World; visit: (id: string) => void; mayor: (id: string) => void; explore: () => void; close: () => void }) {
   const s = play.game;
   const towns = townsOn(data, s, home.id);
   const { most, people, stay } = home.towns!;
@@ -50,11 +51,12 @@ export function Towns({ play, home, visit, mayor, trade, explore, settlers, clos
   return (
     <Panel wide title={`Towns on ${home.name}`} note={`${peopleOn(s, home.id)} people. Towns share food, air and spare parts by themselves.`} onClose={close}>
       {newcomersOpen(data, s) && <TownTabs now="towns" towns={() => undefined} settlers={settlers} asks={!!s.newcomers.asking} />}
-      <MayorsPads game={s} home={home} />
+      {!s.silence && <MayorsPads game={s} home={home} />}
       <RenovateAll play={play} />
+      <LastTest game={s} open={silence} />
       <div className="townlist">
         {[...towns, ...elsewhere].map(w => <TownCard key={w.id} play={play} world={w} visit={() => visit(w.id)} mayor={() => mayor(w.id)} trade={trade} />)}
-        {more && (
+        {more && !s.silence && (
           <article className="job newtown">
             <h4>A new town</h4>
             <p>{money(priceOfTown(data, home.id))}, and {people} people from your first town.{good === 0 ? ' A rover has to find a good place first.' : ''}</p>
@@ -68,12 +70,25 @@ export function Towns({ play, home, visit, mayor, trade, explore, settlers, clos
   );
 }
 
+/** The last test, and how far away it is. */
+function LastTest({ game: s, open }: { game: GameState; open: () => void }) {
+  const needs = silenceNeeds(data, s);
+  const won = s.silences.some(x => x.won);
+  return (
+    <button type="button" className="crisisstrip silent lasttest" onClick={open}>
+      <span className="shipdot" aria-hidden="true">{shipIcon}</span>
+      <span><b>{s.silence ? 'The fleet' : data.silence.name}</b><small>{s.silence ? `Earth is silent until ${monthName(data, s.silence.ends)}` : won ? 'Passed. Your freighters fly on' : needs.find(n => !n.ok)?.words ?? 'Everything is there for the last test'}</small></span>
+    </button>
+  );
+}
+
 /** One button for every town that has become old, as far as the money goes. */
 function RenovateAll({ play }: { play: Play }) {
   const s = play.game;
   const old = oldTowns(data, s);
   if (old.length < 2) return null;
   const price = old.reduce((n, w) => n + renovationPrice(data, s.colonies[w.id]), 0);
+  if (s.silence) return null;
   return (
     <div className="row renovateall">
       <button type="button" className="btn" disabled={s.cash < price} onClick={() => old.forEach(w => play.act({ do: 'renovate', world: w.id }))}>Renovate {old.length} old towns for {money(price)}</button>
@@ -114,7 +129,7 @@ function TownCard({ play, world, visit, mayor, trade }: { play: Play; world: Wor
       {worn >= asksAt && (
         <div className="row">
           <span className={worn >= badAt ? 'problem' : 'note'}>{worn}% worn</span>
-          <button type="button" className="btn quiet small" disabled={!!whyNotRenovate(data, s, world.id)} onClick={() => play.act({ do: 'renovate', world: world.id })}>Renovate for {money(renovationPrice(data, c))}</button>
+          <button type="button" className="btn quiet small" disabled={!!whyNotRenovate(data, s, world.id)} onClick={() => play.act({ do: 'renovate', world: world.id })}>{s.silence ? `Mend it with ${renovationParts(data, c).tonnes} t of parts` : `Renovate for ${money(renovationPrice(data, c))}`}</button>
         </div>
       )}
       <div className="row">

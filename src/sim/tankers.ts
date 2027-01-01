@@ -75,7 +75,8 @@ export function tankerPlan(files: GameData, s: GameState): TankerPlan {
     if (who === 'shops') serve(shops, true);
     else if (who === 'ports') serve(ports, false);
     else {
-      sold = Math.floor(Math.min(left, tank, tonnesMost));
+      // While Earth is silent, no strangers pass by.
+      sold = s.silence ? 0 : Math.floor(Math.min(left, tank, tonnesMost));
       left = tenth(left - sold);
       tank -= sold;
     }

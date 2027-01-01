@@ -192,6 +192,7 @@ export function newcomersMonth(files: GameData, s: GameState): void {
     changeConfidence(s, thanks.confidence, `${does(g, 'feels', 'feel')} at home`);
     tell(s, 'good', `${does(g, 'feels', 'feel')} at home`, `${g.home} ${g.gives.words}.`, false);
   }
+  if (s.silence) return;
   const { asking } = s.newcomers;
   if (asking) {
     if (asking.until > s.month) return;

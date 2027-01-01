@@ -461,6 +461,34 @@ export function checkData(data: GameData): string[] {
   needs('beams.json', 'needs', data.beams.needs);
   for (const k of ['kwMillions', 'kwMost']) number('beams.json', k, data.beams, k);
   for (const c of data.cargo) if (c.catches && !Object.keys(c.makes ?? {}).length) say('cargo.json', c.id, 'a building that "catches" light also has to "make" something from it.');
+  const quiet = data.silence;
+  needs('silence.json', 'needs', quiet.needs);
+  effects('silence.json', 'effects', quiet.effects);
+  for (const k of ['worlds', 'people', 'months', 'aliveOf100', 'again', 'deadAt', 'callCosts']) number('silence.json', k, quiet, k, 1);
+  if (quiet.deadAt >= quiet.months) say('silence.json', 'deadAt', 'the line has to go dead before the silence is over.');
+  const bodies = data.worlds.filter(w => !w.of).map(w => w.id);
+  for (const id of bodies) {
+    number('silence.json', 'fleet.loads', quiet.fleet.loads, id, 0.1);
+    if (quiet.chain.filter(x => x.world === id).length !== 1) say('silence.json', 'chain', `needs exactly one entry for "${id}", which says what everybody else gets from it.`);
+    if (!quiet.endings[id]?.lived || !quiet.endings[id]?.gone) say('silence.json', 'endings', `needs "lived" and "gone" for "${id}".`);
+  }
+  const { fuel: tanks } = quiet.fleet;
+  for (const id of [...Object.keys(quiet.fleet.loads), ...tanks.from, ...quiet.chain.map(x => x.world), ...Object.keys(quiet.endings)]) mustExist('silence.json', 'worlds', id, data.worlds, 'world');
+  for (const id of [...Object.keys(quiet.fleet.unit), ...Object.keys(quiet.stores.millions), ...quiet.larder, quiet.renovate.good]) mustExist('silence.json', 'goods', id, data.goods, 'good');
+  for (const id of [tanks.of, quiet.fleet.trip.of]) mustExist('silence.json', 'fleet', id, data.materials, 'material');
+  for (const id of [...quiet.advice.running, ...quiet.chain.flatMap(x => ('running' in x.shows ? x.shows.running : []))]) mustExist('silence.json', 'running', id, data.cargo, 'cargo');
+  for (const k of ['millions', 'most', 'fills', 'loadsTimes']) number('silence.json', 'fleet', quiet.fleet, k, 0.1);
+  for (const k of ['first', 'low', 'high']) number('silence.json', 'troubles', quiet.troubles, k, 1);
+  if (quiet.fleet.keeps.length === 0) say('silence.json', 'fleet.keeps', 'there must be at least one rule.');
+  for (const id of [...quiet.story.map(x => x.card), quiet.deadCard, quiet.after]) {
+    const card = data.choices.find(c => c.id === id);
+    mustExist('silence.json', 'cards', id, data.choices, 'card');
+    if (card && card.often > 0) say('choices.json', id, 'the long silence brings this card, so "often" must be 0.');
+    if (card && id !== quiet.after && !card.silent) say('choices.json', id, 'it belongs to the long silence, so it needs "silent": true.');
+  }
+  const troubles = data.choices.filter(c => c.silent && c.often > 0);
+  if (troubles.length * quiet.troubles.low < quiet.months - quiet.troubles.first) say('choices.json', 'silent', 'there are too few cards with "silent" and "often" above 0 for the whole silence.');
+  for (const c of data.choices) if (c.silent) for (const o of c.options) for (const r of [o.now, o.chance?.good, o.chance?.bad]) if (r?.cash || r?.confidence) say('choices.json', c.id, 'while Earth is silent there is neither money nor confidence.');
   needs('holidays.json', 'needs', data.holidays.needs);
   for (const k of ['everyMonths', 'cheers', 'restsEachMonth', 'forgetsEachMonth', 'guestMillions', 'guestsTimes', 'guestsMost', 'ownMillions']) number('holidays.json', k, data.holidays, k, 0.01);
   for (const k of ['afterMonths', 'eachYear', 'most']) number('holidays.json', 'tired', data.holidays.tired, k);

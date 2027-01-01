@@ -65,6 +65,8 @@ async function main() {
       'Worlds reached': Math.round((10 * list.reduce((n, r) => n + r.reached, 0)) / list.length) / 10,
       'Least cash': middle(list.map(r => r.least)),
       'Cash at the end': middle(list.map(r => r.cash)),
+      'Tried the silence': share(list, r => r.silences > 0),
+      'Passed it': share(list, r => r.silent),
     }];
   })));
   for (const bot of latePlayers) console.log(`${bot.name}: ${bot.about}`);

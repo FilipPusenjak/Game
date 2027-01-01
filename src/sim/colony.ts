@@ -490,6 +490,16 @@ function startRepair(good: Good, c: Colony, m: Machine): boolean {
   return true;
 }
 
+/** Whether the clock stops for people in need. Always, but while Earth is silent every place says it once in half a year, and one place at a time. */
+function stopsFor(s: GameState, world: World): boolean {
+  const now = s.silence;
+  if (!now) return true;
+  const key = `${world.id}/people`;
+  if ((now.warned[key] ?? -Infinity) > s.month - 6 || Object.values(now.warned).some(m => m > s.month - 3)) return false;
+  s.silence = { ...now, warned: { ...now.warned, [key]: s.month } };
+  return true;
+}
+
 function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, plan: Plan): void {
   for (const good of data.goods) {
     const rule = good.whenShort;
@@ -501,14 +511,14 @@ function peopleGoShort(data: GameData, s: GameState, world: World, c: Colony, pl
     const without = Math.min(c.people, Math.ceil(flow.missing / good.eachPersonNeeds));
     if (months <= rule.graceMonths) {
       const deadline = s.month + rule.graceMonths - months + 1;
-      tell(s, 'bad', `${without} of ${c.people} people ${world.of || world.town ? `${onOrIn(world)} ` : ''}have no ${good.name.toLowerCase()}`, s.quiet ? '' : `${whyShort(data, s, world, c, plan, good)} If this goes on, people start to die in ${monthName(data, deadline)}.`, true);
+      tell(s, 'bad', `${without} of ${c.people} people ${world.of || world.town ? `${onOrIn(world)} ` : ''}have no ${good.name.toLowerCase()}`, s.quiet ? '' : `${whyShort(data, s, world, c, plan, good)} If this goes on, people start to die in ${monthName(data, deadline)}.`, stopsFor(s, world));
       continue;
     }
     const dead = Math.min(c.people, Math.ceil((without * rule.shareDyingPercent) / 100));
     c.people -= dead;
     c.deaths += dead;
     crewDeaths(data, s, world.id, dead, c.people, `${townName(world)} ran out of ${good.name.toLowerCase()}.`);
-    tell(s, 'bad', `${dead} ${dead === 1 ? 'person has' : 'people have'} died ${onOrIn(world)}`, `They ran out of ${good.name.toLowerCase()}. ${c.people === 0 ? 'Nobody is left alive.' : `${c.people} ${c.people === 1 ? 'is' : 'are'} alive.`}`, true);
+    tell(s, 'bad', `${dead} ${dead === 1 ? 'person has' : 'people have'} died ${onOrIn(world)}`, `They ran out of ${good.name.toLowerCase()}. ${c.people === 0 ? 'Nobody is left alive.' : `${c.people} ${c.people === 1 ? 'is' : 'are'} alive.`}`, c.people === 0 || stopsFor(s, world));
     if (c.people === 0 && (!world.independence || s.passed.some(p => p.world === world.id))) {
       changeConfidence(s, -data.investors.bad.smallCrewDied, `Everyone ${onOrIn(world)} died`);
       tell(s, 'bad', `Nobody is left ${onOrIn(world)}`, `The machines have stopped. ${s.quiet ? '' : whyColonyDied(data, s, world, c, plan, good.id, dead).slice(0, 2).join(' ')} You can send a new crew.`, true);

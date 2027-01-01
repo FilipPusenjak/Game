@@ -52,11 +52,14 @@ export { asBuilt, bedsIn, beside, bestSpot, canBuildOn, canHappen, landRows, usu
 export { billFor, portOf, refuelsFor, refuelWords, shipStats, withYards, yardsOn, yardsThen, type Bill } from './ports';
 export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, whyStill } from './projects';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
-export { oldTowns, renovationPrice, whyNotRenovate, wornHarm, wornNow } from './wear';
+export { oldTowns, renovationParts, renovationPrice, whyNotRenovate, wornHarm, wornNow } from './wear';
 export { levelOf, moodReasons, moodTarget, type Reason } from './mood';
 export { bestOrder, builtOn, dangerOf, emergencyOf, mayorLeads, teamsIn, threatened, troubled } from './alarms';
 export { candidate, loadInWords, mayorsPlan, ofTown, styleOf, type Order as MayorsOrder } from './mayors';
 export { atHome, canReach, easiest, findOf, landformOf, landMap, peopleOut, stepsBetween, stepsTo, townSpot, tripMonths, tripRisk, vehicles } from './exploring';
 export { rehearseHold, type Rehearsal } from './hold';
+export { asIfSilent, chainNow, wearsOutSoon, worldWorks, wouldHelp, type ChainPlace, type ChainRow } from './chain';
+export { allFreighters, ferryCargo, fleetFlies, fleetPlan, fleetWorlds, freightersHome, keepsOf, kitsAt, lineShips, loadsNow, silenceOpens, type FleetPlan, type FleetStop } from './fleet';
+export { aliveNeeded, everybody, fillPrice, hasAdvice, homesickNow, settled, silenceNeeds, silenceTrial, trySilence, whyNotSilence, type SilenceTrial } from './silence';
 export { investorOffer, mayKeep, ownsItself, partPrice, payoutOn, theirShare, whyNotAsk } from './investors';
 export { digsNow, freightPlan, handles, isEmpty, marketOpen, metalOf, metals, metalWaits, priceNow, sale, tonnesInWords, usualPrice, usualSales, veinAt, type FreightPlan } from './market';

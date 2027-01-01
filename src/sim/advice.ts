@@ -36,7 +36,9 @@ import { mouldedTowns, pourer, sparePlastics, tankerPlan, tankersOpen } from './
 import { routeGives, routeName, routePrice, tradeOpen, tradePlaces, tradePlan, tradeReach, wareOf, whyNotRoute } from './trade';
 import { canHaveTowns, priceOfTown, sistersCanHelp, townsOn, whyNotHere } from './towns';
 import { docksOn, explorersOn, outbound, whyNotVoyage } from './voyages';
-import { renovationPrice, wornHarm, wornNow } from './wear';
+import { renovationParts, renovationPrice, wornHarm, wornNow } from './wear';
+import { fleetPlan, runsOut } from './fleet';
+import { silenceNeeds, whyNotSilence } from './silence';
 import type { GameData, GameState, World } from './types';
 
 export interface Need {
@@ -48,13 +50,13 @@ export interface Need {
   about?: string;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis' | 'market' | 'trade' | 'tours' | 'shop' | 'settlers';
+  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis' | 'market' | 'trade' | 'tours' | 'shop' | 'settlers' | 'silence';
   /** the world it is about, if that is not the first one */
   world?: string;
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'heavy', 'rails', 'radiation', 'sinking', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'melt', 'dive', 'jars', 'refuel', 'frost', 'sail', 'blip', 'cook', 'tanks', 'moulds', 'find', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
+const ORDER = ['money', 'dry', 'heavy', 'rails', 'radiation', 'sinking', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'melt', 'dive', 'jars', 'refuel', 'frost', 'sail', 'blip', 'cook', 'tanks', 'moulds', 'find', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'idle', 'silence', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -76,14 +78,14 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     const worn = c.people > 0 ? wornNow(data, c) : 0;
     if (worn >= data.settings.wear.asksAt) {
       const bad = worn >= data.settings.wear.badAt;
-      add(`old/${world.id}`, bad, 'towns', `${bad ? 'Things are falling apart' : 'Old buildings'} ${onOrIn(world)}`, `The town is ${worn}% worn, so ${Math.round(100 * (1 - wornHarm(data, worn).workTimes))}% less work gets done and things break more often. Renovating it costs $${renovationPrice(data, c)}M.`, world.id);
+      add(`old/${world.id}`, bad, 'towns', `${bad ? 'Things are falling apart' : 'Old buildings'} ${onOrIn(world)}`, `The town is ${worn}% worn, so ${Math.round(100 * (1 - wornHarm(data, worn).workTimes))}% less work gets done and things break more often. Renovating it ${s.silence ? `takes ${renovationParts(data, c).tonnes} t of spare parts` : `costs $${renovationPrice(data, c)}M`}.`, world.id);
     }
     const used = s.mayors[world.id] ? 0 : standing(c).filter(m => isEmpty(veinAt(data, c, m))).length;
     if (c.people > 0 && used > 0) add(`emptyMine/${world.id}`, false, 'world', `${used === 1 ? 'A mine is' : `${used} mines are`} empty ${onOrIn(world)}`, 'The vein is used up. Tap the mine and move it to fresh ground.', world.id);
     // Those that came on a ship are unpacked by the mayor, if there is one.
     const packed = c.people > 0 ? crates(c).filter(m => !s.mayors[world.id] || m.outUntil > 0).length : 0;
     if (packed > 0) add(`crates/${world.id}`, false, 'unpack', `Crates to unpack ${onOrIn(world)}`, `${packed === 1 ? 'One building waits in its crate' : `${packed} buildings wait in their crates`}. Choose a square for ${packed === 1 ? 'it' : 'each'}.`, world.id);
-    if (world.windows.everyMonths === 1) {
+    if (!s.silence && world.windows.everyMonths === 1) {
       const until = grounded(s);
       const lasts = until && c.people > 0 ? hungryMonths(data, s, world, until - s.month) : null;
       if (lasts !== null) add(`short/${world.id}`, true, 'world', `Air or food runs out ${onOrIn(world)}`, `No supply ship can come before ${monthName(data, until!)}. What is in store lasts ${lasts === 0 ? 'not even this month' : `${lasts} more ${lasts === 1 ? 'month' : 'months'}`}. Machines that make air and food help.`, world.id);
@@ -100,12 +102,12 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     const id = (what: string) => (world === data.worlds[0] ? what : `${what}/${world.id}`);
     const counts = matters(s, world);
 
-    if (open && !holding && !world.of && !passed && !flying.some(f => f.launched === s.month)) {
+    if (!s.silence && open && !holding && !world.of && !passed && !flying.some(f => f.launched === s.month)) {
       const canHold = whyNotHold(data, s, world.id) === null;
       const yards = world.independence ? 0 : withYards(data, s).reduce((n, w) => n + yardsOn(data, s, w.id).length, 0);
       add(id('window'), counts && !buysForTown(s, world.id), free + yards > 0 ? 'load' : 'missions', `The ${world.name} window is open`, `This month only. ${free === 0 ? (grounded(s) ? 'Nobody may launch from Earth, but ships from other worlds still can.' : 'Every launch pad is busy.') : `You have ${free} free ${free === 1 ? 'pad' : 'pads'}.`}${canHold ? ' You could also hold every ship back.' : ''}`, world.id);
     }
-    if (c.people > 0) {
+    if (!s.silence && c.people > 0) {
       const { runsOut } = forecast(data, s, world, { flights: flying });
       // Ships on the way have already been counted, so help means the next one that could still be sent.
       const help = nextPossibleLanding(world, s);
@@ -122,11 +124,11 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     port(data, s, world.id, add);
     clouds(data, s, world, add);
     train(data, s, world, add);
-    refuelling(data, s, world, add);
+    if (!s.silence) refuelling(data, s, world, add);
     under(data, s, world, add);
     shore(data, s, world, add);
-    if (!open && !holding && !passed && counts && !buysForTown(s, world.id) && padsFreeBy(s, next) === 0) add(id('padsBusy'), !!world.independence && next - s.month <= 6, 'missions', `No free pad for ${world.name}`, `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
-    const shoppers = passed ? data.worlds.filter(w => bodyOf(w) === world.id && buysForTown(s, w.id) && s.colonies[w.id].people > 0).length : 0;
+    if (!s.silence && !open && !holding && !passed && counts && !buysForTown(s, world.id) && padsFreeBy(s, next) === 0) add(id('padsBusy'), !!world.independence && next - s.month <= 6, 'missions', `No free pad for ${world.name}`, `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
+    const shoppers = passed && !s.silence ? data.worlds.filter(w => bodyOf(w) === world.id && buysForTown(s, w.id) && s.colonies[w.id].people > 0).length : 0;
     if (shoppers > 0 && !open && !holding && next - s.month <= 6) {
       const ships = padsFreeBy(s, next) + withYards(data, s).filter(w => bodyOf(w) !== world.id).reduce((n, w) => n + yardsOn(data, s, w.id).length, 0);
       if (ships < shoppers) add('mayorsPads', true, 'missions', 'Too few ships for your mayors', `${shoppers} ${shoppers === 1 ? 'mayor wants a ship' : 'mayors want a ship each'} when the ${world.name} window opens in ${monthName(data, next)}, but ${ships === 0 ? 'no ship' : `only ${ships} ${ships === 1 ? 'ship' : 'ships'}`} could leave then. Your sales office can keep more pads free.`);
@@ -134,6 +136,12 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     for (const e of s.events) if (eventOf(data, e.id).world === world.id && c.people > 0) add(`event/${e.id}`, false, 'world', `${eventOf(data, e.id).name} on ${world.name}`, `${eventOf(data, e.id).name} on ${world.name} until ${monthName(data, e.ends)}.`);
   }
 
+  if (s.silence) {
+    alone(data, s, add);
+    ideas(data, s, add);
+    darkDishes(data, s, add);
+    return list.sort((a, b) => rank(a) - rank(b));
+  }
   const coming = crisisAhead(s);
   if (coming) {
     const kind = crisisOf(data, coming.id);
@@ -180,10 +188,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   if (free.length > 0) add('pads', false, 'missions', free.length === 1 ? 'A launch pad is empty' : `${free.length} launch pads are empty`, `${free.length === 1 ? `Launch pad ${free[0].id} is` : `Launch pads ${free.slice(0, -1).map(p => p.id).join(', ')} and ${free[free.length - 1].id} are`} empty. Small jobs earn very little.`);
   if (s.suggested.length > 0) add('goal', false, 'company', 'Your investors have a wish', 'They suggest goals that bring money and confidence. You can promise one of them, or none.');
   if (s.applicants.length > 0) add('hire', false, 'crew', `${s.applicants.length} people want to work for you`, 'You can hire one of them.');
-  const open = openIdeas(data, s);
-  const finds = open.filter(t => t.great && whyNotResearch(data, s, t.id) === null);
-  if (finds.length > 0 && !s.tech.plan.some(id => techOf(data, id).great)) add('find', false, 'research', 'You have answers for a great discovery', `Each one changes a rule of the game. Within reach: ${finds.map(t => t.name.toLowerCase()).join(', ')}.`);
-  if (s.tech.plan.length === 0 && open.length > 0 && finds.length === 0) add('research', false, 'research', 'Your researchers need a goal', 'Their science is kept until you choose an idea.');
+  ideas(data, s, add);
 
   if (metalWaits(data, s)) add('ore', false, 'market', 'Metal to sell', `On Earth wait ${tonnesInWords(data, Object.fromEntries(metals(data).map(m => [m.id, s.market.stock[m.id]])))}, and prices are good.`);
   if (whyNotBuyPart(data, s) === null && runsOut === null && s.cash - partPrice(data, s) > data.investors.buyOut.leaves) add('part', false, 'company', 'You could own more of your company', `Investors would sell you a part of it for $${partPrice(data, s)}M. Then they take less of your cash in January.`);
@@ -198,11 +203,37 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   tiredPeople(data, s, add);
   darkDishes(data, s, add);
   moulds(data, s, add);
+  if (silenceNeeds(data, s).every(n => n.ok) && whyNotSilence(data, s, true) === null) add('silence', false, 'silence', 'Could your worlds live alone?', `${data.silence.name}: five years without a word from Earth. You choose when it begins, and you see the odds first.`);
   const home = data.worlds[0];
   if (canHaveTowns(data, s, home.id) && townsOn(data, s, home.id).length < home.towns!.most && s.cash > 2 * priceOfTown(data, home.id) && s.colonies[home.id].land.some((_, i) => !whyNotHere(data, s, home.id, i))) {
     add('newTown', false, 'explore', `Room for a new town on ${home.name}`, `Your rovers have found a good place, and a town costs $${Math.round(priceOfTown(data, home.id))}M.`);
   }
   return list.sort((a, b) => rank(a) - rank(b));
+}
+
+function ideas(data: GameData, s: GameState, add: Add): void {
+  const open = openIdeas(data, s);
+  const finds = open.filter(t => t.great && whyNotResearch(data, s, t.id) === null);
+  if (finds.length > 0 && !s.tech.plan.some(id => techOf(data, id).great)) add('find', false, 'research', 'You have answers for a great discovery', `Each one changes a rule of the game. Within reach: ${finds.map(t => t.name.toLowerCase()).join(', ')}.`);
+  if (s.tech.plan.length === 0 && open.length > 0 && finds.length === 0) add('research', false, 'research', 'Your researchers need a goal', 'Their science is kept until you choose an idea.');
+}
+
+/** What matters while Earth is silent: who runs short although ships fly there, and ships that could do more. */
+function alone(data: GameData, s: GameState, add: Add): void {
+  const plan = fleetPlan(data, s);
+  const { dry, idle } = plan;
+  const { fuel: tanks } = data.silence.fleet;
+  const { from } = tanks;
+  const urgent = runsOut(plan);
+  for (const x of urgent) {
+    const world = worldOf(data, x.world);
+    const gone = x.lasts! <= 0;
+    const left = gone ? 'There is not enough of it left for this month' : `It lasts ${x.lasts} more ${x.lasts === 1 ? 'month' : 'months'}`;
+    const ships = x.ships === 0 ? 'and no freighter flies there' : `even with the ${x.ships === 1 ? 'freighter that flies' : `${x.ships} freighters that fly`} there`;
+    add(`short/${x.world}/${x.short}`, true, 'silence', `${goodOf(data, x.short!).name} ${gone ? 'is short' : 'runs out'} ${onOrIn(world)}`, `${left}, ${ships}. Somebody has to make more of it, or keep less for themselves.`, x.world);
+  }
+  if (dry > 0) add('dry', true, 'silence', `${dry} ${dry === 1 ? 'freighter has' : 'freighters have'} no fuel`, `The fleet fills its tanks ${from.filter(id => s.colonies[id].people > 0).map(id => onOrIn(worldOf(data, id))).join(', then ')}, and there is none left.`);
+  else if (!s.fleet.auto && idle > 0 && urgent.length > 0) add('idle', false, 'silence', `${idle} ${idle === 1 ? 'freighter stands' : 'freighters stand'} still`, 'They could bring something to those who run short.');
 }
 
 /** What the whole company is working towards. */
@@ -222,6 +253,7 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
     if (s.hold) return { title: `${home.name} lives alone until ${monthName(data, s.hold.ends)}`, now: s.month - s.hold.started, of: s.hold.ends - s.hold.started };
     return people < peopleToHold ? { title: `${peopleToHold} people on ${home.name}`, now: people, of: peopleToHold } : { title: 'The final test: hold every ship back', now: 0, of: 1 };
   }
+  if (s.silence) return { title: `Earth is silent until ${monthName(data, s.silence.ends)}`, now: s.month - s.silence.started, of: s.silence.ends - s.silence.started };
   const empty = data.worlds.find(w => w.opens && !w.of && w.peopleLiveHere && isOpen(w) && s.colonies[w.id].people === 0);
   if (empty) return { title: `A first crew ${onWorld(empty)}`, now: 0, of: 1 };
   const trips = data.solarSystem.places.filter(p => p.trip);
@@ -236,6 +268,7 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   if (ice && step < ice.sea!.story.length) return { title: 'The secret of the dark sea', now: step, of: ice.sea!.story.length };
   const shops = mouldedTowns(data, s);
   if (pourer(data, s) && shops.done < shops.all) return { title: 'Plastics for every town', now: shops.done, of: shops.all };
+  if (!s.silences.some(x => x.won) && silenceNeeds(data, s).every(n => n.ok)) return { title: 'Five years without Earth', now: 0, of: 1 };
   const found = Object.keys(s.science.found).length;
   const finds = discoveries(data, s).length;
   if (ice && found < Math.min(FINDS, finds)) return { title: `The first ${FINDS} great discoveries`, now: found, of: FINDS };

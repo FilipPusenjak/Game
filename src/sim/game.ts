@@ -4,6 +4,7 @@ import { missionOf } from './data';
 import { refreshContracts } from './contracts';
 import { copyMarket, freshMarket } from './market';
 import { freshHolidays } from './holidays';
+import { freshFleet } from './fleet';
 import { halves, refreshOffers } from './missions';
 import { freshNewcomers } from './newcomers';
 import { freshRival } from './rival';
@@ -81,6 +82,10 @@ export function newGame(files: GameData, luck: string): GameState {
     mayors: {},
     voyages: [],
     reached: {},
+    silence: null,
+    silences: [],
+    waited: 0,
+    fleet: freshFleet(),
   };
   for (let id = 1; id <= pads.atStart; id++) s.pads.push({ id, readyMonth: 1, job: null });
   // The first pad is already busy with a job that was signed before the game began. It never fails.

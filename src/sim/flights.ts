@@ -77,7 +77,7 @@ export function whyNotShip(data: GameData, s: GameState, world: World, plan: Shi
 }
 
 /** Whether ships of the company have left for this town this month. Lorries and settlers with a ship of their own do not count. */
-export const sentThisMonth = (s: GameState, worldId: string): boolean => s.flights.some(f => f.world === worldId && !f.road && !f.group && f.launched === s.month);
+export const sentThisMonth = (s: GameState, worldId: string): boolean => s.flights.some(f => f.world === worldId && !f.road && !f.group && !f.freighter && f.launched === s.month);
 
 export function whyNotLaunch(files: GameData, s: GameState, worldId: string, ships: ShipPlan[]): string | null {
   const data = rulesFor(files, s, worldId);
@@ -198,13 +198,13 @@ export function landFlights(files: GameData, s: GameState): void {
         lose(data, s, ship.crew ?? [], `${ship.name} was lost on the way to ${townName(world)}.`);
         return;
       }
-      if (!flight.road) c.parked = { build: ship.build, paint: ship.paint, landed: s.month };
+      if (!flight.road && !flight.freighter) c.parked = { build: ship.build, paint: ship.paint, landed: s.month };
       land(data, s, ship.crew ?? [], world.id);
       for (const [good, n] of Object.entries(unload(data, world, c, ship.load, s.month))) wasted[good] = (wasted[good] ?? 0) + n;
     });
     c.deaths += killed;
     const landed = flight.ships.length - lost.length;
-    if (!flight.road) shipsEmptied(data, s, world, landed);
+    if (!flight.road && !flight.freighter) shipsEmptied(data, s, world, landed);
     if (lost.length > 0) {
       s.tally.rocketsLost += lost.length;
       changeConfidence(s, -lost.length * data.investors.bad.shipLost, `${lost.length === 1 ? 'A ship' : `${lost.length} ships`} lost at ${townName(world)}`);

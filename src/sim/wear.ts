@@ -41,6 +41,9 @@ export const cheaperEffects = (data: GameData, s: GameState): Effect[] =>
 export const renovationPrice = (data: GameData, c: Colony): number =>
   Math.max(1, Math.round((standing(c).length * data.settings.wear.millionsForEachBuilding * c.worn) / 100));
 
+/** While Earth is silent nothing can be bought, so people mend old walls with what they have. */
+export const renovationParts = (data: GameData, c: Colony): { tonnes: number; good: string } => ({ tonnes: Math.max(1, Math.round(renovationPrice(data, c) * data.silence.renovate.eachMillion)), good: data.silence.renovate.good });
+
 /** All towns that are at least so old, the oldest first. */
 export const oldTowns = (data: GameData, s: GameState, from = data.settings.wear.asksAt): World[] =>
   data.worlds.filter(w => s.colonies[w.id]?.people > 0 && wornNow(data, s.colonies[w.id]) >= from).sort((a, b) => s.colonies[b.id].worn - s.colonies[a.id].worn);
@@ -50,11 +53,21 @@ export function whyNotRenovate(data: GameData, s: GameState, worldId: string): s
   if (!c || c.people === 0) return 'Nobody lives there.';
   if (wornNow(data, c) === 0) return 'Everything here is as good as new.';
   const price = renovationPrice(data, c);
+  if (s.silence) {
+    const { tonnes, good } = renovationParts(data, c);
+    const have = Math.floor(c.stores[good].earth + c.stores[good].local);
+    return have < tonnes ? `It takes ${tonnes} t of spare parts, and there are ${have} t.` : null;
+  }
   return s.cash < price ? `It costs $${price}M, and you have $${Math.floor(Math.max(0, s.cash))}M.` : null;
 }
 
 export function renovate(data: GameData, s: GameState, world: World): void {
   const c = s.colonies[world.id];
+  if (s.silence) {
+    const { tonnes, good } = renovationParts(data, c);
+    const local = Math.min(c.stores[good].local, tonnes);
+    c.stores[good] = { local: c.stores[good].local - local, earth: c.stores[good].earth - (tonnes - local) };
+  }
   spend(s, 'Renovating towns', renovationPrice(data, c), 'cost');
   c.worn = 0;
   cheerUp(data, s, world, data.settings.wear.cheers);

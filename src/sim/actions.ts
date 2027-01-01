@@ -32,6 +32,8 @@ import { askInvestors, buyPart, changeConfidence, whyNotAsk, whyNotBuyPart } fro
 import { sellMetal, whyNotRule, whyNotSell } from './market';
 import { whyNotStaff } from './colony';
 import { startHold, whyNotHold } from './hold';
+import { buyFreighter, ferry, setFleet, silenceOpens, whyNotFerry, whyNotFleet, whyNotFreighter } from './fleet';
+import { callEarth, fillUp, startSilence, whyNotFill, whyNotSilence, whyNotSilent } from './silence';
 import { moveMoney, spend } from './money';
 import { makeBuilding, whyNotMake } from './outposts';
 import { startProject, whyNotProject } from './projects';
@@ -53,6 +55,10 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
   const urgent = a.do === 'order' || a.do === 'nextHour' || a.do === 'handOver';
   if (s.alarm && !urgent) return 'There is an emergency. Deal with it first.';
   if (!s.alarm && urgent) return 'There is no emergency.';
+  if (s.silence) {
+    const no = whyNotSilent(a);
+    if (no) return no;
+  }
   const cannotPay = (price: number) => (s.cash < price ? `You need $${price}M and have $${Math.floor(Math.max(0, s.cash))}M.` : null);
   switch (a.do) {
     case 'fly':
@@ -156,6 +162,18 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotVoyage(data, s, a);
     case 'hold':
       return whyNotHold(data, s, a.world);
+    case 'silence':
+      return whyNotSilence(data, s, a.on);
+    case 'freighter':
+      return whyNotFreighter(data, s, a.yard);
+    case 'fleet':
+      return whyNotFleet(data, s, a);
+    case 'getReady':
+      return !silenceOpens(data, s) ? 'Nobody needs that yet.' : null;
+    case 'ferry':
+      return whyNotFerry(data, s, a.to, a.load);
+    case 'fillUp':
+      return whyNotFill(data, s);
     case 'outbid':
       if (!rivalIsHere(data, s) || unfinished(data, s).length === 0) return `${data.rival.short} needs nothing now.`;
       if (nextOutbid(data, s) > s.month) return `Once a year is enough. Again in ${monthName(data, nextOutbid(data, s))}.`;
@@ -386,6 +404,25 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'hold':
       startHold(data, s, a.world);
+      break;
+    case 'silence':
+      if (a.on) startSilence(data, s);
+      else callEarth(data, s);
+      break;
+    case 'freighter':
+      buyFreighter(data, s, a.yard);
+      break;
+    case 'fleet':
+      setFleet(s, a);
+      break;
+    case 'getReady':
+      s.fleet = { ...s.fleet, ready: a.on };
+      break;
+    case 'ferry':
+      ferry(data, s, a.to, a.load);
+      break;
+    case 'fillUp':
+      fillUp(data, s);
       break;
     case 'outbid':
       outbid(data, s);

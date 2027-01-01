@@ -53,10 +53,10 @@ export function withTowns(data: GameData, s: GameState): GameData {
   const files = withoutTowns(data);
   const opened = files.worlds.filter(w => w.opens && met(s, w.opens)).map(w => w.id);
   const ideas = deepIdeas(files, s);
-  if (opened.length === 0 && ideas.length === 0 && s.towns.length === 0 && Object.keys(s.townJobs).length === 0 && Object.keys(s.mayors).length === 0) return files;
+  if (!s.silence && opened.length === 0 && ideas.length === 0 && s.towns.length === 0 && Object.keys(s.townJobs).length === 0 && Object.keys(s.mayors).length === 0) return files;
   // A world whose supply ship may shop on another one, as long as a trade route leads there.
   const joined = files.worlds.filter(w => w.supplyLine?.routePartner && joinedTo(s, w.id, w.supplyLine.routePartner.world)).map(w => w.id);
-  const key = JSON.stringify([opened, joined, ideas.map(t => t.id), s.towns.map(t => [t.id, t.name, t.form]), [...files.worlds, ...s.towns].map(w => [jobNow(s, w.id), styleNow(s, w.id)])]);
+  const key = JSON.stringify([!!s.silence, opened, joined, ideas.map(t => t.id), s.towns.map(t => [t.id, t.name, t.form]), [...files.worlds, ...s.towns].map(w => [jobNow(s, w.id), styleNow(s, w.id)])]);
   let sets = made.get(files);
   if (!sets) made.set(files, (sets = new Map()));
   let all = sets.get(key);
@@ -69,7 +69,8 @@ export function withTowns(data: GameData, s: GameState): GameData {
       return { effects: [...(job?.effects ?? []), ...(mayor?.effects ?? []), ...salary], feels: [job?.mood, mayor?.mood].filter(x => !!x), ...(job?.ware ? { ware: job.ware } : {}) };
     };
     const now = withIdeas(files, ideas);
-    const worlds: World[] = now.worlds.map(w => ({ ...w, ...(opened.includes(w.id) ? { open: true } : {}), ...(joined.includes(w.id) ? { supplyLine: { ...w.supplyLine!, partner: w.supplyLine!.routePartner! } } : {}), ...(own(w.id).ware ? { ware: own(w.id).ware } : {}), localEffects: [...w.localEffects, ...own(w.id).effects], feels: [...(w.feels ?? []), ...own(w.id).feels], ...(w.towns && s.towns.some(t => t.of === w.id) ? { town: w.towns.first } : {}) }));
+    // While Earth is silent no supply ships fly. The player's own freighters take their place.
+    const worlds: World[] = now.worlds.map(w => ({ ...w, ...(s.silence ? { supplyLine: undefined } : {}), ...(opened.includes(w.id) ? { open: true } : {}), ...(joined.includes(w.id) && !s.silence ? { supplyLine: { ...w.supplyLine!, partner: w.supplyLine!.routePartner! } } : {}), ...(own(w.id).ware ? { ware: own(w.id).ware } : {}), localEffects: [...w.localEffects, ...own(w.id).effects], feels: [...(w.feels ?? []), ...own(w.id).feels], ...(w.towns && s.towns.some(t => t.of === w.id) ? { town: w.towns.first } : {}) }));
     for (const t of s.towns) {
       const { towns: _, road: __, firstShip: ___, ...parent } = worldOf(now, t.of);
       const ground = landformOf(files, t.form).town!;
@@ -193,7 +194,7 @@ export function whyNotConvoy(files: GameData, s: GameState, fromId: string, toId
   if (people > 0 && c.people - peopleOut(rulesFor(files, s, fromId), c) - people < stay) return `At least ${stay} people must stay.`;
   const after = bedsFor(data, s, worldOf(data, toId), [{ load }]);
   if (people > 0 && after.people > after.beds) return `${to.name} would have ${after.people} people and ${after.beds} beds.`;
-  return s.cash < convoyMillions ? `The lorries cost $${convoyMillions}M.` : null;
+  return s.cash < convoyMillions && !s.silence ? `The lorries cost $${convoyMillions}M.` : null;
 }
 
 export function convoy(files: GameData, s: GameState, fromId: string, toId: string, load: Load): void {

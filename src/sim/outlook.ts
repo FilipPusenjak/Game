@@ -51,6 +51,7 @@ export function lookAhead(now: GameData, world: World, from: Colony, month: numb
     if (c.people === 0) continue;
     // What other towns gave last month, they will probably give again.
     for (const good in c.shared) if (c.shared[good] > 0) addToStore(c.stores[good], world.stores[good] ?? 0, 'local', c.shared[good]);
+    for (const good in c.shipped) if (c.shipped[good] > 0) addToStore(c.stores[good], world.stores[good] ?? 0, 'earth', c.shipped[good]);
     const plan = planMonth(data, c, m, upTime, freePower);
     for (const good of data.goods) {
       const flow = plan.flows[good.id];

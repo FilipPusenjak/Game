@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  foundNow, marketOpen, metalWaits, newcomersOpen, salesOpen, sentThisMonth, toursOpen, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
+  aliveNeeded, everybody, foundNow, marketOpen, metalWaits, newcomersOpen, salesOpen, sentThisMonth, toursOpen, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
   type GameState, type Idle, type Need,
 } from '../sim';
 import { data } from './data';
@@ -27,6 +27,7 @@ import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
 import { ProjectCard } from './panels/Projects';
 import { Settlers } from './panels/Settlers';
+import { EarthSleeps, Silence, silenceEnded, SilenceOver } from './panels/Silence';
 import { Shop } from './panels/Shop';
 import { Tours } from './panels/Tours';
 import { Trade } from './panels/Trade';
@@ -58,8 +59,10 @@ const EARTH = 'earth';
 /** The map of the solar system, which can be seen once the way to the port is open. */
 const SKY = 'sky';
 const mistakes = checkData(data);
+/** Screens that need somebody on Earth, and what they are called. */
+const NEEDS_EARTH: Partial<Record<Screen, string>> = { missions: 'Missions', special: 'Missions', workshop: 'Workshop', company: 'Company', market: 'Market', trade: 'Market', tours: 'Market', shop: 'Market', settlers: 'Settlers', rival: 'The other company', crisis: 'Great crises', load: 'Load ships', send: 'Load ships' };
 
-export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special' | 'rival' | 'crisis' | 'market' | 'trade' | 'tours' | 'shop' | 'settlers';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special' | 'rival' | 'crisis' | 'market' | 'trade' | 'tours' | 'shop' | 'silence' | 'settlers';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -112,6 +115,8 @@ function Game() {
   const [admired, setAdmired] = useState(0);
   /** the month in which the player closed the card about a race */
   const [raced, setRaced] = useState(0);
+  /** the last page */
+  const [read, setRead] = useState(0);
   /** and the card about a crisis that is over */
   const [reported, setReported] = useState(0);
   const view = worldOf(data, away ? HOME : place);
@@ -130,7 +135,7 @@ function Game() {
   const homeLoads = !s.outcome && s.hold?.world !== HOME && windowOpen(world, s.month) && unsent.length > 0;
   /** other far worlds whose window is open now */
   const others = s.outcome ? [] : data.worlds.filter(w => !w.of && w.id !== HOME && w.windows.everyMonths > 1 && isOpen(w) && windowOpen(w, s.month));
-  const canLoad = homeLoads || others.length > 0;
+  const canLoad = !s.silence && (homeLoads || others.length > 0);
   const targets = [...(homeLoads ? homes : []), ...others];
   /** those that nobody but the player can send a ship to */
   const mine = homeLoads ? unsent.filter(w => !buysForTown(s, w.id)) : [];
@@ -211,6 +216,9 @@ function Game() {
   const looking = !alarm && !active && spot !== null ? c.machines.find(m => m.spot === spot) : undefined;
 
   const passedNow = s.passed.some(p => p.month === s.month);
+  const lastPage = read !== s.month && silenceEnded(s) !== null;
+  /** Nobody on Earth answers, so this screen has to wait. */
+  const asleep = s.silence && screen ? NEEDS_EARTH[screen] : undefined;
   const find = admired !== s.month && !passedNow ? foundNow(data, s) : undefined;
   /** Somebody was first this month. When the test is passed, that card says it. */
   const raceEnded = raced !== s.month && !passedNow && !find && endedNow(s).length > 0;
@@ -223,9 +231,9 @@ function Game() {
   };
 
   return (
-    <div className={`app at-${away ? place : body} ${!away && c.floats ? `high-${c.floats.at}` : ''} ${!away && c.rails ? `lead-${c.rails.lead}` : ''} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
+    <div className={`app at-${away ? place : body} ${!away && c.floats ? `high-${c.floats.at}` : ''} ${!away && c.rails ? `lead-${c.rails.lead}` : ''} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''} ${s.silence ? (s.silence.dead ? 'silent dead' : 'silent') : ''}`}>
       <TopBar play={play} canLoad={canLoad} sent={!homeLoads || mine.length === 0 || unsent.length < homes.length} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
-      <Rail screen={screen} passed={passed} full={metalWaits(data, s)} open={open} canLoad={canLoad} mustLoad={canLoad && mine.length + hungry.length > 0} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (away || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
+      <Rail silent={!!s.silence} screen={screen} passed={passed} full={metalWaits(data, s)} open={open} canLoad={canLoad} mustLoad={canLoad && mine.length + hungry.length > 0} free={freePads(s).length} hiring={s.applicants.length > 0 && !s.silence} wish={s.suggested.length > 0} home={() => (away || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
       <main>
         <nav className="planets" aria-label="Worlds">
           <button type="button" className={earth ? 'on' : ''} aria-pressed={earth} onClick={() => visit(EARTH)}><i className="blue" />Earth</button>
@@ -255,7 +263,7 @@ function Game() {
           </nav>
         )}
         <Floating game={s} />
-        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : sky ? <SolarSystem game={s} port={PORT} chosen={goal.id} choose={setStar} /> : view.ice ? (
+        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open(s.silence ? 'silence' : 'missions')} /> : sky ? <SolarSystem game={s} port={PORT} chosen={goal.id} choose={setStar} /> : view.ice ? (
           <DeepTown game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { setSea(null); if (!active && spot === i) setSpot(null); else setSpot(i); }} onMelt={i => { if (!play.running) play.act({ do: 'melt', world: view.id, spot: i }); }} sea={sea} onSea={i => { setSpot(null); setSea(sea === i ? null : i); }} />
         ) : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} warm={warm} />}
         {!away && !alarm && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
@@ -269,9 +277,10 @@ function Game() {
           <BuildingCard play={play} world={view} rules={viewRules} plan={plan} machine={looking} why={idle.get(looking.id)} move={() => { setPlacing({ machine: looking.id, cargo: looking.cargo }); setSpot(null); }} close={() => setSpot(null)} sky={() => visit(SKY)} />
         ) : null}
         {s.hold && <OnTheirOwn game={s} world={world} />}
-        {!alarm && !active && !looking && <Now key={s.luck} play={play} go={goTo} race={() => open('rival')} crisis={() => open('crisis')} first={!play.running && s.card && !answered && waitWith === s.month ? { title: cardOf(data, s.card.id).title.replace('{who}', 'Somebody'), verb: 'Decide', act: () => { shut(); setWaitWith(0); } } : null} />}
+        {!alarm && !active && !looking && <Now key={s.luck} play={play} go={goTo} race={() => open('rival')} crisis={() => open('crisis')} silence={() => open('silence')} first={!play.running && s.card && !answered && waitWith === s.month ? { title: cardOf(data, s.card.id).title.replace('{who}', 'Somebody'), verb: 'Decide', act: () => { shut(); setWaitWith(0); } } : null} />}
         {sky && !alarm && <><SkyCard play={play} place={goal} visit={visit} />{goal.trip && <PortCard game={s} visit={() => visit(PORT)} />}</>}
-        {earth && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
+        {earth && s.silence && !alarm && <section className="card earth"><h2>Earth does not answer</h2><p>{s.silence.dead ? 'Nobody has heard anything from there since the line went dead.' : 'Somebody sits beside the telephone, and is not allowed to touch it.'}</p><button type="button" className="btn" onClick={() => open('silence')}>Look after the fleet</button></section>}
+        {earth && !s.silence && <EarthCard play={play} jobs={() => open('missions')} satellite={() => { setBench('satellites'); setScreen('workshop'); }} />}
         {!away && !alarm && view.peopleLiveHere && <Strip game={s} world={view} plan={plan} town={() => open('town')} mayor={() => askMayor(view.id)} explore={() => open('explore')} />}
         {!away && !alarm && !active && !looking && view.floats && c.people > 0 && <><HeightCard key={`h${s.luck}`} play={play} world={view} /><HolidayCard key={`b${s.luck}`} play={play} world={view} /></>}
         {!away && !alarm && !active && !looking && view.rolls && c.rails && c.people > 0 && <><JunctionCard key={`j${s.luck}`} play={play} world={view} /><TrainCard key={`t${s.luck}`} play={play} world={view} /><LightCard game={s} world={view} /><ShiftCard play={play} world={worldOf(viewRules, view.id)} /></>}
@@ -282,14 +291,18 @@ function Game() {
         {!alarm && <News play={play} />}
       </aside>
       <AlarmOver play={play} />
-      {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month && !find && !raceEnded && !crisisOver && !(cheered !== s.month && passedNow))) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
+      {!play.running && !s.outcome && !s.alarm && (answered || (s.card && !screen && waitWith !== s.month && !find && !raceEnded && !crisisOver && !lastPage && !(cheered !== s.month && passedNow))) && <Decision play={play} answered={answered} setAnswered={setAnswered} wait={() => setWaitWith(s.month)} />}
       {welcomed !== s.luck && s.month === 1 && play.moves.length === 0 && <Welcome play={play} close={() => setWelcomed(s.luck)} />}
       {s.outcome && !screen ? <TheEnd play={play} /> : null}
       {!s.outcome && !screen && !play.running && cheered !== s.month && passedNow && <Celebration game={s} towns={() => { setCheered(s.month); open('towns'); }} close={() => setCheered(s.month)} />}
       {!s.outcome && !s.alarm && !screen && !play.running && find && <Found key={find.id} game={s} tech={find} research={() => { setAdmired(s.month); open('research'); }} close={() => setAdmired(s.month)} />}
       {!s.outcome && !s.alarm && !screen && !play.running && raceEnded && <RaceOver game={s} close={() => setRaced(s.month)} look={() => { setRaced(s.month); open('rival'); }} />}
       {!s.outcome && !s.alarm && !screen && !play.running && crisisOver && <CrisisReport game={s} close={() => setReported(s.month)} />}
+      {!s.outcome && !screen && !play.running && lastPage && <SilenceOver play={play} close={() => setRead(s.month)} />}
       {show && <BigShow key={show.key} show={show} end={endShow} />}
+      {asleep && <EarthSleeps game={s} title={asleep} fleet={() => setScreen('silence')} close={shut} />}
+      {screen === 'silence' && <Silence play={play} visit={visit} close={shut} />}
+      {!asleep && <>
       {screen === 'company' && <Company play={play} close={shut} />}
       {screen === 'missions' && <Missions play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} help={() => setScreen('special')} />}
       {screen === 'special' && s.special && !play.running && <Special key={s.special.id} play={play} close={shut} draw={() => { setBench('rockets'); setScreen('workshop'); }} pads={() => setScreen('missions')} />}
@@ -303,7 +316,7 @@ function Game() {
       {screen === 'shop' && salesOpen(data, s) && <Shop play={play} tab={setScreen} draw={() => { setBench('rockets'); setScreen('workshop'); }} close={shut} />}
       {screen === 'settlers' && newcomersOpen(data, s) && <Settlers play={play} visit={visit} towns={() => setScreen('towns')} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}
-      {screen === 'towns' && passed && <Towns play={play} home={worldOf(data, HOME)} visit={visit} mayor={askMayor} trade={() => setScreen('trade')} settlers={() => setScreen('settlers')} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
+      {screen === 'towns' && passed && <Towns silence={() => setScreen('silence')} play={play} home={worldOf(data, HOME)} visit={visit} mayor={askMayor} trade={() => setScreen('trade')} settlers={() => setScreen('settlers')} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
       {screen === 'mayor' && passed && s.colonies[ruled] && <MayorPanel key={ruled} play={play} world={worldOf(data, ruled)} close={shut} />}
       {screen === 'hold' && !passed && <HoldPanel play={play} world={world} close={shut} />}
       {screen === 'send' && !away && body !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
@@ -311,6 +324,7 @@ function Game() {
       {screen === 'explore' && !away && c.people > 0 && c.land.length > 1 && <Explore play={play} world={view} visit={visit} close={shut} />}
       {screen === 'menu' && <Menu play={play} close={shut} />}
       {screen === 'load' && canLoad && <Launch key={loading.id} play={play} world={loadWorld} towns={targets} draft={draft.month === s.month && draft.world === loading.id ? draft : freshDraft(s.month, loading.id)} setDraft={setDraft} close={shut} />}
+      </>}
     </div>
   );
 }
@@ -358,16 +372,16 @@ function TopBar({ play, canLoad, sent, openLoad, waiting, busy, calls, decide }:
         <div className={s.cash < 0 || runsOut !== null ? 'cash worry' : 'cash'}>
           {gain && <i key={gain.key} className={gain.amount > 0 ? 'gain up' : 'gain'} aria-hidden="true">{signed(gain.amount)}</i>}
           <b>{money(s.cash)}</b>
-          <span>{signed(eachMonth)} a month</span>
-          {runsOut !== null && s.cash >= 0 ? <span className="pay worry">Runs out in {shortMonth(data, runsOut)}</span> : nextPay && <span className="pay">+{money(nextPay.millions)} in {shortMonth(data, nextPay.month)}</span>}
+          <span>{s.silence ? 'stands still' : `${signed(eachMonth)} a month`}</span>
+          {s.silence ? null : runsOut !== null && s.cash >= 0 ? <span className="pay worry">Runs out in {shortMonth(data, runsOut)}</span> : nextPay && <span className="pay">+{money(nextPay.millions)} in {shortMonth(data, nextPay.month)}</span>}
         </div>
         <div>
-          <b>{open ? 'Open now' : `${wait} ${wait === 1 ? 'month' : 'months'}`}</b>
-          <span>{open ? `${world.name} window` : `to the ${world.name} window`}</span>
+          <b>{s.silence ? `${s.silence.ends - s.month} ${s.silence.ends - s.month === 1 ? 'month' : 'months'}` : open ? 'Open now' : `${wait} ${wait === 1 ? 'month' : 'months'}`}</b>
+          <span>{s.silence ? 'without Earth' : open ? `${world.name} window` : `to the ${world.name} window`}</span>
         </div>
         <div>
-          <b>{people} {people === 1 ? 'person' : 'people'}</b>
-          <span className={beds < people ? 'worry' : ''}>{beds < people ? `only ${beds} beds` : `${beds - people} ${beds - people === 1 ? 'bed' : 'beds'} free`}</span>
+          <b>{s.silence ? everybody(s) : people} {people === 1 ? 'person' : 'people'}</b>
+          <span className={beds < people && !s.silence ? 'worry' : ''}>{s.silence ? `${aliveNeeded(data, s.silence.people)} have to live` : beds < people ? `only ${beds} beds` : `${beds - people} ${beds - people === 1 ? 'bed' : 'beds'} free`}</span>
         </div>
         <MuteButton />
       </div>
@@ -408,10 +422,11 @@ const ICONS: Record<string, string> = {
   market: 'M3 21l4 -9h7l4 9zM14 12l3 -4h5l3 7 -7 6M4 25h20',
   hold: 'M14 3l10 4v7c0 6 -4 10 -10 12C8 24 4 20 4 14V7zM9 14l4 4 7 -8',
   towns: 'M2 25h24M4 25v-9l5 -5 5 5v9M14 13l5 -6 5 6v12M8 25v-4h2v4M18 25v-6h2v6',
+  silence: 'M3 11h5v10H3zM10 9h6v14h-6zM17 10h4q5 2 5 6 0 4 -5 6h-4zM1 16h1',
   menu: 'M4 7h20M4 14h20M4 21h20',
 };
 
-function Rail({ screen, passed, full, open, home, canLoad, mustLoad, free, hiring, wish, idleLab }: { /** metal lies on Earth, and nobody sells it */ full: boolean; screen: Screen | null; /** the final test is behind us */ passed: boolean; open: (s: Screen) => void; home: () => void; canLoad: boolean; /** a town waits for the player to send something */ mustLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
+function Rail({ silent, screen, passed, full, open, home, canLoad, mustLoad, free, hiring, wish, idleLab }: { /** nobody on Earth answers */ silent: boolean; /** metal lies on Earth, and nobody sells it */ full: boolean; screen: Screen | null; /** the final test is behind us */ passed: boolean; open: (s: Screen) => void; home: () => void; canLoad: boolean; /** a town waits for the player to send something */ mustLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
   const item = (id: Screen | 'home', name: string, dot = false) => (
     <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id || (id === 'market' && ['trade', 'tours', 'shop'].includes(screen ?? '')) || (id === 'towns' && screen === 'settlers')) ? 'on' : ''} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
       <svg width={28} height={28} viewBox="0 0 28 28" aria-hidden="true"><path d={ICONS[id]} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" /></svg>
@@ -423,13 +438,14 @@ function Rail({ screen, passed, full, open, home, canLoad, mustLoad, free, hirin
     <nav className="card rail">
       {item('home', 'Map')}
       {canLoad && item('load', 'Load', mustLoad)}
-      {item('missions', 'Missions', free > 0)}
-      {item('workshop', 'Workshop')}
+      {!silent && item('missions', 'Missions', free > 0)}
+      {!silent && item('workshop', 'Workshop')}
       {item('crew', 'Crew', hiring)}
       {item('research', 'Research', idleLab)}
-      {item('company', 'Company', wish)}
-      {passed && item('market', 'Market', full)}
+      {!silent && item('company', 'Company', wish)}
+      {passed && !silent && item('market', 'Market', full)}
       {passed ? item('towns', 'Towns') : item('hold', 'Final test')}
+      {silent && item('silence', 'Fleet')}
       {item('menu', 'Game')}
     </nav>
   );

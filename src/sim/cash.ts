@@ -37,7 +37,7 @@ export interface CashAhead {
 /** What the company pays for its offices in this month. */
 export function officeBill(data: GameData, s: GameState, month = s.month): number {
   const { costMillions, riseEachJanuaryMillions } = rulesFor(data, s).settings.company;
-  return cents(costMillions + riseEachJanuaryMillions * januariesSoFar(data, month));
+  return cents(costMillions + riseEachJanuaryMillions * januariesSoFar(data, month - s.waited));
 }
 
 /** What a town brings in this month, less what it costs. */
@@ -117,6 +117,8 @@ const YEAR = 12;
 
 /** The coming year if nothing more is bought, and every pad that flies for customers now goes on doing so. */
 export function cashAhead(data: GameData, s: GameState): CashAhead {
+  // While Earth is silent, money stands still.
+  if (s.silence) return { eachMonth: 0, least: { month: s.month, cash: s.cash }, runsOut: null, nextPay: null };
   let eachMonth: number | null = null;
   let least: CashAhead['least'] | null = null;
   let runsOut: number | null = null;

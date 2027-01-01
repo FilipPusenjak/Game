@@ -26,6 +26,10 @@ export function sure(o: CardOption, percent = o.chance?.percent ?? 0): { text: s
   if (mood) list.push({ text: `${mood > 0 ? '+' : '\u2212'}${Math.abs(mood)} mood`, good: mood > 0 });
   if (confidence) list.push({ text: `${confidence > 0 ? '+' : '\u2212'}${Math.abs(confidence)} confidence`, good: confidence > 0 });
   for (const [good, n] of Object.entries(goods)) list.push({ text: `${n > 0 ? '+' : '\u2212'}${Math.abs(n)} ${goodOf(data, good).name.toLowerCase()}`, good: n > 0 });
+  const { moodEverywhere = 0, freighters = 0, forAll = {} } = o.now ?? {};
+  if (moodEverywhere) list.push({ text: `${moodEverywhere > 0 ? '+' : '\u2212'}${Math.abs(moodEverywhere)} mood everywhere`, good: moodEverywhere > 0 });
+  if (freighters) list.push({ text: `${freighters > 0 ? '+' : '\u2212'}${Math.abs(freighters)} ${Math.abs(freighters) === 1 ? 'freighter' : 'freighters'}`, good: freighters > 0 });
+  for (const [good, n] of Object.entries(forAll)) list.push({ text: `${n > 0 ? '+' : '\u2212'}${Math.abs(n)} ${goodOf(data, good).eachPersonNeeds > 0 ? `${Math.abs(n) === 1 ? 'month' : 'months'} of ${goodOf(data, good).name.toLowerCase()}` : `t of ${goodOf(data, good).name.toLowerCase()}`} for every town`, good: n > 0 });
   const { slows = 0, truce = 0, people = 0, bet } = o.now ?? {};
   if (slows) list.push({ text: `${data.rival.short} ${Math.abs(slows)} ${Math.abs(slows) === 1 ? 'month' : 'months'} ${slows > 0 ? 'later' : 'faster'}`, good: slows > 0 });
   if (truce) list.push({ text: `${truce / 12 === 1 ? '1 year' : `${truce / 12} years`} of truce`, good: true });
@@ -76,7 +80,7 @@ export function Decision({ play, answered, setAnswered, wait }: { play: Play; an
             <button key={o.label} type="button" disabled={!!problem} onClick={() => { setAnswered({ card: card.id, month: s.month, who: person?.id ?? null, look: person?.look ?? null, title }); play.act({ do: 'choose', option: i }); }}>
               <b>{withName(s, o.label)}</b>
               <span>{withName(s, o.note)}</span>
-              {sure(o).length > 0 && <span className="tags">{sure(o, chanceOf(s, o)).map(x => <i key={x.text} className={x.good ? 'ok' : 'no'}>{x.text}</i>)}</span>}
+              {sure(o).length > 0 && <span className="tags">{sure(o, chanceOf(data, s, o)).map(x => <i key={x.text} className={x.good ? 'ok' : 'no'}>{x.text}</i>)}</span>}
               {problem && <small>{problem}</small>}
             </button>
           );

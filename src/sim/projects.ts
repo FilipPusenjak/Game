@@ -48,6 +48,7 @@ export function whyStill(data: GameData, s: GameState): string | null {
   if (!s.projects.now) return null;
   const p = projectOf(data, s.projects.now);
   if (s.hold) return 'It rests during the final test.';
+  if (s.silence) return 'It rests while Earth is silent.';
   const c = s.colonies[p.world];
   if (c.people < p.people) return `It needs ${p.people} people who live there. There are ${c.people}.`;
   if (s.cash < p.millionsEachMonth) return 'There is no money for it.';

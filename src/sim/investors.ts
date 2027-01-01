@@ -12,6 +12,8 @@ import { learn } from './science';
 import type { GameData, GameState } from './types';
 
 export function changeConfidence(s: GameState, points: number, why: string): void {
+  // Nobody on Earth hears of it while Earth is silent.
+  if (s.silence) return;
   const v = s.investors;
   const before = v.confidence;
   v.confidence = Math.max(0, Math.min(100, before + points));
@@ -30,7 +32,7 @@ export function partPrice(data: GameData, s: GameState): number {
   const { millions, perPerson, eachYear, nextTimes } = data.investors.buyOut;
   const since = Math.min(s.month, ...s.passed.map(p => p.month));
   const people = Object.values(s.colonies).reduce((n, c) => n + c.people, 0);
-  let price = millions + perPerson * people + eachYear * Math.floor((s.month - since) / 12);
+  let price = millions + perPerson * people + eachYear * Math.floor((s.month - s.waited - since) / 12);
   for (let i = 0; i < s.investors.bought; i++) price *= nextTimes;
   return Math.round(price);
 }

@@ -281,7 +281,7 @@ export function routesMonth(files: GameData, s: GameState): void {
     tell(s, 'good', `${size.name}: ${routeName(files, r.ends)}`, `${size.note} It carries ${Math.round(routeRoom(tradeRules(files, s), r.ends, r.next.level))} t every month.`, false);
     s.trade = { ...s.trade, routes: s.trade.routes.map(x => (x === r ? { ...r, level: r.next!.level, next: null } : x)) };
   }
-  wishes(files, s);
+  if (!s.silence) wishes(files, s);
 }
 
 function wishes(files: GameData, s: GameState): void {

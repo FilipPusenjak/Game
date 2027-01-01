@@ -31,7 +31,9 @@ export interface HolidayPlan {
 }
 
 /** What a month of holidays is like with this share of the beds for the player's own people. */
-export function holidayPlan(files: GameData, s: GameState, own = s.holidays.own): HolidayPlan {
+export function holidayPlan(files: GameData, s: GameState, share = s.holidays.own): HolidayPlan {
+  // Nobody comes from Earth while it is silent, so every bed is for your own people.
+  const own = s.silence ? 100 : share;
   const { worlds, holidays: rules } = rulesFor(files, s);
   let [beds, seen, hosts] = [0, 0, 0];
   for (const w of worlds) {
@@ -78,7 +80,7 @@ export function holidaysMonth(files: GameData, s: GameState): void {
   const { restsEachMonth, forgetsEachMonth } = files.holidays;
   const plan = holidayPlan(files, s);
   // Whoever has no money sends nobody on holiday.
-  const own = s.cash > 0;
+  const own = s.cash > 0 || !!s.silence;
   moveMoney(s, 'Holiday guests', plan.pays, 'income');
   if (own) moveMoney(s, 'Holidays for your people', -plan.costs, 'cost');
   const to = own ? plan.rested : 0;

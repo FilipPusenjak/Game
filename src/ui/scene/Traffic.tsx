@@ -1,5 +1,5 @@
 // What a town sees of its trade routes: lorries and trains on a ledge below the town, and a freighter in the sky.
-import { joinsTowns, routesAt, type GameState, type World } from '../../sim';
+import { bodyOf, fleetFlies, joinsTowns, routesAt, type GameState, type World } from '../../sim';
 import { at, type Shades } from './iso';
 import { LinerBy } from './Guests';
 import { useStill } from './moving';
@@ -44,11 +44,13 @@ export function LedgeRoad({ game: s, world, ground }: { game: GameState; world: 
 /** Freighters and liners cross the sky behind the town from time to time. */
 export function SkyLine({ game: s, world }: { game: GameState; world: World }) {
   const still = useStill();
-  return <><Freighters game={s} world={world} still={still} /><LinerBy game={s} world={world} still={still} /></>;
+  return <><Freighters game={s} world={world} still={still} />{!s.silence && <LinerBy game={s} world={world} still={still} />}</>;
 }
 
 function Freighters({ game: s, world, still }: { game: GameState; world: World; still: boolean }) {
-  const level = best(s, world, false);
+  // While Earth is silent, the fleet is what one sees in the sky. Afterwards it flies beside the ships of the trade routes.
+  const fleet = fleetFlies(s) ? Math.min(3, s.fleet.at[bodyOf(world)] ?? 0) : 0;
+  const level = s.silence ? fleet : Math.max(fleet, best(s, world, false));
   if (level === 0) return null;
   const { wide, deep } = world.map;
   const [left, right] = [-deep * 53 - 60, wide * 53 + 60];

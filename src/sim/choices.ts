@@ -4,7 +4,10 @@ import { stillNeeds, met, placesOn } from './conditions';
 import { crewAt, crewDeaths } from './crew';
 import { fillStores } from './crisis';
 import { shorten } from './crises';
-import { onOrIn, worldOf } from './data';
+import { addToStore } from './colony';
+import { goodOf, onOrIn, worldOf } from './data';
+import { loseFreighters } from './fleet';
+import { drawTrouble, hasAdvice } from './silence';
 import { endTrouble } from './exploring';
 import { changeConfidence } from './investors';
 import { happens, roll, wholeNumber } from './luck';
@@ -31,7 +34,9 @@ export function withName(s: GameState, words: string, who = s.card?.who ?? null)
 }
 
 /** How likely an option is to go well, in a hundred. A good crew at the place helps. */
-export const chanceOf = (s: GameState, o: CardOption): number => (o.chance ? Math.min(97, o.chance.percent + (s.card?.help ?? 0)) : 100);
+export const chanceOf = (data: GameData, s: GameState, o: CardOption): number => (o.chance ? Math.min(97, o.chance.percent + (s.card?.help ?? 0) + adviceFor(data, s)) : 100);
+/** While Earth is silent, somebody in a laboratory knows an answer to nearly everything. */
+export const adviceFor = (data: GameData, s: GameState): number => (s.silence && s.card && cardOf(data, s.card.id).silent && hasAdvice(data, s) ? data.silence.advice.help : 0);
 
 /** The money that a choice brings or costs whatever the luck. */
 export const sureCash = (o: CardOption): number => (o.now?.cash ?? 0) + (o.chance && o.chance.good.cash === o.chance.bad.cash ? o.chance.good.cash ?? 0 : 0);
@@ -51,7 +56,7 @@ export function choose(data: GameData, s: GameState, i: number): void {
   const card = cardOf(data, id);
   const option: CardOption = card.options[i];
   const { chance, now } = option;
-  const lucky = !chance || happens(chanceOf(s, option), s.luck, 'choice', s.month, `${id}${i}`);
+  const lucky = !chance || happens(chanceOf(data, s, option), s.luck, 'choice', s.month, `${id}${i}`);
   const results = [now, chance && (lucky ? chance.good : chance.bad)].filter((r): r is Result => !!r);
   const words = results.map(r => r.says).filter(Boolean).join(' ');
   tell(s, lucky ? 'plain' : 'bad', withName(s, card.title), withName(s, words), false);
@@ -64,6 +69,9 @@ export function choose(data: GameData, s: GameState, i: number): void {
 export function carry(data: GameData, s: GameState, r: Result, name: string, who: number | null, worldId?: string, why = 'What you decided'): void {
   const world = worldId ? worldOf(data, worldId) : data.worlds.find(w => w.peopleLiveHere)!;
   const c = s.colonies[world.id];
+  if (r.moodEverywhere) for (const w of data.worlds) cheerUp(data, s, w, r.moodEverywhere);
+  if (r.freighters) loseFreighters(data, s, r.freighters);
+  for (const [good, n] of Object.entries(r.forAll ?? {})) shareOut(data, s, good, n);
   if (r.cash) moveMoney(s, 'Decisions', r.cash, r.cash > 0 ? 'income' : 'cost');
   if (r.confidence) changeConfidence(s, r.confidence, why);
   if (r.mood) cheerUp(data, s, world, r.mood);
@@ -114,6 +122,23 @@ export function carry(data: GameData, s: GameState, r: Result, name: string, who
   }
 }
 
+/** The same for every town: so many months of food or air, or so many tonnes of spare parts. Below zero it is taken away. */
+function shareOut(data: GameData, s: GameState, good: string, n: number): void {
+  const each = goodOf(data, good).eachPersonNeeds;
+  for (const w of data.worlds) {
+    const c = s.colonies[w.id];
+    if (c.people === 0) continue;
+    const store = c.stores[good];
+    const amount = each > 0 ? n * each * c.people : n;
+    if (amount > 0) addToStore(store, worldOf(data, w.id).stores[good] ?? 0, 'earth', amount);
+    else {
+      const local = Math.min(store.local, -amount);
+      store.local -= local;
+      store.earth = Math.max(0, store.earth + amount + local);
+    }
+  }
+}
+
 /** If time goes on without an answer, the last choice on the card is taken. It never costs anything. */
 export function answerForThem(data: GameData, s: GameState): void {
   if (s.card) choose(data, s, cardOf(data, s.card.id).options.length - 1);
@@ -136,17 +161,21 @@ export function drawCard(data: GameData, s: GameState): void {
   if (s.hold) return;
   // What a crisis asks is only asked while it is here.
   s.coming = s.coming.filter(x => !x.crisis || x.crisis === s.crisis?.id);
-  const due = s.coming.find(x => x.month <= s.month);
+  const due = s.coming.find(x => x.month <= s.month && !x.waits);
   if (due) {
     s.coming = s.coming.filter(x => x !== due);
     if (due.card) s.card = { id: due.card, who: due.who, ...(due.world ? { world: due.world } : {}), ...(due.help ? { help: due.help } : {}) };
     else tell(s, 'plain', 'An answer at last', withName(s, due.says, due.who), false);
     return;
   }
+  if (s.silence) {
+    drawTrouble(data, s);
+    return;
+  }
   if (s.month < s.nextCard) return;
   const { gapLow, gapHigh } = data.settings.choices;
   s.nextCard = s.month + wholeNumber(gapLow, gapHigh, s.luck, 'cardGap', s.month, 'gap');
-  const open = data.choices.filter(c => c.often > 0 && !s.cardsSeen.includes(c.id) && met(s, c.needs) && (!c.who || peopleFor(s, c).length > 0));
+  const open = data.choices.filter(c => c.often > 0 && !c.silent && !s.cardsSeen.includes(c.id) && met(s, c.needs) && (!c.who || peopleFor(s, c).length > 0));
   // The other company has its own pace. Its cards take the place of another one, so there are not more of them.
   const theirs = rivalIsHere(data, s) && s.month >= s.rival.nextCard ? open.filter(c => c.rival && !(c.hires && atPeace(s))) : [];
   if (theirs.length > 0) s.rival = { ...s.rival, nextCard: s.month + wholeNumber(data.rival.gapLow, data.rival.gapHigh, s.luck, 'cardGap', s.month, 'rival') };

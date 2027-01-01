@@ -5,16 +5,17 @@ import { data } from '../data';
 import type { Play } from '../useGame';
 import { CrisisStrip } from './Crisis';
 import { RaceStrip } from './Rival';
+import { SilenceStrip } from './Silence';
 
 const MOST = 3;
 /** Something the player put off comes back after this many months. */
 const LATER = 12;
-const VERB: Record<Need['where'], string> = { company: 'Look', crew: 'Choose', missions: 'Choose', special: 'Look', world: 'Show', load: 'Load', research: 'Choose', town: 'Look', towns: 'Look', sky: 'Choose', unpack: 'Unpack', explore: 'Look', rival: 'Look', crisis: 'Prepare', market: 'Sell', trade: 'Look', tours: 'Look', shop: 'Look', settlers: 'Look' };
+const VERB: Record<Need['where'], string> = { company: 'Look', crew: 'Choose', missions: 'Choose', special: 'Look', world: 'Show', load: 'Load', research: 'Choose', town: 'Look', towns: 'Look', sky: 'Choose', unpack: 'Unpack', explore: 'Look', rival: 'Look', crisis: 'Prepare', market: 'Sell', trade: 'Look', tours: 'Look', shop: 'Look', silence: 'Look', settlers: 'Look' };
 
 /** A decision that the player wanted to think about. */
 export interface Waiting { title: string; verb: string; act: () => void }
 
-export function Now({ play, go, first, race, crisis }: { play: Play; go: (n: Need) => void; first: Waiting | null; /** opens the screen of the other company */ race: () => void; crisis: () => void }) {
+export function Now({ play, go, first, race, crisis, silence }: { /** opens the fleet */ silence: () => void; play: Play; go: (n: Need) => void; first: Waiting | null; /** opens the screen of the other company */ race: () => void; crisis: () => void }) {
   const s = play.game;
   const list = useMemo(() => needsYou(data, s), [s]);
   // While time runs, the list stands still, so that nothing jumps about.
@@ -29,8 +30,7 @@ export function Now({ play, go, first, race, crisis }: { play: Play; go: (n: Nee
   return (
     <section className={`card whatnow ${play.running ? 'asleep' : ''}`} aria-label="What now?" inert={play.running}>
       <Goal game={s} />
-      <CrisisStrip game={s} open={crisis} />
-      <RaceStrip game={s} open={race} />
+      {s.silence ? <SilenceStrip game={s} open={silence} /> : <><CrisisStrip game={s} open={crisis} /><RaceStrip game={s} open={race} /></>}
       {!play.running && <Stopped why={play.why} known={kept.current} />}
       <h2>What now?</h2>
       {shown.length === 0 && !first ? <p>Nothing needs you. Press Go on.</p> : (

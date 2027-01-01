@@ -21,6 +21,8 @@ export type Show = { key: string; title: string; words: string } & (
   | { kind: 'crisis'; art: string }
   /** the night when the jars begin to glow */
   | { kind: 'glow' }
+  /** Earth hangs up, the line goes dead, or every telephone rings */
+  | { kind: 'silence'; art: 'begins' | 'dead' | 'calls'; worlds: string[] }
 );
 
 const EARTH = data.solarSystem.places.find(p => !p.world && !p.trip)!.id;
@@ -46,7 +48,19 @@ export function showFor(a: GameState, b: GameState, wish: 'big' | 'first' | 'nev
 /** Ships to a world with rare windows are always worth a look. The road to the Moon is open every month, so only the first one is. */
 const rare = (world: string) => worldOf(data, world).windows.everyMonths > 1;
 
+/** The three great moments of the long silence. */
+function silence(a: GameState, b: GameState): Show | null {
+  const now = b.silence;
+  if (now && !a.silence) return { kind: 'silence', art: 'begins', worlds: now.worlds, key: `${b.luck}.${b.month}.quiet`, title: 'Earth hangs up', words: `Nobody calls and nobody answers until ${monthName(data, now.ends)}.` };
+  if (now?.dead && !a.silence?.dead) return { kind: 'silence', art: 'dead', worlds: now.worlds, key: `${b.luck}.${b.month}.dead`, title: 'The line is dead', words: 'It was only a test. Now nobody knows what it is.' };
+  const over = b.silences[b.silences.length - 1];
+  if (b.silences.length > a.silences.length && !over.called) return { kind: 'silence', art: 'calls', worlds: over.worlds, key: `${b.luck}.${b.month}.calls`, title: 'The telephone rings', words: 'All of them. On every world. At the same time.' };
+  return null;
+}
+
 function leaving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null {
+  const quiet = silence(a, b);
+  if (quiet) return quiet;
   if (b.voyages.length > a.voyages.length) {
     const v = b.voyages[b.voyages.length - 1];
     return {
@@ -74,6 +88,8 @@ function leaving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null
 }
 
 function arriving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | null {
+  const quiet = silence(a, b);
+  if (quiet) return quiet;
   if (b.crisis?.ends && a.crisis?.ends === null) {
     const kind = crisisOf(data, b.crisis.id);
     const [worst] = harmWords(b.crisis.harm!, !!kind.grounds);

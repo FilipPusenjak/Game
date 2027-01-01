@@ -161,6 +161,7 @@ export const LAUNCH = { fire: 1.7, off: 2.2, sky: 4.9, end: 8.4 };
 export const LANDING = { fire: 1.7, down: 4.5, out: 5.3, end: 8.4 };
 export const CRISIS = { hit: 2.3, end: 8 };
 export const GLOW = { dark: 1.5, end: 8.6 };
+export const SILENCE = { hit: 3.2, end: 8.6 };
 
 const chime = (r: Room, t: number, keys: number[], gap: number, loud: number, long = 1.5) => keys.forEach((k, i) => bell(r, t + i * gap, k, loud, long));
 
@@ -253,6 +254,30 @@ export const SOUNDS = {
     [0, 1, 2, 3, 4, 5, 6].forEach(i => bell(r, t + GLOW.dark + 0.7 + i * 0.34, [68, 75, 73, 80, 78, 85, 87][i], 0.1 + i * 0.006, 2.8, 0.95));
     horns(r, t + GLOW.dark + 2.6, [37, 49, 56, 61, 64], 4, 0.26);
     chime(r, t + GLOW.dark + 3.4, [80, 85, 87, 92], 0.3, 0.07, 3);
+  },
+  /** Earth hangs up: the telephone hums, somebody puts it down, and then there is only the night */
+  bigQuiet: (r: Room, t: number) => {
+    for (const k of [57, 61]) tone(r, t, k, { loud: 0.05, long: SILENCE.hit, rise: 0.3, stay: 0.94, kind: 'triangle' });
+    thud(r, t + SILENCE.hit, 0.36, 50);
+    bell(r, t + SILENCE.hit + 0.02, 83, 0.1, 1.2, 0.9);
+    horns(r, t + SILENCE.hit + 1, [38, 50, 57, 62], 4, 0.3);
+    [69, 74, 77, 74].forEach((k, i) => bell(r, t + SILENCE.hit + 1.6 + i * 0.7, k, 0.11, 2.6, 0.95));
+  },
+  /** the line goes dead: the hum breaks off, and nothing takes its place for a while */
+  bigDead: (r: Room, t: number) => {
+    for (const k of [57, 61]) tone(r, t, k, { loud: 0.06, long: SILENCE.hit, rise: 0.2, stay: 0.98, kind: 'triangle' });
+    [0.9, 1.7, 2.3, 2.8].forEach(d => hiss(r, t + d, { loud: 0.12, long: 0.16, from: 3000, kind: 'bandpass', sharp: 0.9 }));
+    thud(r, t + SILENCE.hit, 0.7, 31);
+    tone(r, t + SILENCE.hit + 0.1, 33, { loud: 0.14, long: 5, rise: 1.4, echo: 0.5 });
+    [62, 58].forEach((k, i) => bell(r, t + SILENCE.hit + 2 + i * 1.1, k, 0.12, 3, 0.95));
+  },
+  /** every telephone rings at once */
+  bigCalls: (r: Room, t: number) => {
+    bell(r, t + 0.5, 81, 0.08, 2, 0.9);
+    for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 16; i++) bell(r, t + SILENCE.hit + ring * 1.7 + i * 0.065, i % 2 ? 88 : 84, 0.075, 0.3, 0.5);
+    horns(r, t + SILENCE.hit + 1.1, [43, 55, 62, 67], 1.6, 0.34);
+    horns(r, t + SILENCE.hit + 2.6, [48, 55, 60, 64, 72], 3, 0.56);
+    chime(r, t + SILENCE.hit + 2.8, [76, 79, 84, 88, 91, 96], 0.13, 0.11, 2.4);
   },
   /** an explorer comes to a new world */
   bigArrival: (r: Room, t: number) => {

@@ -17,6 +17,10 @@ function decided(a: GameState, b: GameState): SoundName[] {
   if (a.alarm && !b.alarm) return [b.news[b.news.length - 1]?.tone === 'bad' ? 'loss' : 'calm'];
   if (a.alarm && b.alarm) return b.alarm.hour > a.alarm.hour ? ['hour'] : b.alarm.teams < a.alarm.teams ? ['team'] : [];
   if (b.hold && !a.hold) return ['hold'];
+  if (b.silence && !a.silence) return ['hold'];
+  if (a.silence && !b.silence) return ['ding'];
+  if (b.fleet.ships > a.fleet.ships) return ['whistle'];
+  if (b.fleet !== a.fleet) return ['choose'];
   if (b.investors.bought > a.investors.bought) return [b.investors.bought >= data.investors.buyOut.shares ? 'triumph' : 'sign'];
   if (b.tours.liners.length > a.tours.liners.length || (b.sales.model && b.sales.model !== a.sales.model)) return ['sign'];
   if (b.tours.liners.length < a.tours.liners.length) return ['coins'];
@@ -46,6 +50,8 @@ function passed(a: GameState, b: GameState): SoundName[] {
   if (b.outcome && !a.outcome) return ['loss'];
   if (b.crisis?.ends && a.crisis?.ends === null) return ['bigCrisis'];
   if (b.alarm && !a.alarm) return ['alarm'];
+  if (b.silence?.dead && !a.silence?.dead) return ['loss'];
+  if (b.silences.length > a.silences.length) return [b.silences[b.silences.length - 1].won ? 'triumph' : 'loss'];
   const all: SoundName[] = [];
   if (b.passed.length > a.passed.length || found(b) > found(a) || built(b) > built(a) || Object.keys(b.reached).length > Object.keys(a.reached).length || contracts(b) > contracts(a)) all.push('triumph');
   else if (b.tally.rocketsLost > a.tally.rocketsLost || deaths(b) > deaths(a)) all.push('loss');
@@ -81,5 +87,7 @@ export function moodOf(s: GameState, place: string): MoodName {
   if (s.outcome) return 'over';
   if (s.alarm) return 'danger';
   if (s.hold) return 'quiet';
+  // As long as somebody on Earth could still pick up, every place keeps its own music.
+  if (s.silence?.dead) return 'unheard';
   return PLACES[place] ?? 'sky';
 }

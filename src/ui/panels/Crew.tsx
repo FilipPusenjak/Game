@@ -17,7 +17,7 @@ export function Crew({ play, close }: { play: Play; close: () => void }) {
   const places = [null, ...new Set(data.crew.jobs.map(j => j.on).filter((x): x is string => x !== null))];
   return (
     <Panel wide title="Crew" note="★★ is great at a job, ★ is fair. People learn a job in three years." onClose={close}>
-      {s.applicants.length > 0 && (
+      {s.applicants.length > 0 && !s.silence && (
         <>
           <h3>They want to join. Choose one.</h3>
           <div className="jobs">

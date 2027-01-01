@@ -30,7 +30,7 @@ interface Mood {
   heart?: [number, number][];
 }
 
-export type MoodName = 'earth' | 'moon' | 'mars' | 'ceres' | 'venus' | 'mercury' | 'deep' | 'lake' | 'sky' | 'quiet' | 'danger' | 'over';
+export type MoodName = 'earth' | 'moon' | 'mars' | 'ceres' | 'venus' | 'mercury' | 'deep' | 'lake' | 'sky' | 'quiet' | 'unheard' | 'danger' | 'over';
 
 export const MOODS: Record<MoodName, Mood> = {
   earth: {
@@ -76,6 +76,11 @@ export const MOODS: Record<MoodName, Mood> = {
   quiet: {
     beat: 1.15, busy: 0.22, bright: 800, from: 69, scale: [2, 5, 7, 9, 0], heart: [[0, 1], [0.34, 0.6]],
     chords: [[38, [53, 57, 64, 69]], [46, [50, 53, 57, 62]], [43, [50, 53, 58, 62]], [45, [52, 57, 62, 64]]],
+  },
+  // Nobody on Earth hears this: a question that goes up, and waits, and goes up again.
+  unheard: {
+    beat: 1.44, busy: 0.3, bright: 760, from: 71, scale: [2, 4, 5, 9, 0], heart: [[0, 0.5], [0.4, 0.3]],
+    chords: [[38, [53, 57, 62, 64]], [34, [53, 57, 62, 65]], [41, [53, 57, 60, 67]], [36, [52, 55, 62, 64]], [38, [53, 57, 60, 64]], [43, [50, 58, 62, 69]], [45, [52, 57, 60, 64]], [45, [52, 57, 62, 64]]],
   },
   danger: {
     beat: 0.55, busy: 0, bright: 900, from: 62, scale: [2, 5, 7, 9, 0], heart: [[0, 1], [1, 0.5], [1.5, 0.35], [2, 0.8], [3, 0.5], [3.5, 0.35]],

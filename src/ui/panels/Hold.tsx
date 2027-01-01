@@ -59,7 +59,7 @@ export function HoldPanel({ play, world, close }: { play: Play; world: World; cl
   );
 }
 
-function Dial({ share, big, small, tone = 'so' }: { share: number; big: string; small: string; tone?: string }) {
+export function Dial({ share, big, small, tone = 'so' }: { share: number; big: string; small: string; tone?: string }) {
   const round = 2 * Math.PI * 84;
   return (
     <svg className={`icon dial ${tone}`} viewBox="0 0 200 200" role="img" aria-label={`${big} ${small}`}>

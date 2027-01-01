@@ -2,7 +2,7 @@
 // The pictures follow the same clock as the sounds (LAUNCH and LANDING in sound/effects.ts).
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { play } from '../sound/player';
-import { CRISIS, GLOW, LANDING, LAUNCH } from '../sound/effects';
+import { CRISIS, GLOW, LANDING, LAUNCH, SILENCE } from '../sound/effects';
 import { Building } from './Building';
 import { CrisisScene } from './Crises';
 import { Liner } from './Liner';
@@ -12,6 +12,7 @@ import { Jupiter } from './DeepTown';
 import { Rocket } from './Rocket';
 import type { Show, ShowShip } from './shows';
 import { Boat, Saturn } from './ShoreTown';
+import { SilenceScene } from './Silence';
 import { WorldPicture } from './SolarSystem';
 import { VIOLET } from './Vane';
 
@@ -210,7 +211,7 @@ const Glowing = () => (
   </>
 );
 
-const LONG = { glow: GLOW.end,  launch: LAUNCH.end, landing: LANDING.end, arrival: 7.4, crisis: CRISIS.end };
+const LONG = { glow: GLOW.end, silence: SILENCE.end, launch: LAUNCH.end, landing: LANDING.end, arrival: 7.4, crisis: CRISIS.end };
 
 export function BigShow({ show, end }: { show: Show; end: () => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -219,7 +220,7 @@ export function BigShow({ show, end }: { show: Show; end: () => void }) {
   const allLost = show.kind === 'landing' && show.ships.every(x => x.lost);
   useEffect(() => {
     box.current?.focus();
-    const stop = play(show.kind === 'launch' ? 'bigLaunch' : show.kind === 'arrival' ? 'bigArrival' : show.kind === 'crisis' ? 'bigCrisis' : show.kind === 'glow' ? 'bigGlow' : allLost ? 'bigLoss' : 'bigLanding');
+    const stop = play(show.kind === 'launch' ? 'bigLaunch' : show.kind === 'arrival' ? 'bigArrival' : show.kind === 'crisis' ? 'bigCrisis' : show.kind === 'glow' ? 'bigGlow' : show.kind === 'silence' ? ({ begins: 'bigQuiet', dead: 'bigDead', calls: 'bigCalls' } as const)[show.art] : allLost ? 'bigLoss' : 'bigLanding');
     const loss = show.kind === 'launch' && show.ships[0].lost ? play('loss', { after: LAUNCH.sky + 0.8 }) : show.kind === 'landing' && !allLost && show.ships.some(x => x.lost) ? play('loss', { after: 1.6 }) : null;
     const timer = setTimeout(() => done.current(), LONG[show.kind] * 1000);
     return () => {
@@ -229,8 +230,8 @@ export function BigShow({ show, end }: { show: Show; end: () => void }) {
     };
   }, [show.key]);
   const hurt = show.kind === 'landing' && show.ships.some(x => x.lost);
-  const clock = { '--hit': `${CRISIS.hit}s`, '--fire': `${show.kind === 'launch' ? LAUNCH.fire : LANDING.fire}s`, '--off': `${LAUNCH.off}s`, '--sky': `${LAUNCH.sky}s`, '--down': `${LANDING.down}s`, '--out': `${LANDING.out}s`, '--words': `${show.kind === 'launch' ? LAUNCH.sky + 0.4 : show.kind === 'crisis' ? CRISIS.hit + 0.5 : show.kind === 'arrival' ? 2.9 : show.kind === 'glow' ? GLOW.dark + 0.5 : hurt ? 2.6 : LANDING.out - 0.2}s` } as CSSProperties;
-  const look = show.kind === 'arrival' || show.kind === 'crisis' || show.kind === 'glow' ? { sky: ['#17142a', '#2b2440'] } : LOOKS[show.kind === 'launch' ? show.from : show.at] ?? LOOKS.moon;
+  const clock = { '--hit': `${show.kind === 'silence' ? SILENCE.hit : CRISIS.hit}s`, '--fire': `${show.kind === 'launch' ? LAUNCH.fire : LANDING.fire}s`, '--off': `${LAUNCH.off}s`, '--sky': `${LAUNCH.sky}s`, '--down': `${LANDING.down}s`, '--out': `${LANDING.out}s`, '--words': `${show.kind === 'launch' ? LAUNCH.sky + 0.4 : show.kind === 'crisis' ? CRISIS.hit + 0.5 : show.kind === 'arrival' ? 2.9 : show.kind === 'glow' ? GLOW.dark + 0.5 : show.kind === 'silence' ? SILENCE.hit + 0.5 : hurt ? 2.6 : LANDING.out - 0.2}s` } as CSSProperties;
+  const look = show.kind === 'arrival' || show.kind === 'crisis' || show.kind === 'glow' || show.kind === 'silence' ? { sky: ['#17142a', '#2b2440'] } : LOOKS[show.kind === 'launch' ? show.from : show.at] ?? LOOKS.moon;
   return (
     <div
       ref={box}
@@ -249,7 +250,7 @@ export function BigShow({ show, end }: { show: Show; end: () => void }) {
     >
       <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs><linearGradient id="show-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={look.sky[0]} /><stop offset="0.8" stopColor={look.sky[1]} /></linearGradient></defs>
-        {show.kind === 'launch' ? <Launching show={show} /> : show.kind === 'landing' ? <Landing show={show} /> : show.kind === 'crisis' ? <CrisisScene art={show.art} hit={CRISIS.hit} /> : show.kind === 'glow' ? <Glowing /> : <Arriving to={show.to} />}
+        {show.kind === 'launch' ? <Launching show={show} /> : show.kind === 'landing' ? <Landing show={show} /> : show.kind === 'crisis' ? <CrisisScene art={show.art} hit={CRISIS.hit} /> : show.kind === 'glow' ? <Glowing /> : show.kind === 'silence' ? <SilenceScene art={show.art} worlds={show.worlds} hit={SILENCE.hit} /> : <Arriving to={show.to} />}
       </svg>
       {show.kind === 'launch' && <div className="countdown" aria-hidden="true">{[3, 2, 1].map((n, i) => <b key={n} style={after(0.15 + i * 0.5)}>{n}</b>)}</div>}
       <div className="show-words">

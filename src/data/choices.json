@@ -6069,5 +6069,857 @@
       }
     ],
     "rival": true
+  },
+  {
+    "id": "lastCall",
+    "title": "The last call",
+    "art": "lastRocket",
+    "often": 0,
+    "needs": [],
+    "text": "Earth rings once more before it goes quiet. One last rocket can come, and your people have written three lists. Only one of them fits on board.",
+    "options": [
+      {
+        "label": "Food and water",
+        "note": "Enough for three more months in every town, as far as there is room.",
+        "now": {
+          "says": "It smelled of apples everywhere for a week.",
+          "forAll": {
+            "food": 3,
+            "air": 3
+          }
+        }
+      },
+      {
+        "label": "Spare parts",
+        "note": "Four tonnes for every town.",
+        "now": {
+          "says": "Eleven crates of screws. Nobody knew that screws could make a person so happy.",
+          "forAll": {
+            "parts": 4
+          }
+        }
+      },
+      {
+        "label": "Letters",
+        "note": "One for everybody, to be opened when it gets hard. It hurts less that Earth is silent.",
+        "now": {
+          "says": "Most of them were open by breakfast.",
+          "moodEverywhere": 6,
+          "name": "Letters from home",
+          "effects": [
+            {
+              "change": "silence.longing.times",
+              "times": 0.6
+            }
+          ],
+          "months": 60
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "lineIsDead",
+    "title": "The telephone does not hum",
+    "art": "deadPhone",
+    "often": 0,
+    "needs": [],
+    "text": "Once a month somebody may pick up the emergency telephone and listen to it hum. This month it does not hum. They turned it off and on again. Then somebody else did. No radio on any of your worlds can hear Earth, not even the one that is always too loud. It was a test. Now nobody knows what it is.",
+    "options": [
+      {
+        "label": "Tell everybody",
+        "note": "They will be afraid, and help each other. More gets done for a year.",
+        "now": {
+          "says": "Nobody said anything for a while. Then somebody asked who was going to feed the fish.",
+          "moodEverywhere": -7,
+          "name": "All together",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 1.1
+            }
+          ],
+          "months": 12
+        }
+      },
+      {
+        "label": "Send a ship to look",
+        "note": "One freighter flies home, and is away for ten months. It can carry nothing else.",
+        "now": {
+          "says": "They took sandwiches, and a white flag, just in case.",
+          "freighters": -1,
+          "moodEverywhere": -3,
+          "later": {
+            "card": "lookedHome",
+            "percent": 100,
+            "low": 10,
+            "high": 10
+          }
+        }
+      },
+      {
+        "label": "Tell only the mayors",
+        "note": "Nobody has to be afraid. Unless somebody finds out.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "Nobody noticed. You have slept badly ever since."
+          },
+          "bad": {
+            "says": "Somebody always finds out. It was a boy on Mars, with a radio made of spoons.",
+            "moodEverywhere": -15
+          }
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "lookedHome",
+    "title": "The ship that went to look",
+    "art": "hillFires",
+    "often": 0,
+    "needs": [],
+    "text": "The freighter is back, and everybody on it talks at once. There are no lights on the night side of Earth. None. But on the hills somebody has lit fires, in long straight rows, and if you look for long enough they are letters. They say: WE ARE FINE. DO NOT LAND.",
+    "options": [
+      {
+        "label": "Read it out on every world",
+        "note": "They live. Everybody feels better for a long time.",
+        "now": {
+          "says": "On Titan they lit a row of stoves and wrote back: OK.",
+          "freighters": 1,
+          "moodEverywhere": 9,
+          "name": "They live",
+          "effects": [
+            {
+              "change": "silence.longing.times",
+              "times": 0.5
+            }
+          ],
+          "months": 36
+        }
+      },
+      {
+        "label": "Ask the laboratory what happened",
+        "note": "Somebody must know why there are no lights.",
+        "now": {
+          "says": "They asked for the ship’s log, a pencil and a quiet room. The answer is long, and it begins with the sun.",
+          "freighters": 1,
+          "moodEverywhere": 4,
+          "science": 60
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "violetGuests",
+    "title": "Somebody at the door",
+    "art": "vane",
+    "often": 0,
+    "needs": [
+      {
+        "rivalOn": "mars"
+      }
+    ],
+    "text": "Augusta Vane stands at your door on Mars, without her hat. Her town has eaten its last violet pudding. She has practised a sentence for three weeks, and it is: “Would you mind terribly?”",
+    "options": [
+      {
+        "label": "Open the door",
+        "note": "Ten of them stay and work for you. All of them eat with you first: half a month of food from every town.",
+        "now": {
+          "says": "She has the room above the greenhouse. She says that it is charming. She seems to mean it.",
+          "people": 10,
+          "forAll": {
+            "food": -0.5
+          },
+          "truce": 36,
+          "moodEverywhere": 4
+        }
+      },
+      {
+        "label": "Lend her what she needs",
+        "note": "A tonne of spare parts from every town, and she can look after herself again.",
+        "now": {
+          "says": "The parts came back two years later, polished.",
+          "forAll": {
+            "parts": -1
+          },
+          "truce": 24,
+          "moodEverywhere": 2
+        }
+      },
+      {
+        "label": "Wish her luck",
+        "note": "You keep everything. Nobody is proud of it.",
+        "now": {
+          "says": "She said thank you. That was the worst part.",
+          "moodEverywhere": -7
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "faintVoice",
+    "title": "Somebody is counting",
+    "art": "faintRadio",
+    "often": 0,
+    "needs": [],
+    "text": "Somebody on the Moon hears a voice. It is very weak, and it is counting. One, two, three. It gets to two hundred and begins again. It has a cold.",
+    "options": [
+      {
+        "label": "Answer",
+        "note": "If they can hear you.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "The voice stopped counting. It said “Oh”. Then it laughed for a long time, and then its battery was empty.",
+            "moodEverywhere": 12
+          },
+          "bad": {
+            "says": "It did not hear you. But the counting went on, and on four worlds people fall asleep to it now.",
+            "moodEverywhere": 5
+          }
+        }
+      },
+      {
+        "label": "Let everybody listen",
+        "note": "On every loudspeaker, at seven in the evening.",
+        "now": {
+          "says": "By the third evening people counted along.",
+          "moodEverywhere": 7
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "earthCalls",
+    "title": "Earth calls",
+    "art": "earthCalls",
+    "often": 0,
+    "needs": [],
+    "text": "Every telephone on every world rings at the same time. In the third year a storm on the sun burned every cable, every satellite and every launch pad on Earth. Nobody could call, and nobody could fly. Since then they have been putting it all back together, by hand, and by candlelight. “We did not want to spoil your test,” they say. And then, after a while: “You do not happen to have any spare parts?”",
+    "options": [
+      {
+        "label": "Send them light",
+        "note": "Mercury shines on their cities until the cables are mended. Earth never forgets it, and pays half as much again for light, for ever.",
+        "needs": [
+          {
+            "people": 1,
+            "on": "dawnTrain"
+          }
+        ],
+        "now": {
+          "says": "At midnight, over a dark city, it was suddenly morning. People came out in their pyjamas.",
+          "confidence": 10,
+          "name": "Light for Earth",
+          "effects": [
+            {
+              "change": "beams.kwMillions",
+              "times": 1.5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Send them parts and engineers",
+        "note": "Freighters full of everything that your workshops can make. Customers pay a tenth more, for ever.",
+        "now": {
+          "says": "The first crate had a label: MADE ON MARS. They framed it.",
+          "confidence": 10,
+          "name": "Help for Earth",
+          "effects": [
+            {
+              "change": "settings.missions.payTimes",
+              "times": 1.1
+            }
+          ]
+        }
+      },
+      {
+        "label": "Open your doors",
+        "note": "Whoever wants to come may come. Settlers pay a third more, for ever.",
+        "now": {
+          "says": "There was a queue around three blocks, and everybody in it had packed a lamp.",
+          "confidence": 10,
+          "name": "Open doors",
+          "effects": [
+            {
+              "change": "newcomers.payTimes",
+              "times": 1.33
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "freighterQuiet",
+    "title": "Nine quiet days",
+    "art": "freighter",
+    "often": 3,
+    "needs": [],
+    "text": "One freighter has not said anything for nine days. The harbour master has drawn a small ship on the wall, and a question mark beside it.",
+    "options": [
+      {
+        "label": "Send another one after it",
+        "note": "Two can look better than one. Two can also get lost better.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "Their radio had fallen into the soup. Both ships are back, and so is the spoon.",
+            "moodEverywhere": 4
+          },
+          "bad": {
+            "says": "Now there are two question marks.",
+            "freighters": -2,
+            "moodEverywhere": -4
+          }
+        }
+      },
+      {
+        "label": "Talk them home",
+        "note": "Somebody reads numbers into the dark for a week, and hopes.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "On the tenth day a voice asked what was for dinner.",
+            "moodEverywhere": 3
+          },
+          "bad": {
+            "says": "The harbour master has painted over the question mark, and left the ship.",
+            "freighters": -1,
+            "moodEverywhere": -4
+          }
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "badFuel",
+    "title": "Ships with a cough",
+    "art": "badFuel",
+    "often": 3,
+    "needs": [
+      {
+        "people": 1,
+        "on": "ceres"
+      }
+    ],
+    "text": "The last tanks of fuel freeze at the wrong moment. All freighters cough. One of them sneezed, and is now facing the other way.",
+    "options": [
+      {
+        "label": "Filter it twice",
+        "note": "It takes 50 t of fuel out of the tanks on Ceres.",
+        "needs": [
+          {
+            "material": "fuel",
+            "tonnes": 50,
+            "on": "ceres"
+          }
+        ],
+        "now": {
+          "says": "What was left in the filter has been given a name, and a jar.",
+          "materials": {
+            "ceres": {
+              "fuel": -50
+            }
+          }
+        }
+      },
+      {
+        "label": "Fly slowly",
+        "note": "The fleet brings a third less for five months.",
+        "now": {
+          "says": "They arrive late and very relaxed.",
+          "name": "Slow ships",
+          "effects": [
+            {
+              "change": "silence.fleet.loadsTimes",
+              "times": 0.67
+            }
+          ],
+          "months": 5
+        }
+      },
+      {
+        "label": "Fly as usual",
+        "note": "It is probably only a cold.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "It was only a cold."
+          },
+          "bad": {
+            "says": "It was not only a cold. Nobody was hurt, but two ships will never fly again.",
+            "freighters": -2
+          }
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "seedMould",
+    "title": "Something soft in the seed room",
+    "art": "garden",
+    "often": 3,
+    "needs": [
+      {
+        "running": "greenhouse",
+        "on": "mars"
+      }
+    ],
+    "text": "There is mould in the seed room on Mars. It is grey and soft, and it looks very happy.",
+    "options": [
+      {
+        "label": "Wash every seed",
+        "note": "Eleven million of them, by hand.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "Four people, nineteen days. They see seeds when they close their eyes, but the mould is gone."
+          },
+          "bad": {
+            "says": "They missed one. Mould needs only one.",
+            "name": "Mould in the seeds",
+            "effects": [
+              {
+                "change": "greenhouse.makes.food",
+                "times": 0.75
+              }
+            ],
+            "months": 10
+          }
+        }
+      },
+      {
+        "label": "Burn half of them",
+        "note": "Greenhouses make a tenth less for eight months, and that is that.",
+        "now": {
+          "says": "It smelled of toast.",
+          "name": "Fewer seeds",
+          "effects": [
+            {
+              "change": "greenhouse.makes.food",
+              "times": 0.9
+            }
+          ],
+          "months": 8
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "spoonRadio",
+    "title": "A radio made of spoons",
+    "art": "spoonRadio",
+    "often": 3,
+    "needs": [
+      {
+        "people": 20,
+        "on": "mars"
+      }
+    ],
+    "text": "A girl on Mars has built a radio out of spoons, and every town can hear it. She would like to make a programme for all worlds. She has written the weather already. It says: dust.",
+    "options": [
+      {
+        "label": "Give her an hour every evening",
+        "note": "It helps against homesickness for two years.",
+        "now": {
+          "says": "Most of it is jokes, and a man on Ceres who reads out his shopping list. Nobody misses it.",
+          "moodEverywhere": 4,
+          "name": "The spoon hour",
+          "effects": [
+            {
+              "change": "silence.longing.times",
+              "times": 0.6
+            }
+          ],
+          "months": 24
+        }
+      },
+      {
+        "label": "Let her read out repair tips",
+        "note": "Things break less often for a year and a half.",
+        "now": {
+          "says": "“Today: why it rattles.” It was the most popular evening so far.",
+          "name": "Repair tips",
+          "effects": [
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 0.82
+            }
+          ],
+          "months": 18
+        }
+      },
+      {
+        "label": "Ask for the spoons back",
+        "note": "People have been eating soup with forks.",
+        "now": {
+          "says": "She gave them back, one at a time.",
+          "moodEverywhere": -4
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "farWedding",
+    "title": "A wedding on two worlds",
+    "art": "lanterns",
+    "often": 2,
+    "needs": [
+      {
+        "people": 1,
+        "on": "ceres"
+      },
+      {
+        "people": 1,
+        "on": "venusSky"
+      }
+    ],
+    "text": "Somebody on Ceres and somebody on Venus would like to get married. In the same room, if that is possible. They met when one of them complained about the cheese.",
+    "options": [
+      {
+        "label": "Bring everybody together",
+        "note": "The fleet brings guests for two months, and a quarter less of everything else. It cheers up every town.",
+        "now": {
+          "says": "The cake came from Mars, and arrived as two cakes. There was dancing in very different gravities.",
+          "moodEverywhere": 12,
+          "name": "The long wedding",
+          "effects": [
+            {
+              "change": "silence.fleet.loadsTimes",
+              "times": 0.75
+            }
+          ],
+          "months": 2
+        }
+      },
+      {
+        "label": "A wedding by radio",
+        "note": "It takes four minutes until somebody hears the word yes.",
+        "now": {
+          "says": "The longest four minutes that anybody has ever seen.",
+          "moodEverywhere": 5
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "redDrawings",
+    "title": "Pictures of Earth",
+    "art": "camera",
+    "often": 2,
+    "needs": [
+      {
+        "people": 40,
+        "on": "mars"
+      }
+    ],
+    "text": "The children on Mars were asked to draw Earth. Most of them have never been there. In nearly all of the pictures it is red.",
+    "options": [
+      {
+        "label": "Show them the old films",
+        "note": "With sea, and rain, and cows.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "They asked why all that water just lies about outside. They laughed about the cows for days.",
+            "moodEverywhere": 9
+          },
+          "bad": {
+            "says": "The grown-ups watched too. Then nobody said anything, and everybody went to bed early.",
+            "moodEverywhere": -5
+          }
+        }
+      },
+      {
+        "label": "Hang the pictures up",
+        "note": "In every town, where everybody can see them.",
+        "now": {
+          "says": "The best one is red with a small blue door. It says: GRANDMA.",
+          "moodEverywhere": 5
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "cookCounted",
+    "title": "The cook has counted",
+    "art": "sacks",
+    "often": 2,
+    "needs": [
+      {
+        "people": 20,
+        "on": "mars"
+      }
+    ],
+    "text": "The cook on Mars has counted the sacks of food. Then the cook counted them again, and sat down on one.",
+    "options": [
+      {
+        "label": "Smaller plates",
+        "note": "Everybody eats a fifth less for six months, and grumbles.",
+        "now": {
+          "says": "The plates really are smaller. Somebody made new ones overnight.",
+          "moodEverywhere": -6,
+          "name": "Smaller plates",
+          "effects": [
+            {
+              "change": "food.eachPersonNeeds",
+              "times": 0.8
+            }
+          ],
+          "months": 6
+        }
+      },
+      {
+        "label": "Look for the mistake",
+        "note": "Perhaps the cook can only not count.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "Two hundred sacks stood behind a door that says BROOMS.",
+            "forAll": {
+              "food": 1
+            }
+          },
+          "bad": {
+            "says": "There is no mistake. There are mice.",
+            "forAll": {
+              "food": -1
+            }
+          }
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "paidWith",
+    "title": "What are we paid with?",
+    "art": "money",
+    "often": 3,
+    "needs": [
+      {
+        "people": 10,
+        "on": "moon"
+      }
+    ],
+    "text": "Money has been standing still for months, and a welder on the Moon has noticed. “What are we paid with?” she asks. It is a good question. Everybody looks at you.",
+    "options": [
+      {
+        "label": "With days off",
+        "note": "People work a little less for a year, and like it.",
+        "now": {
+          "says": "She has taken up painting. She paints welders.",
+          "moodEverywhere": 9,
+          "name": "Paid in days off",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 0.94
+            }
+          ],
+          "months": 12
+        }
+      },
+      {
+        "label": "With a say in everything",
+        "note": "From now on every town votes. People who decide together work better together, or they argue.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "The first vote was about the cheese. It was close.",
+            "moodEverywhere": 6,
+            "name": "Every town votes",
+            "effects": [
+              {
+                "change": "settings.work.handsTimes",
+                "times": 1.06
+              }
+            ],
+            "months": 36
+          },
+          "bad": {
+            "says": "The first vote was about who counts the votes. They are still at it.",
+            "moodEverywhere": -6
+          }
+        }
+      },
+      {
+        "label": "With a promise",
+        "note": "You write it on a piece of paper, and sign it.",
+        "now": {
+          "says": "She has framed it. She has not said why.",
+          "moodEverywhere": -3
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "oldMedicine",
+    "title": "Best before last spring",
+    "about": "venusSky",
+    "art": "fever",
+    "often": 3,
+    "needs": [
+      {
+        "people": 8,
+        "on": "venusSky"
+      }
+    ],
+    "text": "A cough goes round on Venus. There is medicine for it, and the box says: best before last spring. Nobody makes it away from Earth.",
+    "options": [
+      {
+        "label": "Use it anyway",
+        "note": "It has probably not read the box.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "It tasted of spring. Everybody is well again.",
+            "mood": 5
+          },
+          "bad": {
+            "says": "It did nothing at all. The cough did the rest.",
+            "dead": 4,
+            "mood": -8
+          }
+        }
+      },
+      {
+        "label": "Ask the laboratory for a new one",
+        "note": "Europa cooks something out of sea water.",
+        "needs": [
+          {
+            "people": 1,
+            "on": "europa"
+          }
+        ],
+        "chance": {
+          "percent": 80,
+          "good": {
+            "says": "It is green, it glows, and it works.",
+            "mood": 8,
+            "science": 20
+          },
+          "bad": {
+            "says": "It is green and it glows.",
+            "dead": 2,
+            "mood": -4
+          }
+        }
+      },
+      {
+        "label": "Everybody stays in bed",
+        "note": "Nobody dies, and nobody is happy.",
+        "now": {
+          "says": "Three weeks of card games. Two friendships are over.",
+          "mood": -16
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "whistlingReactor",
+    "title": "A reactor that whistles",
+    "art": "reactor",
+    "often": 2,
+    "needs": [
+      {
+        "running": "reactor",
+        "on": "mars"
+      }
+    ],
+    "text": "A reactor on Mars has begun to whistle. Nobody can send a new one. It is a cheerful tune, which makes it worse.",
+    "options": [
+      {
+        "label": "Take it apart and look",
+        "note": "Carefully.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "It was a tea strainer. Nobody knows how it got there, and nobody has said anything about tea."
+          },
+          "bad": {
+            "says": "It does not whistle any more. It does not do anything any more, and will not for eight months.",
+            "stops": {
+              "cargo": "reactor",
+              "count": 1,
+              "months": 8
+            }
+          }
+        }
+      },
+      {
+        "label": "Turn all of them down a little",
+        "note": "Reactors everywhere make a tenth less for a year.",
+        "now": {
+          "says": "It hums now. People have asked whether it could whistle again.",
+          "name": "Quiet reactors",
+          "effects": [
+            {
+              "change": "reactor.makes.power",
+              "times": 0.9
+            }
+          ],
+          "months": 12
+        }
+      }
+    ],
+    "silent": true
+  },
+  {
+    "id": "whoseKits",
+    "title": "One crate, two towns",
+    "art": "lock",
+    "often": 2,
+    "needs": [
+      {
+        "people": 1,
+        "on": "ceres"
+      },
+      {
+        "people": 1,
+        "on": "kraken"
+      }
+    ],
+    "text": "One crate of spare parts, two labels. One says Ceres, and one says Titan. Both are in the same handwriting, and the harbour master has suddenly remembered something outside.",
+    "options": [
+      {
+        "label": "Open it and share",
+        "note": "Both get half, and the harbour master gets a new pencil.",
+        "now": {
+          "says": "Inside was a third label.",
+          "moodEverywhere": 3
+        }
+      },
+      {
+        "label": "Ask who needs it more",
+        "note": "They talk about it for a month, over the radio. Everybody can hear them.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "In the end each of them wanted the other one to have it. Nobody had seen that coming.",
+            "moodEverywhere": 9
+          },
+          "bad": {
+            "says": "Things were said about cheese that cannot be taken back.",
+            "moodEverywhere": -6
+          }
+        }
+      }
+    ],
+    "silent": true
   }
 ]

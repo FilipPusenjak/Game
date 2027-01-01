@@ -49,8 +49,8 @@ function warn(data: GameData, s: GameState): void {
   const seen = (id: string) => s.crisesOver.filter(x => x.id === id).length;
   const least = Math.min(...open.map(c => seen(c.id)));
   const kind = pick(open.filter(c => seen(c.id) === least), s, 'crisis');
-  const years = Math.max(0, Math.floor((s.month - first) / 12));
-  const since = s.passed.length > 0 ? Math.floor((s.month - Math.min(...s.passed.map(p => p.month))) / 12) : 0;
+  const years = Math.max(0, Math.floor((s.month - s.waited - first) / 12));
+  const since = s.passed.length > 0 ? Math.floor((s.month - s.waited - Math.min(...s.passed.map(p => p.month))) / 12) : 0;
   s.crisis = {
     id: kind.id, warned: s.month, strikes: s.month + warnMonths, twist: s.month + wholeNumber(twistLow, twistHigh, s.luck, 'crisisTwist', s.month, kind.id),
     force: Math.round(Math.min(force.most, force.start + force.eachYear * years + force.eachYearAfterTest * since) * force.times), done: {}, leader: null, ends: null, hit: 0, ready: 0, grounds: false, closes: false, harm: null, worst: null,

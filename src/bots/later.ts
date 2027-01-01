@@ -1,6 +1,6 @@
 // Three ways of playing on after the Mars test, used to check that the long game stays tense and fair.
 import {
-  bestSpot, cargoOf, comingTo, crates, finishMonth, freePads, groupOf, holidayPlan, homesFor, isOpen, landformOf, liftAt, linerPrice, met, metals, modelPlan, monthWith, oldTowns, partPrice, placesOn, renovationPrice, routeGives, routePrice, salesEachMonth, standing, tourPlaces, tourPlan, tourRules, tradeOpen, tradePlaces, tradeRules, tryTo, usualMonthlyNet, usualPrice, wantsIn, weightOf, whyNot, windowOpen, withTowns, worldOf, yardForRoute, yardsOn,
+  allFreighters, bestSpot, cargoOf, chainNow, fillPrice, settled, silenceNeeds, trySilence, comingTo, crates, finishMonth, freePads, groupOf, holidayPlan, homesFor, isOpen, landformOf, liftAt, linerPrice, met, metals, modelPlan, monthWith, oldTowns, partPrice, placesOn, renovationPrice, routeGives, routePrice, salesEachMonth, standing, tourPlaces, tourPlan, tourRules, tradeOpen, tradePlaces, tradeRules, tryTo, usualMonthlyNet, usualPrice, wantsIn, weightOf, whyNot, windowOpen, withTowns, worldOf, yardForRoute, yardsOn,
   type GameData, type GameState, type Load, type ShipPlan,
 } from '../sim';
 import { answerAlarm } from './alarm';
@@ -34,14 +34,16 @@ export interface LatePlayer {
   trades: number;
   /** tours, settlers and the shop: looks at them again every few months, or only once */
   hosts: 'well' | 'once';
+  /** it gets ready for the long silence, and begins it when the rehearsals go well */
+  silence: boolean;
   /** after this many years it only presses "Go on"; null means never */
   stopsAfter: number | null;
 }
 
 export const latePlayers: LatePlayer[] = [
-  { id: 'keen', name: 'Keen', about: 'Mayors everywhere, new towns, Ceres and explorers, and ready for every crisis.', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, trades: 9, hosts: 'well', stopsAfter: null },
-  { id: 'easygoing', name: 'Easygoing', about: 'Mayors and a second town, then Ceres. Gets ready for a crisis only now and then, and often picks at random.', mayor: 'kindMayor', budget: 200, towns: 2, rich: 260, prepares: false, renovatesAt: 70, careless: true, sellsTo: null, trades: 5, hosts: 'once', stopsAfter: null },
-  { id: 'lazy', name: 'Lazy', about: 'Plays like the keen one for six years, then only presses "Go on".', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, trades: 9, hosts: 'well', stopsAfter: 6 },
+  { id: 'keen', name: 'Keen', about: 'Mayors everywhere, new towns, Ceres and explorers, and ready for every crisis.', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, trades: 9, hosts: 'well', silence: true, stopsAfter: null },
+  { id: 'easygoing', name: 'Easygoing', about: 'Mayors and a second town, then Ceres. Gets ready for a crisis only now and then, and often picks at random.', mayor: 'kindMayor', budget: 200, towns: 2, rich: 260, prepares: false, renovatesAt: 70, careless: true, sellsTo: null, trades: 5, hosts: 'once', silence: false, stopsAfter: null },
+  { id: 'lazy', name: 'Lazy', about: 'Plays like the keen one for six years, then only presses "Go on".', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, trades: 9, hosts: 'well', silence: true, stopsAfter: 6 },
 ];
 
 /** What goes to Ceres, window after window. What does not fit or costs too much stays behind, the last first. */
@@ -134,6 +136,9 @@ export interface LateResult {
   cash: number;
   /** months with less than nothing in the bank */
   red: number;
+  /** how often it began the long silence, and whether it passed */
+  silences: number;
+  silent: boolean;
 }
 
 const everybody = (s: GameState) => Object.values(s.colonies).reduce((n, c) => n + c.people, 0);
@@ -194,7 +199,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
   return {
     end: !s.outcome ? 'goesOn' : s.outcome.kind === 'bankrupt' ? 'bankrupt' : 'everybodyDied',
     years: Math.round((s.month - began) / 1.2) / 10, people: everybody(s), most, deaths: Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0) - diedBefore,
-    townsLost: lost.size, reached: Object.keys(s.reached).length, least: Math.round(least), cash: Math.round(s.cash), red,
+    townsLost: lost.size, reached: Object.keys(s.reached).length, least: Math.round(least), cash: Math.round(s.cash), red, silences: s.silences.length + (s.silence ? 1 : 0), silent: s.silences.some(x => x.won),
   };
 
   /** Metal that lies on Earth: by hand down to a certain price, or by the rule of the sales office. */
@@ -313,6 +318,21 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     if (windowOpen(world, s.month) && load && s.cash > bot.rich && earns && freePads(s).length + yardsOn(data, s, MOON).length > 0 && sendTo(files, s, id, load, bot.rich / 3)) landed[id]++;
   }
 
+  /** The long silence: mayors build for everybody, then come freighters, and it begins once the rehearsals go well. */
+  function getReady(data: GameData, s: GameState, earns: boolean): void {
+    if (s.silences.some(x => x.won) || !silenceNeeds(data, s).every(n => n.ok)) return;
+    if (!s.fleet.ready) tryTo(files, s, { do: 'getReady', on: true });
+    const { millions } = files.silence.fleet;
+    const enough = 2 * settled(data, s).length;
+    if (earns && allFreighters(data, s) < enough && s.cash - millions > 2 * bot.rich) tryTo(files, s, { do: 'freighter' });
+    // Once a year it looks at the same odds that the screen shows.
+    if (s.month % 12 !== 0 || allFreighters(data, s) < enough || whyNot(files, s, { do: 'silence', on: true })) return;
+    if (chainNow(data, s).some(r => r.need - r.makes > 0.5 && r.have / (r.need - r.makes) < files.silence.months)) return;
+    for (let i = 0; i < 3; i++) if (!trySilence(data, s, i).won) return;
+    if (s.cash - fillPrice(data, s) > CUSHION) tryTo(files, s, { do: 'fillUp' });
+    tryTo(files, s, { do: 'silence', on: true });
+  }
+
   /** Mayors, towns, Ceres and explorers: what is new after the Mars test. */
   function look(data: GameData, s: GameState): void {
     for (const w of data.worlds) {
@@ -335,6 +355,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
       if (spots.length > 0) tryTo(files, s, { do: 'found', world: MARS, spot: spots[bot.careless ? pick(spots.length) : 0], name: `Town ${s.towns.length + 2}`, job: TOWN_JOBS[s.towns.length] });
     }
     if (s.month % 3 === 0 && earns) trade(s);
+    if (bot.silence && !s.silence) getReady(data, s, earns);
     host(s, earns);
     // First the towns, then the company itself.
     if (s.towns.length + 1 >= bot.towns && s.cash - partPrice(data, s) > AFTER_BUYING && earns) tryTo(files, s, { do: 'buyPart' });
