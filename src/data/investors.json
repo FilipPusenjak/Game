@@ -171,6 +171,17 @@
       ]
     },
     {
+      "id": "venusCrew",
+      "name": "People live above Venus",
+      "points": 8,
+      "needs": [
+        {
+          "people": 1,
+          "on": "venusSky"
+        }
+      ]
+    },
+    {
       "id": "firstNewWorld",
       "name": "Your explorer reached a new world",
       "points": 10,

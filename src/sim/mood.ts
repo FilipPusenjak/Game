@@ -48,6 +48,8 @@ export function moodReasons(data: GameData, world: World, c: Colony, month: numb
   add('Life in a small town', base);
   add('Good memories and great works', world.moodPlus);
   for (const f of world.feels ?? []) add(f.words, f.points);
+  const height = world.floats && c.floats && world.floats.levels[c.floats.at];
+  if (height) add(`Living in the ${height.name[0].toLowerCase()}${height.name.slice(1)}`, height.mood);
   add('A big town wants more', -bigTown.points * Math.min(1, c.people / bigTown.people));
   add('Not enough beds', -noBeds * Math.max(0, 1 - plan.beds / c.people));
   for (const g of data.goods) {

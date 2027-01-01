@@ -252,6 +252,37 @@
       "points": 1.5,
       "at": "ceres",
       "has": "lighthouse"
+    },
+    {
+      "id": "slowSunset",
+      "name": "The slow sunset",
+      "note": "It takes four days. Bring a sandwich.",
+      "points": 3.5,
+      "at": "venusSky"
+    },
+    {
+      "id": "cloudBreakfast",
+      "name": "Breakfast in the clouds",
+      "note": "If you drop your spoon, it is gone for ever.",
+      "points": 2,
+      "at": "venusSky",
+      "has": "cloudHotel"
+    },
+    {
+      "id": "windConcert",
+      "name": "A concert in the wind",
+      "note": "The wind plays the second violin. It is not very good, but it never stops.",
+      "points": 2,
+      "at": "venusSky",
+      "has": "concertHall"
+    },
+    {
+      "id": "kiteParade",
+      "name": "The parade of kites",
+      "note": "Each one has a name. The red one is called Steven.",
+      "points": 1,
+      "at": "venusSky",
+      "has": "kiteMill"
     }
   ]
 }

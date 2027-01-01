@@ -1,6 +1,6 @@
 // Checks the "needs" lists in the data files, and says them in plain English.
 import { monthName } from './calendar';
-import { bodyOf, cargoOf, isOpen, midSentence, techOf, worldOf } from './data';
+import { bodyOf, cargoOf, isOpen, midSentence, onWorld, techOf, worldOf } from './data';
 import type { Condition, GameData, GameState, World } from './types';
 
 /** People living on the worlds that must learn to live alone. They are the ones who make the company famous. */
@@ -72,26 +72,26 @@ export const met = (s: GameState, needs: Condition[]): boolean => needs.every(n 
 export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): string | null {
   const missing = needs.filter(n => !isMet(s, n)).map(n => {
     if ('tech' in n) return `${techOf(data, n.tech).name} research`;
-    if ('people' in n) return `${n.people} ${n.people === 1 ? 'person' : 'people'} on ${worldOf(data, n.on).name}`;
-    if ('towns' in n) return `${n.towns} towns on ${worldOf(data, n.on).name}`;
+    if ('people' in n) return `${n.people} ${n.people === 1 ? 'person' : 'people'} ${onWorld(worldOf(data, n.on))}`;
+    if ('towns' in n) return `${n.towns} towns ${onWorld(worldOf(data, n.on))}`;
     if ('passed' in n) return `${worldOf(data, n.passed).name} to pass the final test`;
     if ('reached' in n) return `explorers on ${n.reached} new ${n.reached === 1 ? 'world' : 'worlds'}`;
     if ('seen' in n) return `an explorer at ${data.solarSystem.places.find(p => p.id === n.seen)?.name ?? n.seen}`;
     if ('rivalOn' in n || 'rivalHired' in n || 'rivalFirst' in n || 'racing' in n) return `something to happen at ${data.rival.name}`;
-    if ('material' in n) return `${n.tonnes} t of ${midSentence(data, data.materials.find(m => m.id === n.material)!.name)} on ${worldOf(data, n.on).name}`;
+    if ('material' in n) return `${n.tonnes} t of ${midSentence(data, data.materials.find(m => m.id === n.material)!.name)} ${onWorld(worldOf(data, n.on))}`;
     if ('routes' in n) return n.routes === 1 ? `a trade route${n.between ? ` between two ${n.between}` : ''}` : `${n.routes} trade routes${n.between ? ` between ${n.between}` : ''}`;
     if ('tours' in n) return n.tours === 1 ? 'a passenger liner' : `${n.tours} passenger liners`;
     if ('welcomed' in n) return n.welcomed === 1 ? 'settlers who feel at home' : `${n.welcomed} groups of settlers who feel at home`;
     if ('rocketsSold' in n) return n.rocketsSold === 1 ? 'a rocket that somebody bought' : `${n.rocketsSold} rockets that others bought`;
     if ('ideasSold' in n) return n.ideasSold === 1 ? 'an idea that you sold or gave away' : `${n.ideasSold} ideas that you sold or gave away`;
-    if ('mood' in n) return `happier people on ${worldOf(data, n.on).name}`;
+    if ('mood' in n) return `happier people ${onWorld(worldOf(data, n.on))}`;
     if ('crew' in n) return `a good ${midSentence(data, data.crew.jobs.find(j => j.id === n.crew)?.name ?? n.crew)}`;
     if ('helpers' in n) return 'another one that is at home and not broken';
     if ('jobs' in n) return `${n.jobs} ${n.jobs === 1 ? 'job' : 'jobs'} for customers`;
     if ('satellites' in n) return `${n.satellites} ${n.satellites === 1 ? 'satellite' : 'satellites'} of your own`;
     if ('contract' in n) return `the contract "${data.contracts.list.find(c => c.id === n.contract)?.name ?? n.contract}"`;
     if ('after' in n) return `to wait until ${monthName(data, n.after)}`;
-    return `a working ${midSentence(data, cargoOf(data, n.running).name)}${n.on ? ` on ${worldOf(data, n.on).name}` : ''}`;
+    return `a working ${midSentence(data, cargoOf(data, n.running).name)}${n.on ? ` ${onWorld(worldOf(data, n.on))}` : ''}`;
   });
   return missing.length ? missing.join(' and ') : null;
 }

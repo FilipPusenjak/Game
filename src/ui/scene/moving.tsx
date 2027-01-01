@@ -51,7 +51,11 @@ export function walks(world: World, c: Colony, heights: number[]): Map<number, S
     const goX = () => { for (let x = line[line.length - 1][0]; x !== x1;) { x += Math.sign(x1 - x); push(x, line[line.length - 1][1]); } };
     const goY = () => { for (let y = line[line.length - 1][1]; y !== y1;) { y += Math.sign(y1 - y); push(line[line.length - 1][0], y); } };
     if (acrossFirst) { goX(); goY(); } else { goY(); goX(); }
-    if (line.length < 3) push(line[line.length - 1][0] > 1 ? line[line.length - 1][0] - 1 : line[line.length - 1][0] + 1, line[line.length - 1][1]);
+    // Nobody walks where there is no ground. A town in the sky has round corners.
+    const edge = line.findIndex(([x, y]) => c.map[(y - 1) * wide + x - 1] === world.map.around);
+    if (world.map.around && edge >= 0) line.length = edge;
+    if (line.length === 0) continue;
+    if (line.length < 3 && !world.map.around) push(line[line.length - 1][0] > 1 ? line[line.length - 1][0] - 1 : line[line.length - 1][0] + 1, line[line.length - 1][1]);
     walk(out, line.slice(0, kind === 'person' ? 6 : 10).filter(([x, y]) => x <= wide && y <= deep), kind, n, wide, heights);
   }
   return out;

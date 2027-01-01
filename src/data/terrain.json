@@ -59,5 +59,17 @@
     "patches": 1,
     "tilesLow": 1,
     "tilesHigh": 1
+  },
+  {
+    "id": "mastPost",
+    "name": "Mast",
+    "note": "A strong post through the whole town. Balloons on it lift much more.",
+    "build": true
+  },
+  {
+    "id": "openSky",
+    "name": "Open sky",
+    "note": "Nothing but clouds.",
+    "build": false
   }
 ]

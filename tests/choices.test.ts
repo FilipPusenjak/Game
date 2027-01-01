@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { advance, apply, cardOf, checkData, gameData as data, newGame, rulesFor, whyNot, type GameState, type Person } from '../src/sim';
+import { hasDrawing } from '../src/ui/scene/Building';
 import { hasPicture } from '../src/ui/scene/Picture';
 import { calm, change, go, town } from './helpers';
 
@@ -33,6 +34,9 @@ describe('decisions', () => {
         go(full, after, 3);
       }
     });
+  });
+  test('every building has a drawing of its own', () => {
+    for (const kind of data.cargo.filter(c => c.type === 'machine')) expect(hasDrawing(kind.id), kind.id).toBe(true);
   });
   test('every card has a picture', () => {
     for (const card of data.choices) expect(card.art === 'person' || hasPicture(card.art), card.art).toBe(true);

@@ -50,9 +50,9 @@
       "name": "Venus",
       "colour": "#e6bd6e",
       "job": "The balcony",
-      "note": "High in the clouds it is as warm as a day in spring, and the view is worth a ticket.",
+      "note": "Holidays for everybody. High in the clouds it is as warm as a day in spring, and the view is worth a ticket.",
       "problem": "No safe ground, so towns must float",
-      "treasure": "Tourists and sunlight",
+      "treasure": "Sunlight, and the best view there is",
       "trip": {
         "months": 12,
         "uses": {
@@ -65,7 +65,8 @@
         "card": "reachVenus",
         "postcard": "“Venus is a very bright star now. Somebody has begun to write poems. Please send help.”",
         "arrives": "It is floating in the clouds."
-      }
+      },
+      "world": "venusSky"
     },
     {
       "id": "earthPlace",

@@ -74,6 +74,19 @@
           "passed": "mars"
         }
       ]
+    },
+    {
+      "id": "cloudIdeas",
+      "name": "Venus",
+      "colour": "#b8651b",
+      "opens": [
+        {
+          "passed": "mars"
+        },
+        {
+          "seen": "venus"
+        }
+      ]
     }
   ],
   "firsts": [
@@ -236,6 +249,17 @@
         {
           "people": 1,
           "on": "ceres"
+        }
+      ]
+    },
+    {
+      "id": "firstAboveVenus",
+      "name": "The first people live above Venus",
+      "science": 12,
+      "needs": [
+        {
+          "people": 1,
+          "on": "venusSky"
         }
       ]
     },

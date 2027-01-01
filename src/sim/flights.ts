@@ -173,7 +173,7 @@ export function addCrate(world: World, c: Colony, cargo: string, month: number):
 export const shipName = (flight: Flight, i: number) => `${flight.id}/ship${i + 1}`;
 
 /** The first ship ever sent to a world always lands, if the data says so. */
-export const alwaysLands = (world: World, flightId: string, i: number) => world.ship.firstShipAlwaysLands && i === 0 && flightId === `${world.id}/flight1`;
+export const alwaysLands = (world: World, flightId: string, i: number) => world.ship.firstShipAlwaysLands && (i === 0 || !!world.ship.withAllOthers) && flightId === `${world.id}/flight1`;
 
 /** Whether a ship does not arrive. Nobody may ask before the month in which it lands. */
 export const neverArrives = (world: World, luck: string, flight: Flight, i: number) => !alwaysLands(world, flight.id, i) && happens(flight.ships[i].risk, luck, 'shipLost', flight.lands, shipName(flight, i));

@@ -1,5 +1,5 @@
 // The card beside the map of a world with a small crew, such as the Moon or Ceres: what it digs up, the ships it can build and the explorers it can send.
-import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, howMany, isCrewed, joinedTo, monthName, nextFar, nextWindow, peopleToSpare, windowOpen, percentFromEarth, portOf, rulesFor, shortMonth, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
+import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, howMany, isCrewed, joinedTo, monthName, onWorld, nextFar, nextWindow, peopleToSpare, windowOpen, percentFromEarth, portOf, rulesFor, shortMonth, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
 import { money, More } from '../parts';
 import { explorersInWords, PORT } from './Sky';
@@ -47,7 +47,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
     return (
       <section className="card needs">
         <h2>{flight ? 'The first crew is on its way' : c.deaths > 0 ? 'Nobody is left here' : `${name} is empty`}</h2>
-        <p>{flight ? `They land in ${monthName(data, flight.lands)}.` : !near ? `${world.note} From a dock here your explorers can reach every world beyond.` : `A small crew here can dig metal and make fuel. With a rocket yard they build ships too. A ship from ${world.name} carries ${yard.carriesTimes} times as much to ${data.worlds[0].name} and needs no launch pad.`}</p>
+        <p>{flight ? `They land in ${monthName(data, flight.lands)}.` : !near ? `${world.note}${world.id === PORT ? ' From a dock here your explorers can reach every world beyond.' : ''}` : `A small crew here can dig metal and make fuel. With a rocket yard they build ships too. A ship from ${world.name} carries ${yard.carriesTimes} times as much to ${data.worlds[0].name} and needs no launch pad.`}</p>
         {!flight && home && <p>Its people come from {home.name}: {peopleToSpare(data, s, home.id)} could leave today. Food comes from there too, every month and for little money.</p>}
         {!near && !flight && <p className="line">{isOpenNow ? 'The window is open this month only.' : next}</p>}
         {!flight && (near || isOpenNow) && <button type="button" className="btn" onClick={send}>Send the first crew</button>}
@@ -65,7 +65,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
   const { world: far, month: opens } = nextFar(data, s.month);
   const power = plan.flows[data.goods.find(g => g.whenShort.rule === 'machinesStop')!.id];
   const dark = plan.idle.filter(i => i.why === 'noPower').length;
-  const lines: { text: string; later?: string }[] = income > 0 ? [{ text: `${near ? 'Hotels earn' : 'Ships that fill up here pay'} ${money(income)} a month` }] : [];
+  const lines: { text: string; later?: string }[] = income > 0 ? [{ text: `${near ? 'Hotels earn' : world.id === PORT ? 'Ships that fill up here pay' : 'The town earns'} ${money(income)} a month` }] : [];
   for (const m of standing(c)) {
     const kind = cargoOf(data, m.cargo);
     if (!kind.whileRunning || !isCrewed(kind, c, m)) continue;
@@ -78,7 +78,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
   const bought = rules.goods.filter(g => world.supplyLine?.priceMillions[g.id] !== undefined);
   return (
     <section className="card needs outpost">
-      <h2>{c.people} people on {world.name}</h2>
+      <h2>{c.people} people {onWorld(world)}</h2>
       {beds < c.people && <p className="problem">Only {beds} have a bed. The others cannot work.</p>}
       {dark > 0 && power.need > 0 && <p className="problem">{dark} {dark === 1 ? 'machine has' : 'machines have'} no power.</p>}
       <ul className="stocks">

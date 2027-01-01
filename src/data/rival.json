@@ -360,6 +360,50 @@
       "sulk": "Clouds. How exciting for you."
     },
     {
+      "id": "raceToClouds",
+      "name": "First crew above Venus",
+      "plan": "hang a town above Venus",
+      "there": "Vane has a town above Venus",
+      "needs": [
+        {
+          "people": 1,
+          "on": "venusSky"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        },
+        {
+          "seen": "venus"
+        }
+      ],
+      "months": 30,
+      "window": "venusSky",
+      "lands": true,
+      "place": "venusSky",
+      "won": {
+        "says": "The first town in the clouds is yours. The first thing they did was to hang out the washing.",
+        "cash": 40,
+        "confidence": 6,
+        "science": 8
+      },
+      "lost": {
+        "says": "There is a violet balloon above Venus, and it is rather big.",
+        "confidence": -6,
+        "name": "Vane was first above Venus",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "I am looking down on everybody. It feels right.",
+      "sulk": "I get dizzy up there anyway."
+    },
+    {
       "id": "raceToMercury",
       "name": "First at Mercury",
       "plan": "reach Mercury",

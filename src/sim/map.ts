@@ -1,6 +1,6 @@
 // The ground of a world: which squares are ice or high ground, and what a
 // building gains or loses from where it stands.
-import { bodyOf, cargoOf } from './data';
+import { bodyOf, cargoOf, goesTo } from './data';
 import { wholeNumber } from './luck';
 import type { Cargo, Colony, GameData, Machine, SpotRule, World } from './types';
 
@@ -19,8 +19,8 @@ export function beside(world: World, spot: number): number[] {
 
 /** Draws the map of a world. The same luck number always gives the same map. */
 export function drawMap(data: GameData, world: World, luck: string): string[] {
-  const { wide, deep } = world.map;
-  const map: string[] = Array.from({ length: wide * deep }, () => data.terrain[0].id);
+  const { wide, deep, shape, around } = world.map;
+  const map: string[] = Array.from({ length: wide * deep }, (_, i) => (shape && around && shape[(i - (i % wide)) / wide][i % wide] === '.' ? around : data.terrain[0].id));
   const isFree = (i: number) => map[i] === data.terrain[0].id;
   const far = (i: number) => (i % wide) + (i - (i % wide)) / wide <= (wide + deep) / 2 - 3;
   let n = 0;
@@ -61,7 +61,7 @@ function rulesAt(world: World, c: Colony, stands: Map<number, string>, item: Car
     (r.only === undefined || r.only === bodyOf(world)) &&
     (r.on === undefined || ground === r.on) &&
     (r.notOn === undefined || ground !== r.notOn) &&
-    (r.beside === undefined || near.some(i => c.map[i] === r.beside || stands.get(i) === r.beside));
+    (r.beside === undefined || near.some(i => c.map[i] === r.beside || stands.get(i) === r.beside) || (r.beside === world.map.around && near.length < 4));
   return (item.spots ?? []).map((r, i) => (holds(r) ? i : -1)).filter(i => i >= 0);
 }
 
@@ -100,7 +100,11 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
     let homeCheers = 0;
     let fun = 1;
     let lasts = 1;
+    let lifts = base.lifts ?? 0;
+    let guests = base.guestBeds ?? 0;
     for (const r of rules) {
+      lifts *= r.liftsTimes ?? 1;
+      guests *= r.guestsTimes ?? 1;
       times *= r.makesTimes ?? 1;
       workers += r.workers ?? 0;
       beds += r.beds ?? 0;
@@ -114,7 +118,7 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
     const digs: Record<string, number> = {};
     for (const id in base.digs) digs[id] = Math.round(base.digs[id] * times * 1000) / 1000;
     const vein = base.digsVein && { ...base.digsVein, times: Math.round(base.digsVein.times * times * 1000) / 1000, lastsMonths: Math.round(base.digsVein.lastsMonths * lasts) };
-    kind = { ...base, homeCheers, ...(vein ? { digsVein: vein } : {}), ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, ...(base.thinks ? { thinks: Math.round(base.thinks * times * 100) / 100 } : {}), earnsMillions: Math.round(earns * 100) / 100 };
+    kind = { ...base, homeCheers, ...(base.lifts ? { lifts: Math.round(lifts) } : {}), ...(base.guestBeds ? { guestBeds: Math.round(guests) } : {}), ...(vein ? { digsVein: vein } : {}), ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, ...(base.thinks ? { thinks: Math.round(base.thinks * times * 100) / 100 } : {}), earnsMillions: Math.round(earns * 100) / 100 };
     kinds.set(m.perks, kind);
   }
   return kind;
@@ -138,7 +142,7 @@ export function spotWorth(data: GameData, world: World, c: Colony, cargo: string
     let sum = item.digsVein ? -Math.min(1, (c.dug[at] ?? 0) / item.digsVein.lastsMonths) * 2 : 0;
     for (const i of rulesAt(world, c, stands, item, at)) {
       const r = item.spots![i];
-      sum += (r.makesTimes ?? 1) - 1 + (r.beds ?? 0) / 10 - (r.workers ?? 0) / 12 + (r.cheers ?? 0) / 50 + (r.worth ?? 0);
+      sum += (r.makesTimes ?? 1) - 1 + (r.liftsTimes ?? 1) - 1 + ((r.guestsTimes ?? 1) - 1) * 2 + (r.beds ?? 0) / 10 - (r.workers ?? 0) / 12 + (r.cheers ?? 0) / 50 + (r.worth ?? 0);
     }
     return sum;
   };
@@ -165,6 +169,17 @@ export function bestSpot(data: GameData, world: World, c: Colony, cargo: string)
     if (worth > most) [best, most] = [i, worth];
   }
   return best;
+}
+
+/** Whether this can ever be true on a world: some of it has no high ground, or nobody may build a dock there. */
+export function canHappen(data: GameData, world: World, r: SpotRule): boolean {
+  if (r.only && r.only !== bodyOf(world)) return false;
+  const ground = world.map.ground ?? Object.fromEntries(data.terrain.filter(t => t.patches).map(t => [t.id, 1]));
+  return [r.on, r.beside].every(x => {
+    if (x === undefined || x === world.map.around) return true;
+    const kind = data.cargo.find(c => c.id === x);
+    return kind ? goesTo(kind, world) : x in ground;
+  });
 }
 
 /** Unpacks every crate onto its best square. Used for looking ahead. */

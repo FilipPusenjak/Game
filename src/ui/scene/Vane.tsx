@@ -81,19 +81,28 @@ export function TheirHill({ game: s }: { game: GameState }) {
 }
 
 const Dome = ({ x, y, r }: { x: number; y: number; r: number }) => <g transform={`translate(${x} ${y})`}><path d={`M${-r} 0a${r} ${r} 0 0 1 ${2 * r} 0z`} fill="#b99be0" /><path d={`M0 ${-r}a${r} ${r} 0 0 1 ${r} ${r}H${r * 0.35}q0 ${-r * 0.7} ${-r * 0.35} ${-r}z`} fill={DARK} opacity={0.35} /><path d={`M${-r * 0.3} 0v${-r * 0.42}h${r * 0.6}V0z`} fill={GOLD} /></g>;
-const GROUND: Record<string, [string, string]> = { mars: ['#d98458', '#bd6238'], moon: ['#bdb9c6', '#9b96a6'], ceres: ['#97a3b3', '#76838f'] };
+const GROUND: Record<string, [string, string]> = { mars: ['#d98458', '#bd6238'], moon: ['#bdb9c6', '#9b96a6'], ceres: ['#97a3b3', '#76838f'], venusSky: ['#d9b47c', '#b98a4c'] };
 
 /** Their town, far away behind yours. The edge of the map stands in front of it. */
 export function TheirTown({ game: s, body, wide }: { game: GameState; body: string; wide: number }): ReactNode {
   if (!s.rival.places.includes(body)) return null;
   const [light, dark] = GROUND[body] ?? GROUND.mars;
+  const floats = !!data.worlds.find(w => w.id === body)?.floats;
   // It stands on a slope that runs along the edge of the map at the back.
   const k = wide / 9;
   const x = wide * 27;
   return (
     <g className="nohit" transform={`translate(${x} ${(x * 27.5) / 53 - 112 * k}) scale(${k})`}>
       <title>{`${data.rival.short}’s town`}</title>
-      <path d="M-112 60q34 -56 96 -56 76 2 118 70 26 50 74 134z" fill={light} /><path d="M-16 4q76 2 118 70 26 50 74 134L30 134q2 -78 -46 -130z" fill={dark} />
+      {floats ? (
+        <>
+          {/* In the clouds there is no slope to stand on. */}
+          <path d="M-52 20L-30 -52M52 32L30 -52" stroke={DARK} strokeWidth={2.4} /><path d="M-58 -62a58 26 0 0 1 116 0a58 22 0 0 1 -116 0z" fill="#b99be0" /><path d="M-58 -62a58 22 0 0 0 116 0q-58 16 -116 0z" fill={VIOLET} />
+          <path d="M-88 22a82 24 0 0 1 172 6a86 24 0 0 1 -172 -6z" fill={light} /><path d="M-88 22a86 24 0 0 0 172 6l-40 34h-92z" fill={dark} />
+        </>
+      ) : (
+        <><path d="M-112 60q34 -56 96 -56 76 2 118 70 26 50 74 134z" fill={light} /><path d="M-16 4q76 2 118 70 26 50 74 134L30 134q2 -78 -46 -130z" fill={dark} /></>
+      )}
       <Dome x={-34} y={17} r={17} /><Dome x={0} y={12} r={12} /><Dome x={30} y={22} r={15} />
       <g transform="translate(62 34)"><VaneRocket size={0.26} /></g>
       <g transform="translate(-62 26)"><VaneFlag size={0.78} /></g>

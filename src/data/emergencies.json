@@ -7,7 +7,8 @@
     "worlds": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": [],
     "title": "Fire!",
@@ -93,7 +94,8 @@
     "worlds": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": [],
     "title": "Sparks everywhere",
@@ -202,5 +204,44 @@
     },
     "sealNote": "The pressure is gone at once, but the building needs a big repair",
     "over": "The ice is quiet again"
+  },
+  {
+    "id": "acidRain",
+    "name": "Acid in the walls",
+    "look": "jets",
+    "often": 4,
+    "worlds": [
+      "venusSky"
+    ],
+    "needs": [],
+    "title": "It is raining, and the rain is acid",
+    "text": "A seam has opened, and a cloud came in. What it touches gets thinner every hour, and it runs along the pipes from one building to the next.",
+    "starts": {
+      "low": 1,
+      "high": 2,
+      "onePerPeople": 26,
+      "strengthLow": 1,
+      "strengthHigh": 3
+    },
+    "growsPercent": 60,
+    "spreadPercent": 11,
+    "wrecks": true,
+    "trapped": {
+      "low": 0,
+      "high": 2,
+      "percentWhenItSpreads": 30
+    },
+    "risk": [
+      1,
+      3,
+      8
+    ],
+    "orders": {
+      "fight": "Wash it off",
+      "rescue": "Bring people out",
+      "seal": "Close the doors"
+    },
+    "sealNote": "The acid stays in there and eats what it likes, so the building needs a big repair",
+    "over": "The last drop is gone"
   }
 ]

@@ -3,6 +3,7 @@ import { crewMonth } from './crew';
 import { missionOf } from './data';
 import { refreshContracts } from './contracts';
 import { copyMarket, freshMarket } from './market';
+import { freshHolidays } from './holidays';
 import { halves, refreshOffers } from './missions';
 import { freshNewcomers } from './newcomers';
 import { freshRival } from './rival';
@@ -56,6 +57,7 @@ export function newGame(files: GameData, luck: string): GameState {
     tours: freshTours(),
     newcomers: freshNewcomers(),
     sales: freshSales(),
+    holidays: freshHolidays(),
     suggested: [],
     goal: null,
     tally: { jobs: 0, rocketsLost: 0 },

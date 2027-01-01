@@ -19,6 +19,7 @@ import terrain from '../data/terrain.json';
 import trade from '../data/trade.json';
 import tours from '../data/tours.json';
 import newcomers from '../data/newcomers.json';
+import holidays from '../data/holidays.json';
 import sales from '../data/sales.json';
 import investors from '../data/investors.json';
 import levels from '../data/levels.json';
@@ -36,7 +37,7 @@ import type { Cargo, GameData, Good, Mission, Tech, Trouble, World } from './typ
 /** The level with no changes of its own is the one that the data files describe. */
 const level = levels.find(l => l.effects.length === 0)!.id;
 
-export const gameData = { level, levels, settings, choices, crew, missions, contracts, specials, rival, crises, market, trade, tours, newcomers, sales, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, mayors, emergencies, exploring, solarSystem } as unknown as GameData;
+export const gameData = { level, levels, settings, choices, crew, missions, contracts, specials, rival, crises, market, trade, tours, newcomers, sales, holidays, satelliteParts, worlds, goods, materials, cargo, projects, technology, science, investors, events, terrain, rocketParts, townRules, townJobs, mayors, emergencies, exploring, solarSystem } as unknown as GameData;
 
 const byId = new WeakMap<object, Map<string, unknown>>();
 
@@ -58,8 +59,10 @@ export const bodyOf = (world: World): string => world.of ?? world.id;
 export const bodyName = (data: GameData, world: World): string => worldOf(data, bodyOf(world)).name;
 /** What a place is called when it matters which town it is. */
 export const townName = (world: World): string => world.town ?? world.name;
-/** "on Mars", or "in Port Ares" if there are several towns. */
-export const onOrIn = (world: World): string => (world.of || world.town ? `in ${townName(world)}` : `on ${world.name}`);
+/** "on Mars", or "above Venus", where nobody can stand on the ground. */
+export const onWorld = (world: World): string => `${world.floats ? 'above' : 'on'} ${world.name}`;
+/** The same, or "in Port Ares" if there are several towns. */
+export const onOrIn = (world: World): string => (world.of || world.town ? `in ${townName(world)}` : onWorld(world));
 /** Whether something can be sent to or built on this world. */
 export const goesTo = (cargo: Cargo, world: World): boolean => cargo.onlyTo.length === 0 || cargo.onlyTo.includes(bodyOf(world));
 

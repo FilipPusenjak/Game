@@ -30,7 +30,7 @@ interface Mood {
   heart?: [number, number][];
 }
 
-export type MoodName = 'earth' | 'moon' | 'mars' | 'ceres' | 'sky' | 'quiet' | 'danger' | 'over';
+export type MoodName = 'earth' | 'moon' | 'mars' | 'ceres' | 'venus' | 'sky' | 'quiet' | 'danger' | 'over';
 
 export const MOODS: Record<MoodName, Mood> = {
   earth: {
@@ -48,6 +48,11 @@ export const MOODS: Record<MoodName, Mood> = {
   ceres: {
     beat: 1.4, busy: 0.34, bright: 1100, from: 71, scale: [4, 7, 9, 11, 2],
     chords: [[40, [52, 59, 66, 71]], [36, [55, 59, 64, 66]], [43, [50, 57, 59, 62]], [38, [54, 57, 59, 64]]],
+  },
+  // A slow waltz for people in deck chairs: bright chords, and a melody that is never in a hurry.
+  venus: {
+    beat: 1.12, busy: 0.5, bright: 1900, from: 74, scale: [4, 6, 8, 11, 1],
+    chords: [[40, [56, 59, 63, 68]], [45, [56, 61, 64, 68]], [37, [56, 59, 64, 68]], [42, [57, 61, 64, 68]], [40, [56, 59, 66, 71]], [47, [54, 59, 61, 66]]],
   },
   sky: {
     beat: 1.5, busy: 0.3, bright: 900, from: 70, scale: [10, 0, 2, 5, 7],

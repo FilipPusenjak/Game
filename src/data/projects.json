@@ -355,5 +355,42 @@
     "cheers": 15,
     "science": 25,
     "everywhere": true
+  },
+  {
+    "id": "silverWhale",
+    "name": "The silver whale",
+    "note": "A balloon as long as the whole town, in the shape of a whale. Two hundred people sew for more than a year, and one of them only does the smile.",
+    "done": "It swims through the clouds, and your town hangs below it. From far away it looks as if it were singing.",
+    "world": "venusSky",
+    "needs": [
+      {
+        "tech": "silverWhaleIdea"
+      }
+    ],
+    "months": 15,
+    "millionsEachMonth": 20,
+    "people": 30,
+    "says": [
+      "Carries 120 t in the white clouds",
+      "The view is worth a fifth more",
+      "People everywhere stop and look up"
+    ],
+    "effects": [
+      {
+        "change": "venusSky.floats.lifts",
+        "plus": 120
+      },
+      {
+        "change": "venusSky.floats.view",
+        "times": 1.2
+      },
+      {
+        "change": "venusSky.moodPlus",
+        "plus": 6
+      }
+    ],
+    "confidence": 15,
+    "cheers": 15,
+    "science": 25
   }
 ]

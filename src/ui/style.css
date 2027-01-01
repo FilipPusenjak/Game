@@ -20,6 +20,8 @@ html { height: 100%; }
 body { margin: 0; min-height: 100%; background: linear-gradient(#f6c9a6, #eaa07c 46%, #cf7955) fixed; }
 h1, h2, h3, h4, b.n, .makes, .btn, .facts b, .odds b, .needs strong { font-family: Fredoka, 'Nunito Sans', sans-serif; font-weight: 600; line-height: 1.14; }
 h1, h2, h3, h4, p { margin: 0; }
+/* Without this, Fredoka pulls a V so close that "above Venus" looks like one word. */
+:where(h1, h2, h3, h4, b, strong, button, .show-words) { font-kerning: none; }
 h1 { font-size: 1.75rem; }
 h2 { font-size: 1.3rem; }
 h3 { font-size: 1.1rem; margin-top: 1.2rem; }
@@ -1278,3 +1280,60 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .job.waitcard header svg { background: none; padding: 0; }
 @media (max-width: 900px) { .asking { grid-template-columns: minmax(0, 1fr); } .askhome { grid-column: 1; grid-row: auto; } }
 @media (max-width: 620px) { .tabs.four { gap: 4px; } .tabs.four button { flex: 1; padding: 9px 4px; font-size: 1rem; } .cabins button { padding: 6px 2px; } .stops { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- the town in the clouds ---------- */
+.app.at-venusSky { background: linear-gradient(#f0c987, #fdf0d2 82%); transition: background 1s ease; }
+.app.at-venusSky.high-0 { background: linear-gradient(#7a4526, #b8743a 82%); }
+.app.at-venusSky.high-1 { background: linear-gradient(#d99a3e, #f0cd7e 82%); }
+.app.at-venusSky.high-3 { background: linear-gradient(#74b1dc, #fbe9c4 82%); }
+.app.at-venusSky.high-4 { background: linear-gradient(#1d2f70, #8fbbe2 82%); }
+.app.at-venusSky:is(.high-0, .high-4) .go .link, .app.at-venusSky:is(.high-0, .high-4) .go small { color: #fffaf4; }
+.app.at-venusSky aside { position: relative; z-index: 1; }
+.at-venusSky .greatpic { background: linear-gradient(#74b1dc, #fbe9c4); }
+.heightcard, .holidaycard { display: grid; gap: 10px; }
+.heightcard h2, .holidaycard h2 { font-size: 1.28rem; }
+.weight { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: baseline; }
+.weight b { font: 600 1.3rem Fredoka, sans-serif; }
+.weight .bar { grid-column: 1 / -1; margin: 2px 0 0; }
+.weight .bar.tall i { background: #4c9b46; }
+.weight.danger .bar.tall i { background: #d3301f; }
+.weight.danger b { color: var(--bad); }
+.heights { display: grid; gap: 4px; }
+.heights button { display: grid; grid-template-columns: 54px 1fr auto; grid-template-areas: 'pic name mark' 'pic say mark'; column-gap: 11px; align-items: center; border: 2px solid transparent; border-radius: 13px; background: none; padding: 3px 9px 3px 3px; text-align: left; }
+.heights button:hover { background: var(--tint); }
+.heights button.on { background: var(--tint); border-color: var(--ink); }
+.heights .heightpic { grid-area: pic; display: block; }
+.heights b { grid-area: name; font: 600 1rem/1.15 Fredoka, sans-serif; align-self: end; }
+.heights small { grid-area: say; align-self: start; line-height: 1.15; }
+.heights i { grid-area: mark; font: 600 0.82rem Fredoka, sans-serif; background: var(--red-dark); color: #fff; border-radius: 9px; padding: 3px 8px; }
+.heights .cannot small { color: var(--bad); font-weight: 700; }
+:is(.heightcard, .holidaycard) .figures { margin: 0; display: grid; gap: 5px; background: var(--tint); border-radius: 14px; padding: 10px 14px; }
+:is(.heightcard, .holidaycard) .figures > div { display: flex; justify-content: space-between; gap: 10px; }
+:is(.heightcard, .holidaycard) .figures dt { color: var(--soft); }
+:is(.heightcard, .holidaycard) .figures dd { margin: 0; font-weight: 700; text-align: right; }
+:is(.heightcard, .holidaycard) .figures dd small { font-weight: 400; }
+:is(.heightcard, .holidaycard) .figures .short dd { color: var(--bad); }
+.skynews { margin: 0; background: #fbe3c8; border-radius: 12px; padding: 8px 13px; }
+.skynews.good { background: #e4f1df; }
+.heightcard .tick { display: flex; gap: 9px; align-items: center; min-height: 36px; }
+.heightcard .tick input { width: 20px; height: 20px; accent-color: var(--red); flex: none; }
+.heightcard .row { align-items: center; margin-top: 0; }
+.share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.share > div { display: grid; justify-items: start; background: #fdeedd; border-radius: 14px; padding: 8px 13px; }
+.share > div + div { background: #dcebf0; justify-items: end; text-align: right; }
+.share b { font: 600 1.7rem/1.1 Fredoka, sans-serif; }
+.share span { font-size: 0.88rem; line-height: 1.15; }
+.share .in { color: #24561f; }
+.holidaycard input[type='range'] { width: 100%; height: 34px; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--red); cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .sways { animation: sways 7s ease-in-out infinite alternate; }
+  .passes { animation: passes 30s ease-in-out infinite alternate; }
+  .gust { stroke-dasharray: 260 900; animation: gust 3.6s linear infinite; }
+}
+@keyframes sways { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+@keyframes passes { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+@keyframes gust { from { stroke-dashoffset: 300; } to { stroke-dashoffset: -900; } }
+@media (max-width: 820px) {
+  .app.at-venusSky:is(.high-0, .high-4) .go .link, .app.at-venusSky:is(.high-0, .high-4) .go small { color: var(--ink); }
+  .app.at-venusSky main { overflow-x: clip; }
+}

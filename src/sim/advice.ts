@@ -4,7 +4,9 @@ import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
 import { buysForTown, matters } from './conditions';
 import { contractOf, contractPlan } from './contracts';
-import { bodyOf, eventOf, goodOf, isOpen, midSentence, onOrIn, townName, worldOf } from './data';
+import { cargoOf, bodyOf, eventOf, goodOf, isOpen, midSentence, onOrIn, onWorld, townName, worldOf } from './data';
+import { liftAt, skyOf, weightOf } from './floats';
+import { holidayPlan, tiredNow } from './holidays';
 import { crisisAhead, crisisOf, hungryMonths, measuresNow, readiness, whyNotPrepare } from './crisis';
 import { crates, standing } from './map';
 import { levelOf } from './mood';
@@ -26,7 +28,7 @@ import { routeGives, routeName, routePrice, tradeOpen, tradePlaces, tradePlan, t
 import { canHaveTowns, priceOfTown, sistersCanHelp, townsOn, whyNotHere } from './towns';
 import { docksOn, explorersOn, outbound, whyNotVoyage } from './voyages';
 import { renovationPrice, wornHarm, wornNow } from './wear';
-import type { GameData, GameState } from './types';
+import type { GameData, GameState, World } from './types';
 
 export interface Need {
   id: string;
@@ -43,7 +45,7 @@ export interface Need {
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
+const ORDER = ['money', 'heavy', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -109,6 +111,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     }
     if (world.of) continue;
     port(data, s, world.id, add);
+    clouds(data, s, world, add);
     if (!open && !holding && !passed && counts && !buysForTown(s, world.id) && padsFreeBy(s, next) === 0) add(id('padsBusy'), !!world.independence && next - s.month <= 6, 'missions', `No free pad for ${world.name}`, `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
     const shoppers = passed ? data.worlds.filter(w => bodyOf(w) === world.id && buysForTown(s, w.id) && s.colonies[w.id].people > 0).length : 0;
     if (shoppers > 0 && !open && !holding && next - s.month <= 6) {
@@ -176,6 +179,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   }
   trading(data, s, add);
   guests(data, s, add);
+  tiredPeople(data, s, add);
   const home = data.worlds[0];
   if (canHaveTowns(data, s, home.id) && townsOn(data, s, home.id).length < home.towns!.most && s.cash > 2 * priceOfTown(data, home.id) && s.colonies[home.id].land.some((_, i) => !whyNotHere(data, s, home.id, i))) {
     add('newTown', false, 'explore', `Room for a new town on ${home.name}`, `Your rovers have found a good place, and a town costs $${Math.round(priceOfTown(data, home.id))}M.`);
@@ -189,6 +193,7 @@ export interface BigGoal {
   now: number;
   of: number;
 }
+const RESTED = 80;
 export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   const home = data.worlds.find(w => w.independence)!;
   if (!s.passed.some(p => p.world === home.id)) {
@@ -198,10 +203,12 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
     return people < peopleToHold ? { title: `${peopleToHold} people on ${home.name}`, now: people, of: peopleToHold } : { title: 'The final test: hold every ship back', now: 0, of: 1 };
   }
   const empty = data.worlds.find(w => w.opens && !w.of && w.peopleLiveHere && isOpen(w) && s.colonies[w.id].people === 0);
-  if (empty) return { title: `A first crew on ${empty.name}`, now: 0, of: 1 };
+  if (empty) return { title: `A first crew ${onWorld(empty)}`, now: 0, of: 1 };
   const trips = data.solarSystem.places.filter(p => p.trip);
   const seen = trips.filter(p => s.reached[p.id] !== undefined).length;
   if (seen < trips.length) return { title: 'Explorers reach every new world', now: seen, of: trips.length };
+  const guests = data.worlds.some(w => w.floats && s.colonies[w.id].people > 0);
+  if (guests && s.holidays.rested < RESTED) return { title: 'Holidays for everybody', now: Math.round(s.holidays.rested), of: RESTED };
   if (marketOpen(data, s) && !ownsItself(data, s)) return { title: 'Buy back your own company', now: s.investors.bought, of: data.investors.buyOut.shares };
   const reach = tradeReach(data, s);
   if (s.trade.routes.length > 0 && reach.has < reach.all) return { title: 'Everybody has every ware', now: reach.has, of: reach.all };
@@ -210,6 +217,41 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   if (Object.keys(homes).length + coming.length > 0 && groupsAtHome(s) < groups) return { title: 'Every group of settlers is at home', now: groupsAtHome(s), of: groups };
   const built = finished(data, s).length;
   return built < data.projects.length ? { title: 'Build every big project', now: built, of: data.projects.length } : null;
+}
+
+/** A town in the clouds that is too heavy, weather that is coming, and people who would like a holiday. */
+function clouds(data: GameData, s: GameState, world: World, add: Add): void {
+  const c = s.colonies[world.id];
+  const { floats } = world;
+  if (!floats || !c.floats || c.people === 0) return;
+  const [weight, lift] = [weightOf(data, world, c), liftAt(data, s, world.id)];
+  const packed = c.machines.some(m => m.spot === null && cargoOf(data, m.cargo).lifts);
+  if (weight > lift) add('heavy', true, 'world', `${world.name} is too heavy`, `The town weighs ${weight} t, and its balloons carry ${lift} t. Every month it sinks a little deeper. ${packed ? 'There are balloons in your crates: hang them up.' : 'Send balloons, mend them, or take something down.'}`, world.id);
+  const sky = skyOf(data, s, world.id);
+  if (!sky) return;
+  const { kind, starts } = sky;
+  const touched = (l: number) => l >= kind.from && l <= kind.to;
+  const when = starts > s.month ? `comes in ${monthName(data, starts)}` : 'is here';
+  if (kind.good && !touched(c.floats.goal) && floats.levels.some((_, l) => touched(l) && weight <= liftAt(data, s, world.id, l))) add(`weather/${kind.id}`, false, 'world', `${kind.name} ${when}`, kind.note, world.id);
+  if (!kind.good && !c.floats.captain && touched(c.floats.goal) && floats.levels.some((_, l) => !touched(l))) add(`weather/${kind.id}`, false, 'world', `${kind.name} ${when}`, `${kind.note} Your captain may not leave the height you chose.`, world.id);
+}
+
+/** People who have not had a holiday for years. */
+function tiredPeople(data: GameData, s: GameState, add: Add): void {
+  const places = data.worlds.filter(w => w.floats);
+  const home = places.find(w => s.colonies[w.id].people > 0);
+  const tired = tiredNow(data, s);
+  if (places.length === 0 || tired < 2 || s.holidays.rested >= 30) return;
+  const so = `Nobody far from Earth has had a holiday in years, and it costs every town ${tired} points of mood.`;
+  if (!home) {
+    const open = places.find(isOpen);
+    add('tired', false, open ? 'world' : 'sky', 'People need a holiday', `${so} ${open ? `Hotels ${onWorld(open)} would change that.` : `Hotels ${onWorld(places[0])} would change that, but an explorer has to go there first.`}`, open?.id);
+    return;
+  }
+  const plan = holidayPlan(data, s);
+  if (plan.rested >= 50) return;
+  const more = Math.ceil(plan.wanted * 0.7) <= plan.beds;
+  add('tired', false, 'world', 'People need a holiday', `${so} ${more ? 'Give more of the hotel beds to your own people.' : `There are ${plan.beds} beds ${onWorld(home)}, and ${plan.wanted} would be enough for everybody.`}`, home.id);
 }
 
 /** Trade: two places without any route, a route that is too small for what people want, and a wish. */

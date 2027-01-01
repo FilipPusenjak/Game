@@ -170,6 +170,16 @@
       "near": 0.18,
       "far": 0.5,
       "wish": "{In} they have drunk the same water eleven times. They would like a new one."
+    },
+    {
+      "id": "bottledSunsets",
+      "name": "Bottled sunsets",
+      "note": "A jar of yellow light out of the clouds. It glows for a week, and nobody knows why.",
+      "colour": "#f08a3c",
+      "makesEach": 0.3,
+      "near": 0.18,
+      "far": 0.5,
+      "wish": "The lamps {in} are white and very bright. People dream of something yellow."
     }
   ]
 }

@@ -1,6 +1,6 @@
 // The only door into the rules. The screens and the bots import from here and nowhere deeper.
 export * from './types';
-export { gameData, bodyName, bodyOf, goesTo, isOpen, onOrIn, townName, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
+export { gameData, bodyName, bodyOf, goesTo, isOpen, onOrIn, onWorld, townName, worldOf, cargoOf, goodOf, eventOf, midSentence, missionOf, techOf } from './data';
 export { calmRules, rulesFor, withEffects } from './rules';
 export { atLevel, levelNamed } from './levels';
 export { buysForTown, joinedTo, joinsTowns, matters, met, peopleOn, placesOn, settlers, stillNeeds } from './conditions';
@@ -9,6 +9,8 @@ export { docksOn, explorersOn, outbound, placeOf, voyagePlan, wayOf, type Voyage
 export { freshTrade, routeBetween, routeGives, routeKind, routeName, routePrice, routeRoom, routeRuns, routesAt, routesMost, sizeOf, tradeMoney, tradeOpen, tradePlaces, tradePlan, tradeReach, tradeRules, tradeSpirit, wareOf, yardForRoute, type Delivery, type TradePlan } from './trade';
 export { cabinOf, changeCosts, flyingLiners, freshTours, linerPrice, tourMoney, tourPlaces, tourPlan, tourRules, toursOpen, wondersAt, type Seen, type Sight, type TourPlan } from './tours';
 export { buildingsWanted, comingTo, costsEachMonth, costsOnTheWay, does, freshNewcomers, groupOf, groupsAtHome, halfPay, homesFor, leavesIn, newcomersOpen, stillWaiting, wantsIn, type Asked } from './newcomers';
+export { afterLanding, asIfAt, liftAt, loadWeighs, skyOf, spareLift, weightOf } from './floats';
+export { holidayMood, holidayPlan, holidaysOpen, tiredNow, type HolidayPlan } from './holidays';
 export { fitsTaste, freshSales, modelKey, modelPlan, priceTag, salesEachMonth, salesOpen, showCosts, tasteNow, yardForSale, type ModelPlan } from './sales';
 export { canHaveTowns, priceOfTown, townJobOf, townsOn, whyNotHere, withoutTowns, withTowns } from './towns';
 export { openOld } from './oldSaves';
@@ -34,10 +36,10 @@ export { couldLead, crisisAhead, crisisEffects, crisisHere, crisisOf, harmAt, ha
 export { crewAt, flawOf, holderOf, jobOf, levelAt } from './crew';
 export * from './calendar';
 export { planMonth, percentFromEarth, colonyMoney, isCrewed, supplyBill, type Flow, type Idle, type Plan } from './colony';
-export { bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, neverArrives, nextPossibleLanding, peopleIn, planPrice, sentThisMonth, whyNotShip } from './flights';
+export { alwaysLands, bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, neverArrives, nextPossibleLanding, peopleIn, planPrice, sentThisMonth, whyNotShip } from './flights';
 export { forecast, lookAhead, FAR, type Outlook } from './outlook';
 export { packSupplies, outlookAfter, worstLoss, type Cover, type Packed } from './supplies';
-export { asBuilt, bedsIn, beside, bestSpot, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';
+export { asBuilt, bedsIn, beside, bestSpot, canHappen, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';
 export { billFor, portOf, shipStats, withYards, yardsOn, yardsThen, type Bill } from './ports';
 export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, whyStill } from './projects';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';

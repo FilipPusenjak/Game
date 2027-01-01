@@ -1,6 +1,6 @@
 // What is true on one world is not always true on another: only Mars has wind, dust storms and dusty panels.
 import { describe, expect, test } from 'vitest';
-import { advance, apply, asBuilt, cardOf, cargoFor, drawMap, gameData as data, met, newGame, perksAt, playsTheSame, rulesFor, stillNeeds, worldOf, type Action, type GameState, type Move } from '../src/sim';
+import { advance, apply, asBuilt, canHappen, cardOf, cargoFor, drawMap, gameData as data, met, newGame, perksAt, playsTheSame, rulesFor, stillNeeds, worldOf, type Action, type GameState, type Move } from '../src/sim';
 import { noteOf, spotWords, whatItMakes } from '../src/ui/words';
 import { crate } from './helpers';
 
@@ -23,7 +23,7 @@ describe('weather belongs to one world', () => {
     for (const world of data.worlds.filter(w => !stormy.has(w.id))) {
       const rules = rulesFor(data, s, world.id);
       for (const c of cargoFor(rules, s, world)) {
-        const words = [...whatItMakes(c, world.id), ...(c.spots ?? []).filter(r => !r.only || r.only === world.id).map(r => spotWords(r, world.id))].join(' ');
+        const words = [...whatItMakes(c, world.id), ...(c.spots ?? []).filter(r => canHappen(rules, world, r)).map(r => spotWords(r, world.id))].join(' ');
         expect(`${c.id}: ${words}`).not.toMatch(/storm|wind\b|shelter/i);
         // A note may say that there are none.
         expect(`${c.id}: ${noteOf(c, world.id)}`).not.toMatch(/cut|in a dust storm/i);
@@ -32,7 +32,7 @@ describe('weather belongs to one world', () => {
   });
 
   test('a square beside high ground shelters a solar field on Mars only', () => {
-    for (const world of data.worlds) {
+    for (const world of data.worlds.filter(w => !w.floats)) {
       const c = { ...newGame(data, 'a').colonies[world.id], machines: [], map: drawMap(data, world, 'a') };
       const rules = c.map.flatMap((_, i) => perksAt(data, world, c, 'solarField', i));
       expect(rules.some(r => r.sheltered)).toBe(world.id === 'mars');
@@ -41,7 +41,7 @@ describe('weather belongs to one world', () => {
   });
 
   test('cards about a building on Mars never come because of one on the Moon', () => {
-    const cards = data.choices.filter(c => c.needs.some(n => 'running' in n));
+    const cards = data.choices.filter(c => c.needs.some(n => 'running' in n && n.on === 'mars'));
     expect(cards.length).toBeGreaterThan(4);
     for (const card of cards) {
       const need = card.needs.filter(n => 'running' in n);

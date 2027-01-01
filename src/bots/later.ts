@@ -1,6 +1,6 @@
 // Three ways of playing on after the Mars test, used to check that the long game stays tense and fair.
 import {
-  bestSpot, comingTo, crates, finishMonth, freePads, groupOf, homesFor, isOpen, landformOf, linerPrice, metals, modelPlan, monthWith, oldTowns, partPrice, placesOn, renovationPrice, routeGives, routePrice, salesEachMonth, standing, tourPlaces, tourPlan, tourRules, tradeOpen, tradePlaces, tradeRules, tryTo, usualMonthlyNet, usualPrice, wantsIn, whyNot, windowOpen, withTowns, worldOf, yardForRoute, yardsOn,
+  bestSpot, comingTo, crates, finishMonth, freePads, groupOf, holidayPlan, homesFor, isOpen, landformOf, liftAt, linerPrice, metals, modelPlan, monthWith, oldTowns, partPrice, placesOn, renovationPrice, routeGives, routePrice, salesEachMonth, standing, tourPlaces, tourPlan, tourRules, tradeOpen, tradePlaces, tradeRules, tryTo, usualMonthlyNet, usualPrice, wantsIn, weightOf, whyNot, windowOpen, withTowns, worldOf, yardForRoute, yardsOn,
   type GameData, type GameState, type Load, type ShipPlan,
 } from '../sim';
 import { answerAlarm } from './alarm';
@@ -52,6 +52,14 @@ const TO_CERES: Load[] = [
   { reactor: 3, explorer: 1, gardenDome: 1, iceWorks: 1, tugStation: 1 },
   { reactor: 3, explorer: 1, settler: 8, habitat: 1 },
 ];
+/** What goes to Venus. Balloons first, because everything else is heavy. */
+const TO_VENUS: Load[] = [
+  { settler: 10, habitat: 1, balloon: 2, cloudStill: 1, solarField: 2, cloudHotel: 1 },
+  { balloon: 3, settler: 10, habitat: 1, cloudStill: 1, solarField: 2, cloudHotel: 1, sunDeck: 1 },
+  { balloon: 3, settler: 10, habitat: 1, cloudStill: 1, solarField: 2, cloudHotel: 1, clubHouse: 1, sunDeck: 1 },
+  { balloon: 3, settler: 8, habitat: 1, solarField: 2, cloudHotel: 1, clinic: 1 },
+];
+const VENUS = 'venusSky';
 const CERES = 'ceres';
 const PEOPLE = 'settler';
 /** cash that these players keep for a bad year */
@@ -130,7 +138,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
   const diedBefore = Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
   const lived = new Set<string>();
   const lost = new Set<string>();
-  let [most, least, red, step] = [everybody(s), s.cash, 0, 0];
+  let [most, least, red, step, flown] = [everybody(s), s.cash, 0, 0, 0];
   const company: CompanyPlan = { ...strategies.find(b => b.id === (bot.careless ? 'everyday' : 'careful'))!.company, pads: 4, office: true, cushion: CUSHION };
 
   while (!s.outcome && s.month < began + years * 12) {
@@ -228,6 +236,27 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     if (models[0] && s.cash > CUSHION && models[0].plan.orders * models[0].plan.profit > salesEachMonth(files, s) + (well ? 1.2 : 2.5)) tryTo(files, s, { do: 'model', design: models[0].design, price: models[0].price });
   }
 
+  /** The town above Venus: as high as it can hang, and enough beds for the player's own people first. */
+  function resort(data: GameData, s: GameState, earns: boolean): void {
+    const venus = worldOf(data, VENUS);
+    if (!isOpen(venus)) return;
+    const c = s.colonies[VENUS];
+    for (const m of crates(c)) {
+      const spot = bestSpot(data, venus, c, m.cargo);
+      if (spot !== null) tryTo(files, s, { do: 'place', world: VENUS, machine: m.id, spot });
+    }
+    if (windowOpen(venus, s.month) && TO_VENUS[flown] && s.cash > bot.rich && earns && freePads(s).length + yardsOn(data, s, MOON).length > 0 && sendTo(files, s, VENUS, TO_VENUS[flown], bot.rich / 3)) flown++;
+    if (c.people === 0 || (bot.careless && s.month % 12 !== 0)) return;
+    const weight = weightOf(data, venus, c);
+    const top = bot.careless ? 2 : 3;
+    let level = 0;
+    while (level < top && weight < 0.85 * liftAt(files, s, VENUS, level + 1)) level++;
+    if (c.floats!.goal !== level || !c.floats!.captain) tryTo(files, s, { do: 'height', world: VENUS, level, captain: true });
+    const { beds, wanted } = holidayPlan(files, s);
+    const own = beds === 0 ? 50 : Math.min(100, Math.ceil(wanted / beds * 10) * 10);
+    if (!bot.careless && own !== s.holidays.own) tryTo(files, s, { do: 'holidays', own });
+  }
+
   /** Mayors, towns, Ceres and explorers: what is new after the Mars test. */
   function look(data: GameData, s: GameState): void {
     for (const w of data.worlds) {
@@ -253,6 +282,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     host(s, earns);
     // First the towns, then the company itself.
     if (s.towns.length + 1 >= bot.towns && s.cash - partPrice(data, s) > AFTER_BUYING && earns) tryTo(files, s, { do: 'buyPart' });
+    resort(data, s, earns);
     const ceres = worldOf(data, CERES);
     if (!isOpen(ceres)) return;
     const c = s.colonies[CERES];

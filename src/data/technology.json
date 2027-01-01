@@ -1361,5 +1361,219 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "cloudAtlas",
+    "row": "cloudIdeas",
+    "after": [],
+    "name": "Cloud atlas",
+    "note": "Somebody has drawn every cloud and given it a name. You know the weather above Venus four months ahead instead of two.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "effects": [
+      {
+        "change": "venusSky.floats.warnMonths",
+        "plus": 2
+      }
+    ]
+  },
+  {
+    "id": "goldFoil",
+    "row": "cloudIdeas",
+    "after": [],
+    "name": "Gold foil",
+    "note": "A skin of gold, thinner than a hair. Acid cannot touch it, so above Venus things break half as often.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "effects": [
+      {
+        "change": "settings.breakdowns.percentEachMonth",
+        "times": 0.5
+      }
+    ],
+    "on": "venusSky"
+  },
+  {
+    "id": "shortBreaks",
+    "row": "cloudIdeas",
+    "after": [
+      "cloudAtlas",
+      "goldFoil"
+    ],
+    "fork": "venusRoad",
+    "name": "Short breaks",
+    "note": "Two weeks instead of four, and nobody misses the other two. Every holiday bed is enough for half as many people again from your towns.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "effects": [
+      {
+        "change": "holidays.everyMonths",
+        "times": 1.5
+      }
+    ]
+  },
+  {
+    "id": "silverSpoons",
+    "row": "cloudIdeas",
+    "after": [
+      "cloudAtlas",
+      "goldFoil"
+    ],
+    "fork": "venusRoad",
+    "name": "Silver spoons",
+    "note": "A spoon for the soup, one for the egg, and one just to look at. Guests from Earth pay half as much again.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "effects": [
+      {
+        "change": "holidays.guestMillions",
+        "times": 1.5
+      }
+    ]
+  },
+  {
+    "id": "spiderSilk",
+    "row": "cloudIdeas",
+    "after": [
+      "shortBreaks",
+      "silverSpoons"
+    ],
+    "name": "Spider silk",
+    "note": "The spiders are well paid. Balloons carry 40% more.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "effects": [
+      {
+        "change": "balloon.lifts",
+        "times": 1.4
+      }
+    ]
+  },
+  {
+    "id": "kiteIdea",
+    "row": "cloudIdeas",
+    "after": [
+      "shortBreaks",
+      "silverSpoons"
+    ],
+    "name": "Kite mills",
+    "note": "A new building for Venus. Kites that pull on a rope make power, and weigh next to nothing.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "stageIdea",
+    "row": "cloudIdeas",
+    "after": [
+      "spiderSilk",
+      "kiteIdea"
+    ],
+    "name": "A stage in the sky",
+    "note": "A new building for Venus: a concert hall with a window for a wall. The view counts a fifth more, and it is a wonder on every tour.",
+    "science": 75,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "wingsIdea",
+    "row": "cloudIdeas",
+    "after": [
+      "spiderSilk",
+      "kiteIdea"
+    ],
+    "name": "Wings for everybody",
+    "note": "You strap them on, you jump, and you are late for lunch. Life above Venus is much nicer, and the view is worth 15% more.",
+    "science": 75,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "effects": [
+      {
+        "change": "venusSky.moodPlus",
+        "plus": 8
+      },
+      {
+        "change": "venusSky.floats.view",
+        "times": 1.15
+      }
+    ]
+  },
+  {
+    "id": "silverWhaleIdea",
+    "row": "cloudIdeas",
+    "after": [
+      "stageIdea",
+      "wingsIdea"
+    ],
+    "name": "The silver whale",
+    "note": "Above Venus: a balloon as long as the town, in the shape of a whale. It carries 120 t, and it smiles.",
+    "science": 90,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      },
+      {
+        "tech": "sunSails"
+      }
+    ],
+    "effects": []
   }
 ]

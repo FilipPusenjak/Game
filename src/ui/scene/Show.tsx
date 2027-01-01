@@ -13,11 +13,12 @@ import type { Show, ShowShip } from './shows';
 import { WorldPicture } from './SolarSystem';
 import { VIOLET } from './Vane';
 
-interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean }
+interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean; /** no ground at all: ships come and go from a floor in the clouds */ clouds?: boolean }
 const LOOKS: Record<string, Look> = {
   earth: { sky: ['#7cc3e6', '#dff0ee'], far: '#a5cf98', ground: '#8abb74', dark: '#6b9a58', dust: '#fffaf4', air: true },
   mars: { sky: ['#d9805a', '#fbdcbd'], far: '#dd8a5e', ground: '#cb6b40', dark: '#a9482c', dust: '#f3bd98', air: true },
   moon: { sky: ['#17142a', '#37314e'], far: '#9b97a8', ground: '#c6c3cd', dark: '#96919f', dust: '#e6e4ea', air: false },
+  venusSky: { sky: ['#e0a548', '#fdeccb'], far: '#f3d79a', ground: '#f7e2ae', dark: '#e0b765', dust: '#fffaf0', air: true, clouds: true },
   ceres: { sky: ['#101828', '#2a3850'], far: '#66748a', ground: '#8c98a8', dark: '#6b788b', dust: '#dcebf3', air: false },
 };
 /** Where the ground begins, and where a rocket stands. */
@@ -35,7 +36,26 @@ const Billows = ({ fill, from, far }: { fill: string; from: number; far: number 
   })}</g>
 );
 
+/** Row upon row of clouds, and a floor that hangs in them. */
+function CloudScenery({ look, children }: { look: Look; children?: ReactNode }) {
+  const row = (y: number, k: number, fill: string, shift: number) => <g fill={fill}>{Array.from({ length: 9 }, (_, i) => <path key={i} transform={`translate(${-120 + shift + i * 150} ${y + ((i * 37) % 5) * 7}) scale(${k})`} d="M-88 14a26 20 0 0 1 20 -30 34 30 0 0 1 58 -14 36 30 0 0 1 62 12 25 20 0 0 1 24 32q-80 16 -164 0z" />)}<path d={`M-200 ${y + 6}H1200V1500H-200z`} /></g>;
+  return (
+    <>
+      {row(392, 1.1, look.far, 0)}
+      {row(446, 1.3, look.ground, 60)}
+      <path d="M180 -60L120 462M820 -60L880 462M420 -140L330 462M580 -140L670 462" stroke="#7a5a3c" strokeWidth={4} />
+      {children}
+      <path d={`M40 ${FLOOR + 6}q40 -18 460 -20t460 20v44q-60 26 -460 28t-460 -28z`} fill="#f3dfbb" /><path d={`M40 ${FLOOR + 48}q60 26 460 28t460 -28v22q-60 28 -460 30t-460 -30z`} fill="#a06f38" />
+      {[250, 420, 590, 760].map(x => <path key={x} d={`M${x} ${FLOOR - 10}l${(x - 500) * 0.12} 84`} stroke="#dcc294" strokeWidth={4} />)}
+      {row(600, 1.5, look.dark, 20)}
+      {row(668, 1.8, look.ground, -40)}
+      <ellipse cx={500} cy={FLOOR + 10} rx={136} ry={20} fill="#fffaf4" /><ellipse cx={500} cy={FLOOR + 10} rx={112} ry={14} fill="none" stroke="#e4572e" strokeWidth={5} />
+    </>
+  );
+}
+
 function Scenery({ at, look, children }: { at: string; look: Look; children?: ReactNode }) {
+  if (look.clouds) return <CloudScenery look={look}>{children}</CloudScenery>;
   return (
     <>
       <path d="M-200 432q120 -58 250 -30t230 -22 240 26 230 -30 250 30 220 -14V700H-200z" fill={look.far} />

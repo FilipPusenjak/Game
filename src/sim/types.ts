@@ -214,6 +214,10 @@ export interface SpotRule {
   earnsTimes?: number;
   /** what the building gives here, instead of its usual "whileRunning" */
   gives?: Effect[];
+  /** for balloons: how much more it lifts here */
+  liftsTimes?: number;
+  /** for holiday hotels: how many more guests find a bed here */
+  guestsTimes?: number;
   /** how much more or less the people who live here like it, in points of mood */
   cheers?: number;
   /** for buildings that are there for fun */
@@ -921,6 +925,8 @@ export interface World {
     /** what a rocket needs to land here */
     mustHave: string[];
     firstShipAlwaysLands: boolean;
+    /** the ships that fly with it land too, because a crew without its crates could not live there */
+    withAllOthers?: boolean;
     /** how much of its load a rocket from Earth can bring this far */
     carriesTimes: number;
     /** how many of its seats can be used, because a long flight needs more room */
@@ -939,8 +945,14 @@ export interface World {
   ware?: string;
   /** what is special about trade routes that end here */
   trade?: { routes?: number; runsTimes?: number; words: string };
-  /** "ground" says how many patches of each kind of ground there are, if they are not the usual ones in terrain.json */
-  map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }> };
+  /**
+   * "ground" says how many patches of each kind of ground there are, if they are not the usual ones in terrain.json.
+   * "shape" draws the town itself, one row after the other: every dot is a square where there is nothing. "around" is the
+   * kind of ground for those squares, and for everything beyond the edge of the map.
+   */
+  map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }>; shape?: string[]; around?: string };
+  /** a town that hangs from balloons, as high as the player wants */
+  floats?: FloatRules;
   peopleLiveHere: boolean;
   /** points of mood that people here have for ever, because of things that happened */
   moodPlus: number;
@@ -959,6 +971,77 @@ export interface World {
   incomeName: string;
   /** whether flights there count as a cost or as an investment for the yearly letter */
   spendingIs: 'cost' | 'investment';
+}
+
+/** A town in the sky. Everything that stands in it has a weight, and balloons carry it. */
+export interface FloatRules {
+  /** tonnes that the town carries without any balloon */
+  lifts: number;
+  /** what one person weighs, with everything they own */
+  personTonnes: number;
+  /** changed by the weather, by ideas, and by nothing else */
+  liftTimes: number;
+  /** how nice it is to look out of the window, which is what guests pay for */
+  view: number;
+  /** the level where a new town hangs, counted from 0 at the bottom */
+  start: number;
+  /** from the bottom to the top */
+  levels: FloatLevel[];
+  /** how many months ahead the weather is known */
+  warnMonths: number;
+  /** quiet months between one kind of weather and the next */
+  gapLow: number;
+  gapHigh: number;
+  weather: Weather[];
+}
+export interface FloatLevel {
+  name: string;
+  note: string;
+  /** kilometres above the ground */
+  km: number;
+  /** how much balloons carry here, compared with the middle */
+  lift: number;
+  /** what people think of living here */
+  mood: number;
+  effects: Effect[];
+}
+/** Something in the sky that touches some levels and leaves others alone. */
+export interface Weather {
+  id: string;
+  name: string;
+  note: string;
+  over: string;
+  often: number;
+  /** true if it is something to enjoy */
+  good?: boolean;
+  /** the levels it touches */
+  from: number;
+  to: number;
+  monthsLow: number;
+  monthsHigh: number;
+  effects: Effect[];
+}
+
+/** Where people from every town go to rest. */
+export interface HolidayRules {
+  needs: Condition[];
+  /** everybody would like a month of holiday once in so many months */
+  everyMonths: number;
+  /** points of mood in every other town when everybody has had one */
+  cheers: number;
+  /** points of rest that come or go in a month, at most */
+  restsEachMonth: number;
+  forgetsEachMonth: number;
+  /** people far from Earth get tired of it: from so many months after the test on, a little more every year */
+  tired: { afterMonths: number; eachYear: number; most: number };
+  /** what a bed brings in a month if somebody from Earth sleeps in it, and how many of them want to come */
+  guestMillions: number;
+  guestsTimes: number;
+  guestsMost: number;
+  /** what it costs in a month if it is one of the player's own people */
+  ownMillions: number;
+  /** what people in other towns say when they have had a holiday, and when nobody has had one for years */
+  words: { rested: string; tired: string };
 }
 
 /** What running short of a good does. These are the only behaviours the rules know. */
@@ -1051,6 +1134,12 @@ export interface Cargo {
   throws?: { uses: Record<string, number>; brings: Record<string, number> };
   /** the material out of which this world can then make its own buildings */
   builds?: string;
+  /** tonnes it carries in a town that hangs from balloons */
+  lifts?: number;
+  /** what it weighs there, if that is not what it weighs on a ship. Whatever is full of air weighs next to nothing */
+  weighs?: number;
+  /** beds for people on holiday */
+  guestBeds?: number;
   /** emergencies never start here and never jump here */
   safe?: boolean;
   /** what it does, where the numbers above do not show it */
@@ -1608,6 +1697,7 @@ export interface GameData {
   tours: TourRules;
   newcomers: NewcomerRules;
   sales: SalesRules;
+  holidays: HolidayRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -1890,6 +1980,23 @@ export interface Colony {
   wares: string[];
   /** other things that people talked about last month: guests, and settlers who still wait for what they were promised */
   talk: { words: string; points: number }[];
+  /** how high it hangs. Only in a town that floats. Always replaced, never changed */
+  floats?: Floating;
+}
+
+export interface Floating {
+  /** the level where it is, and the one where the player wants it */
+  at: number;
+  goal: number;
+  /** true if the captain may leave that level: out of bad weather, and down to fill the tanks */
+  captain: boolean;
+  /** true while the captain is down there because there was too little air */
+  filling: boolean;
+  /** the last month in which it sank because it was too heavy */
+  sank: number | null;
+  /** the weather that is coming or there, and when the next one is chosen */
+  weather: { id: string; starts: number; ends: number } | null;
+  next: number;
 }
 
 /** An explorer on its way. Always replaced, never changed. */
@@ -2036,6 +2143,8 @@ export interface GameState {
   tours: Tours;
   newcomers: Newcomers;
   sales: Sales;
+  /** how many in a hundred holiday beds are for the player's own people, and how rested everybody is, from 0 to 100 */
+  holidays: { own: number; rested: number };
   /** goals investors suggest now, and the one the player took */
   suggested: (GoalTaken & { until: number })[];
   goal: GoalTaken | null;
@@ -2116,6 +2225,10 @@ export type Action =
   | { do: 'roam'; world: string; on: boolean }
   | { do: 'handOver' }
   | { do: 'hold'; world: string }
+  /** says how high a floating town should hang, and whether the captain may leave that height when it has to be */
+  | { do: 'height'; world: string; level: number; captain: boolean }
+  /** how many in a hundred holiday beds are for the player's own people. The others are for guests who pay */
+  | { do: 'holidays'; own: number }
   /** begins a new town on a place that a rover has seen */
   | { do: 'found'; world: string; spot: number; name: string; job: string | null }
   | { do: 'townJob'; world: string; job: string }

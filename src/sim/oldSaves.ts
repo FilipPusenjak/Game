@@ -1,6 +1,7 @@
 // Opens a game that an older version saved, when only a few things have been added since.
 import { met, placesOn } from './conditions';
 import { refreshContracts } from './contracts';
+import { freshFloats } from './floats';
 import { copyGame, newGame } from './game';
 import { marketOpen } from './market';
 import { restOfMorning } from './month';
@@ -14,6 +15,7 @@ export function openOld(data: GameData, saved: GameState): GameState {
   const usual = newGame(data, saved.luck);
   // Worlds that came later are still empty.
   const s = copyGame({ ...usual, ...saved, colonies: { ...usual.colonies, ...saved.colonies } });
+  for (const w of data.worlds) if (w.floats) Object.assign(s.colonies[w.id], { ...freshFloats(w), ...(saved.colonies[w.id]?.floats ? { floats: saved.colonies[w.id].floats } : {}) });
   for (const c of Object.values(s.colonies)) {
     c.shared ??= {};
     c.worn ??= 0;

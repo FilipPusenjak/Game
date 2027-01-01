@@ -6,7 +6,9 @@ import { giveOrder, nextHour, whyNotOrder } from './alarms';
 import { monthName, nextWindow } from './calendar';
 import { goodOf, missionOf, worldOf } from './data';
 import { choose, whyNotChoose } from './choices';
+import { setHeight, whyNotHeight } from './floats';
 import { takeGoal, whyNotGoal } from './goals';
+import { whyNotShare } from './holidays';
 import { assign, hire, whyNotAssign, whyNotHire } from './crew';
 import { beginMeasure } from './crises';
 import { lead, whyNotLead, whyNotPrepare } from './crisis';
@@ -111,6 +113,10 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotStaff(data, s.colonies[a.world], a.machine, a.wish);
     case 'townRule':
       return whyNotTownRule(data, s, a.world, a.rule, a.option);
+    case 'height':
+      return whyNotHeight(data, s, a);
+    case 'holidays':
+      return whyNotShare(data, s, a.own);
     case 'found':
       return whyNotFound(data, s, a);
     case 'townJob':
@@ -297,6 +303,12 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
     case 'townRule':
       setTownRule(s, a.world, a.rule, a.option);
       playerRules(s, a.world);
+      break;
+    case 'height':
+      setHeight(s, a);
+      break;
+    case 'holidays':
+      s.holidays = { ...s.holidays, own: a.own };
       break;
     case 'found':
       found(data, s, a);

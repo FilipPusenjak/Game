@@ -2340,6 +2340,240 @@
     "about": "ceres"
   },
   {
+    "id": "cloudWedding",
+    "title": "A wedding at the edge",
+    "about": "venusSky",
+    "text": "A singer whom half of Earth knows wants to marry above Venus, outside, on the railing. Her mother wants a second railing.",
+    "art": "clouds",
+    "often": 2,
+    "needs": [
+      {
+        "running": "cloudHotel",
+        "on": "venusSky"
+      }
+    ],
+    "options": [
+      {
+        "label": "Give them the whole town",
+        "note": "Costs $15M. Everybody on Earth would want to come.",
+        "chance": {
+          "percent": 75,
+          "good": {
+            "says": "Nine hundred million people cried. Guests above Venus pay 20% more, for ever.",
+            "cash": -15,
+            "confidence": 4,
+            "name": "The wedding in the clouds",
+            "effects": [
+              {
+                "change": "holidays.guestMillions",
+                "times": 1.2
+              }
+            ]
+          },
+          "bad": {
+            "says": "The veil flew into a kite, the kite into the cake. Everybody has seen it, twice.",
+            "cash": -15,
+            "confidence": -4,
+            "mood": 8
+          }
+        }
+      },
+      {
+        "label": "A small wedding, indoors",
+        "note": "They pay for the room.",
+        "now": {
+          "says": "It was lovely. Nobody will ever know.",
+          "cash": 12
+        }
+      },
+      {
+        "label": "Say that you are full",
+        "note": "It is even true.",
+        "now": {
+          "says": "They married on a mountain. It rained.",
+          "confidence": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "wontGoHome",
+    "title": "They will not go home",
+    "about": "venusSky",
+    "text": "Nine miners from Mars came for two weeks. That was five months ago. They are living in the laundry, and have started a choir.",
+    "art": "door",
+    "often": 2,
+    "needs": [
+      {
+        "running": "cloudHotel",
+        "on": "venusSky"
+      }
+    ],
+    "options": [
+      {
+        "label": "Let them open the evening with a song",
+        "note": "Costs $5M for uniforms.",
+        "now": {
+          "says": "They are terrible, and every seat is taken. Life above Venus is a little nicer, for ever.",
+          "cash": -5,
+          "mood": 10,
+          "on": "venusSky",
+          "name": "The choir from the laundry",
+          "effects": [
+            {
+              "change": "world.moodPlus",
+              "plus": 4
+            }
+          ]
+        }
+      },
+      {
+        "label": "Send them home with a present",
+        "note": "Costs $2M. Their mine is waiting.",
+        "now": {
+          "says": "Each of them got a deck chair. There are now deck chairs in a mine on Mars.",
+          "cash": -2,
+          "confidence": 2
+        }
+      },
+      {
+        "label": "Lock the laundry",
+        "note": "It costs nothing.",
+        "now": {
+          "says": "They are gone. So are the towels.",
+          "mood": -8
+        }
+      }
+    ]
+  },
+  {
+    "id": "tornSilk",
+    "title": "A hole as big as a door",
+    "about": "venusSky",
+    "text": "One of the balloons has a hole. Nobody knows who made it, but somebody has flown a kite with a very sharp nose.",
+    "art": "balloon",
+    "often": 2,
+    "needs": [
+      {
+        "running": "balloon",
+        "on": "venusSky"
+      },
+      {
+        "people": 8,
+        "on": "venusSky"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sew it up tonight",
+        "note": "Costs $8M. Two people on a rope, in the dark.",
+        "chance": {
+          "percent": 80,
+          "good": {
+            "says": "Done before breakfast. They even sewed a flower on it.",
+            "cash": -8,
+            "mood": 6
+          },
+          "bad": {
+            "says": "The thread was the wrong one. The balloon is flat.",
+            "cash": -8,
+            "stops": {
+              "cargo": "balloon",
+              "months": 4
+            }
+          }
+        }
+      },
+      {
+        "label": "Put a plate on it",
+        "note": "It will hold. Probably.",
+        "chance": {
+          "percent": 45,
+          "good": {
+            "says": "It holds. Somebody has painted a door on it.",
+            "mood": 4
+          },
+          "bad": {
+            "says": "It flew off in the night, and took the balloon along.",
+            "destroys": {
+              "cargo": "balloon"
+            }
+          }
+        }
+      },
+      {
+        "label": "Let the air out and mend it properly",
+        "note": "The balloon carries nothing for two months.",
+        "now": {
+          "says": "It hangs over the railing like washing.",
+          "stops": {
+            "cargo": "balloon",
+            "months": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "somethingFlies",
+    "title": "Something flew past",
+    "about": "venusSky",
+    "text": "A cook was leaning on the railing when something dark, round and wet flew past. It had no wings. She says it looked back.",
+    "art": "camera",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "venusSky"
+      }
+    ],
+    "options": [
+      {
+        "label": "Follow it with everything you have",
+        "note": "Costs $20M. Life in the clouds would be the greatest news of all.",
+        "chance": {
+          "percent": 35,
+          "good": {
+            "says": "Tiny, black, and alive. They eat light and acid, and there are more of them than stars.",
+            "cash": -20,
+            "science": 70,
+            "confidence": 12
+          },
+          "bad": {
+            "says": "It was a pancake.",
+            "cash": -20,
+            "science": 8,
+            "mood": 5
+          }
+        }
+      },
+      {
+        "label": "Put up cameras",
+        "note": "Costs $4M.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "A dark spot, for half a second. It is enough for eleven papers.",
+            "cash": -4,
+            "science": 22
+          },
+          "bad": {
+            "says": "Six thousand pictures of fog.",
+            "cash": -4
+          }
+        }
+      },
+      {
+        "label": "Ask the cook to sit down",
+        "note": "She has worked a lot.",
+        "now": {
+          "says": "She sat down. She is still looking at the clouds.",
+          "mood": -3
+        }
+      }
+    ]
+  },
+  {
     "id": "rescueDoor",
     "title": "The door is stuck",
     "text": "Your ship floats beside the broken station. Four faces look out of a small window. The door has melted into its frame.",

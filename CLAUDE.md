@@ -15,12 +15,12 @@ The owner's rule, above everything else in this file: **every celestial body pla
 | The Moon | The shipyard | Big ships for Mars, without a launch pad | A supply ship from Earth every month |
 | Mars | The home | People and food. The only place that can live without Earth | Ships, until it passes its test |
 | Ceres | The port | Fuel from ice, and the way to everything beyond | Food and people from Mars |
-| Venus | The balcony | Tourists and their money | Everything solid |
-| Mercury | The power station | Metals and power | Cooling, and people for short stays |
+| Venus | The balcony | Holidays for everybody: happier towns everywhere, and guests who pay | Everything solid, food too |
+| Mercury | The power station | Power for all other towns, and metals | Rails, food, and people for short stays |
 | Jupiter's moons | The laboratory | Seas under the ice: great research | Shelter from radiation, and fuel from Ceres |
 | Titan | The filling station | Lakes of fuel, and the plastics that end the need for Earth | Power and warmth |
 
-Earth, the Moon, Mars and Ceres are agreed. The jobs of the other four are proposals until their step begins.
+Earth, the Moon, Mars, Ceres, Venus and Mercury are agreed. The jobs of the other two are proposals until their step begins.
 
 ## The brief
 - The player runs a private space company making humanity multiplanetary. The full game
@@ -122,7 +122,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1 to 6 are done. The owner plays for a while before step 7. Between step 3 and step 4 came the six steps of "Better before bigger" below.
+- Steps 1 to 6 are done, and the first half of step 7 (Venus). Mercury comes next. Between step 3 and step 4 came the six steps of "Better before bigger" below.
 - The company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month. Since step 4, metal can carry that for a company that looks after its mines.
 
 **How several towns work (step 1).**
@@ -228,6 +228,35 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 
 - Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy, so on Easy and Hard one company more or less moves a number by 7 or 8 points. On Normal keen and easygoing are inside their aims, and lazy is just at its aim of half. The version before trade gave 0%, 29% and 50% in the same 48 games. With `wornTimes` at 0.35 instead of 0.05 the lazy player came down to 40%: a worn town has to lose nearly all its trade. The clock stops 48 times in ten late years, as before (counted in a company that builds no routes; no news about trade stops it).
 - Trade made a keen company richer, not poorer (about $3,400M at the end instead of $2,900M on Normal). Step 6 turned that round a little, see below.
+
+**Agreed with the owner before step 7.** The step is built in two parts, Venus first.
+- **Venus is for holidays.** The player shares out the hotel beds between guests from Earth, who bring money, and people from the other towns, who come home happier. Money alone would only make the pile of late money bigger. Without Venus, people far from Earth slowly get tired of it.
+- **The town on Venus hangs from balloons, and the player chooses its height.** Every building makes it heavier. High up there is more sun and a better view, but it can carry less. Low down it can carry more, but acid rain eats the buildings. Too much weight makes it sink.
+- **Mercury is for power.** It is the only world that can send power to other towns, so they need fewer reactors. Crews stay for one shift and then go home.
+- **The town on Mercury is a train that always follows the dawn**, between the burning day and the freezing night. New land rolls in from the front. At each junction the player chooses the way: metal, ice or a safe plain. Whoever runs out of rails is caught by the sun.
+
+**How Venus works (step 7, first half).**
+- **It opens when Mars has passed its test and an explorer has been there.** Windows every 19 months, 4 months on the way, and every rocket needs a heat shield. The whole first flight lands safely (`withAllOthers`), on Ceres too: a crew whose crates are lost would die there without anything the player could do. Its people come from Mars, and so does its food. Nothing solid comes from Venus, so every building has to be brought.
+- **Everything has a weight** (`floats` in `worlds.json`, rules in `floats.ts`). A building weighs what it weighed on the ship, or what `weighs` says: homes full of air weigh little, a hotel with its guests a lot. The town itself carries 20 t, and every balloon 25 t more, or 38 t on a mast.
+- **Five heights**, from the brown clouds to the blue sky. Each changes four things at once: what the balloons carry, the sun, the air from the stills, and how fast acid eats the buildings. The view is different too, and holidays are worth as much as the view. No height is the best for everything, and a test guards that.
+- **The town moves one level a month.** Whoever is too heavy sinks one level a month. At the very bottom the crew cuts something loose: first what makes nothing, then what there are two of. Homes and balloons stay, and the last air maker goes last. New ships never sink the town in the month they land, so the player can always hang up balloons first. The loading screen shows what the town will weigh.
+- **Weather** of five kinds is known two months ahead. Three kinds are bad and two are good, and most reach only some of the heights. The captain steers round the bad kind and dives to fill the air tanks. The player can take the wheel.
+- **Holidays** (`holidays.json`, `holidays.ts`). One slider shares out the hotel beds. Guests from Earth pay, but every further one pays less. Your own people cost a little, and lift the mood in every other town by up to 12 points. That town needs beds for a sixth of its people, or fewer with a good view. From the fifth year after the Mars test on, people without holidays get tired: one point a year, up to 8.
+- **The map is round and has an edge.** Hotels want to stand at the edge, away from balloons, and balloons on the five masts. Only some buildings can go there at all.
+- **An eleventh row of ideas, Venus** (nine ideas, with the question "Short breaks" *or* "Silver spoons") and an eleventh big project, the silver whale, a balloon that carries 120 t. A race against Vane, an emergency (acid in the walls), four cards, four wonders for tours, and a ware (bottled sunsets).
+- **On the screen:** a round floor under balloons, a sky that changes with the height, clouds, wind, fog and round rainbows. Two cards: one for the height, with what every level would change, and one for the beds. Venus has its own music and its own landing scene.
+- **Old saved games** open, without a town there.
+- **The first hour did not change:** 48 of 48 games with the old and the new rules were the same, month by month. Win rates on Normal (100 games): careful 94, everyday 34, beginner 0.
+
+| In trouble within 16 years after the Mars test (bankrupt) | Easy | Normal | Hard |
+|---|---|---|---|
+| Keen | 8% (0%) | 2% (2%) | 20% (13%) |
+| Easygoing | 8% (0%) | 45% (40%) | 53% (53%) |
+| Lazy | 33% (0%) | 90% (88%) | 93% (93%) |
+
+- Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy. On Normal all three are inside their aims. People who get tired hurt a company that has stopped caring, and that is what lazy companies now feel (90% instead of 71%).
+- A keen company on Normal now ends with about $2,200M instead of $3,200M, because Venus costs more than it brings. A company that was left alone with a town there stopped the clock about four times a year, as before.
+- **For whoever adds such a world:** any world with `floats` in the data hangs in the sky, and any building with `guestBeds` takes part in the holidays. `map.shape` cuts squares out of a map.
 
 **How guests, settlers and sales work (step 6).** Everything here opens when Mars has passed its test. Every world keeps its own job: **tours** run through every place worth seeing, **settlers** go to Mars, the home, **rockets** for sale come from the Moon, the shipyard, and **ideas** are sold on Earth, the bank.
 - **Passenger liners** (`tours.json`, `tours.ts`). The player buys a liner for $280M, or $200M if a rocket yard on the Moon builds it. They name it, choose up to five stops, and one of three kinds of cabins. Two liners at most, three with an idea.
@@ -391,7 +420,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, tours for guests, settlers, the shop for rockets and ideas, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, tours for guests, holidays, settlers, the shop for rockets and ideas, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |

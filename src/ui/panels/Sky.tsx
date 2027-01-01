@@ -44,7 +44,7 @@ export function SkyCard({ play, place, visit }: { play: Play; place: Place; visi
         <div><dt>Problem</dt><dd>{place.problem}</dd></div>
       </dl>
       <TheirDate s={s} place={place} />
-      {place.trip ? <Trip key={place.id} play={play} place={place} /> : (
+      {place.trip && !(world && isOpen(world)) ? <Trip key={place.id} play={play} place={place} /> : (
         <div className="row">
           <button type="button" className="btn" onClick={() => visit(world?.id ?? 'earth')}>Go there</button>
           {world && <small>{people > 0 ? `${people} people live there.` : 'Nobody lives there yet.'}</small>}
@@ -78,7 +78,7 @@ function Trip({ play, place }: { play: Play; place: Place }) {
       </div>
     );
   }
-  if (s.reached[place.id] !== undefined) return <p className="found">Your explorer arrived in {monthName(data, s.reached[place.id])}. The road is open. Building a town there comes in a later part of the game.</p>;
+  if (s.reached[place.id] !== undefined) return <p className="found">Your explorer arrived in {monthName(data, s.reached[place.id])}. The road is open.{place.world ? '' : ' Building a town there comes in a later part of the game.'}</p>;
   const plan = voyagePlan(data, s, PORT, place.id, way)!;
   const action = { do: 'voyage' as const, world: PORT, to: place.id, way };
   const store = s.colonies[PORT].materials;

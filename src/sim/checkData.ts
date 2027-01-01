@@ -35,6 +35,7 @@ export function checkData(data: GameData): string[] {
     ['crew.json', data.crew.jobs],
     ['crew.json', data.crew.flaws],
     ['events.json', data.events],
+    ['worlds.json', data.worlds.flatMap(w => w.floats?.weather ?? [])],
     ['terrain.json', data.terrain],
     ['rocketParts.json', data.rocketParts],
     ['townRules.json', data.townRules],
@@ -94,11 +95,12 @@ export function checkData(data: GameData): string[] {
       else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n) && !('rivalHired' in n) && !('rivalFirst' in n) && !('racing' in n) && !('tours' in n) && !('welcomed' in n) && !('rocketsSold' in n) && !('ideasSold' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "routes", "after" or "helpers".');
     }
   };
-  const effects = (file: string, thing: string, list: Effect[]) => {
+  /** "on" says for which world a path that begins with "world." is meant, if it is not the first one */
+  const effects = (file: string, thing: string, list: Effect[], on = data.worlds[0]?.id) => {
     if (!Array.isArray(list)) return say(file, thing, 'its list of effects is missing. Write [] if it has none.');
     for (const e of list) {
       if ([e.to, e.times, e.plus].filter(x => typeof x === 'number').length !== 1) say(file, thing, `the change to "${e.change}" needs exactly one of "to", "times" or "plus", with a number.`);
-      if (!findPlace(data, String(e.change), data.worlds[0]?.id)) say(file, thing, `"${e.change}" does not point at a number in the data files.${closest(String(e.change), allPlaces(data))}`);
+      if (!findPlace(data, String(e.change), on)) say(file, thing, `"${e.change}" does not point at a number in the data files.${closest(String(e.change), allPlaces(data))}`);
     }
   };
 
@@ -247,7 +249,9 @@ export function checkData(data: GameData): string[] {
     number('cargo.json', c.id, c, 'priceMillions');
     needs('cargo.json', c.id, c.needs);
     effects('cargo.json', c.id, c.whileRunning ?? []);
-    effects('cargo.json', c.id, c.helpsHere ?? []);
+    // A building that can stand on only one world may change what there is on that world alone.
+    effects('cargo.json', c.id, c.helpsHere ?? [], c.onlyTo?.length === 1 ? c.onlyTo[0] : undefined);
+    for (const k of ['lifts', 'weighs', 'guestBeds'] as const) if (c[k] !== undefined) number('cargo.json', c.id, c, k);
     for (const w of [...(c.onlyTo ?? []), ...Object.keys({ ...c.noteOn, ...c.saysOn })]) mustExist('cargo.json', c.id, w, data.worlds, 'world');
     for (const r of c.spots ?? []) {
       effects('cargo.json', c.id, r.gives ?? []);
@@ -284,6 +288,39 @@ export function checkData(data: GameData): string[] {
     for (const f of data.exploring.landforms) if (!f.town) say('exploring.json', f.id, `towns can begin on ${w.name}, so it needs "town" with "words" and a "map".`);
   }
   for (const f of data.exploring.landforms) for (const x of Object.keys(f.town?.map.ground ?? {})) mustExist('exploring.json', f.id, x, data.terrain, 'kind of ground');
+  // Towns in the sky: every height and every kind of weather needs its numbers, and the first ship must not be too heavy.
+  for (const w of data.worlds) {
+    const { shape, around, wide, deep } = w.map;
+    if (shape && (shape.length !== deep || shape.some(row => row.length !== wide))) say('worlds.json', w.id, `its "shape" needs ${deep} rows with ${wide} signs each.`);
+    if (shape && !around) say('worlds.json', w.id, 'a map with a "shape" needs "around", the kind of ground where nothing is.');
+    if (around) mustExist('worlds.json', w.id, around, data.terrain, 'kind of ground');
+    const { floats } = w;
+    if (!floats) continue;
+    for (const k of ['lifts', 'personTonnes', 'liftTimes', 'view', 'start', 'warnMonths', 'gapLow', 'gapHigh']) number('worlds.json', w.id, floats, k);
+    if (floats.gapLow > floats.gapHigh) say('worlds.json', w.id, '"gapLow" must not be more than "gapHigh".');
+    if (!floats.levels[floats.start]) say('worlds.json', w.id, '"start" must be the number of one of its "levels".');
+    for (const l of floats.levels) {
+      for (const k of ['km', 'lift']) number('worlds.json', l.name, l, k, 0.01);
+      number('worlds.json', l.name, l, 'mood', -100);
+      effects('worlds.json', l.name, l.effects, w.id);
+    }
+    for (const x of floats.weather) {
+      for (const k of ['often', 'monthsLow', 'monthsHigh']) number('worlds.json', x.id, x, k, 1);
+      if (x.monthsLow > x.monthsHigh) say('worlds.json', x.id, '"monthsLow" must not be more than "monthsHigh".');
+      if (!(x.from >= 0 && x.from <= x.to && x.to < floats.levels.length)) say('worlds.json', x.id, '"from" and "to" must be levels, the lower one first.');
+      if (!x.note || !x.over) say('worlds.json', x.id, 'it needs a "note", and words for when it is "over".');
+      effects('worlds.json', x.id, x.effects, w.id);
+    }
+    const loads = Object.entries(w.firstShip ?? {}).map(([id, n]) => ({ kind: data.cargo.find(c => c.id === id), n }));
+    const sum = (of: (c: (typeof data.cargo)[number]) => number) => loads.reduce((n, l) => n + (l.kind ? of(l.kind) * l.n : 0), 0);
+    const weight = sum(c => (c.type === 'people' ? floats.personTonnes : c.type === 'machine' ? c.weighs ?? c.tonnes : 0));
+    if (weight > (floats.lifts + sum(c => c.lifts ?? 0)) * (floats.levels[floats.start]?.lift ?? 1)) say('worlds.json', w.id, 'the first ship is so heavy that the town would sink at once. Pack more balloons.');
+  }
+  // Holidays.
+  needs('holidays.json', 'needs', data.holidays.needs);
+  for (const k of ['everyMonths', 'cheers', 'restsEachMonth', 'forgetsEachMonth', 'guestMillions', 'guestsTimes', 'guestsMost', 'ownMillions']) number('holidays.json', k, data.holidays, k, 0.01);
+  for (const k of ['afterMonths', 'eachYear', 'most']) number('holidays.json', 'tired', data.holidays.tired, k);
+  if (!data.holidays.words.rested || !data.holidays.words.tired) say('holidays.json', 'words', 'it needs words for "rested" and for "tired".');
   // Rare metals: what lies where must be something that Earth buys.
   const sold = data.materials.filter(m => m.sells);
   const vein = (file: string, thing: string, v: { of: string; tonnes: number } | undefined) => {
@@ -536,6 +573,7 @@ function allPlaces(data: GameData): string[] {
   walk(data.tours, 'tours');
   walk(data.newcomers, 'newcomers');
   walk(data.sales, 'sales');
+  walk(data.holidays, 'holidays');
   return out;
 }
 

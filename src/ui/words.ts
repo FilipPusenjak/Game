@@ -36,6 +36,8 @@ export function whatItMakes(kind: Cargo, world: string): string[] {
   if (kind.cheers) out.push(`Lifts the mood of ${kind.cheers.people} people by ${Math.round(kind.cheers.points)}`);
   if (kind.thinks) out.push(`Brings ${round(kind.thinks)} science a month`);
   if (kind.beds) out.push(`Beds for ${kind.beds} people`);
+  if (kind.guestBeds) out.push(`Beds for ${kind.guestBeds} people on holiday`);
+  if (kind.lifts) out.push(`Carries ${round(kind.lifts)} t at the usual height`);
   if (kind.earnsMillions) out.push(`Earns $${kind.earnsMillions}M a month`);
   return out;
 }

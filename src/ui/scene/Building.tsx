@@ -3,6 +3,7 @@ import { at, points, type Point } from './iso';
 import { grandHotel } from './Liner';
 import { NEW_DRAWINGS } from './NewBuildings';
 import { PORT_DRAWINGS } from './PortBuildings';
+import { CLOUD_DRAWINGS } from './CloudTown';
 import { Box, Dome, Shadow, type Draw } from './shapes';
 
 export { Box } from './shapes';
@@ -308,14 +309,17 @@ const lab: Draw = (x, y, z) => {
   );
 };
 
-const DRAWINGS: Record<string, Draw> = { grandHotel, ...NEW_DRAWINGS, ...PORT_DRAWINGS, lab, rover, emptyPlace, rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
+const DRAWINGS: Record<string, Draw> = { grandHotel, ...NEW_DRAWINGS, ...PORT_DRAWINGS, ...CLOUD_DRAWINGS, lab, rover, emptyPlace, rescueStation, clubHouse, gardenDome, moonMine, moonFactory, rocketYard, fuelWorks, moonHotel, moonTelescope, testYard, greenhouse, habitat, waterPlant, airMaker, solarField, reactor, workshop };
 
+export const hasDrawing = (kind: string) => kind in DRAWINGS;
 export const Building = ({ kind, x, y, z }: { kind: string; x: number; y: number; z: number }) => <>{(DRAWINGS[kind] ?? plain)(x, y, z)}</>;
 
+/** What stands so high that a small picture has to step back. */
+const TALL = new Set(['balloon', 'kiteMill']);
 /** A building on its own, for buttons and lists. */
 export function BuildingIcon({ kind, size = 44 }: { kind: string; size?: number }) {
   return (
-    <svg className="icon" width={size} height={size} viewBox="-56 -50 112 112" aria-hidden="true">
+    <svg className="icon" width={size} height={size} viewBox={TALL.has(kind) ? '-76 -98 152 152' : '-56 -50 112 112'} aria-hidden="true">
       <Building kind={kind} x={0} y={0} z={0} />
     </svg>
   );

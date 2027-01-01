@@ -1,6 +1,7 @@
 // Loading rockets for the open window. Food and spare parts pack themselves.
 import { useMemo } from 'react';
 import {
+  afterLanding, alwaysLands, canHappen,
   billFor, portOf, shipStats, withYards, yardsOn,
   bedsFor, cargoFor, crewAt, flawOf, cargoOf, designOf, forecast, freePads, loadTonnes, monthName, nextWindow, outlookAfter, packSupplies, peopleIn, rocketStats, rulesFor, whyNot, whyNotShip, worstLoss,
   greatShip, howMany, peopleToSpare, worldOf, townName,
@@ -16,7 +17,7 @@ import { ownShips } from './Projects';
 import { After, money, More, Panel, Stepper } from '../parts';
 import type { Play } from '../useGame';
 import { firstName, orderInWords, useMayorsPlan } from './Mayor';
-import { bodyId, noteOf, spotWords, whatItNeeds } from '../words';
+import { noteOf, spotWords, whatItNeeds } from '../words';
 
 export interface Draft {
   month: number;
@@ -54,6 +55,7 @@ export function Launch({ play, world, towns = [], draft, setDraft, close }: { pl
   const freePad = draft.ships.filter(x => !x.from).length < pads;
   const missing = Object.keys(packed.wanted).filter(id => (packed.packed[id] ?? 0) < packed.wanted[id]);
   const change = (i: number, ship: ShipPlan) => setDraft({ ...draft, ships: draft.ships.map((x, k) => (k === i ? ship : x)) });
+  const hangs = afterLanding(rules, s, world, packed.ships.map(x => x.load));
   const alive = s.colonies[world.id].people + peopleOnBoard(rules, packed.ships) > 0;
   const mayor = s.mayors[world.id];
   const mayorsWish = useMayorsPlan(s)[world.id];
@@ -75,7 +77,7 @@ export function Launch({ play, world, towns = [], draft, setDraft, close }: { pl
       <div className="loading">
       <div className="ships">
         {draft.ships.map((ship, i) => (
-          <ShipCard key={i} play={play} rules={rules} world={world} ship={ship} full={packed.ships[i]} taken={draft.ships.flatMap((x, k) => (k === i ? [] : x.crew ?? []))} change={x => change(i, x)} remove={draft.ships.length > 1 ? () => setDraft({ ...draft, ships: draft.ships.filter((_, k) => k !== i) }) : undefined} />
+          <ShipCard key={i} sure={alwaysLands(world, `${world.id}/flight${s.colonies[world.id].flightsSent + 1}`, i)} play={play} rules={rules} world={world} ship={ship} full={packed.ships[i]} taken={draft.ships.flatMap((x, k) => (k === i ? [] : x.crew ?? []))} change={x => change(i, x)} remove={draft.ships.length > 1 ? () => setDraft({ ...draft, ships: draft.ships.filter((_, k) => k !== i) }) : undefined} />
         ))}
         <button type="button" className="addship" disabled={!freePad && !freeYard && waiting.length === 0} onClick={() => setDraft({ ...draft, ships: [...draft.ships, { design: s.designs[Math.min(1, s.designs.length - 1)].id, load: {}, ...(waiting.length > 0 ? { from: waiting[0].id } : freePad ? {} : { from: freeYard!.world.id }) }] })}>
           <b>+</b> Another ship
@@ -98,6 +100,7 @@ export function Launch({ play, world, towns = [], draft, setDraft, close }: { pl
           <h3>{fed ? 'A good first load' : 'A good first ship'}</h3>
           <ul>{Object.entries(world.firstShip).map(([id, n]) => <li key={id}>{cargoOf(data, id).plural}: {n}</li>)}</ul>
           <p className="note">{fed ? world.road?.first : 'The rest of the space fills with food and spare parts.'}</p>
+          {hangs && filled && <ul><Weight {...hangs} /></ul>}
           <button type="button" className="btn quiet" onClick={() => setDraft({ ...draft, ships: firstShips(rules, s, world, draft.ships[0] ?? { design: 1, load: {} }) })}>Load this</button>
         </section>
       )}
@@ -118,6 +121,7 @@ export function Launch({ play, world, towns = [], draft, setDraft, close }: { pl
               );
             })}
             <li className={people > beds ? 'danger' : ''}><b>Beds</b> {beds} for {people} people</li>
+            {hangs && <Weight {...hangs} />}
           </ul>
           {missing.map(id => (
             <p key={id} className="problem">There is room for {packed.packed[id] ?? 0} of the {packed.wanted[id]} t of {cargoOf(data, id).plural.toLowerCase()} they need.</p>
@@ -156,6 +160,11 @@ function firstShips(rules: GameData, s: GameState, world: World, now: Draft['shi
   return big && rest ? [big, rest] : [{ ...now, load: { ...world.firstShip } }];
 }
 
+/** Everything in a town that hangs from balloons is heavy. */
+const Weight = ({ weighs, carries }: { weighs: number; carries: number }) => (
+  <li className={weighs > carries ? 'danger' : ''}><b>Weight</b> {weighs} t. The balloons carry {carries} t{weighs > carries ? ', so the town would sink' : ''}</li>
+);
+
 /** What still has to be built before ships can leave from here, and whether there are enough hands. */
 function Road({ s, world, rules }: { s: GameState; world: World; rules: GameData }) {
   const c = s.colonies[world.id];
@@ -181,7 +190,7 @@ function WhatIsWhat({ items, world }: { items: Cargo[]; world: string }) {
         {items.filter(c => c.type === 'machine').map(c => (
           <li key={c.id}>
             <BuildingIcon kind={c.id} size={44} />
-            <span><b>{c.name}</b> {noteOf(c, world)} {whatItNeeds(c)}{whatItNeeds(c) && '.'} {(c.spots ?? []).filter(r => !r.bad && (!r.only || r.only === bodyId(world))).map(r => `${spotWords(r, world)}.`).join(' ')}</span>
+            <span><b>{c.name}</b> {noteOf(c, world)} {whatItNeeds(c)}{whatItNeeds(c) && '.'} {(c.spots ?? []).filter(r => !r.bad && canHappen(data, worldOf(data, world), r)).map(r => `${spotWords(r, world)}.`).join(' ')}</span>
           </li>
         ))}
       </ul>
@@ -191,7 +200,7 @@ function WhatIsWhat({ items, world }: { items: Cargo[]; world: string }) {
 
 const peopleOnBoard = (rules: GameData, ships: ShipPlan[]) => ships.reduce((n, x) => n + peopleIn(rules, x.load), 0);
 
-function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { play: Play; rules: GameData; world: World; ship: ShipPlan; full: ShipPlan; taken: number[]; change: (s: ShipPlan) => void; remove?: () => void }) {
+function ShipCard({ sure, play, rules, world, ship, full, taken, change, remove }: { sure: boolean; play: Play; rules: GameData; world: World; ship: ShipPlan; full: ShipPlan; taken: number[]; change: (s: ShipPlan) => void; remove?: () => void }) {
   const s = play.game;
   const design = designOf(s, ship.design) ?? s.designs[0];
   const free = greatShip(data, s, ship.from);
@@ -255,7 +264,7 @@ function ShipCard({ play, rules, world, ship, full, taken, change, remove }: { p
             <li>carries {stats.carries} t</li>
             {stats.seats > 0 && <li>{stats.seats} seats</li>}
             {stats.can.includes('big') && <li>big buildings</li>}
-            <li>{free ? 'never lost' : `${stats.landRisk} in 100 lost`}</li>
+            <li>{free ? 'never lost' : sure ? 'first flight, lands safely' : `${stats.landRisk} in 100 lost`}</li>
           </ul>
           {remove && <button type="button" className="link" onClick={remove}>Leave this ship out</button>}
         </div>

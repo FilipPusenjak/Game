@@ -10,7 +10,8 @@
     "onlyTo": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": []
   },
@@ -57,7 +58,8 @@
     "onlyTo": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": [],
     "priority": 1,
@@ -124,9 +126,18 @@
         "cheers": -8,
         "bad": true,
         "words": "Beside a dock: ships roar all night"
+      },
+      {
+        "beside": "sunDeck",
+        "cheers": 8,
+        "words": "Beside a sun deck: breakfast outside, with a mask on"
       }
     ],
-    "kit": true
+    "kit": true,
+    "weighs": 2,
+    "noteOn": {
+      "venusSky": "Beds for 12 people. Full of air, and air floats on Venus, so it weighs only 2 t up here."
+    }
   },
   {
     "id": "airMaker",
@@ -238,7 +249,8 @@
     "priceMillions": 8,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "venusSky"
     ],
     "needs": [],
     "priority": 0,
@@ -255,7 +267,8 @@
         "makesTimes": 1.5,
         "words": "On high ground: 50% more power, but storms hit it hard",
         "wordsOn": {
-          "moon": "On high ground: 50% more power, because the Sun hardly ever sets there"
+          "moon": "On high ground: 50% more power, because the Sun hardly ever sets there",
+          "venusSky": "On high ground: there is none in the clouds"
         }
       },
       {
@@ -265,13 +278,20 @@
         "worth": 0.2,
         "words": "Below high ground: safe from dust storms",
         "only": "mars"
+      },
+      {
+        "beside": "balloon",
+        "makesTimes": 0.75,
+        "bad": true,
+        "words": "Beside a balloon: a quarter less power, it stands in the shade"
       }
     ],
     "exposedTimes": 1,
     "kit": true,
     "stormAtLeast": 0,
     "noteOn": {
-      "moon": "Power without any fuel. There is no wind up here, so no dust storm ever covers it."
+      "moon": "Power without any fuel. There is no wind up here, so no dust storm ever covers it.",
+      "venusSky": "Power without any fuel. Light comes from above, and again from the clouds below. The higher the town hangs, the more there is."
     }
   },
   {
@@ -285,7 +305,8 @@
     "onlyTo": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": [],
     "priority": 0,
@@ -345,7 +366,8 @@
     "onlyTo": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": [],
     "priority": 7,
@@ -379,7 +401,8 @@
     "onlyTo": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": [],
     "priority": 7,
@@ -406,7 +429,11 @@
         "words": "Beside a water plant: 30% more fun, there is a pond"
       }
     ],
-    "kit": true
+    "kit": true,
+    "weighs": 3,
+    "noteOn": {
+      "venusSky": "Trees, grass and one bench under a glass roof. Full of air, so it weighs only 3 t up here. Lifts the mood of 50 people."
+    }
   },
   {
     "id": "rescueStation",
@@ -419,7 +446,8 @@
     "onlyTo": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": [],
     "priority": 6,
@@ -488,7 +516,8 @@
     "priceMillions": 8,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "venusSky"
     ],
     "needs": [
       {
@@ -516,10 +545,12 @@
     ],
     "exposedTimes": 1,
     "noteOn": {
-      "moon": "A hall full of batteries. It saves a little sunlight every day. It is made for dust storms, and the Moon has none."
+      "moon": "A hall full of batteries. It saves a little sunlight every day. It is made for dust storms, and the Moon has none.",
+      "venusSky": "A hall full of batteries. It saves a little sunlight every day."
     },
     "saysOn": {
-      "moon": []
+      "moon": [],
+      "venusSky": []
     }
   },
   {
@@ -729,7 +760,8 @@
     "priceMillions": 10,
     "onlyTo": [
       "mars",
-      "moon"
+      "moon",
+      "venusSky"
     ],
     "needs": [
       {
@@ -917,7 +949,8 @@
     "onlyTo": [
       "mars",
       "moon",
-      "ceres"
+      "ceres",
+      "venusSky"
     ],
     "needs": [
       {
@@ -947,7 +980,10 @@
         "makesTimes": 0.85,
         "words": "Beside a solar field: 15% fewer, dust on the printers"
       }
-    ]
+    ],
+    "noteOn": {
+      "venusSky": "Six printers in a hut. It makes small spare parts out of what the clouds leave behind in the stills."
+    }
   },
   {
     "id": "steelworks",
@@ -1804,6 +1840,237 @@
         "workers": -1,
         "worth": 0.2,
         "words": "Beside ice works: 1 worker fewer, the fuel runs through a pipe"
+      }
+    ]
+  },
+  {
+    "id": "balloon",
+    "name": "Balloon",
+    "plural": "Balloons",
+    "note": "Carries 25 t in the white clouds, more further down and less further up. Without balloons nothing stays up.",
+    "type": "machine",
+    "tonnes": 6,
+    "weighs": 0,
+    "priceMillions": 12,
+    "onlyTo": [
+      "venusSky"
+    ],
+    "needs": [],
+    "priority": 0,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {},
+    "lifts": 25,
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.03,
+    "breaksTimes": 0.8,
+    "spots": [
+      {
+        "on": "mastPost",
+        "liftsTimes": 1.5,
+        "worth": 0.6,
+        "words": "On a mast: carries half as much again"
+      }
+    ]
+  },
+  {
+    "id": "cloudStill",
+    "name": "Cloud still",
+    "plural": "Cloud stills",
+    "note": "Squeezes air and water out of the clouds. Works best low down, and hardly at all in the blue sky.",
+    "type": "machine",
+    "tonnes": 8,
+    "priceMillions": 16,
+    "onlyTo": [
+      "venusSky"
+    ],
+    "needs": [],
+    "priority": 2,
+    "workers": 2,
+    "powerKw": 15,
+    "makes": {
+      "air": 20
+    },
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.03,
+    "spots": [
+      {
+        "beside": "openSky",
+        "makesTimes": 1.25,
+        "words": "At the edge: a quarter more, with a pipe into the clouds"
+      }
+    ]
+  },
+  {
+    "id": "cloudHotel",
+    "name": "Cloud hotel",
+    "plural": "Cloud hotels",
+    "note": "Beds for 20 people on holiday, and a window for each. With guests and their suitcases it weighs 22 t up here.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 14,
+    "weighs": 22,
+    "priceMillions": 45,
+    "onlyTo": [
+      "venusSky"
+    ],
+    "needs": [],
+    "priority": 5,
+    "workers": 4,
+    "powerKw": 15,
+    "makes": {},
+    "guestBeds": 20,
+    "hotel": true,
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "beside": "openSky",
+        "guestsTimes": 1.25,
+        "words": "At the edge: a quarter more beds, each with a view"
+      },
+      {
+        "beside": "sunDeck",
+        "guestsTimes": 1.25,
+        "words": "Beside a sun deck: a quarter more beds, people sleep outside"
+      },
+      {
+        "beside": "gardenDome",
+        "guestsTimes": 1.1,
+        "words": "Beside a garden dome: a tenth more beds"
+      },
+      {
+        "beside": "balloon",
+        "guestsTimes": 0.7,
+        "bad": true,
+        "words": "Beside a balloon: 30% fewer beds, nobody wants to look at that"
+      },
+      {
+        "beside": "cloudStill",
+        "guestsTimes": 0.8,
+        "bad": true,
+        "words": "Beside a cloud still: a fifth fewer beds, it gurgles all night"
+      }
+    ]
+  },
+  {
+    "id": "sunDeck",
+    "name": "Sun deck",
+    "plural": "Sun decks",
+    "note": "Deck chairs, blankets and a railing. The best place to do nothing at all.",
+    "type": "machine",
+    "tonnes": 4,
+    "priceMillions": 10,
+    "onlyTo": [
+      "venusSky"
+    ],
+    "needs": [],
+    "priority": 7,
+    "workers": 0,
+    "powerKw": 2,
+    "makes": {},
+    "cheers": {
+      "points": 7,
+      "people": 40
+    },
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.01,
+    "spots": [
+      {
+        "beside": "cloudHotel",
+        "worth": 0.3,
+        "words": "Beside a cloud hotel: it gets a quarter more beds"
+      }
+    ]
+  },
+  {
+    "id": "kiteMill",
+    "name": "Kite mill",
+    "plural": "Kite mills",
+    "note": "Six kites on one long rope, and the wind never stops. It weighs next to nothing, and the higher the town hangs, the more power it makes.",
+    "type": "machine",
+    "tonnes": 3,
+    "priceMillions": 14,
+    "onlyTo": [
+      "venusSky"
+    ],
+    "needs": [
+      {
+        "tech": "kiteIdea"
+      }
+    ],
+    "priority": 0,
+    "workers": 1,
+    "powerKw": 0,
+    "makes": {
+      "power": 35
+    },
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.04,
+    "spots": [
+      {
+        "beside": "openSky",
+        "makesTimes": 1.3,
+        "words": "At the edge: 30% more power, the ropes do not get tangled"
+      },
+      {
+        "beside": "balloon",
+        "makesTimes": 0.6,
+        "bad": true,
+        "words": "Beside a balloon: 40% less power, and a lot of shouting"
+      }
+    ]
+  },
+  {
+    "id": "concertHall",
+    "name": "Concert hall",
+    "plural": "Concert halls",
+    "note": "The back wall is a window. Nobody has ever complained about the music. Everything you see from here counts a fifth more, for guests and for your own people.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 16,
+    "weighs": 9,
+    "priceMillions": 60,
+    "onlyTo": [
+      "venusSky"
+    ],
+    "needs": [
+      {
+        "tech": "stageIdea"
+      }
+    ],
+    "priority": 7,
+    "workers": 2,
+    "powerKw": 15,
+    "makes": {},
+    "atMost": 1,
+    "cheers": {
+      "points": 10,
+      "people": 120
+    },
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.01,
+    "helpsHere": [
+      {
+        "change": "world.floats.view",
+        "times": 1.2
+      }
+    ],
+    "says": [
+      "The view is worth a fifth more"
+    ],
+    "spots": [
+      {
+        "beside": "openSky",
+        "worth": 0.3,
+        "words": "At the edge: the clouds are part of the show",
+        "cheersTimes": 1.3
       }
     ]
   }

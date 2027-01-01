@@ -111,6 +111,17 @@
                 "tours": 1
               }
             ]
+          },
+          {
+            "change": "holidays.guestsTimes",
+            "times": 0.3,
+            "says": "guests above Venus pay {n}% less",
+            "needs": [
+              {
+                "running": "cloudHotel",
+                "on": "venusSky"
+              }
+            ]
           }
         ]
       },
@@ -338,6 +349,17 @@
             "needs": [
               {
                 "tours": 1
+              }
+            ]
+          },
+          {
+            "change": "holidays.guestsTimes",
+            "times": 0.3,
+            "says": "guests above Venus pay {n}% less",
+            "needs": [
+              {
+                "running": "cloudHotel",
+                "on": "venusSky"
               }
             ]
           }
@@ -587,6 +609,17 @@
             "needs": [
               {
                 "rocketsSold": 1
+              }
+            ]
+          },
+          {
+            "change": "holidays.guestsTimes",
+            "times": 0.5,
+            "says": "guests above Venus pay {n}% less",
+            "needs": [
+              {
+                "running": "cloudHotel",
+                "on": "venusSky"
               }
             ]
           }

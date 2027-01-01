@@ -230,10 +230,12 @@ describe('what it is good for', () => {
     expect(needsYou(all(s), s).find(n => n.id === 'trade')).toMatchObject({ where: 'trade', urgent: false });
     for (const p of quiet.solarSystem.places) if (p.trip) s.reached[p.id] = 100;
     s.investors.bought = quiet.investors.buyOut.shares;
+    s.colonies.venusSky.people = 10;
+    s.holidays.rested = 100;
     const way = joined(s, ['mars', SECOND]);
     const reach = tradeReach(all(way), way);
     expect(bigGoal(all(way), way)).toMatchObject({ now: reach.has, of: reach.all });
-    expect(reach.all).toBe(4 * 3);
+    expect(reach.all).toBe(5 * 4);
   });
   test('Vane wants to be first with it too', () => {
     const s = worlds(data);

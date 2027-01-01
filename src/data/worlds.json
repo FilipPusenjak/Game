@@ -242,6 +242,7 @@
         "legs"
       ],
       "firstShipAlwaysLands": true,
+      "withAllOthers": true,
       "carriesTimes": 0.6,
       "seatsTimes": 0.6
     },
@@ -369,5 +370,379 @@
       "runsTimes": 0.5,
       "words": "The port has room for two more routes than other places, and ships that fill up here cost half as much to run."
     }
+  },
+  {
+    "id": "venusSky",
+    "name": "Venus",
+    "opens": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "venus"
+      }
+    ],
+    "note": "Holidays for everybody. The ground is hot enough to melt lead, so the town hangs from balloons, high up in the clouds.",
+    "colour": "#e6bd6e",
+    "travelMonths": 4,
+    "windows": {
+      "firstMonth": 10,
+      "everyMonths": 19
+    },
+    "ship": {
+      "mustHave": [
+        "heatShield"
+      ],
+      "firstShipAlwaysLands": true,
+      "withAllOthers": true,
+      "carriesTimes": 0.75,
+      "seatsTimes": 0.8
+    },
+    "peopleFrom": "mars",
+    "firstShip": {
+      "settler": 10,
+      "habitat": 1,
+      "balloon": 2,
+      "cloudStill": 1,
+      "solarField": 2,
+      "cloudHotel": 1
+    },
+    "map": {
+      "wide": 8,
+      "deep": 7,
+      "around": "openSky",
+      "shape": [
+        "..####..",
+        ".######.",
+        "########",
+        "########",
+        "########",
+        ".######.",
+        "..####.."
+      ],
+      "ground": {
+        "landingSite": {
+          "patches": 1,
+          "tilesLow": 1,
+          "tilesHigh": 1
+        },
+        "mastPost": {
+          "patches": 5,
+          "tilesLow": 1,
+          "tilesHigh": 1
+        }
+      }
+    },
+    "floats": {
+      "lifts": 20,
+      "personTonnes": 0.5,
+      "liftTimes": 1,
+      "view": 1,
+      "start": 2,
+      "warnMonths": 2,
+      "gapLow": 4,
+      "gapHigh": 9,
+      "levels": [
+        {
+          "name": "Brown clouds",
+          "note": "Hot, dark, and the rain eats paint. Balloons carry a lot here.",
+          "km": 47,
+          "lift": 1.5,
+          "mood": -12,
+          "effects": [
+            {
+              "change": "solarField.makes.power",
+              "times": 0.35
+            },
+            {
+              "change": "kiteMill.makes.power",
+              "times": 0.5
+            },
+            {
+              "change": "cloudStill.makes.air",
+              "times": 1.25
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 3
+            },
+            {
+              "change": "world.floats.view",
+              "times": 0.2
+            }
+          ]
+        },
+        {
+          "name": "Yellow clouds",
+          "note": "Like thick soup with a light in it. The stills love it, the hotels do not.",
+          "km": 50,
+          "lift": 1.25,
+          "mood": -5,
+          "effects": [
+            {
+              "change": "solarField.makes.power",
+              "times": 0.65
+            },
+            {
+              "change": "kiteMill.makes.power",
+              "times": 0.75
+            },
+            {
+              "change": "cloudStill.makes.air",
+              "times": 1.25
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 1.8
+            },
+            {
+              "change": "world.floats.view",
+              "times": 0.55
+            }
+          ]
+        },
+        {
+          "name": "White clouds",
+          "note": "As warm as a day in spring. Sometimes the clouds open, and everybody runs to the window.",
+          "km": 53,
+          "lift": 1,
+          "mood": 0,
+          "effects": []
+        },
+        {
+          "name": "Cloud tops",
+          "note": "A white sea up to the horizon, and a sun that hardly moves. There is less to drink up here.",
+          "km": 57,
+          "lift": 0.75,
+          "mood": 4,
+          "effects": [
+            {
+              "change": "solarField.makes.power",
+              "times": 1.4
+            },
+            {
+              "change": "kiteMill.makes.power",
+              "times": 1.7
+            },
+            {
+              "change": "cloudStill.makes.air",
+              "times": 0.55
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 0.8
+            },
+            {
+              "change": "world.floats.view",
+              "times": 1.35
+            }
+          ]
+        },
+        {
+          "name": "Blue sky",
+          "note": "Stars by day. The air is so thin that balloons carry only half, and the stills run dry.",
+          "km": 61,
+          "lift": 0.5,
+          "mood": 6,
+          "effects": [
+            {
+              "change": "solarField.makes.power",
+              "times": 1.7
+            },
+            {
+              "change": "kiteMill.makes.power",
+              "times": 2.3
+            },
+            {
+              "change": "cloudStill.makes.air",
+              "times": 0.15
+            },
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 0.8
+            },
+            {
+              "change": "world.floats.view",
+              "times": 1.7
+            }
+          ]
+        }
+      ],
+      "weather": [
+        {
+          "id": "greatWind",
+          "name": "The great wind",
+          "note": "A wind that has never stopped since there is Venus comes up to the cloud tops and the blue sky. Up there everything shakes, things break, and nobody sees anything.",
+          "over": "The great wind has gone round to the other side.",
+          "often": 4,
+          "from": 3,
+          "to": 4,
+          "monthsLow": 3,
+          "monthsHigh": 5,
+          "effects": [
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 4
+            },
+            {
+              "change": "world.floats.view",
+              "times": 0.3
+            }
+          ]
+        },
+        {
+          "id": "acidFog",
+          "name": "Acid fog",
+          "note": "Something has burped far below. Sour fog rises up to the white clouds and eats doors, ropes and umbrellas. Higher up the air stays clean.",
+          "over": "The fog has sunk back to where it came from.",
+          "often": 4,
+          "from": 0,
+          "to": 2,
+          "monthsLow": 3,
+          "monthsHigh": 5,
+          "effects": [
+            {
+              "change": "settings.breakdowns.percentEachMonth",
+              "times": 3
+            },
+            {
+              "change": "world.floats.view",
+              "times": 0.5
+            }
+          ]
+        },
+        {
+          "id": "warmAir",
+          "name": "Warm air",
+          "note": "A bubble of warm air, as big as Africa. Warm air is thin, so balloons carry a sixth less, at every height.",
+          "over": "It is cool again, and the ropes are tight.",
+          "often": 3,
+          "from": 0,
+          "to": 4,
+          "monthsLow": 3,
+          "monthsHigh": 5,
+          "effects": [
+            {
+              "change": "world.floats.liftTimes",
+              "times": 0.84
+            }
+          ]
+        },
+        {
+          "id": "goldenLight",
+          "name": "Golden light",
+          "note": "Once in a while the sun sets for weeks. Up at the cloud tops and in the blue sky everything turns to gold, and guests pay almost anything for a window.",
+          "over": "The light is white again. Everybody has the same picture.",
+          "often": 3,
+          "good": true,
+          "from": 3,
+          "to": 4,
+          "monthsLow": 3,
+          "monthsHigh": 5,
+          "effects": [
+            {
+              "change": "world.floats.view",
+              "times": 1.6
+            }
+          ]
+        },
+        {
+          "id": "ringBows",
+          "name": "Round rainbows",
+          "note": "For some weeks there are rainbows in the yellow and in the white clouds, and here they are round. Higher up you look at them from the wrong side.",
+          "over": "The rainbows are gone. Nobody has found the end of one.",
+          "often": 2,
+          "good": true,
+          "from": 1,
+          "to": 2,
+          "monthsLow": 3,
+          "monthsHigh": 5,
+          "effects": [
+            {
+              "change": "world.floats.view",
+              "times": 2
+            }
+          ]
+        }
+      ]
+    },
+    "peopleLiveHere": true,
+    "stores": {
+      "air": 480,
+      "food": 240,
+      "parts": 25
+    },
+    "eachPersonBrings": {
+      "air": 6
+    },
+    "feels": [
+      {
+        "words": "Nowhere to stand but a floor in the sky",
+        "points": -4
+      }
+    ],
+    "localEffects": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.5
+      },
+      {
+        "change": "settler.priceMillions",
+        "to": 0
+      }
+    ],
+    "independence": null,
+    "incomeName": "Letters and pictures from Venus",
+    "upkeepMillions": {
+      "fixed": 2,
+      "perPerson": 0.1
+    },
+    "earnsMillions": {
+      "perPerson": 0,
+      "firstPeople": 0
+    },
+    "spendingIs": "investment",
+    "supplyLine": {
+      "priceMillions": {
+        "food": 0.3,
+        "parts": 1.6
+      },
+      "monthsKept": 3,
+      "keeps": {
+        "parts": 6
+      },
+      "partner": {
+        "world": "mars",
+        "priceMillions": {
+          "food": 0.06,
+          "parts": 0.4
+        },
+        "leavesMonths": 6
+      }
+    },
+    "road": {
+      "first": "Enough to hang there and open the first hotel. More balloons come next, because everything you build is heavy.",
+      "title": "What the town in the clouds needs",
+      "steps": [
+        {
+          "cargo": "balloon",
+          "words": "Balloons, best on the masts"
+        },
+        {
+          "cargo": "cloudStill",
+          "words": "A cloud still, for air and water"
+        },
+        {
+          "cargo": "cloudHotel",
+          "words": "A cloud hotel at the edge, away from balloons"
+        },
+        {
+          "cargo": "sunDeck",
+          "words": "A sun deck beside the hotel"
+        }
+      ]
+    },
+    "moodPlus": 0,
+    "ware": "bottledSunsets"
   }
 ]

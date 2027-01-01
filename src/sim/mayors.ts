@@ -9,6 +9,7 @@ import { planMonth } from './colony';
 import { buysForTown } from './conditions';
 import { bodyOf, cargoOf, midSentence, onOrIn, worldOf } from './data';
 import { addCrate, cargoFor, launch, planPrice, sentThisMonth, unload, whyNotLaunch } from './flights';
+import { spareLift, weighs } from './floats';
 import { copyColony, copyGame } from './game';
 import { roll } from './luck';
 import { asBuilt, bedsIn, bestSpot, crates, placeAll, settle, standing } from './map';
@@ -319,8 +320,10 @@ function costOf(d: Draft, k: Cargo): number {
   return (k.priceMillions + k.tonnes * tonneMillions) * again + (k.workers ?? 0) * workerMillions + (k.powerKw ?? 0) * kilowattMillions;
 }
 
+/** In a town that floats there is always something left over, for a balloon that breaks. */
+const SPARE = 15;
 const fits = (d: Draft, k: Cargo) =>
-  k.tonnes <= d.room && k.priceMillions + k.tonnes * d.freight <= d.money && (!k.big || d.big) && !k.scouts && (k.atMost === undefined || d.c.machines.filter(m => m.cargo === k.id).length < k.atMost);
+  (!d.world.floats || !!k.lifts || weighs(k) + SPARE <= spareLift(d.data, d.world, d.c)) && k.tonnes <= d.room && k.priceMillions + k.tonnes * d.freight <= d.money && (!k.big || d.big) && !k.scouts && (k.atMost === undefined || d.c.machines.filter(m => m.cargo === k.id).length < k.atMost);
 
 /** Puts a building on its best square. Null if there is no free square. */
 function tryOut(d: Draft, k: Cargo): (() => void) | null {
@@ -360,8 +363,18 @@ function bestKind(d: Draft, kinds: Cargo[], gain: () => number, least = 0): Carg
   return best;
 }
 
+/** A town that floats gets balloons first, until it could carry one more big building. */
+function keepAfloat(d: Draft): void {
+  if (!d.world.floats) return;
+  while (spareLift(d.data, d.world, d.c) < 2 * SPARE) {
+    const k = bestKind(d, d.kinds.filter(x => x.lifts), () => spareLift(d.data, d.world, d.c));
+    if (!k || !add(d, k)) return;
+  }
+}
+
 /** Adds buildings until everybody has a bed, air, food, power and parts. False if something vital is still missing. */
 function meetNeeds(d: Draft, style: MayorStyle): boolean {
+  keepAfloat(d);
   while (bedsFor(d) < d.c.people) {
     const lacks = d.c.people;
     const k = bestKind(d, d.kinds.filter(x => x.beds), () => Math.min(lacks, bedsFor(d)));

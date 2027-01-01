@@ -1,0 +1,25 @@
+{
+  "note": "Holidays for everybody. Beds stand in buildings with \"guestBeds\". Everybody who lives in another town would like a month of holiday in every \"everyMonths\" months, and \"cheers\" is what it does for the mood of their town. From \"tired.afterMonths\" months after the final test on, people without holidays get a little more tired every year. \"guestMillions\" is what a bed brings in a month if a guest from Earth sleeps in it, and \"ownMillions\" what it costs if it is somebody from one of your towns.",
+  "needs": [
+    {
+      "passed": "mars"
+    }
+  ],
+  "everyMonths": 6,
+  "cheers": 12,
+  "restsEachMonth": 5,
+  "forgetsEachMonth": 2,
+  "tired": {
+    "afterMonths": 60,
+    "eachYear": 1,
+    "most": 8
+  },
+  "guestMillions": 0.13,
+  "guestsTimes": 1,
+  "guestsMost": 110,
+  "ownMillions": 0.18,
+  "words": {
+    "rested": "A holiday above Venus",
+    "tired": "Nobody has had a holiday in years"
+  }
+}

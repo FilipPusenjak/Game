@@ -1,7 +1,8 @@
 // The big projects, drawn around the map. While one is being built it grows, and its plan shines through.
 import type { ReactNode } from 'react';
 import { data } from '../data';
-import { bodyOf, isFinished, monthsBuilt, projectsOn, type GameState, type World } from '../../sim';
+import { bodyOf, finished, isFinished, monthsBuilt, projectsOn, type GameState, type World } from '../../sim';
+import { whale } from './CloudTown';
 import { at, points, type Point } from './iso';
 import { floating } from './Liner';
 import { harbour } from './PortBuildings';
@@ -202,9 +203,13 @@ const ART: Record<string, Art> = {
   },
   greenValley: { box: [-176, -104, 352, 220], across: true, spot: () => [-196, 432], draw: valley },
   giantPrinter: { box: [-150, -152, 300, 252], spot: () => [330, 452], draw: printer },
+  silverWhale: { box: [-146, -80, 328, 160], across: true, behind: true, size: 0.9, spot: (wide, deep) => [(wide - deep) * 26 - 20, -64], draw: whale },
   greatHarbour: { box: [-130, -96, 260, 172], across: true, behind: true, size: 0.86, spot: wide => [wide * 53 - 96, -8], draw: harbour },
   glassCity: { box: [-homeMap.deep * 53 - 8, -60, (homeMap.wide + homeMap.deep) * 53 + 16, 510], across: true, spot: () => [0, 0], draw: () => glass(homeMap.wide, homeMap.deep) },
 };
+
+/** The whale carries the town instead of its first balloon. */
+export const whaleDone = (s: GameState) => finished(data, s).some(p => p.id === 'silverWhale');
 
 /** Everything large that is seen from this town. "behind" is what the town stands in front of. */
 export function GreatWorks({ game: s, world, behind }: { game: GameState; world: World; behind: boolean }) {
