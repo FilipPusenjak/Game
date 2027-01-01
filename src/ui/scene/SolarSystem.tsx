@@ -1,10 +1,13 @@
 // The map of the solar system: the sun, every world with its job, the roads between them and the explorers on their way.
 import type { ReactNode } from 'react';
-import { arrival, isFlying, leaves, unfinished, docksOn, monthName, peopleOn, type GameState, type Place, type Voyage } from '../../sim';
+import { arrival, bodyOf, isFlying, joinsTowns, leaves, unfinished, docksOn, monthName, peopleOn, type GameState, type Place, type Voyage } from '../../sim';
 import { data } from '../data';
 import { FlyingExplorer } from './PortBuildings';
 import { THEIR_PAINT, THEIR_ROCKET, VaneFlag } from './Vane';
+import { useStill } from './moving';
 import { Rocket } from './Rocket';
+import { Traveller } from './TradeNet';
+import { Freighter } from './Wares';
 
 type Point = [number, number];
 interface Look { at: Point; r: number; draw: ReactNode }
@@ -49,7 +52,7 @@ function road([a, b]: Point, [c, d]: Point) {
   const bend: Point = [(a + c) / 2 + (d - b) * 0.16, (b + d) / 2 - (c - a) * 0.22];
   const along = (t: number): Point => [a * (1 - t) * (1 - t) + 2 * bend[0] * t * (1 - t) + c * t * t, b * (1 - t) * (1 - t) + 2 * bend[1] * t * (1 - t) + d * t * t];
   const heading = (t: number) => (Math.atan2((1 - t) * (bend[1] - b) + t * (d - bend[1]), (1 - t) * (bend[0] - a) + t * (c - bend[0])) * 180) / Math.PI;
-  return { path: `M${a} ${b}Q${bend[0]} ${bend[1]} ${c} ${d}`, along, heading };
+  return { path: `M${a} ${b}Q${bend[0]} ${bend[1]} ${c} ${d}`, back: `M${c} ${d}Q${bend[0]} ${bend[1]} ${a} ${b}`, along, heading };
 }
 
 /** How far an explorer is on its way there, or on its way home. */
@@ -65,6 +68,7 @@ const STARS = Array.from({ length: 46 }, (_, i) => [(i * 379) % 1000, (i * 211 +
 
 export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState; /** the place where explorers leave */ port: string; chosen: string; choose: (id: string) => void }) {
   const { places } = data.solarSystem;
+  const still = useStill();
   const looks = new Map(places.map((p, i) => [p.id, lookOf(p, i)]));
   const where = (id: string) => looks.get(id)!.at;
   const lived = places.filter(p => !p.trip && (!p.world || peopleOn(s, p.world) > 0) && !p.around);
@@ -75,6 +79,11 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
     const [dx, dy] = [x - SUN[0], y - SUN[1]];
     return { id: p.id, r: Math.sqrt(dx * dx + (dy * dy) / 0.6) };
   });
+  // Ship lines between worlds. Several towns on one world share a lane.
+  const lanes = s.trade.routes.filter(r => r.level > 0 && !joinsTowns(s, r.ends)).map(r => {
+    const [a, b] = r.ends.map(e => where(places.find(p => p.world === bodyOf(data.worlds.find(w => w.id === e)!))!.id));
+    return { id: r.id, level: r.level, right: b[0] >= a[0], way: road(a, b) };
+  });
   return (
     <svg className="map system" viewBox="0 0 1000 620" role="group" aria-label="Map of the solar system">
       {STARS.map(([x, y, r]) => <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="#fff2c9" opacity={0.7} />)}
@@ -83,6 +92,7 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
       <circle cx={SUN[0]} cy={SUN[1]} r={92} fill="#ffc54a" /><circle cx={SUN[0]} cy={SUN[1]} r={74} fill="#ffe08a" />
       {lived.slice(1).map((p, i) => <path key={p.id} d={road(where(lived[i].id), where(p.id)).path} className="link-road" />)}
       {places.filter(p => p.trip && (isKnown(s, p) || p.id === chosen)).map(p => <path key={p.id} d={road(from ? where(from.id) : where(p.id), where(p.id)).path} className={isKnown(s, p) ? 'link-road seen' : 'link-road plan'} />)}
+      {lanes.map(l => <path key={l.id} d={l.way.path} className="link-road trade" />)}
       {places.map(p => {
         const { at: [x, y], r, draw } = looks.get(p.id)!;
         const known = isKnown(s, p);
@@ -108,6 +118,11 @@ export function SolarSystem({ game: s, port, chosen, choose }: { game: GameState
           </g>
         );
       })}
+      {lanes.map((l, i) => (
+        <g key={l.id} className="nohit">
+          {still ? <g transform={`translate(${l.way.along(0.5).join(' ')}) scale(0.42)`}><Freighter /></g> : Array.from({ length: l.level }, (_, k) => <Traveller key={k} way={l.way.path} back={l.way.back} right={l.right} seconds={34} later={i * 9 + k * 11}><g transform="scale(0.42)"><Freighter /></g></Traveller>)}
+        </g>
+      ))}
       {unfinished(data, s).filter(r => r.place && isFlying(data, s, r)).map(r => {
         // Their ships leave from Earth.
         const to = places.find(p => p.id === r.place || p.world === r.place);

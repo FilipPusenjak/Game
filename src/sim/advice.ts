@@ -4,7 +4,7 @@ import { calendarMonth, monthName, nextWindow, windowOpen } from './calendar';
 import { cashAhead } from './cash';
 import { buysForTown, matters } from './conditions';
 import { contractOf, contractPlan } from './contracts';
-import { bodyOf, eventOf, goodOf, isOpen, onOrIn, worldOf } from './data';
+import { bodyOf, eventOf, goodOf, isOpen, midSentence, onOrIn, townName, worldOf } from './data';
 import { crisisAhead, crisisOf, hungryMonths, measuresNow, readiness, whyNotPrepare } from './crisis';
 import { crates, standing } from './map';
 import { levelOf } from './mood';
@@ -19,6 +19,7 @@ import { finished, whyNotProject } from './projects';
 import { isFlying, leaves, nextOutbid, openRaces, outbidPrice, slack } from './rival';
 import { openIdeas } from './science';
 import { specialOf } from './specials';
+import { routeGives, routeName, routePrice, tradeOpen, tradePlaces, tradePlan, tradeReach, wareOf, whyNotRoute } from './trade';
 import { canHaveTowns, priceOfTown, sistersCanHelp, townsOn, whyNotHere } from './towns';
 import { docksOn, explorersOn, outbound, whyNotVoyage } from './voyages';
 import { renovationPrice, wornHarm, wornNow } from './wear';
@@ -33,13 +34,13 @@ export interface Need {
   about?: string;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis' | 'market';
+  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis' | 'market' | 'trade';
   /** the world it is about, if that is not the first one */
   world?: string;
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'ore', 'research', 'pads', 'voyage', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'part', 'freight', 'payout'];
+const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'ore', 'research', 'pads', 'voyage', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -170,6 +171,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     const p = data.projects.find(x => !whyNotProject(data, s, x.id) && s.colonies[x.world].people >= x.people && s.cash > x.millionsEachMonth * x.months);
     if (p) add('project', false, 'world', `You could build ${p.name.replace(/^The /, 'the ')}`, p.note, p.world);
   }
+  trading(data, s, add);
   const home = data.worlds[0];
   if (canHaveTowns(data, s, home.id) && townsOn(data, s, home.id).length < home.towns!.most && s.cash > 2 * priceOfTown(data, home.id) && s.colonies[home.id].land.some((_, i) => !whyNotHere(data, s, home.id, i))) {
     add('newTown', false, 'explore', `Room for a new town on ${home.name}`, `Your rovers have found a good place, and a town costs $${Math.round(priceOfTown(data, home.id))}M.`);
@@ -197,8 +199,34 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   const seen = trips.filter(p => s.reached[p.id] !== undefined).length;
   if (seen < trips.length) return { title: 'Explorers reach every new world', now: seen, of: trips.length };
   if (marketOpen(data, s) && !ownsItself(data, s)) return { title: 'Buy back your own company', now: s.investors.bought, of: data.investors.buyOut.shares };
+  const reach = tradeReach(data, s);
+  if (s.trade.routes.length > 0 && reach.has < reach.all) return { title: 'Everybody has every ware', now: reach.has, of: reach.all };
   const built = finished(data, s).length;
   return built < data.projects.length ? { title: 'Build every big project', now: built, of: data.projects.length } : null;
+}
+
+/** Trade: two places without any route, a route that is too small for what people want, and a wish. */
+function trading(data: GameData, s: GameState, add: Add): void {
+  if (!tradeOpen(data, s)) return;
+  const places = tradePlaces(data, s);
+  const { wish, routes } = s.trade;
+  if (wish && places.some(p => p.id === wish.place)) {
+    const place = worldOf(data, wish.place);
+    const ware = wareOf(data, wish.ware).name;
+    // Nothing is left to do if it will arrive anyway.
+    const coming = routes.some(r => r.next) && tradePlan(data, s, routes.map(r => ({ ...r, level: r.next?.level ?? r.level }))).has[wish.place].includes(wish.ware);
+    if (!coming) add('wish', false, 'trade', `A wish ${onOrIn(place)}`, `People ${onOrIn(place)} would love some ${midSentence(data, ware)}. If it arrives before ${monthName(data, wish.until)}, they pay $${data.trade.wishes.prize.cash}M.`);
+  }
+  // Only once the company could pay for it twice.
+  const could = (from: string, to: string) => s.cash > 2 * routePrice(data, s, from, to) && whyNotRoute(data, s, { from, to }) === null && routeGives(data, s, from, to).millions > 0;
+  if (routes.length === 0) {
+    const pair = places.flatMap((a, i) => places.slice(i + 1).map(b => [a, b])).find(([a, b]) => a.ware !== b.ware && could(a.id, b.id));
+    if (pair) add('trade', false, 'trade', 'Your towns could trade', `${townName(pair[0]).replace(/^the /, 'The ')} makes ${midSentence(data, wareOf(data, pair[0].ware!).name)}, and people ${onOrIn(pair[1])} would buy it. A trade route joins them.`);
+    return;
+  }
+  const { used, room } = tradePlan(data, s);
+  const full = routes.find(r => r.level > 0 && !r.next && used[r.id] >= room[r.id] - 0.05 && could(...r.ends));
+  if (full) add(`trade/${full.id}`, false, 'trade', 'A trade route is full', `${routeName(data, full.ends)} carries all it can, and people would buy more.`);
 }
 
 /** What a port waits for: food that its partner cannot spare, docks without fuel, and explorers that could leave. */
@@ -206,7 +234,8 @@ function port(data: GameData, s: GameState, worldId: string, add: Add): void {
   const world = worldOf(data, worldId);
   const c = s.colonies[worldId];
   const partner = world.supplyLine?.partner;
-  if (c.people === 0 || !partner) return;
+  // A partner that came with a trade route is only a help, and nobody has to hear when it has nothing to spare.
+  if (c.people === 0 || !partner || world.supplyLine?.routePartner) return;
   for (const [id, share] of Object.entries(c.freight ?? {})) {
     const good = goodOf(data, id);
     // Only for goods that could come from there completely.

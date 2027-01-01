@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  marketOpen, metalWaits, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
+  marketOpen, metalWaits, tradeOpen, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
   type GameState, type Idle, type Need,
 } from '../sim';
 import { data } from './data';
@@ -25,6 +25,7 @@ import { MayorPanel } from './panels/Mayor';
 import { Welcome } from './panels/Welcome';
 import { Needs } from './panels/Needs';
 import { ProjectCard } from './panels/Projects';
+import { Trade } from './panels/Trade';
 import { nextGoal, PORT, PortCard, SkyCard, skyIsOpen } from './panels/Sky';
 import { Research } from './panels/Research';
 import { endedNow, RaceOver, Rival } from './panels/Rival';
@@ -49,7 +50,7 @@ const EARTH = 'earth';
 const SKY = 'sky';
 const mistakes = checkData(data);
 
-export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special' | 'rival' | 'crisis' | 'market';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special' | 'rival' | 'crisis' | 'market' | 'trade';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -271,9 +272,10 @@ function Game() {
       {screen === 'crew' && <Crew play={play} close={shut} />}
       {screen === 'rival' && <Rival play={play} close={shut} />}
       {screen === 'crisis' && <Crisis play={play} close={shut} />}
-      {screen === 'market' && marketOpen(data, s) && <Market play={play} visit={id => { shut(); visit(id); }} close={shut} />}
+      {screen === 'market' && marketOpen(data, s) && <Market play={play} visit={id => { shut(); visit(id); }} trade={() => setScreen('trade')} close={shut} />}
+      {screen === 'trade' && tradeOpen(data, s) && <Trade play={play} metals={() => setScreen('market')} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}
-      {screen === 'towns' && passed && <Towns play={play} home={worldOf(data, HOME)} visit={visit} mayor={askMayor} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
+      {screen === 'towns' && passed && <Towns play={play} home={worldOf(data, HOME)} visit={visit} mayor={askMayor} trade={() => setScreen('trade')} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
       {screen === 'mayor' && passed && s.colonies[ruled] && <MayorPanel key={ruled} play={play} world={worldOf(data, ruled)} close={shut} />}
       {screen === 'hold' && !passed && <HoldPanel play={play} world={world} close={shut} />}
       {screen === 'send' && !away && body !== HOME && <Launch play={play} world={worldOf(viewRules, view.id)} draft={draft.month === s.month && draft.world === view.id ? draft : freshDraft(s.month, view.id)} setDraft={setDraft} close={shut} />}
@@ -383,7 +385,7 @@ const ICONS: Record<string, string> = {
 
 function Rail({ screen, passed, full, open, home, canLoad, mustLoad, free, hiring, wish, idleLab }: { /** metal lies on Earth, and nobody sells it */ full: boolean; screen: Screen | null; /** the final test is behind us */ passed: boolean; open: (s: Screen) => void; home: () => void; canLoad: boolean; /** a town waits for the player to send something */ mustLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
   const item = (id: Screen | 'home', name: string, dot = false) => (
-    <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id) ? 'on' : ''} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
+    <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id || (id === 'market' && screen === 'trade')) ? 'on' : ''} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
       <svg width={28} height={28} viewBox="0 0 28 28" aria-hidden="true"><path d={ICONS[id]} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" /></svg>
       {name}
       {dot && <i className="dot" role="img" aria-label="needs you" />}

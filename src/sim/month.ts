@@ -28,6 +28,7 @@ import { scienceMonth } from './science';
 import { rulesFor } from './rules';
 import { shareGoods, withTowns } from './towns';
 import { voyagesMonth } from './voyages';
+import { routesMonth, tradeMonth } from './trade';
 import { wearTowns } from './wear';
 import { cents } from './money';
 import { tell } from './news';
@@ -56,6 +57,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   }
   throwThings(data, s);
   shareGoods(data, s);
+  tradeMonth(data, s);
   projectsMonth(data, s);
   wearTowns(data, s);
   investorsWatch(data, s);
@@ -75,6 +77,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   crewMonth(data, s);
   landFlights(data, s);
   marketMonth(data, s);
+  routesMonth(data, s);
   voyagesMonth(data, s);
   scienceMonth(data, s);
   runEvents(data, s);

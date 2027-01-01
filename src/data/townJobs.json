@@ -20,7 +20,8 @@
         "change": "world.stores.food",
         "times": 1.5
       }
-    ]
+    ],
+    "ware": "marsCheese"
   },
   {
     "id": "factoryTown",
@@ -43,7 +44,8 @@
         "change": "settings.breakdowns.percentEachMonth",
         "times": 0.75
       }
-    ]
+    ],
+    "ware": "redTools"
   },
   {
     "id": "miningTown",
@@ -70,7 +72,8 @@
     "mood": {
       "words": "Dust from the mines",
       "points": -6
-    }
+    },
+    "ware": "minerRings"
   },
   {
     "id": "touristTown",
@@ -81,7 +84,8 @@
         "change": "world.earnsMillions.perPerson",
         "times": 1.6
       }
-    ]
+    ],
+    "ware": "snowGlobes"
   },
   {
     "id": "scienceTown",
@@ -96,6 +100,7 @@
         "change": "lab.nextOneTimes",
         "to": 0.9
       }
-    ]
+    ],
+    "ware": "starCharts"
   }
 ]

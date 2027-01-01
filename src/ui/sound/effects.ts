@@ -290,6 +290,11 @@ export const SOUNDS = {
     tone(r, t, 40, { loud: 0.1, long: 1.1, rise: 0.2, to: 47, kind: 'triangle' });
   },
   /** every ship is held back: one long, low horn */
+  /** the first train, or the first freighter, is proud of itself */
+  whistle: (r: Room, t: number) => {
+    for (const [at, long] of [[0, 0.28], [0.42, 0.95]]) for (const note of [74, 77, 81]) tone(r, t + at, note, { loud: 0.055, long, to: note + 0.4 });
+    hiss(r, t + 0.05, { loud: 0.05, long: 1.3, from: 3200, to: 1400 });
+  },
   hold: (r: Room, t: number) => { horns(r, t, [38, 45, 50], 3.4, 0.55); bell(r, t + 0.9, 69, 0.14, 2.6, 0.9); bell(r, t + 1.7, 65, 0.12, 2.8, 0.9); },
 };
 export type SoundName = keyof typeof SOUNDS;

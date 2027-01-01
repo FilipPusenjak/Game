@@ -16,6 +16,23 @@ export const peopleOn = (s: GameState, worldId: string): number => placesOn(s, w
 /** Whether ships to this world matter now: it must learn to live alone, or somebody lives there or is on the way. */
 export const matters = (s: GameState, world: World): boolean => isOpen(world) && (!!world.independence || peopleOn(s, world.id) > 0 || s.flights.some(f => f.world === world.id));
 
+/** Whether trade routes lead from one place to a world, over any number of stops. */
+export function joinedTo(s: GameState, from: string, world: string): boolean {
+  const there = placesOn(s, world);
+  const seen = [from];
+  for (let i = 0; i < seen.length; i++) {
+    if (there.includes(seen[i])) return true;
+    for (const r of s.trade.routes) if (r.level > 0 && r.ends.includes(seen[i])) seen.push(...r.ends.filter(x => !seen.includes(x)));
+  }
+  return false;
+}
+
+/** Whether a route joins two towns on the same world. */
+export const joinsTowns = (s: GameState, ends: string[]): boolean => {
+  const [a, b] = ends.map(id => s.towns.find(t => t.id === id)?.of ?? id);
+  return a === b;
+};
+
 function isMet(s: GameState, n: Condition): boolean {
   if ('tech' in n) return s.tech.done.includes(n.tech);
   if ('mood' in n) return (s.colonies[n.on]?.people ?? 0) > 0 && s.colonies[n.on].mood >= n.mood;
@@ -28,6 +45,7 @@ function isMet(s: GameState, n: Condition): boolean {
   if ('rivalHired' in n) return s.rival.hired.length >= n.rivalHired;
   if ('rivalFirst' in n) return Object.values(s.rival.over).filter(x => x.first === 'they').length >= n.rivalFirst;
   if ('material' in n) return placesOn(s, n.on).some(id => (s.colonies[id]?.materials[n.material] ?? 0) >= n.tonnes);
+  if ('routes' in n) return s.trade.routes.filter(r => r.level > 0 && (!n.between || (n.between === 'towns') === joinsTowns(s, r.ends))).length >= n.routes;
   if ('racing' in n) return Object.keys(s.rival.ready).length - Object.keys(s.rival.over).length >= n.racing;
   if ('crew' in n) return s.crew.some(p => p.job === n.crew && (p.skills[n.crew] ?? 0) > 0);
   if ('after' in n) return s.month >= n.after;
@@ -57,6 +75,7 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
     if ('seen' in n) return `an explorer at ${data.solarSystem.places.find(p => p.id === n.seen)?.name ?? n.seen}`;
     if ('rivalOn' in n || 'rivalHired' in n || 'rivalFirst' in n || 'racing' in n) return `something to happen at ${data.rival.name}`;
     if ('material' in n) return `${n.tonnes} t of ${midSentence(data, data.materials.find(m => m.id === n.material)!.name)} on ${worldOf(data, n.on).name}`;
+    if ('routes' in n) return n.routes === 1 ? `a trade route${n.between ? ` between two ${n.between}` : ''}` : `${n.routes} trade routes${n.between ? ` between ${n.between}` : ''}`;
     if ('mood' in n) return `happier people on ${worldOf(data, n.on).name}`;
     if ('crew' in n) return `a good ${midSentence(data, data.crew.jobs.find(j => j.id === n.crew)?.name ?? n.crew)}`;
     if ('helpers' in n) return 'another one that is at home and not broken';

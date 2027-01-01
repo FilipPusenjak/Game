@@ -553,6 +553,43 @@
       "sulk": "One good town is worth three little ones."
     },
     {
+      "id": "raceRoutes",
+      "name": "Three trade routes",
+      "plan": "have three trade routes",
+      "there": "Vane has three trade routes",
+      "needs": [
+        {
+          "routes": 3
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        }
+      ],
+      "months": 45,
+      "cheer": "My train has a dining car. Yours has a bench, I hear.",
+      "sulk": "I never liked shopping anyway.",
+      "won": {
+        "says": "Three routes, and the first traffic jam between the worlds. People waved at each other.",
+        "cash": 50,
+        "confidence": 5,
+        "science": 8
+      },
+      "lost": {
+        "says": "Violet freighters are everywhere now. They play music when they turn.",
+        "confidence": -5,
+        "name": "Vane had three trade routes first",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.97
+          }
+        ],
+        "months": 24
+      }
+    },
+    {
       "id": "raceHarbourTown",
       "name": "40 people on Ceres",
       "plan": "have 40 people on Ceres",

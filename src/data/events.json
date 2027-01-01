@@ -30,6 +30,10 @@
       {
         "change": "powerBank.exposedTimes",
         "to": 10
+      },
+      {
+        "change": "trade.kinds.road.carriesTimes",
+        "times": 0.5
       }
     ],
     "ifWatched": {
@@ -47,6 +51,10 @@
         {
           "change": "powerBank.exposedTimes",
           "to": 10
+        },
+        {
+          "change": "trade.kinds.road.carriesTimes",
+          "times": 0.8
         }
       ]
     }

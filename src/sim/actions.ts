@@ -30,6 +30,7 @@ import { makeBuilding, whyNotMake } from './outposts';
 import { startProject, whyNotProject } from './projects';
 import { startResearch, whyNotResearch } from './science';
 import { startSpecial, whyNotSpecial } from './specials';
+import { closeRoute, openRoute, whyNotClose, whyNotRoute } from './trade';
 import { convoy, found, setTownJob, whyNotConvoy, whyNotFound, whyNotTownJob, withTowns } from './towns';
 import { sendVoyage, whyNotVoyage } from './voyages';
 import { renovate, whyNotRenovate } from './wear';
@@ -137,6 +138,10 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotSell(data, s, a.ore, a.tonnes);
     case 'sellRule':
       return whyNotRule(data, s, a.ore, a.rule);
+    case 'route':
+      return whyNotRoute(data, s, a);
+    case 'closeRoute':
+      return whyNotClose(s, a.route);
     default:
       return 'There is no such decision.';
   }
@@ -319,6 +324,12 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'sellRule':
       s.market.rules = { ...s.market.rules, [a.ore]: a.rule };
+      break;
+    case 'route':
+      openRoute(data, s, a);
+      break;
+    case 'closeRoute':
+      closeRoute(s, a.route);
       break;
   }
 }

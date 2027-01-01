@@ -1136,3 +1136,76 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .jobs.metals { grid-template-columns: 1fr; }
   .minelist li { grid-template-columns: 1fr; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 }
+
+/* ---------- trade between the player's own worlds ---------- */
+.tradeview { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+.tradenet { display: block; width: 100%; height: auto; border-radius: 20px; background: radial-gradient(circle at 46% 66%, #4a2a55, #24163a 74%); }
+.tradenet .island { font: 600 15px Fredoka, sans-serif; fill: #fff6ec; paint-order: stroke; stroke: #24163a; stroke-width: 4px; stroke-linejoin: round; }
+.tradenet .town { font: 600 14.5px Fredoka, sans-serif; fill: #fffaf4; paint-order: stroke; stroke: #3a2230; stroke-width: 4px; stroke-linejoin: round; }
+.tradenet .stop, .tradenet .way { cursor: pointer; }
+.tradenet .stop .disc { fill: #fffaf4; stroke: #3a2230; stroke-width: 3; }
+.tradenet .stop:hover .disc { fill: #ffe9d6; }
+.tradenet .stop.on .disc { stroke: #ffcf4a; stroke-width: 6; }
+.tradenet g:focus, .tradenet g:focus-visible { outline: none; }
+.tradenet .stop:focus-visible .disc, .tradenet .way:focus-visible rect { stroke: #7fd0ff; stroke-width: 5; }
+.lane { fill: none; stroke-linecap: round; }
+.lane.road { stroke: #5b3540; }
+.lane.road.size1 { stroke-width: 9; } .lane.road.size2 { stroke-width: 13; } .lane.road.size3 { stroke-width: 17; }
+.lane.stripes { stroke: #ffdf9e; stroke-width: 2; stroke-dasharray: 9 9; }
+.lane.stripes.size2, .lane.stripes.size3 { stroke: #cbc4d2; stroke-width: 9; stroke-dasharray: 2.5 7; stroke-linecap: butt; }
+.lane.stripes.size3 { stroke: #8fd3e6; stroke-width: 10; stroke-dasharray: none; opacity: 0.75; }
+.lane.sea { stroke: #9fd8e6; stroke-dasharray: 1 11; }
+.lane.sea.size1 { stroke-width: 4; } .lane.sea.size2 { stroke-width: 6; } .lane.sea.size3 { stroke-width: 9; }
+.lane.soon { opacity: 0.5; stroke-dasharray: 3 12; }
+.lane.asked { stroke: #ffcf4a; stroke-width: 4; stroke-dasharray: 10 10; opacity: 0.85; }
+.way .tag rect { fill: #fffaf4; stroke: #3a2230; stroke-width: 2; }
+.way .tag text { font: 700 12.5px 'Nunito Sans', sans-serif; fill: #3a2230; }
+.way .tag.full rect { fill: #cf4520; }
+.way .tag.full text { fill: #fff; }
+.way.on .tag rect { stroke: #ffcf4a; stroke-width: 4; }
+.tradecard .stockline { display: flex; align-items: baseline; gap: 12px; }
+.tradecard .stockline small { margin-left: auto; }
+.reach { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin: 12px 2px; }
+.reach .bar i { background: var(--green); }
+.reach strong { font: 600 1.1rem/1 Fredoka, sans-serif; }
+.wish { display: flex; gap: 12px; align-items: center; width: 100%; margin: 0 0 10px; padding: 8px 14px; border: 2px solid #f0b48c; border-radius: 16px; background: #fff3e4; text-align: left; }
+.wish small { display: block; }
+.tradecard { display: grid; gap: 10px; align-content: start; padding: 16px 18px; border-radius: 20px; background: #fff; border: 2px solid var(--line); }
+.tradecard header { display: flex; gap: 12px; align-items: center; }
+.tradecard header > div { flex: 1; }
+.tradecard header h3 { margin: 0; font-size: 1.3rem; }
+.tradecard h4 small { font-family: 'Nunito Sans', sans-serif; font-weight: 400; margin-left: 6px; }
+.tradecard .good { color: var(--green); font-weight: 800; }
+.tradecard .poor { color: var(--bad); font-weight: 800; }
+.ware.pale { opacity: 0.35; filter: grayscale(0.8); }
+.shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.shelf li { display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border-radius: 14px; background: var(--tint); text-align: center; line-height: 1.15; }
+.shelf li.has { background: #e6f2de; }
+.shelf li .bar { width: 80%; height: 6px; }
+.shelf li.has .bar i { background: var(--green); }
+.partners, .loads, .newwares { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.partners button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 14px; background: #fff; text-align: left; }
+.partners button:hover { background: var(--tint); }
+.partners button > small { max-width: 190px; text-align: right; }
+.partners button span { text-align: right; }
+.partners button span small { display: block; }
+.partners .works { color: var(--green); font-weight: 700; }
+.partners .full { color: var(--red); font-weight: 700; }
+.loads li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+.bar.full i { background: var(--red); }
+.nextsize { display: grid; gap: 10px; padding-top: 10px; border-top: 2px dashed var(--line); }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.trio div { padding: 8px 10px; border-radius: 12px; background: var(--tint); }
+.trio dt { font-size: 0.84rem; color: var(--soft); }
+.trio dd { margin: 0; font: 600 1.05rem/1.2 Fredoka, sans-serif; }
+.trio dd small { font: 400 0.8rem 'Nunito Sans', sans-serif; }
+.newwares { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.newwares li { display: flex; align-items: center; gap: 6px; }
+.buildway { display: grid; gap: 4px; }
+.buildway .btn { width: 100%; }
+.madehere { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 12px; border: 0; border-radius: 12px; background: var(--tint); text-align: left; }
+.madehere:hover { filter: brightness(0.97); }
+.madehere .from { display: flex; gap: 2px; margin-left: auto; }
+.link-road.trade { stroke: #9fd8e6; stroke-width: 3.4; opacity: 0.9; }
+@media (max-width: 900px) { .tradeview { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .tradecard { padding: 12px; } .tabs button { padding: 9px 12px; } .partners button > small { max-width: 130px; } }

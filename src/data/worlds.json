@@ -96,7 +96,8 @@
       "eachShip": 50,
       "eachMonth": 0,
       "months": 7
-    }
+    },
+    "ware": "redPots"
   },
   {
     "id": "moon",
@@ -186,6 +187,14 @@
       "monthsKept": 3,
       "keeps": {
         "parts": 5
+      },
+      "routePartner": {
+        "world": "mars",
+        "priceMillions": {
+          "food": 0.02,
+          "parts": 0.4
+        },
+        "leavesMonths": 6
       }
     },
     "road": {
@@ -210,7 +219,8 @@
         }
       ]
     },
-    "moodPlus": 0
+    "moodPlus": 0,
+    "ware": "moonGlass"
   },
   {
     "id": "ceres",
@@ -352,6 +362,12 @@
       "eachShip": 0,
       "eachMonth": 6,
       "months": 9
+    },
+    "ware": "oldWater",
+    "trade": {
+      "routes": 2,
+      "runsTimes": 0.5,
+      "words": "The port has room for two more routes than other places, and ships that fill up here cost half as much to run."
     }
   }
 ]

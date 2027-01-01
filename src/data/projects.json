@@ -282,5 +282,41 @@
     "confidence": 15,
     "cheers": 10,
     "science": 25
+  },
+  {
+    "id": "grandStation",
+    "name": "The grand station",
+    "note": "Twelve platforms, a clock that everybody looks at, and a café where people say goodbye three times.",
+    "done": "The first train left four minutes early, and nobody has forgiven the driver. Everything that travels now travels through this hall.",
+    "world": "mars",
+    "needs": [
+      {
+        "tech": "stationIdea"
+      }
+    ],
+    "months": 14,
+    "millionsEachMonth": 22,
+    "people": 60,
+    "says": [
+      "Every trade route carries half as much again",
+      "Wares from other towns cheer people up half as much again"
+    ],
+    "effects": [
+      {
+        "change": "trade.kinds.road.carriesTimes",
+        "times": 1.5
+      },
+      {
+        "change": "trade.kinds.line.carriesTimes",
+        "times": 1.5
+      },
+      {
+        "change": "trade.cheers",
+        "times": 1.5
+      }
+    ],
+    "confidence": 15,
+    "cheers": 10,
+    "science": 25
   }
 ]

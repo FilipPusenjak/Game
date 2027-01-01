@@ -23,7 +23,7 @@ export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, ...freshMood(data) };
+  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, wares: [], ...freshMood(data) };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */

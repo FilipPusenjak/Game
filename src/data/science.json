@@ -54,6 +54,16 @@
           "passed": "mars"
         }
       ]
+    },
+    {
+      "id": "tradeIdeas",
+      "name": "Trade",
+      "colour": "#8a4b8f",
+      "opens": [
+        {
+          "passed": "mars"
+        }
+      ]
     }
   ],
   "firsts": [
@@ -226,6 +236,26 @@
       "needs": [
         {
           "running": "dock"
+        }
+      ]
+    },
+    {
+      "id": "firstRoute",
+      "name": "The first trade route",
+      "science": 10,
+      "needs": [
+        {
+          "routes": 1
+        }
+      ]
+    },
+    {
+      "id": "webOfRoutes",
+      "name": "Five trade routes",
+      "science": 20,
+      "needs": [
+        {
+          "routes": 5
         }
       ]
     }

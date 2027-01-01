@@ -56,6 +56,8 @@ export function moodReasons(data: GameData, world: World, c: Colony, month: numb
     else if (g.homeMadeCheers && flow.need > 0) add(`Fresh ${g.name.toLowerCase()}, made here`, (g.homeMadeCheers * Math.min(flow.made, flow.need)) / flow.need);
   }
 
+  add(c.wares.length === 1 ? 'Something nice from another town' : `${c.wares.length} nice things from other towns`, c.wares.length * data.trade.cheers);
+
   // Homes are liked for what stands beside them, and other buildings are there for fun.
   let likes = 0;
   let homes = 0;

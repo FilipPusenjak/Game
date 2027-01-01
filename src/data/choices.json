@@ -4011,5 +4011,423 @@
         }
       }
     ]
+  },
+  {
+    "id": "crateNine",
+    "title": "Somebody in crate nine",
+    "text": "A freighter has opened its crates. In number nine, between the pots, sits a child of ten with a book and no regrets.",
+    "art": "freighter",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "routes": 1,
+        "between": "worlds"
+      }
+    ],
+    "options": [
+      {
+        "label": "Put two seats into every freighter",
+        "note": "For grandparents, and for children with a ticket.",
+        "now": {
+          "says": "The first grandmother has gone to see the first grandchild. She took the cat.",
+          "cash": -40,
+          "name": "Seats in the freighters",
+          "effects": [
+            {
+              "change": "trade.cheers",
+              "plus": 1
+            }
+          ]
+        }
+      },
+      {
+        "label": "Let them steer on the way home",
+        "note": "Everybody will want to hide in a crate now.",
+        "now": {
+          "says": "The child steered for eleven minutes, and the ship only turned round once.",
+          "mood": 6
+        }
+      },
+      {
+        "label": "Lock every crate from now on",
+        "note": "It is safer.",
+        "now": {
+          "says": "Every crate has a lock now. People find it a little sad.",
+          "mood": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "noDrivers",
+    "title": "Nobody is driving",
+    "text": "The lorries stand in a row with their lights off. The drivers want a bed on board, and somebody to talk to.",
+    "art": "lorries",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "routes": 2
+      }
+    ],
+    "options": [
+      {
+        "label": "Two drivers in every cab, and a bed",
+        "note": "It costs money once, and a little more every month.",
+        "now": {
+          "says": "They take turns now, and have started a choir on the radio.",
+          "cash": -20,
+          "mood": 5,
+          "name": "Two drivers in every cab",
+          "effects": [
+            {
+              "change": "trade.kinds.road.runsTimes",
+              "times": 1.2
+            },
+            {
+              "change": "trade.kinds.line.runsTimes",
+              "times": 1.2
+            }
+          ]
+        }
+      },
+      {
+        "label": "Promise it for next year",
+        "note": "They may believe you.",
+        "chance": {
+          "percent": 50,
+          "good": {
+            "says": "They believe you. The lorries are rolling."
+          },
+          "bad": {
+            "says": "They did not believe you. For half a year hardly anything moves.",
+            "mood": -4,
+            "months": 6,
+            "name": "The drivers stay at home",
+            "effects": [
+              {
+                "change": "trade.payTimes",
+                "times": 0.4
+              }
+            ]
+          }
+        }
+      },
+      {
+        "label": "Wait until they are bored",
+        "note": "For four months hardly anything moves.",
+        "now": {
+          "says": "They were not bored at all. They built a very good snowman out of dust.",
+          "months": 4,
+          "name": "The drivers stay at home",
+          "effects": [
+            {
+              "change": "trade.payTimes",
+              "times": 0.4
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "holeInRoad",
+    "title": "The road has a hole",
+    "text": "Last night forty metres of road fell into a cave. A lorry stopped one wheel too late, and its driver is now very calm.",
+    "art": "bridge",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "routes": 1,
+        "between": "towns"
+      }
+    ],
+    "options": [
+      {
+        "label": "Build a proper bridge",
+        "note": "It will also take heavier loads.",
+        "now": {
+          "says": "The bridge is so handsome that people have picnics under it.",
+          "cash": -35,
+          "name": "The long bridge",
+          "effects": [
+            {
+              "change": "trade.kinds.road.carriesTimes",
+              "times": 1.15
+            }
+          ]
+        }
+      },
+      {
+        "label": "Jump over it",
+        "note": "Somebody has done the sums. Twice.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "It works. They sell tickets now.",
+            "cash": 8,
+            "mood": 5
+          },
+          "bad": {
+            "says": "The sums were for Earth. One driver is dead, and the road is closed for months.",
+            "dead": 1,
+            "mood": -4,
+            "months": 8,
+            "name": "The road is closed",
+            "effects": [
+              {
+                "change": "trade.kinds.road.carriesTimes",
+                "times": 0.3
+              }
+            ]
+          }
+        }
+      },
+      {
+        "label": "Drive round it for a year",
+        "note": "The long way takes time, so a third less gets through.",
+        "now": {
+          "says": "The long way is very pretty.",
+          "months": 12,
+          "name": "The long way round",
+          "effects": [
+            {
+              "change": "trade.kinds.road.carriesTimes",
+              "times": 0.67
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "falseWares",
+    "title": "Pots that nobody made",
+    "text": "In the shops stand pots that break when you look at them. They have your stamp on the bottom, and a spelling mistake.",
+    "art": "stall",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "routes": 2
+      }
+    ],
+    "options": [
+      {
+        "label": "A stamp that nobody can copy",
+        "note": "People will trust your wares more than before.",
+        "now": {
+          "says": "The new stamp is a very small poem. Nobody has managed to copy it.",
+          "cash": -30,
+          "name": "A stamp that nobody can copy",
+          "effects": [
+            {
+              "change": "trade.payTimes",
+              "times": 1.1
+            }
+          ]
+        }
+      },
+      {
+        "label": "Find out who it was",
+        "note": "It may be somebody with good hands and nothing to do.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "It was a class of eight-year-olds. They work for you now, on Fridays.",
+            "mood": 6,
+            "science": 4
+          },
+          "bad": {
+            "says": "Nobody was found, and everybody was asked. For a year people buy less.",
+            "mood": -3,
+            "months": 12,
+            "name": "Nobody trusts the stamp",
+            "effects": [
+              {
+                "change": "trade.payTimes",
+                "times": 0.8
+              }
+            ]
+          }
+        }
+      },
+      {
+        "label": "Laugh about it",
+        "note": "For ten months people buy a little less.",
+        "now": {
+          "says": "The worst pot stands in your office now.",
+          "months": 10,
+          "name": "Nobody trusts the stamp",
+          "effects": [
+            {
+              "change": "trade.payTimes",
+              "times": 0.85
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "marketDay",
+    "title": "The biggest market of all",
+    "text": "Every town wants to come, and to bring a stall, a band and a goat. Nobody knows where the goats come from.",
+    "art": "stall",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "routes": 3
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay for tents, lamps and music",
+        "note": "People will talk about it for years.",
+        "now": {
+          "says": "It lasted three days longer than planned. Two people got married, and one goat is missing.",
+          "cash": -40,
+          "mood": 10,
+          "confidence": 3
+        }
+      },
+      {
+        "label": "Sell the tickets",
+        "note": "It pays well, and is half as much fun.",
+        "now": {
+          "says": "It paid well. The goats came in for nothing.",
+          "cash": 35,
+          "mood": 2
+        }
+      },
+      {
+        "label": "Let them do it alone",
+        "note": "Somehow it will work.",
+        "now": {
+          "says": "Somehow it worked.",
+          "mood": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "silentShip",
+    "title": "A freighter that does not answer",
+    "text": "It should have called on Monday. On the map it is still flying, a little to the left of where it should be.",
+    "art": "freighter",
+    "often": 3,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "routes": 1,
+        "between": "worlds"
+      }
+    ],
+    "options": [
+      {
+        "label": "Send a fast ship after it",
+        "note": "Dear, and safe.",
+        "now": {
+          "says": "They were fine. The radio was under forty boxes, and they had wondered why it was so quiet.",
+          "cash": -45,
+          "mood": 5
+        }
+      },
+      {
+        "label": "Blink at them with every lamp there is",
+        "note": "Somebody on board knows the old signs. Perhaps.",
+        "chance": {
+          "percent": 65,
+          "good": {
+            "says": "After two nights they blinked back: “Left. Understood. Sorry.”",
+            "mood": 8,
+            "confidence": 3
+          },
+          "bad": {
+            "says": "Nobody blinked back. Three people were on board.",
+            "dead": 3,
+            "mood": -6,
+            "confidence": -4
+          }
+        }
+      },
+      {
+        "label": "Wait for it",
+        "note": "It was always late.",
+        "chance": {
+          "percent": 45,
+          "good": {
+            "says": "It arrived on a Sunday, with a good story.",
+            "mood": 4
+          },
+          "bad": {
+            "says": "It never arrived. Three people were on board.",
+            "dead": 3,
+            "mood": -7,
+            "confidence": -5
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "violetCrates",
+    "title": "Violet crates",
+    "text": "Augusta Vane has too many ball gowns on one world and too few on the other. She asks, very politely, whether your freighters have room.",
+    "art": "vane",
+    "often": 3,
+    "rival": true,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "routes": 1,
+        "between": "worlds"
+      }
+    ],
+    "options": [
+      {
+        "label": "For a great deal of money",
+        "note": "It helps her too.",
+        "now": {
+          "says": "She paid without a word. She has never done that before.",
+          "cash": 70,
+          "slows": -2
+        }
+      },
+      {
+        "label": "Yes, if your name is on every crate",
+        "note": "She will hate it.",
+        "now": {
+          "says": "Every ball gown on Mars now arrives in a crate with your name on it.",
+          "cash": 25,
+          "confidence": 4
+        }
+      },
+      {
+        "label": "Sadly, we are full",
+        "note": "She has to send a ship of her own.",
+        "now": {
+          "says": "She has to send a ship of her own, and it costs her a month.",
+          "slows": 1
+        }
+      }
+    ]
   }
 ]

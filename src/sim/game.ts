@@ -7,6 +7,7 @@ import { halves, refreshOffers } from './missions';
 import { freshRival } from './rival';
 import { rocketStats } from './rockets';
 import { withoutTowns } from './towns';
+import { freshTrade } from './trade';
 import type { Colony, GameData, GameState, Stock } from './types';
 
 export function newGame(files: GameData, luck: string): GameState {
@@ -48,6 +49,7 @@ export function newGame(files: GameData, luck: string): GameState {
     colonies: Object.fromEntries(data.worlds.map(w => [w.id, newColony(data, w, luck)])),
     investors: { confidence: data.investors.startAt, lastAsked: null, reached: [], profit: 0, deathsCounted: 0, bought: 0, log: [] },
     market: freshMarket(data),
+    trade: freshTrade(),
     suggested: [],
     goal: null,
     tally: { jobs: 0, rocketsLost: 0 },

@@ -24,6 +24,7 @@ export function checkData(data: GameData): string[] {
     ['crises.json', data.crises.list.flatMap(x => x.measures)],
     ['specials.json', data.specials.list.flatMap(x => x.ways)],
     ['market.json', data.market.news.list.map(n => ({ id: n.id, name: n.title }))],
+    ['trade.json', data.trade.wares],
     ['satelliteParts.json', data.satelliteParts],
     ['choices.json', data.choices.map(c => ({ id: c.id, name: c.title }))],
     ['crew.json', data.crew.jobs],
@@ -82,7 +83,10 @@ export function checkData(data: GameData): string[] {
         mustExist(file, thing, n.material, data.materials, 'material');
         mustExist(file, thing, n.on, data.worlds, 'world');
       }
-      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n) && !('rivalHired' in n) && !('rivalFirst' in n) && !('racing' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "after" or "helpers".');
+      else if ('routes' in n) {
+        if (n.between !== undefined && !['towns', 'worlds'].includes(n.between)) say(file, thing, '"between" must be "towns" or "worlds".');
+      }
+      else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n) && !('rivalHired' in n) && !('rivalFirst' in n) && !('racing' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "routes", "after" or "helpers".');
     }
   };
   const effects = (file: string, thing: string, list: Effect[]) => {
@@ -300,6 +304,30 @@ export function checkData(data: GameData): string[] {
     if (!n.text) say('market.json', n.id, 'it has no "text".');
   }
   if (data.market.news.low > data.market.news.high) say('market.json', 'news', '"low" must not be more than "high".');
+  // Trade: every place where people live needs something to sell, and every size of a route its numbers.
+  needs('trade.json', 'needs', data.trade.needs);
+  for (const k of ['payTimes', 'makesTimes', 'wantsEach', 'enough', 'wornTimes', 'cheers', 'routesEach', 'yardSaves']) number('trade.json', k, data.trade, k);
+  for (const x of data.trade.wares) {
+    for (const k of ['makesEach', 'near', 'far']) number('trade.json', x.id, x, k, 0.001);
+    if (!/^#[0-9a-f]{6}$/i.test(x.colour ?? '')) say('trade.json', x.id, 'it needs a "colour" such as "#c9552f".');
+    if (!x.note || !x.wish || !/\{[iI]n\}/.test(x.wish)) say('trade.json', x.id, 'it needs a "note", and a "wish" with {in} or {In} where the place goes.');
+  }
+  for (const [id, kind] of Object.entries(data.trade.kinds)) {
+    for (const k of ['most', 'carriesTimes', 'runsTimes']) number('trade.json', id, kind, k, 0.01);
+    for (const size of kind.sizes) for (const k of ['millions', 'carries', 'months']) number('trade.json', size.name, size, k, 1);
+  }
+  const { low: soonest, high: latest, prize: gift, ...wishing } = data.trade.wishes;
+  if (soonest > latest) say('trade.json', 'wishes', '"low" must not be more than "high".');
+  for (const k of ['first', 'lasts']) number('trade.json', 'wishes', wishing, k, 1);
+  for (const k of ['cash', 'mood', 'confidence']) number('trade.json', 'wishes', gift, k);
+  for (const w of data.worlds) {
+    if (w.peopleLiveHere && !w.ware) say('worlds.json', w.id, 'people live here, so it needs a "ware" from trade.json that they make.');
+    if (w.ware) mustExist('worlds.json', w.id, w.ware, data.trade.wares, 'ware');
+    const { routePartner } = w.supplyLine ?? {};
+    if (routePartner) mustExist('worlds.json', w.id, routePartner.world, data.worlds, 'world');
+    for (const g of Object.keys(routePartner?.priceMillions ?? {})) if (w.supplyLine!.priceMillions[g] === undefined) say('worlds.json', w.id, `its partner sends "${g}", so the supply line needs a price for it too.`);
+  }
+  for (const j of data.townJobs) if (j.ware) mustExist('townJobs.json', j.id, j.ware, data.trade.wares, 'ware');
   const { buyOut } = data.investors;
   needs('investors.json', 'buyOut', buyOut.needs);
   for (const k of ['shares', 'millions', 'nextTimes']) number('investors.json', 'buyOut', buyOut, k, 1);
@@ -448,6 +476,7 @@ function allPlaces(data: GameData): string[] {
   for (const list of [data.cargo, data.goods, data.worlds, data.missions, data.rocketParts, data.satelliteParts, data.events] as { id: string }[][]) for (const x of list) walk(x, x.id);
   walk(data.settings, 'settings');
   walk(data.market, 'market');
+  walk(data.trade, 'trade');
   return out;
 }
 

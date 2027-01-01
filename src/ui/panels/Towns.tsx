@@ -15,6 +15,7 @@ import { firstName, MayorsPads, NoFace } from './Mayor';
 import { Shared } from './Needs';
 import { endedNow } from './Rival';
 import { MoodFace } from './Town';
+import { MadeHere } from './Trade';
 
 /** One pill for every main job, with a sentence about the one that is chosen. */
 export function JobChoice({ chosen, choose, disabled }: { chosen: string | null; choose: (id: string) => void; disabled?: boolean }) {
@@ -28,9 +29,9 @@ export function JobChoice({ chosen, choose, disabled }: { chosen: string | null;
     </div>
   );
 }
-const sayJob = (j: TownJob) => `${j.note}${j.mood ? ` Mood ${j.mood.points > 0 ? '+' : '\u2212'}${Math.abs(j.mood.points)}.` : ''}`;
+const sayJob = (j: TownJob) => `${j.note} It makes ${midSentence(data, data.trade.wares.find(w => w.id === j.ware)!.name)}.${j.mood ? ` Mood ${j.mood.points > 0 ? '+' : '\u2212'}${Math.abs(j.mood.points)}.` : ''}`;
 
-export function Towns({ play, home, visit, mayor, explore, close }: { play: Play; home: World; visit: (id: string) => void; mayor: (id: string) => void; explore: () => void; close: () => void }) {
+export function Towns({ play, home, visit, mayor, trade, explore, close }: { trade: () => void; play: Play; home: World; visit: (id: string) => void; mayor: (id: string) => void; explore: () => void; close: () => void }) {
   const s = play.game;
   const towns = townsOn(data, s, home.id);
   const { most, people, stay } = home.towns!;
@@ -43,7 +44,7 @@ export function Towns({ play, home, visit, mayor, explore, close }: { play: Play
       <MayorsPads game={s} home={home} />
       <RenovateAll play={play} />
       <div className="townlist">
-        {[...towns, ...elsewhere].map(w => <TownCard key={w.id} play={play} world={w} visit={() => visit(w.id)} mayor={() => mayor(w.id)} />)}
+        {[...towns, ...elsewhere].map(w => <TownCard key={w.id} play={play} world={w} visit={() => visit(w.id)} mayor={() => mayor(w.id)} trade={trade} />)}
         {more && (
           <article className="job newtown">
             <h4>A new town</h4>
@@ -72,7 +73,7 @@ function RenovateAll({ play }: { play: Play }) {
   );
 }
 
-function TownCard({ play, world, visit, mayor }: { play: Play; world: World; visit: () => void; mayor: () => void }) {
+function TownCard({ play, world, visit, mayor, trade }: { play: Play; world: World; visit: () => void; mayor: () => void; trade: () => void }) {
   const s = play.game;
   const c = s.colonies[world.id];
   const rules = rulesFor(data, s, world.id);
@@ -98,6 +99,7 @@ function TownCard({ play, world, visit, mayor }: { play: Play; world: World; vis
         </div>
         {vein && <span className="townvein"><Ingot colour={vein.colour!} size={30} />{vein.name}</span>}
       </header>
+      <MadeHere game={s} world={world} open={trade} />
       {short.length > 0 && c.people > 0 && <p className="problem">Short of {short.join(' and ')}</p>}
       {packed > 0 && c.people > 0 && !m && <p className="problem">{packed} {packed === 1 ? 'crate waits' : 'crates wait'} for a square</p>}
       {worn >= asksAt && (

@@ -31,6 +31,8 @@ export type Condition =
   | { racing: number }
   /** so many tonnes of a material lie on this world */
   | { material: string; tonnes: number; on: string }
+  /** so many trade routes are working. "between" counts only those between towns on one world, or between two worlds */
+  | { routes: number; between?: 'towns' | 'worlds' }
   /** only on a card about a trip: so many others of the same kind are at home */
   | { helpers: number };
 
@@ -803,6 +805,8 @@ export interface TownJob {
   effects: Effect[];
   /** how people like to live there because of it */
   mood?: { words: string; points: number };
+  /** what its people make for others */
+  ware?: string;
 }
 
 /** What kind of person a mayor is, and so what they spend money on. */
@@ -881,6 +885,13 @@ export interface NewTowns {
   names: string[];
 }
 
+/** Another world that gives goods to this one, for much less than Earth does. */
+export interface Partner {
+  world: string;
+  priceMillions: Record<string, number>;
+  leavesMonths: number;
+}
+
 export interface World {
   id: string;
   name: string;
@@ -918,7 +929,11 @@ export interface World {
    * A world that gets what it lacks every month, for this much money, and always keeps a little in store.
    * The towns on a "partner" world give first, for a much lower price, but they always keep so many months for themselves.
    */
-  supplyLine?: { priceMillions: Record<string, number>; monthsKept: number; keeps: Record<string, number>; partner?: { world: string; priceMillions: Record<string, number>; leavesMonths: number } };
+  supplyLine?: { priceMillions: Record<string, number>; monthsKept: number; keeps: Record<string, number>; partner?: Partner; /** a partner that can only give while a trade route leads there */ routePartner?: Partner };
+  /** what its people make that others buy. In a town with a main job, that job decides */
+  ware?: string;
+  /** what is special about trade routes that end here */
+  trade?: { routes?: number; runsTimes?: number; words: string };
   /** "ground" says how many patches of each kind of ground there are, if they are not the usual ones in terrain.json */
   map: { wide: number; deep: number; ground?: Record<string, { patches: number; tilesLow: number; tilesHigh: number }> };
   peopleLiveHere: boolean;
@@ -1176,6 +1191,80 @@ export interface Market {
   sales: { month: number; millions: number }[];
 }
 
+/** Something that the people of one place make, and that everybody else would like to have. */
+export interface Ware {
+  id: string;
+  name: string;
+  note: string;
+  colour: string;
+  /** tonnes that one person makes in a month */
+  makesEach: number;
+  /** what a tonne brings in another town on the same world, and on another world */
+  near: number;
+  far: number;
+  /** what people say who would like to have some. {in} is the place */
+  wish: string;
+}
+
+/** One size of a trade route. */
+export interface RouteSize {
+  name: string;
+  note: string;
+  millions: number;
+  /** tonnes a month, both ways together */
+  carries: number;
+  /** what it costs every month */
+  runs: number;
+  /** how long it takes to build */
+  months: number;
+}
+export interface RouteKind {
+  name: string;
+  /** the biggest size that is known, counted from 1 */
+  most: number;
+  carriesTimes: number;
+  runsTimes: number;
+  sizes: RouteSize[];
+}
+
+/** Trade between the player's own towns and worlds. */
+export interface TradeRules {
+  needs: Condition[];
+  payTimes: number;
+  makesTimes: number;
+  /** tonnes of every ware from elsewhere that one person buys in a month */
+  wantsEach: number;
+  /** people feel that they have a ware if so much of what they want arrives, from 0 to 1 */
+  enough: number;
+  /** points of mood for every ware that they have */
+  cheers: number;
+  /** how much of its trade is left in a town that is completely worn */
+  wornTimes: number;
+  /** how many routes one place can have */
+  routesEach: number;
+  /** how much cheaper a ship line gets if a yard on another world builds its next freighter */
+  yardSaves: number;
+  /** roads join towns on one world, and ship lines join worlds */
+  kinds: { road: RouteKind; line: RouteKind };
+  /** now and then people somewhere would love to have one ware. Whoever brings it in time gets the prize */
+  wishes: { first: number; low: number; high: number; lasts: number; prize: { cash: number; mood: number; confidence: number } };
+  wares: Ware[];
+}
+
+/** A trade route between two places. Level 0 means that it is still being built for the first time. */
+export interface Route {
+  id: string;
+  ends: [string, string];
+  level: number;
+  /** the size that is being built now */
+  next: { level: number; ready: number } | null;
+}
+export interface Trade {
+  routes: Route[];
+  wish: { ware: string; place: string; until: number } | null;
+  nextWish: number;
+}
+
 /** An idea in the tree. */
 export interface Tech {
   id: string;
@@ -1307,6 +1396,7 @@ export interface GameData {
   rival: RivalRules;
   crises: CrisisRules;
   market: MarketRules;
+  trade: TradeRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -1583,6 +1673,8 @@ export interface Colony {
   freight?: Record<string, number>;
   /** how old the town is, from 0 to 100 */
   worn: number;
+  /** wares from other places that people had enough of last month */
+  wares: string[];
 }
 
 /** An explorer on its way. Always replaced, never changed. */
@@ -1723,6 +1815,8 @@ export interface GameState {
   };
   /** rare metals: the warehouse on Earth, the prices, and what is on its way */
   market: Market;
+  /** routes between the player's own towns and worlds */
+  trade: Trade;
   /** goals investors suggest now, and the one the player took */
   suggested: (GoalTaken & { until: number })[];
   goal: GoalTaken | null;
@@ -1824,6 +1918,9 @@ export type Action =
   | { do: 'buyPart' }
   /** sells metal out of the warehouse on Earth, or says how the sales office sells it from now on */
   | { do: 'sell'; ore: string; tonnes: number }
-  | { do: 'sellRule'; ore: string; rule: SellRule };
+  | { do: 'sellRule'; ore: string; rule: SellRule }
+  /** opens a trade route between two places, or builds the next size of one that is there. "yard" is the world where the first freighter is built */
+  | { do: 'route'; from: string; to: string; yard?: string }
+  | { do: 'closeRoute'; route: string };
 
 export type Move = { month: number; action: Action };

@@ -5,6 +5,7 @@ import { bodyOf, isFinished, monthsBuilt, projectsOn, type GameState, type World
 import { at, points, type Point } from './iso';
 import { harbour } from './PortBuildings';
 import { Box } from './shapes';
+import { Train } from './Wares';
 
 interface Art {
   /** left, top, width and height of the part that is seen growing, measured from its own middle */
@@ -172,7 +173,24 @@ const cannon = () => {
   );
 };
 
+/** A great hall of glass where every road and every ship line ends. The clock is always right. */
+const grandHall = () => (
+  <>
+    <path d="M-160 62L-96 40H130L160 54V70L102 100H-120L-160 76z" fill="#a84e2c" /><path d="M-160 62L-96 40H130L160 54 102 84H-120z" fill="#dd7a48" />
+    {[-96, 96].map(x => <g key={x}><path d={`M${x - 34} 66V6a34 34 0 0 1 68 0v60z`} fill="#8a4b8f" /><path d={`M${x - 25} 66V8a25 25 0 0 1 50 0v58z`} fill="#c9ecf5" /><path d={`M${x} -17v83M${x - 25} 8h50M${x - 25} 34h50`} stroke="#8a4b8f" strokeWidth={3.4} /></g>)}
+    <path d="M-66 66V-16a66 66 0 0 1 132 0V66z" fill={CREAM} /><path d="M30 -75a66 66 0 0 1 36 59V66H30z" fill="#dccfc8" />
+    <path d="M-50 66V-14a50 50 0 0 1 100 0V66z" fill="#bfe6f2" /><path d="M-50 -14a50 50 0 0 1 100 0z" fill="#e6f7fb" />
+    <path d="M0 -64v130M-50 -14h100M-50 22h100M-35 -50l70 72M35 -50l-70 72" stroke="#8a4b8f" strokeWidth={3.6} fill="none" opacity={0.85} />
+    <circle cx={0} cy={-22} r={20} fill={CREAM} stroke="#8a4b8f" strokeWidth={6} /><path d="M0 -22v-12M0 -22l8 5" stroke={INK} strokeWidth={3.6} strokeLinecap="round" />
+    <path d="M-20 66V46a20 20 0 0 1 40 0v20z" fill={INK} opacity={0.8} />
+    {[-118, 0, 118].map(x => <g key={x}><path d={`M${x} ${x === 0 ? -82 : -28}v-26`} stroke="#6f6579" strokeWidth={3.4} /><path d={`M${x + 1} ${x === 0 ? -107 : -53}q11 -5 22 0v13q-11 -4 -22 0z`} fill={RED} /></g>)}
+    <path d="M-148 70H152" stroke="#4a3a48" strokeWidth={9} strokeLinecap="round" /><path d="M-144 70H148" stroke="#cbc4d2" strokeWidth={6} strokeDasharray="2.5 7" />
+    <g transform="translate(-22 70) scale(0.95)"><Train fast /></g>
+  </>
+);
+
 const ART: Record<string, Art> = {
+  grandStation: { box: [-162, -112, 324, 214], across: true, behind: true, size: 0.66, spot: (_, deep) => [-deep * 53 + 109, -19], draw: grandHall },
   marsCannon: { box: [-174, -84, 330, 164], across: true, behind: true, size: 0.72, spot: (_, deep) => [-deep * 53 + 126, 104], draw: () => <g transform="scale(-1 1)">{cannon()}</g> },
   marsExpress: { box: [-134, -62, 268, 124], across: true, behind: true, size: 0.82, spot: (_, deep) => [-deep * 53 + 156, -50], draw: express },
   moonLift: { box: [-54, -196, 108, 252], small: [-86, -196, 172, 246], behind: true, spot: wide => [wide * 53 - 62, 60], draw: lift },

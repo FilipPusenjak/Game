@@ -1,5 +1,5 @@
 // The card beside the map of a world with a small crew, such as the Moon or Ceres: what it digs up, the ships it can build and the explorers it can send.
-import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, howMany, isCrewed, monthName, nextFar, nextWindow, peopleToSpare, windowOpen, percentFromEarth, portOf, rulesFor, shortMonth, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
+import { asBuilt, bedsIn, cargoOf, colonyMoney, givesHere, helpsNow, howMany, isCrewed, joinedTo, monthName, nextFar, nextWindow, peopleToSpare, windowOpen, percentFromEarth, portOf, rulesFor, shortMonth, standing, supplyBill, type Effect, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
 import { money, More } from '../parts';
 import { explorersInWords, PORT } from './Sky';
@@ -73,6 +73,8 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
     const later = helpsNow(kind, m, s.month) ? undefined : monthName(data, at);
     for (const text of kind.says ?? givesHere(kind, m.perks).map(inWords)) if (!lines.some(l => l.text === text)) lines.push({ text, later });
   }
+  const line = world.supplyLine?.routePartner;
+  const joined = line && joinedTo(s, world.id, line.world) ? data.worlds.find(w => w.id === line.world)!.name : null;
   const bought = rules.goods.filter(g => world.supplyLine?.priceMillions[g.id] !== undefined);
   return (
     <section className="card needs outpost">
@@ -108,7 +110,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
       <More label={`Pays and helps, ${money(bill)} a month for supplies`}>
         {lines.length > 0 && <ul className="gives">{lines.map((l, i) => <li key={i} className={l.later ? 'later' : ''}>{l.text}{l.later && <small>from {l.later}</small>}</li>)}</ul>}
         <WaitingLine rules={rules} plan={plan} />
-        <p>{home ? `${bought.map(g => `${g.name}: ${Math.round(100 * (c.freight?.[g.id] ?? 0))}% from ${home.name}`).join('. ')}. The rest comes from Earth and costs far more.` : `${bought.map(g => `${g.name} ${percentFromEarth(plan.flows[g.id])}%`).join(', ')} from Earth.`}</p>
+        <p>{home ? `${bought.map(g => `${g.name}: ${Math.round(100 * (c.freight?.[g.id] ?? 0))}% from ${home.name}`).join('. ')}. The rest comes from Earth and costs far more.` : `${bought.map(g => `${g.name} ${percentFromEarth(plan.flows[g.id])}%`).join(', ')} from Earth.`}{!home && joined && ` Trade routes also bring some from ${joined}.`}</p>
         {port && <p>A ship built here takes {Object.entries(port.uses).map(([id, n]) => `${n} t of ${data.materials.find(m => m.id === id)!.name.toLowerCase()}`).join(' and ')}. The black lines above show it.</p>}
         <p>{beds >= c.people ? `${beds - c.people} beds free.` : ''}</p>
       </More>

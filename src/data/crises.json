@@ -90,6 +90,17 @@
             "change": "settings.breakdowns.percentEachMonth",
             "times": 2,
             "says": "breakdowns {n}% more often"
+          },
+          {
+            "change": "trade.kinds.line.carriesTimes",
+            "times": 0.4,
+            "says": "ship lines carry {n}% less",
+            "needs": [
+              {
+                "routes": 1,
+                "between": "worlds"
+              }
+            ]
           }
         ]
       },
@@ -298,6 +309,17 @@
             "change": "settings.work.handsTimes",
             "times": 0.5,
             "says": "{n}% less work gets done"
+          },
+          {
+            "change": "trade.kinds.road.carriesTimes",
+            "times": 0.4,
+            "says": "roads carry {n}% less",
+            "needs": [
+              {
+                "routes": 1,
+                "between": "towns"
+              }
+            ]
           }
         ]
       },
@@ -384,6 +406,17 @@
             "change": "settings.rocket.priceTimes",
             "times": 2.3,
             "says": "rockets {n}% dearer"
+          },
+          {
+            "change": "trade.kinds.line.runsTimes",
+            "times": 2.5,
+            "says": "ship lines {n}% dearer to run",
+            "needs": [
+              {
+                "routes": 1,
+                "between": "worlds"
+              }
+            ]
           }
         ]
       },

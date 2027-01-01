@@ -1,0 +1,175 @@
+{
+  "note": "Trade between your own towns and worlds. Every place makes one ware, and people everywhere else want it. 'makesEach' is how many tonnes one person makes in a month, and 'wantsEach' how many tonnes of every other ware one person buys. 'near' is what a tonne brings on the same world, 'far' what it brings on another one. A route carries its tonnes both ways together.",
+  "needs": [
+    {
+      "passed": "mars"
+    }
+  ],
+  "payTimes": 1,
+  "makesTimes": 1,
+  "wantsEach": 0.06,
+  "enough": 0.3,
+  "wornTimes": 0.05,
+  "cheers": 2,
+  "routesEach": 2,
+  "yardSaves": 75,
+  "kinds": {
+    "road": {
+      "name": "Road",
+      "most": 1,
+      "carriesTimes": 1,
+      "runsTimes": 1,
+      "sizes": [
+        {
+          "name": "Lorries",
+          "note": "A road with lights along it, and lorries that never turn round without a load.",
+          "millions": 40,
+          "carries": 5,
+          "runs": 0.2,
+          "months": 3
+        },
+        {
+          "name": "Railway",
+          "note": "Two rails over the red hills. It is on time, which nobody had expected.",
+          "millions": 110,
+          "carries": 14,
+          "runs": 0.5,
+          "months": 6
+        },
+        {
+          "name": "Tube train",
+          "note": "A pipe without air, and a train that arrives before the tea is cold.",
+          "millions": 320,
+          "carries": 40,
+          "runs": 1.2,
+          "months": 9
+        }
+      ]
+    },
+    "line": {
+      "name": "Ship line",
+      "most": 1,
+      "carriesTimes": 1,
+      "runsTimes": 1,
+      "sizes": [
+        {
+          "name": "One freighter",
+          "note": "Slow, round and patient. It never waits for a window, and it never goes home.",
+          "millions": 150,
+          "carries": 5,
+          "runs": 1,
+          "months": 6
+        },
+        {
+          "name": "Three freighters",
+          "note": "One is always loading, one is always flying, and one is always late.",
+          "millions": 330,
+          "carries": 14,
+          "runs": 2,
+          "months": 8
+        },
+        {
+          "name": "A fleet",
+          "note": "Eight ships with lights in every window. Children know them by name.",
+          "millions": 800,
+          "carries": 40,
+          "runs": 4.5,
+          "months": 10
+        }
+      ]
+    }
+  },
+  "wishes": {
+    "first": 5,
+    "low": 9,
+    "high": 15,
+    "lasts": 30,
+    "prize": {
+      "cash": 30,
+      "mood": 8,
+      "confidence": 2
+    }
+  },
+  "wares": [
+    {
+      "id": "redPots",
+      "name": "Red pots",
+      "note": "Bowls, cups and plates out of red clay. They keep soup warm for an hour.",
+      "colour": "#c9552f",
+      "makesEach": 0.12,
+      "near": 0.12,
+      "far": 0.4,
+      "wish": "Every cup {in} has lost its handle. Everybody asks for red pots."
+    },
+    {
+      "id": "marsCheese",
+      "name": "Mars cheese",
+      "note": "It is pink, it smells of socks, and everybody wants more.",
+      "colour": "#f0b53c",
+      "makesEach": 0.16,
+      "near": 0.14,
+      "far": 0.5,
+      "wish": "A cook {in} has read a book about cheese aloud at dinner. Nobody slept."
+    },
+    {
+      "id": "redTools",
+      "name": "Good tools",
+      "note": "Hammers, pumps and door handles that last for a hundred years.",
+      "colour": "#5f7f9c",
+      "makesEach": 0.15,
+      "near": 0.15,
+      "far": 0.5,
+      "wish": "{In} they mend everything with one spanner, and it has just fallen into a crater."
+    },
+    {
+      "id": "minerRings",
+      "name": "Miners' rings",
+      "note": "Small, heavy and made in the evening. No two are alike.",
+      "colour": "#d4a017",
+      "makesEach": 0.1,
+      "near": 0.18,
+      "far": 0.62,
+      "wish": "Two people {in} want to marry, and they want real rings from a mine."
+    },
+    {
+      "id": "snowGlobes",
+      "name": "Dust globes",
+      "note": "A tiny town in a glass ball. Shake it, and there is a storm.",
+      "colour": "#c86fa0",
+      "makesEach": 0.13,
+      "near": 0.15,
+      "far": 0.54,
+      "wish": "The children {in} have seen a dust globe in a film. They talk of nothing else."
+    },
+    {
+      "id": "starCharts",
+      "name": "Star charts",
+      "note": "Every star you can see, with its name, and a few with two names.",
+      "colour": "#4a4fa3",
+      "makesEach": 0.1,
+      "near": 0.18,
+      "far": 0.62,
+      "wish": "Somebody {in} has a telescope, and no idea what they are looking at."
+    },
+    {
+      "id": "moonGlass",
+      "name": "Moon glass",
+      "note": "Melted in the shade, without any air. It is so clear that people walk into it.",
+      "colour": "#8fc6d6",
+      "makesEach": 0.5,
+      "near": 0.18,
+      "far": 0.5,
+      "wish": "The only window {in} has a crack. Everybody would like to see out again."
+    },
+    {
+      "id": "oldWater",
+      "name": "Old water",
+      "note": "Four billion years old, straight out of the ice, and a little fizzy.",
+      "colour": "#4f8fd0",
+      "makesEach": 0.35,
+      "near": 0.18,
+      "far": 0.5,
+      "wish": "{In} they have drunk the same water eleven times. They would like a new one."
+    }
+  ]
+}

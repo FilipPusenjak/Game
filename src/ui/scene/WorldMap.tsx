@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bodyOf, builtOn, cargoOf, crisisHere, crisisOf, emergencyOf, eventOf, threatened, portOf, spotWorth, townName, whyNotPlace, wornNow, type GameState, type Machine, type Ship, type Idle, type World } from '../../sim';
 import { data } from '../data';
 import { at, points, TILE, type Shades } from './iso';
+import { LedgeRoad, SkyLine } from './Traffic';
 import { Box, Building } from './Building';
 import { CrisisSky } from './Crises';
 import { Alive, Feeling, Flame, GroundCloud, Takeoff, Trouble, useStill, Walker, walks, type Step } from './moving';
@@ -145,6 +146,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
     <svg className={`map ${placing ? 'placing' : ''}`} viewBox={`${(-deep * TILE.w) / 2 - 6} ${-HEAD} ${width + 12} ${height + HEAD + FOOT}`} role="group" aria-label={`Map of ${townName(world)}`} onPointerLeave={() => setOver(null)}>
       <TheirTown game={game} body={bodyOf(world)} wide={wide} />
       <GreatWorks game={game} world={world} behind />
+      <SkyLine game={game} world={world} />
       {order.map(i => {
         const x = i % wide;
         const y = Math.floor(i / wide);
@@ -237,6 +239,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
           </g>
         );
       })}
+      <LedgeRoad game={game} world={world} ground={[groundOf(world, c.map[0]).tops[1], ...groundOf(world, c.map[0]).sides]} />
       <GreatWorks game={game} world={world} behind={false} />
       {alarm && order.map(i => {
         // Drawn last, so no building hides a warning.

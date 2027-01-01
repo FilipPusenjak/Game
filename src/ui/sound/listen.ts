@@ -17,6 +17,7 @@ function decided(a: GameState, b: GameState): SoundName[] {
   if (a.alarm && b.alarm) return b.alarm.hour > a.alarm.hour ? ['hour'] : b.alarm.teams < a.alarm.teams ? ['team'] : [];
   if (b.hold && !a.hold) return ['hold'];
   if (b.investors.bought > a.investors.bought) return [b.investors.bought >= data.investors.buyOut.shares ? 'triumph' : 'sign'];
+  if (b.trade.routes !== a.trade.routes) return [b.trade.routes.length < a.trade.routes.length ? 'crate' : 'sign'];
   if (earned(b) > earned(a)) return ['coins'];
   if (b.flights.length > a.flights.length) return [b.flights[b.flights.length - 1].road ? 'drive' : 'launch'];
   if (b.voyages.length > a.voyages.length) return ['launch'];
@@ -47,6 +48,7 @@ function passed(a: GameState, b: GameState): SoundName[] {
   if (b.crisis && !a.crisis) all.unshift('warning');
   if (b.crisesOver.length > a.crisesOver.length) all.unshift('relief');
   if (Object.keys(b.colonies).some(w => b.colonies[w].parked?.landed === b.month && a.colonies[w]?.parked?.landed !== b.month)) all.push('land');
+  if (b.trade.routes.some(r => r.level > (a.trade.routes.find(x => x.id === r.id)?.level ?? 0))) all.push('whistle');
   if (b.tech.done.length > a.tech.done.length) all.push('idea');
   if (windowOpen(data.worlds[0], b.month) && !windowOpen(data.worlds[0], a.month)) all.push('window');
   if ((b.card && !a.card) || (b.special && b.special.id !== a.special?.id)) all.push('question');

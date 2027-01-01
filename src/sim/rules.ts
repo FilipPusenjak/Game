@@ -43,8 +43,17 @@ export function rulesFor(data: GameData, s: GameState, worldId = ''): GameData {
       keepAsRules(rules);
     }
     sets.set(key, rules);
+    forget(sets, 240);
   }
   return rules;
+}
+
+/** Lets go of the oldest answers, so that a game of many years does not fill the memory. Whoever asks again gets a new copy. */
+export function forget(sets: Map<string, unknown>, most: number): void {
+  for (const key of sets.keys()) {
+    if (sets.size <= most) return;
+    sets.delete(key);
+  }
 }
 
 /** What changes a world changes every town on it as well. Only good memories stay where they were made. */
@@ -61,7 +70,7 @@ function alsoInTowns(data: GameData, effects: Effect[]): Effect[] {
 export const calmRules = (data: GameData, s: GameState, worldId = ''): GameData => rulesFor(data, s.events.length || s.crisis ? { ...s, events: [], crisis: null } : s, worldId);
 
 /** Everything that an effect can point at. */
-const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises', 'market'] as const;
+const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises', 'market', 'trade'] as const;
 const LISTS = ['cargo', 'goods', 'worlds', 'missions', 'rocketParts', 'satelliteParts', 'events'] as const;
 
 /** A copy of the data with the effects applied: every "to" first, then "times", then "plus". */

@@ -18,6 +18,7 @@ export function openOld(data: GameData, saved: GameState): GameState {
     c.shared ??= {};
     c.worn ??= 0;
     c.dug ??= {};
+    c.wares ??= [];
     c.materials = { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...c.materials };
   }
   s.investors.bought ??= 0;

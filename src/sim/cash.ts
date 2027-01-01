@@ -13,6 +13,7 @@ import { grounded } from './pads';
 import { projectMoney } from './projects';
 import { rulesFor } from './rules';
 import { satelliteEarnings } from './satellites';
+import { tradeMoney } from './trade';
 import type { Colony, GameData, GameState, Satellite, World } from './types';
 
 export interface CashAhead {
@@ -49,15 +50,19 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
     return t;
   });
   const closed = grounded(s) ?? 0;
+  let trade = tradeMoney(data, s);
   // Metal that the sales office will sell by its rules, if prices only do what they usually do.
   const office = Object.values(s.market.rules).some(r => r !== 'hand') ? { rules: rulesFor(data, s), market: copyMarket(s.market) } : null;
   const coming: Satellite[] = s.pads.flatMap(({ id, job }) => (job?.kind === 'satellite' ? [{ id: -id, build: job.satellite, worksFrom: job.endsMonth, endsMonth: Infinity }] : []));
   for (let month = s.month; ; month++) {
     // When a great crisis is over, the usual rules are back, and the supply ships with them.
-    if (month > s.month && month === s.crisis?.ends) for (const t of towns) {
-      t.rules = rulesFor(data, { ...s, crisis: null }, t.world.id);
-      t.world = worldOf(t.rules, t.world.id);
-      t.net = bill(t, month);
+    if (month > s.month && month === s.crisis?.ends) {
+      for (const t of towns) {
+        t.rules = rulesFor(data, { ...s, crisis: null }, t.world.id);
+        t.world = worldOf(t.rules, t.world.id);
+        t.net = bill(t, month);
+      }
+      trade = tradeMoney(data, { ...s, crisis: null });
     }
     for (const t of towns) {
       const landing = month > s.month ? s.flights.filter(f => f.world === t.world.id && f.lands === month) : [];
@@ -67,7 +72,7 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
       placeAll(t.rules, t.world, t.colony);
       t.net = bill(t, month);
     }
-    let net = work - officeBill(data, s, month);
+    let net = work + trade - officeBill(data, s, month);
     for (const t of towns) net += t.net;
     for (const n of satelliteEarnings(data, [...s.satellites, ...coming].filter(b => b.worksFrom <= month && b.endsMonth > month)).values()) net += n;
     for (const { job, readyMonth } of s.pads) {

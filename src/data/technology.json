@@ -1042,5 +1042,169 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "railIdea",
+    "row": "tradeIdeas",
+    "after": [],
+    "name": "Railways",
+    "note": "Two rails, a whistle and a timetable. Roads between towns can become railways, which carry more than twice as much.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "trade.kinds.road.most",
+        "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "convoyIdea",
+    "row": "tradeIdeas",
+    "after": [],
+    "name": "Freighters in threes",
+    "note": "They fly in a row, like ducks. Ship lines between worlds can grow to three freighters.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "trade.kinds.line.most",
+        "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "robotPilots",
+    "row": "tradeIdeas",
+    "after": [
+      "railIdea",
+      "convoyIdea"
+    ],
+    "fork": "tradeRoad",
+    "name": "Robot drivers",
+    "note": "They never sleep and never sing. Every route costs half as much to run and carries a quarter more.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "trade.kinds.road.runsTimes",
+        "times": 0.5
+      },
+      {
+        "change": "trade.kinds.line.runsTimes",
+        "times": 0.5
+      },
+      {
+        "change": "trade.kinds.road.carriesTimes",
+        "times": 1.25
+      },
+      {
+        "change": "trade.kinds.line.carriesTimes",
+        "times": 1.25
+      }
+    ]
+  },
+  {
+    "id": "shopWindows",
+    "row": "tradeIdeas",
+    "after": [
+      "railIdea",
+      "convoyIdea"
+    ],
+    "fork": "tradeRoad",
+    "name": "Shop windows",
+    "note": "Gold rims, ribbons and a light from above. People pay a quarter more for everything that comes from far away.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "trade.payTimes",
+        "times": 1.25
+      }
+    ]
+  },
+  {
+    "id": "stationMasters",
+    "row": "tradeIdeas",
+    "after": [
+      "robotPilots",
+      "shopWindows"
+    ],
+    "name": "Station masters",
+    "note": "Somebody with a cap who knows where every crate is. Every town and world has room for one more trade route.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "trade.routesEach",
+        "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "fastTrack",
+    "row": "tradeIdeas",
+    "after": [
+      "robotPilots",
+      "shopWindows"
+    ],
+    "name": "Tubes and fleets",
+    "note": "Trains in a pipe without air, and freighters by the dozen. Routes can grow to their biggest size.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "trade.kinds.road.most",
+        "plus": 1
+      },
+      {
+        "change": "trade.kinds.line.most",
+        "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "stationIdea",
+    "row": "tradeIdeas",
+    "after": [
+      "stationMasters",
+      "fastTrack"
+    ],
+    "name": "The grand station",
+    "note": "On Mars: a hall with a roof of glass, where every road and every ship line meets.",
+    "science": 90,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tech": "townSquareIdea"
+      }
+    ],
+    "effects": []
   }
 ]
