@@ -13,7 +13,7 @@ import { beamPlan, spareLight } from './beams';
 import { spareLift, weighs } from './floats';
 import { copyColony, copyGame } from './game';
 import { roll } from './luck';
-import { asBuilt, bedsIn, bestSpot, crates, overLand, placeAll, settle, standing } from './map';
+import { asBuilt, bedsIn, bestSpot, crates, overLand, placeAll, settle, spotWorth, standing } from './map';
 import { moodReasons, moodTarget, setTownRule } from './mood';
 import { tell } from './news';
 import { forecast } from './outlook';
@@ -21,9 +21,11 @@ import { makeBuilding, whyNotMake } from './outposts';
 import { freePads } from './pads';
 import { portOf, shipStats, withYards, yardsOn } from './ports';
 import { finished } from './projects';
+import { depthAt, doseOf, iceLater, radiationOn } from './ice';
 import { commonLand, usualRide } from './rails';
 import { rocketStats } from './rockets';
 import { calmRules, rulesFor } from './rules';
+import { springsLeft } from './sea';
 import { packSupplies } from './supplies';
 import { townJobOf, withTowns } from './towns';
 import type { Action, Cargo, Colony, GameData, GameState, Load, Mayor, MayorStyle, ShipPlan, World } from './types';
@@ -102,6 +104,7 @@ export function mayorsMonth(data: GameData, s: GameState): void {
 export function lookAfter(data: GameData, s: GameState, id: string, thinkOver: boolean): void {
   if (s.colonies[id].people === 0) return;
   unpack(data, s, id);
+  goDeeper(data, s, id);
   if (!s.hold) makeSomething(data, s, id);
   if (thinkOver && s.mayors[id].rules) chooseRules(data, s, id);
 }
@@ -115,6 +118,30 @@ function unpack(files: GameData, s: GameState, id: string): void {
   const waiting = crates(c).filter(m => m.outUntil === 0).sort((a, b) => rank(a.cargo) - rank(b.cargo));
   for (const m of waiting) m.spot = bestSpot(data, world, c, m.cargo);
   if (waiting.length) settle(data, world, c);
+}
+
+/** Under the ice, homes and workplaces move out of the radiation as soon as there is a better room. One in a month. */
+function goDeeper(files: GameData, s: GameState, id: string): void {
+  const c = s.colonies[id];
+  const data = calmRules(files, s, id);
+  const world = worldOf(data, id);
+  if (!world.ice || !c.ice || c.ice.dose <= world.ice.radiation.safe || c.machines.some(m => m.outUntil > s.month)) return;
+  let best: { machine: string; spot: number; gain: number } | null = null;
+  for (const m of standing(c)) {
+    const kind = cargoOf(data, m.cargo);
+    if (m.repair || (!kind.beds && !kind.workers) || (kind.levels && kind.levels[1] === 0) || radiationOn(world, depthAt(world, m.spot!)) <= world.ice.radiation.safe) continue;
+    const without: Colony = { ...c, machines: c.machines.filter(x => x !== m) };
+    const spot = bestSpot(data, world, without, m.cargo);
+    if (spot === null || depthAt(world, spot) <= depthAt(world, m.spot!)) continue;
+    const gain = spotWorth(data, world, without, m.cargo, spot) - spotWorth(data, world, without, m.cargo, m.spot!);
+    if (gain > (best?.gain ?? 0.4)) best = { machine: m.id, spot, gain };
+  }
+  if (!best) return;
+  const m = c.machines.find(x => x.id === best.machine)!;
+  m.spot = best.spot;
+  m.outUntil = s.month + data.settings.moving.monthsOut;
+  settle(data, world, c);
+  note(files, s, id, `Moved the ${midSentence(files, cargoOf(files, m.cargo).name)} deeper into the ice.`);
 }
 
 /** A town that can make buildings makes what it lacks, or what the next people will need. */
@@ -254,6 +281,8 @@ function newDraft(files: GameData, s: GameState, id: string, only?: Cargo[]): Dr
   for (const f of s.flights) if (f.world === id) for (const { load } of f.ships) unload(data, world, c, load, f.lands);
   // Good ground beside a train is gone again next month.
   if (world.rolls) c.map = overLand(world, c.map, commonLand(world));
+  // Rooms that will be open by then.
+  if (world.ice) c.map = iceLater(data, world, c, world.travelMonths);
   placeAll(data, world, c);
   const until = world.windows.everyMonths > 1 ? nextWindow(world, s.month + 1) + world.travelMonths : landing + data.mayors.nearOrdersEveryMonths;
   // What wears out before help can come again is as good as gone.
@@ -347,7 +376,7 @@ function costOf(d: Draft, k: Cargo): number {
 /** In a town that floats there is always something left over, for a balloon that breaks. */
 const SPARE = 15;
 const fits = (d: Draft, k: Cargo) =>
-  (k.catches ?? 0) <= d.light && (!d.world.floats || !!k.lifts || weighs(k) + SPARE <= spareLift(d.data, d.world, d.c)) && k.tonnes <= d.room && k.priceMillions + k.tonnes * d.freight <= d.money && (!k.big || d.big) && !k.scouts && (k.atMost === undefined || d.c.machines.filter(m => m.cargo === k.id).length < k.atMost);
+  (k.catches ?? 0) <= d.light && (!k.springFed || springsLeft(d.data, d.c) > 0) && (!d.world.floats || !!k.lifts || weighs(k) + SPARE <= spareLift(d.data, d.world, d.c)) && k.tonnes <= d.room && k.priceMillions + k.tonnes * d.freight <= d.money && (!k.big || d.big) && !k.scouts && (k.atMost === undefined || d.c.machines.filter(m => m.cargo === k.id).length < k.atMost);
 
 /** Puts a building on its best square. Null if there is no free square. */
 function tryOut(d: Draft, k: Cargo): (() => void) | null {
@@ -381,6 +410,7 @@ function bestKind(d: Draft, kinds: Cargo[], gain: () => number, least = 0): Carg
   for (const k of kinds) {
     if (!fits(d, k)) continue;
     const undo = tryOut(d, k);
+    if (!undo && k.levels) continue;
     if (!undo) return null;
     const more = gain() - before;
     undo();
@@ -409,10 +439,27 @@ function keepRolling(d: Draft): void {
   }
 }
 
+/** A town in the ice always has two drills, and walls of water while too much radiation gets in. */
+function keepDigging(d: Draft): void {
+  if (!d.world.ice) return;
+  const melts = () => standing(d.c).reduce((n, m) => n + (cargoOf(d.data, m.cargo).melts ?? 0), 0);
+  while (melts() < 2) {
+    const k = bestKind(d, d.kinds.filter(x => x.melts), melts);
+    if (!k || !add(d, k)) break;
+  }
+  const shields = new Set(d.data.cargo.flatMap(k => (k.spots ?? []).filter(r => r.shieldTimes && r.beside).map(r => r.beside!)));
+  const quiet = () => -doseOf(d.data, d.world, { ...d.c, ice: { ...d.c.ice!, storm: null, above: 0 } }, planMonth(d.data, d.c, d.month), d.month).dose;
+  for (let i = 0; i < 2 && -quiet() > d.world.ice.radiation.safe; i++) {
+    const k = bestKind(d, d.kinds.filter(x => shields.has(x.id)), quiet, 1);
+    if (!k || !add(d, k)) break;
+  }
+}
+
 /** Adds buildings until everybody has a bed, air, food, power and parts. False if something vital is still missing. */
 function meetNeeds(d: Draft, style: MayorStyle): boolean {
   keepAfloat(d);
   keepRolling(d);
+  keepDigging(d);
   while (bedsFor(d) < d.c.people) {
     const lacks = d.c.people;
     const k = bestKind(d, d.kinds.filter(x => x.beds), () => Math.min(lacks, bedsFor(d)));
@@ -478,20 +525,24 @@ function extras(d: Draft, style: MayorStyle, most: number): number {
   const count = (id: string) => d.c.machines.filter(m => m.cargo === id).length;
   const sends = d.kinds.find(k => k.beams);
   const useful = d.kinds.filter(k => d.favours.includes(k.id)).filter(k => count(k.id) < (k.makes && Object.keys(k.makes).length ? Math.ceil(people / 12) : Math.ceil(people / 25)));
+  // Under the ice the job is always the same: labs, docks, and wet labs once there is a dock.
+  const has = (what: 'dives' | 'studies') => standing(d.c).some(m => cargoOf(d.data, m.cargo)[what]);
+  const deep = d.world.ice ? d.kinds.filter(k => (k.dives && count(k.id) < Math.ceil(people / 30)) || (k.studies && has('dives') && count(k.id) < Math.ceil(people / 18)) || (k.thinks && !k.atMost && count(k.id) < (has('dives') && has('studies') ? Math.ceil(people / 14) : 1))).sort((a, b) => (b.dives ?? 0) - (a.dives ?? 0) || (b.studies ?? 0) - (a.studies ?? 0)) : [];
   // What the world itself asks for comes early. Everything else that helps once is for bigger towns.
   const early = (k: Cargo) => !!k.helpsHere && !!d.world.road?.steps.some(x => x.cargo === k.id);
   const once = d.kinds.filter(k => (k.helpsHere || k.teams) && (people >= 35 || early(k) || !!k.catches) && count(k.id) === 0);
-  for (const k of [...(sends && d.dark > 0 ? [sends] : []), ...useful, ...once]) {
+  for (const k of [...(sends && d.dark > 0 ? [sends] : []), ...deep, ...useful, ...once]) {
     if (n >= most) break;
     if (!fits(d, k) || !handsFor(k)) continue;
-    if (k.digsVein || k.beams) {
-      // A mine is only worth it with everything it needs, and that is mostly power. So is a cannon that sends power away.
+    if (k.digsVein || k.beams || k.dives || k.studies) {
+      // A mine is only worth it with everything it needs, and that is mostly power. So is a cannon that sends power away, and a dock.
       const before = { c: copyColony(d.c), list: d.list.slice(), room: d.room, money: d.money, light: d.light, dark: d.dark };
       if (add(d, k) && meetNeeds(d, style)) n++;
       else Object.assign(d, before);
       continue;
     }
     const undo = tryOut(d, k);
+    if (!undo && k.levels) continue;
     if (!undo) break;
     const b = [...balance(d)].every(([good, x]) => !vital(d, good) || x.makes >= x.need);
     undo();
@@ -540,7 +591,7 @@ function orderFor(files: GameData, s: GameState, id: string, others: number): Or
   let less = 0;
   for (let i = 0; i < 4; i++) {
     const draft = { ...start, c: copyColony(start.c), list: [] as string[] };
-    const ships = fleet(files, s, draft, slots, style, reserve + extra, most - less, near ? 0 : Math.min(style.grows, style.upTo - draft.c.people));
+    const ships = fleet(files, s, draft, slots, style, reserve + extra, most - less, Math.max(0, Math.min(style.grows, (near ? world.supplyLine!.mayorsCrew ?? 0 : style.upTo) - draft.c.people)));
     if (ships.length === 0) return { why: 'The town has everything it needs.' };
     const packed = near ? { ships, wanted: 0, packed: 0 } : supplies(data, s, world, ships, style);
     const price = planPrice(data, s, packed.ships);

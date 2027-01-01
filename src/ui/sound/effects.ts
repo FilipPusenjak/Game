@@ -160,6 +160,7 @@ function horns(r: Room, t: number, keys: number[], long: number, loud: number): 
 export const LAUNCH = { fire: 1.7, off: 2.2, sky: 4.9, end: 8.4 };
 export const LANDING = { fire: 1.7, down: 4.5, out: 5.3, end: 8.4 };
 export const CRISIS = { hit: 2.3, end: 8 };
+export const GLOW = { dark: 1.5, end: 8.6 };
 
 const chime = (r: Room, t: number, keys: number[], gap: number, loud: number, long = 1.5) => keys.forEach((k, i) => bell(r, t + i * gap, k, loud, long));
 
@@ -245,6 +246,14 @@ export const SOUNDS = {
   },
   /** it is over */
   relief: (r: Room, t: number) => { horns(r, t, [50, 57, 62], 1.1, 0.3); horns(r, t + 0.7, [55, 59, 62, 67], 2.2, 0.36); chime(r, t + 0.8, [74, 79, 83, 86], 0.14, 0.11, 1.8); },
+  /** the night when the jars begin to glow: a switch, silence, and then something very small answers */
+  bigGlow: (r: Room, t: number) => {
+    hiss(r, t, { loud: 0.035, long: GLOW.dark, from: 240, to: 220 });
+    thud(r, t + GLOW.dark - 0.05, 0.3, 52);
+    [0, 1, 2, 3, 4, 5, 6].forEach(i => bell(r, t + GLOW.dark + 0.7 + i * 0.34, [68, 75, 73, 80, 78, 85, 87][i], 0.1 + i * 0.006, 2.8, 0.95));
+    horns(r, t + GLOW.dark + 2.6, [37, 49, 56, 61, 64], 4, 0.26);
+    chime(r, t + GLOW.dark + 3.4, [80, 85, 87, 92], 0.3, 0.07, 3);
+  },
   /** an explorer comes to a new world */
   bigArrival: (r: Room, t: number) => {
     horns(r, t + 0.3, [41, 53, 57, 60], 3.4, 0.3);

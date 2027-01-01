@@ -190,6 +190,16 @@
       "near": 0.18,
       "far": 0.5,
       "wish": "The heating {in} has a mind of its own. Everybody wants something warm in their pocket."
+    },
+    {
+      "id": "redSalt",
+      "name": "Red salt",
+      "note": "Salt from the sea under the ice of Europa. Cooks fight over it, and nobody can say why it is so good.",
+      "colour": "#c4553f",
+      "makesEach": 0.3,
+      "near": 0.18,
+      "far": 0.5,
+      "wish": "The soup {in} tastes of nothing. Somebody has heard of a red salt."
     }
   ]
 }

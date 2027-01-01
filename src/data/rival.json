@@ -487,6 +487,50 @@
       "sulk": "Trains. My grandmother had trains."
     },
     {
+      "id": "raceToIce",
+      "name": "First crew on Europa",
+      "plan": "put a crew on Europa",
+      "there": "Vane has a crew on Europa",
+      "needs": [
+        {
+          "people": 1,
+          "on": "europa"
+        }
+      ],
+      "starts": [
+        {
+          "passed": "mars"
+        },
+        {
+          "seen": "jupiterMoons"
+        }
+      ],
+      "months": 36,
+      "window": "europa",
+      "lands": true,
+      "place": "europa",
+      "won": {
+        "says": "The first town under the ice of Europa is yours. So is the first snowball fight.",
+        "cash": 45,
+        "confidence": 7,
+        "science": 10
+      },
+      "lost": {
+        "says": "There is a violet lamp under the ice of Europa.",
+        "confidence": -7,
+        "name": "Vane was first on Europa",
+        "effects": [
+          {
+            "change": "settings.missions.payTimes",
+            "times": 0.95
+          }
+        ],
+        "months": 24
+      },
+      "cheer": "Ice, darling. Twenty kilometres of it, and not one glass.",
+      "sulk": "I do not even like swimming."
+    },
+    {
       "id": "raceToJupiterMoons",
       "name": "First at Jupiter’s moons",
       "plan": "reach Jupiter’s moons",

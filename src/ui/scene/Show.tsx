@@ -2,24 +2,26 @@
 // The pictures follow the same clock as the sounds (LAUNCH and LANDING in sound/effects.ts).
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { play } from '../sound/player';
-import { CRISIS, LANDING, LAUNCH } from '../sound/effects';
+import { CRISIS, GLOW, LANDING, LAUNCH } from '../sound/effects';
 import { Building } from './Building';
 import { CrisisScene } from './Crises';
 import { Liner } from './Liner';
 import { Flame, Person } from './moving';
 import { Explorer, FlyingExplorer } from './PortBuildings';
+import { Jupiter } from './DeepTown';
 import { Rocket } from './Rocket';
 import type { Show, ShowShip } from './shows';
 import { WorldPicture } from './SolarSystem';
 import { VIOLET } from './Vane';
 
-interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean; /** no ground at all: ships come and go from a floor in the clouds */ clouds?: boolean; /** a town on wheels: the flat wagon where ships land, its rails, and the sun behind the hills */ rails?: boolean }
+interface Look { sky: [string, string]; far: string; ground: string; dark: string; dust: string; air: boolean; /** no ground at all: ships come and go from a floor in the clouds */ clouds?: boolean; /** a town on wheels: the flat wagon where ships land, its rails, and the sun behind the hills */ rails?: boolean; /** Jupiter hangs over the hills */ planet?: boolean }
 const LOOKS: Record<string, Look> = {
   earth: { sky: ['#7cc3e6', '#dff0ee'], far: '#a5cf98', ground: '#8abb74', dark: '#6b9a58', dust: '#fffaf4', air: true },
   mars: { sky: ['#d9805a', '#fbdcbd'], far: '#dd8a5e', ground: '#cb6b40', dark: '#a9482c', dust: '#f3bd98', air: true },
   moon: { sky: ['#17142a', '#37314e'], far: '#9b97a8', ground: '#c6c3cd', dark: '#96919f', dust: '#e6e4ea', air: false },
   venusSky: { sky: ['#e0a548', '#fdeccb'], far: '#f3d79a', ground: '#f7e2ae', dark: '#e0b765', dust: '#fffaf0', air: true, clouds: true },
   dawnTrain: { sky: ['#17122c', '#a8502c'], far: '#6f625c', ground: '#a3958d', dark: '#756960', dust: '#d9cbbd', air: false, rails: true },
+  europa: { sky: ['#0f0c22', '#33335e'], far: '#7f9fc0', ground: '#dcedf5', dark: '#9fc2d6', dust: '#f4fbfd', air: false, planet: true },
   ceres: { sky: ['#101828', '#2a3850'], far: '#66748a', ground: '#8c98a8', dark: '#6b788b', dust: '#dcebf3', air: false },
 };
 /** Where the ground begins, and where a rocket stands. */
@@ -59,6 +61,7 @@ function Scenery({ at, look, children }: { at: string; look: Look; children?: Re
   if (look.clouds) return <CloudScenery look={look}>{children}</CloudScenery>;
   return (
     <>
+      {look.planet && <Jupiter x={770} y={150} r={190} />}
       {look.rails && <><circle cx={150} cy={430} r={150} fill="#ffcf5a" opacity={0.35} /><circle cx={150} cy={430} r={104} fill="#ffe08a" /></>}
       <path d="M-200 432q120 -58 250 -30t230 -22 240 26 230 -30 250 30 220 -14V700H-200z" fill={look.far} />
       {children}
@@ -179,7 +182,31 @@ const Arriving = ({ to }: { to: string }) => (
   </>
 );
 
-const LONG = { launch: LAUNCH.end, landing: LANDING.end, arrival: 7.4, crisis: CRISIS.end };
+/** A shelf of jars at night. The lamp goes out, and then one jar after the other begins to glow. */
+const JARS = [[150, 0.72, 4], [290, 0.9, 1], [438, 1.06, 6], [600, 1.2, 0], [756, 0.94, 3], [892, 0.78, 5]];
+const GLOWS = ['#8ff5d2', '#c9b4ff', '#8fd8ff'];
+const Glowing = () => (
+  <>
+    <rect width={1000} height={620} fill="#0a1222" /><path d="M0 430h1000v190H0z" fill="#131d33" /><path d="M0 430h1000v12H0z" fill="#25345a" />
+    {JARS.map(([x, k, n]) => {
+      const c = GLOWS[n % 3];
+      return (
+        <g key={x} transform={`translate(${x} 430) scale(${k})`}>
+          <g className="wakes" style={after(GLOW.dark + 0.7 + n * 0.34)}><circle cy={-78} r={128} fill={c} opacity={0.12} /><circle cy={-78} r={86} fill={c} opacity={0.14} /></g>
+          <path d="M-50 0v-128q0 -18 18 -18h64q18 0 18 18V0z" fill="#9fc6d6" opacity={0.16} /><path d="M-38 -168h76v24h-76z" fill="#3a3a62" />
+          <g className="wakes" style={after(GLOW.dark + 0.7 + n * 0.34)}>
+            {[-1, 1].map(d => <g key={d} transform={`translate(${d * 17} 0)`}><path d={`M0 -12q${-14 * d} -28 0 -52t${4 * d} -48`} fill="none" stroke={c} strokeWidth={4} strokeLinecap="round" />{[[0, -12], [-8 * d, -36], [2 * d, -60], [8 * d, -84], [4 * d, -110]].map(([a, b], i) => <path key={i} className="alive" d={`M${a - 9} ${b + 6}a9 11 0 0 1 18 0z`} fill="#effff9" style={{ animationDelay: `${-i * 0.5}s` }} />)}</g>)}
+          </g>
+        </g>
+      );
+    })}
+    <g className="lamp-off"><rect width={1000} height={620} fill="#e8eef0" /><path d="M0 430h1000v190H0z" fill="#b9c9d2" /><path d="M0 430h1000v12H0z" fill="#fff" /><path d="M0 110h1000v14H0z" fill="#cfdbe0" />
+      {JARS.map(([x, k]) => <g key={x} transform={`translate(${x} 430) scale(${k})`}><path d="M-50 0v-128q0 -18 18 -18h64q18 0 18 18V0z" fill="#fff" opacity={0.8} /><path d="M-45 -4v-92h90v92z" fill="#a9d3dc" /><path d="M-38 -168h76v24h-76z" fill="#54507a" /><path d="M-26 -66h52v34h-52z" fill="#fffaf4" /><path d="M-18 -54h30M-18 -44h36" stroke="#8d97a3" strokeWidth={4} /></g>)}
+    </g>
+  </>
+);
+
+const LONG = { glow: GLOW.end,  launch: LAUNCH.end, landing: LANDING.end, arrival: 7.4, crisis: CRISIS.end };
 
 export function BigShow({ show, end }: { show: Show; end: () => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -188,7 +215,7 @@ export function BigShow({ show, end }: { show: Show; end: () => void }) {
   const allLost = show.kind === 'landing' && show.ships.every(x => x.lost);
   useEffect(() => {
     box.current?.focus();
-    const stop = play(show.kind === 'launch' ? 'bigLaunch' : show.kind === 'arrival' ? 'bigArrival' : show.kind === 'crisis' ? 'bigCrisis' : allLost ? 'bigLoss' : 'bigLanding');
+    const stop = play(show.kind === 'launch' ? 'bigLaunch' : show.kind === 'arrival' ? 'bigArrival' : show.kind === 'crisis' ? 'bigCrisis' : show.kind === 'glow' ? 'bigGlow' : allLost ? 'bigLoss' : 'bigLanding');
     const loss = show.kind === 'launch' && show.ships[0].lost ? play('loss', { after: LAUNCH.sky + 0.8 }) : show.kind === 'landing' && !allLost && show.ships.some(x => x.lost) ? play('loss', { after: 1.6 }) : null;
     const timer = setTimeout(() => done.current(), LONG[show.kind] * 1000);
     return () => {
@@ -198,8 +225,8 @@ export function BigShow({ show, end }: { show: Show; end: () => void }) {
     };
   }, [show.key]);
   const hurt = show.kind === 'landing' && show.ships.some(x => x.lost);
-  const clock = { '--hit': `${CRISIS.hit}s`, '--fire': `${show.kind === 'launch' ? LAUNCH.fire : LANDING.fire}s`, '--off': `${LAUNCH.off}s`, '--sky': `${LAUNCH.sky}s`, '--down': `${LANDING.down}s`, '--out': `${LANDING.out}s`, '--words': `${show.kind === 'launch' ? LAUNCH.sky + 0.4 : show.kind === 'crisis' ? CRISIS.hit + 0.5 : show.kind === 'arrival' ? 2.9 : hurt ? 2.6 : LANDING.out - 0.2}s` } as CSSProperties;
-  const look = show.kind === 'arrival' || show.kind === 'crisis' ? { sky: ['#17142a', '#2b2440'] } : LOOKS[show.kind === 'launch' ? show.from : show.at] ?? LOOKS.moon;
+  const clock = { '--hit': `${CRISIS.hit}s`, '--fire': `${show.kind === 'launch' ? LAUNCH.fire : LANDING.fire}s`, '--off': `${LAUNCH.off}s`, '--sky': `${LAUNCH.sky}s`, '--down': `${LANDING.down}s`, '--out': `${LANDING.out}s`, '--words': `${show.kind === 'launch' ? LAUNCH.sky + 0.4 : show.kind === 'crisis' ? CRISIS.hit + 0.5 : show.kind === 'arrival' ? 2.9 : show.kind === 'glow' ? GLOW.dark + 0.5 : hurt ? 2.6 : LANDING.out - 0.2}s` } as CSSProperties;
+  const look = show.kind === 'arrival' || show.kind === 'crisis' || show.kind === 'glow' ? { sky: ['#17142a', '#2b2440'] } : LOOKS[show.kind === 'launch' ? show.from : show.at] ?? LOOKS.moon;
   return (
     <div
       ref={box}
@@ -218,7 +245,7 @@ export function BigShow({ show, end }: { show: Show; end: () => void }) {
     >
       <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs><linearGradient id="show-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={look.sky[0]} /><stop offset="0.8" stopColor={look.sky[1]} /></linearGradient></defs>
-        {show.kind === 'launch' ? <Launching show={show} /> : show.kind === 'landing' ? <Landing show={show} /> : show.kind === 'crisis' ? <CrisisScene art={show.art} hit={CRISIS.hit} /> : <Arriving to={show.to} />}
+        {show.kind === 'launch' ? <Launching show={show} /> : show.kind === 'landing' ? <Landing show={show} /> : show.kind === 'crisis' ? <CrisisScene art={show.art} hit={CRISIS.hit} /> : show.kind === 'glow' ? <Glowing /> : <Arriving to={show.to} />}
       </svg>
       {show.kind === 'launch' && <div className="countdown" aria-hidden="true">{[3, 2, 1].map((n, i) => <b key={n} style={after(0.15 + i * 0.5)}>{n}</b>)}</div>}
       <div className="show-words">

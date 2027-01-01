@@ -9,7 +9,8 @@
       "moon",
       "ceres",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": [],
     "title": "Fire!",
@@ -97,7 +98,8 @@
       "moon",
       "ceres",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": [],
     "title": "Sparks everywhere",
@@ -284,5 +286,44 @@
     },
     "sealNote": "The wagon slides along on locked wheels, so it needs a big repair",
     "over": "Everything rolls again"
+  },
+  {
+    "id": "seaBreaksIn",
+    "name": "Water breaks in",
+    "look": "jets",
+    "often": 4,
+    "worlds": [
+      "europa"
+    ],
+    "needs": [],
+    "title": "The ice has cracked",
+    "text": "Jupiter pulls at the ice every three days, and this time a crack has opened right through the town. Water shoots in, and freezes on everything it touches.",
+    "starts": {
+      "low": 1,
+      "high": 2,
+      "onePerPeople": 26,
+      "strengthLow": 1,
+      "strengthHigh": 3
+    },
+    "growsPercent": 60,
+    "spreadPercent": 14,
+    "wrecks": true,
+    "trapped": {
+      "low": 0,
+      "high": 2,
+      "percentWhenItSpreads": 30
+    },
+    "risk": [
+      1,
+      4,
+      9
+    ],
+    "orders": {
+      "fight": "Freeze the crack shut",
+      "rescue": "Bring people out",
+      "seal": "Close the doors"
+    },
+    "sealNote": "The room fills with water, and somebody has to thaw it out later",
+    "over": "The crack is frozen shut"
   }
 ]

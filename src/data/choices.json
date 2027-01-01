@@ -2088,7 +2088,7 @@
   {
     "id": "reachJupiter",
     "title": "A sea under the ice",
-    "text": "On one of Jupiter’s moons the ice is thin, and under it lies more water than in all the seas of Earth. Something down there is warm.",
+    "text": "On Europa, one of Jupiter’s four big moons, the ice is twenty kilometres thick, and under it lies more water than in all the seas of Earth. Something down there is warm. Nobody can live on top of that ice. Inside it, they could.",
     "art": "sea",
     "often": 0,
     "needs": [],
@@ -2108,17 +2108,24 @@
         }
       },
       {
-        "label": "Drill down to the water",
-        "note": "The greatest question of all. The drill may never get there.",
+        "label": "Drill the first hole",
+        "note": "If it works, drills on Europa are a fifth faster, for ever. It may not.",
         "chance": {
-          "percent": 40,
+          "percent": 55,
           "good": {
-            "says": "Something swam past the camera. It had no eyes and it was in no hurry. Nothing will ever be the same.",
-            "science": 90,
-            "confidence": 20
+            "says": "Three hundred metres in one week. The engineers have written down every trick.",
+            "science": 30,
+            "confidence": 8,
+            "name": "The first hole",
+            "effects": [
+              {
+                "change": "europa.ice.workTimes",
+                "times": 0.8
+              }
+            ]
           },
           "bad": {
-            "says": "The drill froze after two kilometres. The sea keeps its secret for now.",
+            "says": "The drill froze after eleven metres. It is still there, with a flag on it.",
             "science": 15
           }
         }
@@ -5352,5 +5359,526 @@
         }
       }
     ]
+  },
+  {
+    "id": "oldProbe",
+    "title": "Somebody was here",
+    "about": "europa",
+    "art": "probe",
+    "often": 0,
+    "needs": [],
+    "text": "Between two trees of ice stands a small probe, with a flag on it. It is older than your company, and it is not in any book. Somebody came all the way down here, alone, and never told anybody.",
+    "options": [
+      {
+        "label": "Tell everybody who they were",
+        "note": "Your people find out. It takes some weeks.",
+        "now": {
+          "says": "Nine engineers, one garage, thirty years ago. The youngest is ninety now. They are all invited to the next launch.",
+          "confidence": 12,
+          "science": 5
+        }
+      },
+      {
+        "label": "Look into its memory",
+        "note": "Good science, and nobody has to know.",
+        "now": {
+          "says": "It had measured everything, twice. Now you know what they knew.",
+          "science": 30
+        }
+      },
+      {
+        "label": "Sell it to a museum",
+        "note": "For $40M.",
+        "now": {
+          "says": "It stands in a glass case now, between a shark and a steam engine.",
+          "cash": 40,
+          "confidence": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "lifeOne",
+    "title": "Odd soup",
+    "about": "europa",
+    "art": "jar",
+    "often": 0,
+    "needs": [],
+    "text": "The first water from the warm spring has been in the wet lab for two months. It is salty, it smells of matches, and there is something in it that should not be there: long molecules, and all of them are left-handed. Only two things cook such a soup. One of them is a very strange accident.",
+    "options": [
+      {
+        "label": "Tell the newspapers",
+        "note": "They will love it. If it was the accident, they will remember.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "“STRANGE SOUP IN SPACE”, on every front page. Everybody wants to know how it goes on.",
+            "cash": 25,
+            "confidence": 9
+          },
+          "bad": {
+            "says": "Somebody on Earth cooked the same soup in a garage. The newspapers were not kind.",
+            "confidence": -5
+          }
+        }
+      },
+      {
+        "label": "Say nothing, and look again",
+        "note": "More science, and a quiet night.",
+        "now": {
+          "says": "They looked again, eleven times. It is still left-handed.",
+          "science": 20
+        }
+      },
+      {
+        "label": "Put a jar in the dining room",
+        "note": "People like to look at it.",
+        "now": {
+          "says": "It stands between the salt and the mustard, with a sign: NOT SOUP.",
+          "mood": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "lifeTwo",
+    "title": "Somebody ate the sugar",
+    "about": "europa",
+    "art": "jar",
+    "often": 0,
+    "needs": [],
+    "text": "They put sugar into six jars of sea water and closed the lids. This morning the sugar in one of them is gone. The night shift has been asked, and none of them likes sweets.",
+    "options": [
+      {
+        "label": "Give it more sugar",
+        "note": "Whatever it is, it is hungry. The jar may not hold.",
+        "chance": {
+          "percent": 70,
+          "good": {
+            "says": "It ate everything, and there is more of it now. Six jars full.",
+            "materials": {
+              "europa": {
+                "seaJar": 6
+              }
+            },
+            "science": 10
+          },
+          "bad": {
+            "says": "The lid hit the ceiling. Cleaning took a week, and everybody wore gloves.",
+            "science": 8,
+            "mood": -4
+          }
+        }
+      },
+      {
+        "label": "Send a jar to Earth",
+        "note": "Costs $10M. Everybody there will look at it.",
+        "now": {
+          "says": "Four hundred professors looked at it. They have stopped arguing, for the first time.",
+          "cash": -10,
+          "confidence": 12
+        }
+      },
+      {
+        "label": "Boil everything and begin again",
+        "note": "Slow, careful, and nobody can laugh about it later.",
+        "now": {
+          "says": "Boiled, closed, sugar, lid. On the ninth morning it was gone again. Now it is certain.",
+          "science": 35
+        }
+      }
+    ]
+  },
+  {
+    "id": "lifeThree",
+    "title": "It is alive",
+    "about": "europa",
+    "art": "glow",
+    "often": 0,
+    "needs": [],
+    "text": "The night shift turned the lights off to save power, and did not turn them on again. Every jar on the shelf was glowing. Under the microscope it looks like a string of tiny round bells, thinner than a hair, and it beats. It does not come from Earth. It never heard of us. We are not alone, and we never have been.",
+    "options": [
+      {
+        "label": "Tell all the worlds at once",
+        "note": "Nobody will work today. Everybody everywhere is happier for two years, and investors will never forget it.",
+        "now": {
+          "says": "People stood in the streets, on four worlds, and looked up at the same small light. Nobody knew what to say, and that was fine.",
+          "cash": 60,
+          "confidence": 25,
+          "name": "We are not alone",
+          "months": 24,
+          "effects": [
+            {
+              "change": "settings.mood.base",
+              "plus": 6
+            }
+          ]
+        }
+      },
+      {
+        "label": "Ask every clever person to help",
+        "note": "Your office brings 8 more science a month, for ever.",
+        "now": {
+          "says": "Nine thousand letters in one week. You hired the ones who had drawn something in the margin.",
+          "confidence": 12,
+          "name": "Everybody’s question",
+          "effects": [
+            {
+              "change": "science.officeEachMonth",
+              "plus": 8
+            }
+          ]
+        }
+      },
+      {
+        "label": "Close the door, and be careful",
+        "note": "Submarines go out more gently. They come home with a dent half as often, for ever. Some people call you secretive.",
+        "now": {
+          "says": "Soft bumpers, dim lamps, no horn. They hardly notice you any more.",
+          "confidence": 4,
+          "name": "Soft bumpers",
+          "effects": [
+            {
+              "change": "europa.sea.riskTimes",
+              "times": 0.5
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "lifeFour",
+    "title": "It answers",
+    "about": "europa",
+    "art": "glow",
+    "often": 0,
+    "needs": [],
+    "text": "A captain sat in the dock with a cup of tea and steered the submarine by cable. At the spring something glowed. The captain blinked the lamp twice, as a joke. Something blinked twice. Then, very slowly, it blinked three times. The tea is still on the floor.",
+    "options": [
+      {
+        "label": "Blink 2, 3, 5, 7",
+        "note": "Numbers are the same everywhere. Perhaps.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "There was a long pause. Then it blinked eleven times. Somebody in the dock began to cry, and nobody minded.",
+            "science": 70,
+            "confidence": 12,
+            "name": "They can count",
+            "effects": [
+              {
+                "change": "europa.sea.listens",
+                "plus": 0.5
+              }
+            ]
+          },
+          "bad": {
+            "says": "It blinked once, and then it was dark for a month. Perhaps that was rude.",
+            "science": 25
+          }
+        }
+      },
+      {
+        "label": "Show them a sunrise",
+        "note": "Slowly, in all colours. They have never seen one.",
+        "now": {
+          "says": "They watched it to the end. Then something down there did it back to you, in blue. On Earth it is the most watched film of all time.",
+          "cash": 50,
+          "confidence": 8
+        }
+      },
+      {
+        "label": "Put the lamp out, and only watch",
+        "note": "Every spring gives one jar more when it has rested.",
+        "now": {
+          "says": "When nobody shines at them they come quite near. They seem to like the cable.",
+          "name": "Lamps out",
+          "effects": [
+            {
+              "change": "europa.sea.jars.rested",
+              "plus": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "lifeFive",
+    "title": "What becomes of them?",
+    "about": "europa",
+    "art": "garden",
+    "often": 0,
+    "needs": [],
+    "text": "There is a garden of lights around every spring, and the four gardens talk to each other. They have done so for longer than there have been people. Now everybody asks the same question: guests, doctors, investors, children. Nobody can answer it but you, and this answer is for ever.",
+    "options": [
+      {
+        "label": "Open a window for everybody",
+        "note": "Guests on tours pay 30% more, for ever. The lights are shy: a rested spring gives one jar less.",
+        "now": {
+          "says": "They come with cameras, and then they forget to use them. Most of them cry a little. So do the cooks.",
+          "cash": 100,
+          "confidence": 8,
+          "name": "The window",
+          "effects": [
+            {
+              "change": "tours.payTimes",
+              "times": 1.3
+            },
+            {
+              "change": "europa.sea.jars.rested",
+              "plus": -1
+            }
+          ]
+        }
+      },
+      {
+        "label": "Leave them alone, for ever",
+        "note": "No submarine goes to a spring again. A wet lab that only listens brings 3 answers a month. People everywhere are 5 points happier.",
+        "now": {
+          "says": "The lamps are out. Sometimes, when nobody is there, they blink twice at the glass. Somebody always blinks back.",
+          "confidence": 22,
+          "name": "Left alone",
+          "effects": [
+            {
+              "change": "europa.sea.closed",
+              "plus": 1
+            },
+            {
+              "change": "europa.sea.listens",
+              "plus": 3
+            },
+            {
+              "change": "settings.mood.base",
+              "plus": 5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Bring a little of it home",
+        "note": "Doctors can learn from it: people everywhere get 7% more work done, for ever. Some will never forgive you.",
+        "now": {
+          "says": "What keeps them alive in the dark helps old knees, tired hearts and bad lungs. There are flowers at the door, and one brick.",
+          "confidence": -8,
+          "cash": 60,
+          "name": "Medicine from the deep",
+          "effects": [
+            {
+              "change": "settings.work.handsTimes",
+              "times": 1.07
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "singingIce",
+    "title": "The ceiling sings",
+    "about": "europa",
+    "art": "ice",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "europa"
+      }
+    ],
+    "text": "Jupiter pulls at the ice day and night, and the ice sings about it, mostly at three in the morning. Half of the town finds it beautiful. The other half has written a letter.",
+    "options": [
+      {
+        "label": "Put felt on every ceiling",
+        "note": "Costs $8M. People on Europa are 5 points happier, for ever.",
+        "now": {
+          "says": "It is quiet now. The first half of the town has written a letter.",
+          "cash": -8,
+          "name": "Felt ceilings",
+          "effects": [
+            {
+              "change": "europa.moodPlus",
+              "plus": 5
+            }
+          ]
+        }
+      },
+      {
+        "label": "Sell it to a radio station",
+        "note": "One year of ice, without a break.",
+        "now": {
+          "says": "It is played in waiting rooms on Earth. Nobody has complained, because everybody was asleep.",
+          "cash": 30,
+          "mood": -4
+        }
+      },
+      {
+        "label": "Learn to sing along",
+        "note": "It costs nothing.",
+        "chance": {
+          "percent": 60,
+          "good": {
+            "says": "The ice sings the low part. They practise on Thursdays.",
+            "mood": 12
+          },
+          "bad": {
+            "says": "It is now louder at three in the morning.",
+            "mood": -8
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "firstSwim",
+    "title": "Somebody wants to swim",
+    "about": "europa",
+    "art": "sea",
+    "often": 2,
+    "needs": [
+      {
+        "running": "subDock",
+        "on": "europa"
+      }
+    ],
+    "text": "A cook has sewn a suit out of four sleeping bags and a pressure cooker. It took a year. They want to be the first person who ever swam in a sea that is not on Earth, and they have put up a list, so that the others can be second.",
+    "options": [
+      {
+        "label": "Let them, on a rope",
+        "note": "It is two degrees below zero, and very deep.",
+        "chance": {
+          "percent": 85,
+          "good": {
+            "says": "Nine minutes. “Salty,” said the cook, and then nothing for an hour. Everybody on the list has been.",
+            "mood": 14,
+            "confidence": 8,
+            "science": 6
+          },
+          "bad": {
+            "says": "The rope came back without the cook. The town has put a soup spoon on the dock, and nobody takes it away.",
+            "dead": 1,
+            "mood": -14,
+            "confidence": -3
+          }
+        }
+      },
+      {
+        "label": "Only up to the knees",
+        "note": "With the door open and a stove beside it.",
+        "now": {
+          "says": "It counts, says the cook. There is a certificate on the kitchen wall.",
+          "mood": 5
+        }
+      },
+      {
+        "label": "Nobody swims",
+        "note": "Somebody has to say it.",
+        "now": {
+          "says": "The suit hangs in the kitchen. It looks at you.",
+          "mood": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "warmPool",
+    "title": "The drill fell into something",
+    "about": "europa",
+    "art": "lake",
+    "often": 2,
+    "needs": [
+      {
+        "people": 8,
+        "on": "europa"
+      }
+    ],
+    "text": "It melted through a wall, and behind the wall was nothing but warm water, as clear as glass and as big as a church. It has been closed in there since before there were fish.",
+    "options": [
+      {
+        "label": "Drink it",
+        "note": "It fills the stores with air and water.",
+        "now": {
+          "says": "It tastes of nothing at all. The professors were not asked, and will mention it again.",
+          "goods": {
+            "air": 250
+          }
+        }
+      },
+      {
+        "label": "Make it a swimming pool",
+        "note": "Costs $5M. People on Europa are 6 points happier, for ever.",
+        "now": {
+          "says": "There is a slide. The safety rules are longer than the slide.",
+          "cash": -5,
+          "name": "The oldest swimming pool",
+          "effects": [
+            {
+              "change": "europa.moodPlus",
+              "plus": 6
+            }
+          ]
+        }
+      },
+      {
+        "label": "Let the professors have it",
+        "note": "Nobody may touch it.",
+        "now": {
+          "says": "They come out at mealtimes and say “Oh!” a lot.",
+          "science": 25,
+          "mood": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "violetSub",
+    "title": "A light that says S.O.S.",
+    "about": "europa",
+    "art": "sea",
+    "often": 2,
+    "needs": [
+      {
+        "rivalOn": "europa"
+      },
+      {
+        "running": "subDock",
+        "on": "europa"
+      }
+    ],
+    "text": "A violet submarine is stuck under your town, in a tree of ice. It blinks S.O.S., with a small curl at the end of every letter. Augusta Vane is on the radio. She is not worried, she says. She only wonders if you happen to have a rope.",
+    "options": [
+      {
+        "label": "Pull it out",
+        "note": "It is a good deed. She leaves your customers and your people alone for a year.",
+        "now": {
+          "says": "She sent a cake, in the shape of a submarine, stuck in a tree.",
+          "confidence": 6,
+          "truce": 12
+        }
+      },
+      {
+        "label": "Send the bill first",
+        "note": "$30M, and she can read it by her own light.",
+        "now": {
+          "says": "She paid. “Worth every violet cent,” she said, very quietly.",
+          "cash": 30,
+          "confidence": -2
+        }
+      },
+      {
+        "label": "Ask what is in its jars",
+        "note": "She has to think about it, and loses two months.",
+        "now": {
+          "says": "Five jars for one rope. She has asked you never to speak of it.",
+          "materials": {
+            "europa": {
+              "seaJar": 5
+            }
+          },
+          "slows": 2
+        }
+      }
+    ],
+    "rival": true
   }
 ]

@@ -21,6 +21,7 @@ import { goalsMonth } from './goals';
 import { holidaysMonth } from './holidays';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
+import { iceMonth } from './ice';
 import { marketMonth, officeMonth } from './market';
 import { missingMonth, newcomersMonth } from './newcomers';
 import { handOver, leadTeams, mayorsBuy, mayorsMonth } from './mayors';
@@ -30,6 +31,7 @@ import { projectsMonth } from './projects';
 import { railsMonth } from './rails';
 import { rivalMonth } from './race';
 import { scienceMonth } from './science';
+import { seaMonth } from './sea';
 import { rulesFor } from './rules';
 import { shiftsMonth } from './shifts';
 import { buyersMonth, salesMonth } from './sales';
@@ -92,6 +94,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   // A town in the sky sinks before new ships land, so the player can always hang up new balloons first.
   floatMonth(data, s);
   railsMonth(data, s);
+  iceMonth(data, s);
   landFlights(data, s);
   marketMonth(data, s);
   routesMonth(data, s);
@@ -99,6 +102,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   newcomersMonth(data, s);
   buyersMonth(data, s);
   voyagesMonth(data, s);
+  seaMonth(data, s);
   scienceMonth(data, s);
   runEvents(data, s);
   finishHold(data, s);

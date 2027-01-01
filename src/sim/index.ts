@@ -12,6 +12,8 @@ export { buildingsWanted, comingTo, costsEachMonth, costsOnTheWay, does, freshNe
 export { afterLanding, asIfAt, liftAt, loadWeighs, skyOf, spareLift, weightOf } from './floats';
 export { beamPlan, beamsOpen, litTowns, spareLight, type BeamPlan } from './beams';
 export { asIfOn, foremansWay, picksAlone, railsFor, railsLast, rideOn, sectionCosts, type Ride } from './rails';
+export { canMelt, foremansIce, deepest, digsAlone, doseNow, drillsDo, exposure, freeRooms, isSolid, depthAt, levelFits, radiationOn, stormTimes, workAt, type Dose } from './ice';
+export { answersEachMonth, bestDive, diveMonths, diveRisk, divesAlone, diveSpots, docksAt, isAtSea, isMeasured, jarsFrom, seaBeside, seaLevel, springsFound, springsLeft, stepsDown, storyNeeds, warmth, warmWords, waterOf } from './sea';
 export { awayFor, shiftMood, shiftMoney, swapCosts, swapIn } from './shifts';
 export { holidayMood, holidayPlan, holidaysOpen, tiredNow, type HolidayPlan } from './holidays';
 export { fitsTaste, freshSales, modelKey, modelPlan, priceTag, salesEachMonth, salesOpen, showCosts, tasteNow, yardForSale, type ModelPlan } from './sales';
@@ -43,7 +45,7 @@ export { alwaysLands, bedsFor, bedsPacked, cargoFor, loadPrice, loadTonnes, neve
 export { forecast, lookAhead, FAR, type Outlook } from './outlook';
 export { packSupplies, outlookAfter, worstLoss, type Cover, type Packed } from './supplies';
 export { asBuilt, bedsIn, beside, bestSpot, canBuildOn, canHappen, landRows, usualWorth, crates, drawMap, perksAt, placeAll, settle, spotWorth, standing, whyNotPlace } from './map';
-export { billFor, portOf, shipStats, withYards, yardsOn, yardsThen, type Bill } from './ports';
+export { billFor, portOf, refuelsFor, refuelWords, shipStats, withYards, yardsOn, yardsThen, type Bill } from './ports';
 export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, whyStill } from './projects';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
 export { oldTowns, renovationPrice, whyNotRenovate, wornHarm, wornNow } from './wear';

@@ -30,6 +30,7 @@ import { Shop } from './panels/Shop';
 import { Tours } from './panels/Tours';
 import { Trade } from './panels/Trade';
 import { HeightCard, HolidayCard } from './panels/Clouds';
+import { DrillCard, RadiationCard, SeaCard } from './panels/Deep';
 import { JunctionCard, LightCard, ShiftCard, TrainCard } from './panels/Rails';
 import { nextGoal, PORT, PortCard, SkyCard, skyIsOpen } from './panels/Sky';
 import { Research } from './panels/Research';
@@ -43,6 +44,7 @@ import { money, signed } from './parts';
 import { Face } from './scene/Face';
 import { SolarSystem } from './scene/SolarSystem';
 import { Spaceport, useLeaving } from './scene/Spaceport';
+import { DeepTown } from './scene/DeepTown';
 import { WorldMap } from './scene/WorldMap';
 import { BigShow } from './scene/Show';
 import { useGame, type Play } from './useGame';
@@ -78,6 +80,8 @@ function Game() {
   const [draft, setDraft] = useState<Draft>(() => freshDraft(0, HOME));
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [spot, setSpot] = useState<number | null>(null);
+  /** the square of a sea that is chosen */
+  const [sea, setSea] = useState<number | null>(null);
   const [bench, setBench] = useState<Tab>('rockets');
   /** the world on the map */
   const [chosen, setPlace] = useState(s.month < worldOf(data, HOME).windows.firstMonth ? EARTH : HOME);
@@ -133,6 +137,7 @@ function Game() {
   const clear = () => {
     setPlacing(null);
     setSpot(null);
+    setSea(null);
   };
   const open = (x: Screen) => {
     clear();
@@ -244,7 +249,9 @@ function Game() {
           </nav>
         )}
         <Floating game={s} />
-        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : sky ? <SolarSystem game={s} port={PORT} chosen={goal.id} choose={setStar} /> : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
+        {earth ? <Spaceport game={s} leaving={leaving} choose={() => open('missions')} /> : sky ? <SolarSystem game={s} port={PORT} chosen={goal.id} choose={setStar} /> : view.ice ? (
+          <DeepTown game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { setSea(null); if (!active && spot === i) setSpot(null); else setSpot(i); }} onMelt={i => { if (!play.running) play.act({ do: 'melt', world: view.id, spot: i }); }} sea={sea} onSea={i => { setSpot(null); setSea(sea === i ? null : i); }} />
+        ) : <WorldMap game={s} world={view} idle={idle} placing={active} chosen={active || looking || (alarm && spot !== null && alarm.at[spot]) ? spot : null} onChoose={i => { if (!active && spot === i) setSpot(null); else setSpot(i); }} />}
         {!away && !alarm && <CrateTray game={s} world={view} placing={active} choose={p => { shut(); setSpot(null); setPlacing(p); }} />}
       </main>
       <aside>
@@ -262,6 +269,7 @@ function Game() {
         {!away && !alarm && view.peopleLiveHere && <Strip game={s} world={view} plan={plan} town={() => open('town')} mayor={() => askMayor(view.id)} explore={() => open('explore')} />}
         {!away && !alarm && !active && !looking && view.floats && c.people > 0 && <><HeightCard key={`h${s.luck}`} play={play} world={view} /><HolidayCard key={`b${s.luck}`} play={play} world={view} /></>}
         {!away && !alarm && !active && !looking && view.rolls && c.rails && c.people > 0 && <><JunctionCard key={`j${s.luck}`} play={play} world={view} /><TrainCard key={`t${s.luck}`} play={play} world={view} /><LightCard game={s} world={view} /><ShiftCard play={play} world={worldOf(viewRules, view.id)} /></>}
+        {!away && !alarm && !active && !looking && view.ice && c.people > 0 && <>{sea !== null && <SeaCard key={`w${s.luck}`} play={play} world={view} spot={sea} choose={setSea} />}<DrillCard key={`i${s.luck}`} play={play} world={view} /><RadiationCard key={`r${s.luck}`} play={play} world={view} />{sea === null && <SeaCard key={`s${s.luck}`} play={play} world={view} spot={null} choose={setSea} />}</>}
         {away || alarm ? null : view.supplyLine ? <OutpostCard game={s} world={view} plan={plan} send={() => (view.windows.everyMonths > 1 ? load(view.id) : open('send'))} sky={() => visit(SKY)} /> : view.peopleLiveHere ? <Needs game={s} world={worldOf(viewRules, view.id)} rules={viewRules} plan={plan} /> : null}
         {!away && !alarm && <ProjectCard play={play} world={view} />}
         {!alarm && <News play={play} />}

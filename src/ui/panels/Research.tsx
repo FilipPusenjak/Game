@@ -8,6 +8,10 @@ import { ProjectPicture } from '../scene/Projects';
 import type { Play } from '../useGame';
 
 const FLASK = 'M5 1h6M6 1v5L2 14a1.5 1.5 0 0 0 1.3 2h9.4a1.5 1.5 0 0 0 1.3 -2L10 6V1M4 11h8';
+/** A jar with something in it: an answer from the deep. */
+export const Jar = ({ size = 16 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 5h9v8q0 2 -2 2h-5q-2 0 -2 -2z" fill="#bff3e2" stroke="#1f6f5a" strokeWidth={1.400} /><path d="M4 1.500h8v3H4z" fill="#1f6f5a" /><path d="M4.200 9.500h7.600v3.300q0 1.500 -1.500 1.500H5.700q-1.500 0 -1.500 -1.500z" fill="#2fb58c" /></svg>
+);
 export const Flask = ({ size = 16 }: { size?: number }) => (
   <svg className="flask" width={size} height={size} viewBox="0 0 16 17" aria-hidden="true"><path d={FLASK} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round" strokeLinecap="round" /></svg>
 );
@@ -82,7 +86,7 @@ export function Research({ play, close }: { play: Play; close: () => void }) {
   const [where, setWhere] = useState(false);
   const ready = openIdeas(data, s).map(t => t.id);
   return (
-    <Panel wide title="Research" onClose={close} note={<><b className="pot"><Flask />{Math.floor(s.science.points)} science</b>, +{Math.round(10 * sciencePerMonth(data, s)) / 10} a month. {where ? `${sources.map(x => `${x.words}: ${x.points < 0 ? '\u2212' : ''}${Math.abs(x.points)}`).join('. ')}. Labs, telescopes, rover trips and new rocket parts bring more.` : <button type="button" className="link" onClick={() => setWhere(true)}>Where from?</button>}</>}>
+    <Panel wide title="Research" onClose={close} note={<><b className="pot"><Flask />{Math.floor(s.science.points)} science</b>{(s.science.answers > 0 || s.tech.plan.some(id => techOf(data, id).answers)) && <> and <b className="pot"><Jar />{Math.floor(s.science.answers)} answers</b></>}, +{Math.round(10 * sciencePerMonth(data, s)) / 10} a month. {where ? `${sources.map(x => `${x.words}: ${x.points < 0 ? '\u2212' : ''}${Math.abs(x.points)}`).join('. ')}. Labs, telescopes, rover trips and new rocket parts bring more.` : <button type="button" className="link" onClick={() => setWhere(true)}>Where from?</button>}</>}>
       <nav className="branches" aria-label="Rows of the tree">
         {rows.map(r => <button key={r.id} type="button" className={r.id === row ? 'on' : ''} aria-pressed={r.id === row} style={{ '--row': r.colour } as CSSProperties} onClick={() => { setRow(r.id); setChosen(null); }}>{r.name}</button>)}
       </nav>
@@ -109,13 +113,13 @@ function Idea({ game: s, at: { tech: t, column, lane }, ready, on, way, choose }
   const lost = !!rivalOf(data, s, t);
   const { building, part, great } = unlocked(t.id);
   const state = done ? 'known' : lost ? 'closed' : turn === 0 ? 'current' : turn > 0 ? 'planned' : ready ? 'ready' : '';
-  const said = done ? 'finished' : lost ? 'closed' : turn === 0 ? 'your researchers work on it now' : turn > 0 ? 'planned' : `${t.science} science`;
+  const said = done ? 'finished' : lost ? 'closed' : turn === 0 ? 'your researchers work on it now' : turn > 0 ? 'planned' : `${t.science} science${t.answers ? ` and ${t.answers} answers` : ''}`;
   return (
     <button type="button" className={`idea ${state} ${great ? 'gives-great' : building ? 'gives-building' : part ? 'gives-part' : ''} ${on ? 'picked' : ''} ${way.includes(t.id) ? 'way' : ''}`} style={{ '--c': column, '--l': lane } as CSSProperties} aria-pressed={on} aria-label={`${t.name}, ${said}`} onClick={choose}>
       {turn === 0 && <i className="fill" style={{ width: `${Math.min(100, (100 * s.science.points) / t.science)}%` }} />}
       <IdeaIcon id={t.id} size={30} />
       <b>{t.name}</b>
-      <small>{done ? '\u2713' : lost ? '\u00d7' : turn > 0 ? <u>{turn + 1}</u> : <><Flask size={11} />{t.science}</>}</small>
+      <small className={t.answers && !done && !lost && turn <= 0 ? 'two' : undefined}>{done ? '\u2713' : lost ? '\u00d7' : turn > 0 ? <u>{turn + 1}</u> : <><span><Flask size={11} />{t.science}</span>{t.answers && <span><Jar size={11} />{t.answers}</span>}</>}</small>
     </button>
   );
 }
@@ -143,6 +147,7 @@ function Chosen({ play, tech: t, through, setThrough, done }: { play: Play; tech
   const problem = whyNot(data, s, { do: 'research', tech: t.id, through });
   const after = s.tech.plan.length > 0 && !whyNot(data, s, { do: 'research', tech: t.id, through, then: true });
   const sum = way ? way.steps.reduce((n, id) => n + techOf(data, id).science, 0) : 0;
+  const jars = way ? way.steps.reduce((n, id) => n + (techOf(data, id).answers ?? 0), 0) : 0;
   const months = Math.max(1, Math.ceil((sum - s.science.points) / sciencePerMonth(data, s)));
   const other = t.fork && data.technology.find(x => x !== t && x.fork === t.fork);
   const asked = way?.forks[0];
@@ -159,7 +164,7 @@ function Chosen({ play, tech: t, through, setThrough, done }: { play: Play; tech
         <p>{t.note}{great && ` It takes ${great.months} months, for $${great.millionsEachMonth}M${uses} a month.`}</p>
         {finished ? <p className="fine">Finished.</p> : lost ? <p className="note">Closed, because you chose {midSentence(data, lost.name)}.</p> : (
           <p className="note">
-            {way && way.steps.length > 1 ? `First: ${names(way.steps.slice(0, -1))}. ` : ''}{sum} science{way && way.steps.length > 1 ? ' in all' : ''}, ready {about(months)}.
+            {way && way.steps.length > 1 ? `First: ${names(way.steps.slice(0, -1))}. ` : ''}{sum} science{jars > 0 ? ` and ${jars} answers` : ''}{way && way.steps.length > 1 ? ' in all' : ''}, ready {about(months)}.
             {other && <b className="problem"> It closes {midSentence(data, other.name)} for ever.</b>}
           </p>
         )}

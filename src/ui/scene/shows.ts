@@ -19,6 +19,8 @@ export type Show = { key: string; title: string; words: string } & (
   | { kind: 'landing'; at: string; ships: ShowShip[]; /** buildings that stand there already */ town: string[]; people: number; first: boolean; /** it is the other company that lands */ theirs?: boolean }
   | { kind: 'arrival'; to: string }
   | { kind: 'crisis'; art: string }
+  /** the night when the jars begin to glow */
+  | { kind: 'glow' }
 );
 
 const EARTH = data.solarSystem.places.find(p => !p.world && !p.trip)!.id;
@@ -77,6 +79,8 @@ function arriving(a: GameState, b: GameState, wish: 'big' | 'first'): Show | nul
     const [worst] = harmWords(b.crisis.harm!, !!kind.grounds);
     return { kind: 'crisis', key: `${b.luck}.${b.month}.${kind.id}`, art: kind.art, title: kind.name, words: `You were ${b.crisis.ready}% ready${worst ? `: ${worst}` : ''}.` };
   }
+  // The third step of the story is the one that changes everything.
+  if (b.card && b.card.id !== a.card?.id && data.worlds.some(w => w.sea?.story[2]?.card === b.card!.id)) return { kind: 'glow', key: `${b.luck}.${b.month}.glow`, title: 'Somebody turned off the light', words: 'The jars did not go dark.' };
   const there = Object.keys(b.reached).find(p => a.reached[p] === undefined);
   if (there) return { kind: 'arrival', key: `${b.luck}.${b.month}.${there}`, to: there, title: placeOf(data, there)!.name, words: b.rival.places.includes(there) && a.rival.places.includes(there) ? `${data.rival.short} was here before you. The view is just as good.` : 'Your explorer is the first to see it.' };
   // The other company lands somewhere before you do.

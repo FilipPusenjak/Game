@@ -72,7 +72,7 @@ describe('the way to a goal', () => {
     expect(months).toEqual([...months].sort((a, b) => a - b));
   });
   test('ideas are finished in order, points carry over, and the clock stops only at the end', () => {
-    let s = apply(tree, { ...start(), science: { points: 100, firsts: tree.science.firsts.map(f => f.id) } }, { do: 'research', tech: 'middle', through: ['red'] });
+    let s = apply(tree, { ...start(), science: { points: 100, firsts: tree.science.firsts.map(f => f.id), answers: 0 } }, { do: 'research', tech: 'middle', through: ['red'] });
     s = advance(tree, s);
     expect(s.tech).toEqual({ done: ['start', 'red', 'middle'], plan: [] });
     expect(s.science.points).toBeCloseTo(100 + data.science.officeEachMonth - 30, 5);

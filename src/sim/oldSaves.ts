@@ -2,7 +2,9 @@
 import { met, placesOn } from './conditions';
 import { refreshContracts } from './contracts';
 import { freshFloats } from './floats';
+import { freshIce } from './ice';
 import { freshRails } from './rails';
+import { freshSea } from './sea';
 import { freshShift } from './shifts';
 import { copyGame, newGame } from './game';
 import { marketOpen } from './market';
@@ -22,6 +24,10 @@ export function openOld(data: GameData, saved: GameState): GameState {
     const train = freshRails(w, s.luck);
     if (train && !c.rails) Object.assign(c, { map: train.map, rails: train.rails, materials: { ...c.materials, ...train.materials } });
     if (!c.shift) Object.assign(c, freshShift(w));
+    const frozen = c.ice ? null : freshIce(w, s.luck);
+    if (frozen) Object.assign(c, frozen);
+    const sea = c.sea ? null : freshSea(w, s.luck);
+    if (sea) c.sea = sea;
   }
   for (const w of data.worlds) if (w.floats) Object.assign(s.colonies[w.id], { ...freshFloats(w), ...(saved.colonies[w.id]?.floats ? { floats: saved.colonies[w.id].floats } : {}) });
   for (const c of Object.values(s.colonies)) {
@@ -34,6 +40,7 @@ export function openOld(data: GameData, saved: GameState): GameState {
     c.materials = { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...c.materials };
   }
   s.investors.bought ??= 0;
+  if (s.science.answers === undefined) s.science = { ...s.science, answers: 0 };
   if (!saved.market && marketOpen(data, s)) {
     // The market came later. Ships that landed since the last window still stand there, and can take the first metal home.
     for (const w of data.worlds) {

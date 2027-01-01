@@ -451,6 +451,28 @@
           "have": {
             "mood": 55
           }
+        },
+        {
+          "id": "feverJars",
+          "name": "A wet lab on Europa",
+          "note": "Whatever lives in hot salt water for ever knows something about fevers.",
+          "points": 10,
+          "have": {
+            "met": [
+              {
+                "running": "wetLab",
+                "on": "europa"
+              },
+              {
+                "life": 3
+              }
+            ]
+          },
+          "needs": [
+            {
+              "life": 3
+            }
+          ]
         }
       ],
       "card": "feverCard",

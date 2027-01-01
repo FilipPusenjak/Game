@@ -30,6 +30,11 @@ export function Ahead({ game: s }: { game: GameState }) {
   }
   if (s.goal) marks.push({ month: s.goal.due, icon: ICON.goal, words: 'Your promise is due', tone: 'goal' });
   if (s.crisis) marks.push(crisisHere(s) ? { month: s.crisis.ends!, icon: ICON.crisis, words: `${crisisOf(data, s.crisis.id).name} is over`, tone: 'crisis' } : { month: s.crisis.strikes, icon: ICON.crisis, words: crisisOf(data, s.crisis.id).name, tone: 'crisis' });
+  // A radiation storm is seen coming, and it ends again.
+  for (const w of data.worlds) {
+    const storm = s.colonies[w.id]?.ice?.storm;
+    if (storm && w.ice) marks.push({ month: storm.starts > s.month ? storm.starts : storm.ends, icon: ICON.crisis, words: `${w.ice.storms.name}${storm.starts > s.month ? '' : ': over'}`, tone: 'crisis' });
+  }
   const place = (m: number) => `${(100 * Math.min(long, Math.max(0, m - start))) / long}%`;
   return (
     <div className="ahead" role="img" aria-label={marks.map(m => `${m.words}: ${shortMonth(data, m.month)}`).join('. ')}>

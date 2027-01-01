@@ -94,6 +94,9 @@ export function checkData(data: GameData): string[] {
       else if ('routes' in n) {
         if (n.between !== undefined && !['towns', 'worlds'].includes(n.between)) say(file, thing, '"between" must be "towns" or "worlds".');
       }
+      else if ('life' in n || 'springs' in n) {
+        if (!data.worlds.some(w => w.sea)) say(file, thing, 'no world has a "sea", so this can never come true.');
+      }
       else if (!('after' in n) && !('helpers' in n) && !('jobs' in n) && !('satellites' in n) && !('reached' in n) && !('rivalHired' in n) && !('rivalFirst' in n) && !('racing' in n) && !('tours' in n) && !('welcomed' in n) && !('rocketsSold' in n) && !('ideasSold' in n)) say(file, thing, 'a "needs" entry must use "tech", "people", "mood" or "towns" with "on", "running", "passed", "reached", "crew", "jobs", "satellites", "routes", "after" or "helpers".');
     }
   };
@@ -253,7 +256,7 @@ export function checkData(data: GameData): string[] {
     effects('cargo.json', c.id, c.whileRunning ?? []);
     // A building that can stand on only one world may change what there is on that world alone.
     effects('cargo.json', c.id, c.helpsHere ?? [], c.onlyTo?.length === 1 ? c.onlyTo[0] : undefined);
-    for (const k of ['lifts', 'weighs', 'guestBeds', 'beams', 'catches'] as const) if (c[k] !== undefined) number('cargo.json', c.id, c, k);
+    for (const k of ['lifts', 'weighs', 'guestBeds', 'beams', 'catches', 'melts', 'dives', 'studies'] as const) if (c[k] !== undefined) number('cargo.json', c.id, c, k);
     for (const w of [...(c.onlyTo ?? []), ...Object.keys({ ...c.noteOn, ...c.saysOn })]) mustExist('cargo.json', c.id, w, data.worlds, 'world');
     for (const r of c.spots ?? []) {
       effects('cargo.json', c.id, r.gives ?? []);
@@ -294,12 +297,57 @@ export function checkData(data: GameData): string[] {
   for (const w of data.worlds) {
     const { shape, around, wide, deep } = w.map;
     if (shape && (shape.length !== deep || shape.some(row => row.length !== wide))) say('worlds.json', w.id, `its "shape" needs ${deep} rows with ${wide} signs each.`);
-    if (shape && !around && !w.rolls) say('worlds.json', w.id, 'a map with a "shape" needs "around", the kind of ground where nothing is.');
+    if (shape && !around && !w.rolls && !w.ice) say('worlds.json', w.id, 'a map with a "shape" needs "around", the kind of ground where nothing is.');
     if (around) mustExist('worlds.json', w.id, around, data.terrain, 'kind of ground');
     const loads = Object.entries(w.firstShip ?? {}).map(([id, n]) => ({ kind: data.cargo.find(c => c.id === id), n }));
     /** what the first ship brings, all together */
     const total = (of: (c: (typeof data.cargo)[number]) => number) => loads.reduce((n, l) => n + (l.kind ? of(l.kind) * l.n : 0), 0);
-    const { floats, rolls, shifts } = w;
+    const { floats, rolls, shifts, ice, sea, refuels } = w;
+    if (refuels) {
+      mustExist('worlds.json', w.id, refuels.world, data.worlds, 'world');
+      mustExist('worlds.json', w.id, refuels.of, data.materials, 'material');
+      number('worlds.json', w.id, refuels, 'tonnes');
+    }
+    if (ice) {
+      if (!shape) say('worlds.json', w.id, 'a town in the ice needs a "shape" that says which rooms are open.');
+      for (const k of ['staysPercent', 'queue', 'workTimes', 'liftKw']) number('worlds.json', w.id, ice, k);
+      for (const k of ['times', 'safe', 'illEachPoint', 'illMost', 'deadly', 'dyingPercent', 'mood']) number('worlds.json', w.id, ice.radiation, k);
+      for (const k of ['times', 'warnMonths', 'gapLow', 'gapHigh', 'monthsLow', 'monthsHigh', 'hideAbove']) number('worlds.json', w.id, ice.storms, k);
+      if (ice.storms.gapLow > ice.storms.gapHigh || ice.storms.gapLow <= ice.storms.warnMonths) say('worlds.json', w.id, '"gapLow" must be more than "warnMonths", and not more than "gapHigh".');
+      if (ice.levels.length !== deep) say('worlds.json', w.id, `its "ice" needs ${deep} "levels", one for each row of the map.`);
+      for (const l of ice.levels) for (const k of ['radiation', 'work']) number('worlds.json', l.name, l, k);
+      for (const k of Object.values(ice.floors)) mustExist('worlds.json', w.id, k, data.terrain, 'kind of ground');
+      for (const k of ice.kinds) {
+        for (const x of [k.id, k.becomes]) mustExist('worlds.json', w.id, x, data.terrain, 'kind of ground');
+        for (const x of ['work', 'often']) number('worlds.json', k.id, k, x, 0.01);
+        if (data.terrain.find(t => t.id === k.id)?.build) say('terrain.json', k.id, 'nothing can stand in solid ice, so "build" must be false.');
+        if (!data.terrain.find(t => t.id === k.becomes)?.build) say('terrain.json', k.becomes, 'it is a room, so "build" must be true.');
+      }
+      for (let y = 1; y < deep; y++) if (!ice.kinds.some(k => y >= k.from && y <= k.to)) say('worlds.json', w.id, `no kind of ice can be on level ${y}.`);
+      for (const g of Object.keys(ice.leaves)) mustExist('worlds.json', w.id, g, data.goods, 'good');
+      if (!data.cargo.some(c => c.melts && c.onlyTo?.includes(w.id))) say('worlds.json', w.id, 'nothing that can go there "melts" ice.');
+      if (w.firstShip && total(c => c.melts ?? 0) === 0) say('worlds.json', w.id, 'the first ship brings nothing that melts ice.');
+    }
+    if (sea) {
+      if (!ice) say('worlds.json', w.id, 'a "sea" lies under the ice, so the world needs "ice" too.');
+      for (const k of ['deep', 'springs', 'apart', 'range', 'monthsFixed', 'monthsEachStep', 'riskTimes', 'fetchRiskTimes', 'sonar', 'answersEach', 'closed', 'listens']) number('worlds.json', w.id, sea, k);
+      for (const k of ['first', 'rested', 'tired', 'restMonths']) number('worlds.json', w.id, sea.jars, k);
+      mustExist('worlds.json', w.id, sea.of, data.materials, 'material');
+      if (sea.risk.length !== sea.deep) say('worlds.json', w.id, `"risk" needs ${sea.deep} numbers, one for each row of the sea.`);
+      if (sea.names.length < sea.springs) say('worlds.json', w.id, 'there are too few names for the springs.');
+      for (const k of sea.water) {
+        for (const x of ['count', 'riskTimes', 'science']) number('worlds.json', k.id, k, x);
+        if (!(k.from >= 0 && k.from <= k.to && k.to < sea.deep)) say('worlds.json', k.id, '"from" and "to" must be rows of the sea, the upper one first.');
+        if (k.card) mustExist('worlds.json', k.id, k.card, data.choices, 'card');
+      }
+      for (const [i, x] of sea.story.entries()) {
+        for (const k of ['springs', 'studied', 'science']) number('worlds.json', x.card, x, k);
+        mustExist('worlds.json', w.id, x.card, data.choices, 'card');
+        if (x.springs > sea.springs) say('worlds.json', x.card, `there are only ${sea.springs} springs.`);
+        if (i > 0 && x.studied < sea.story[i - 1].studied) say('worlds.json', x.card, 'it may not need fewer jars than the step before it.');
+      }
+      for (const [k, what] of [['dives', 'sends out submarines'], ['studies', 'studies jars']] as const) if (!data.cargo.some(c => c[k] && c.onlyTo?.includes(w.id))) say('worlds.json', w.id, `nothing that can go there ${what}.`);
+    }
     if (shifts) {
       for (const k of ['fixedMillions', 'perPersonMillions', 'fresh', 'eachMonth']) number('worlds.json', w.id, shifts, k);
       for (const o of shifts.options) number('worlds.json', o.id, o, 'months', 1);
@@ -343,6 +391,8 @@ export function checkData(data: GameData): string[] {
     const weight = total(c => (c.type === 'people' ? floats.personTonnes : c.type === 'machine' ? c.weighs ?? c.tonnes : 0));
     if (weight > (floats.lifts + total(c => c.lifts ?? 0)) * (floats.levels[floats.start]?.lift ?? 1)) say('worlds.json', w.id, 'the first ship is so heavy that the town would sink at once. Pack more balloons.');
   }
+  for (const c of data.cargo) if (c.levels && !(c.levels[0] >= 0 && c.levels[0] <= c.levels[1])) say('cargo.json', c.id, '"levels" must be two levels, the upper one first.');
+  for (const t of data.technology) if (t.answers !== undefined) number('technology.json', t.id, t, 'answers', 1);
   // Holidays.
   needs('beams.json', 'needs', data.beams.needs);
   for (const k of ['kwMillions', 'kwMost']) number('beams.json', k, data.beams, k);

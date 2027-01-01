@@ -114,8 +114,8 @@
       "name": "Jupiter’s moons",
       "colour": "#d9a06f",
       "job": "The laboratory",
-      "note": "Under the ice of these moons lie seas that nobody has ever seen.",
-      "problem": "Far away, and dangerous radiation",
+      "note": "Four big moons. Under the ice of Europa lies a sea that nobody has ever seen, and only there can the greatest ideas be found.",
+      "problem": "Radiation that makes people ill, so they live under the ice",
       "treasure": "Seas full of answers",
       "trip": {
         "months": 20,
@@ -129,7 +129,8 @@
         "card": "reachJupiter",
         "postcard": "“Jupiter has a red spot. The captain has one too, on his nose. We are fine.”",
         "arrives": "Jupiter fills half of the sky."
-      }
+      },
+      "world": "europa"
     },
     {
       "id": "titan",

@@ -30,7 +30,7 @@ interface Mood {
   heart?: [number, number][];
 }
 
-export type MoodName = 'earth' | 'moon' | 'mars' | 'ceres' | 'venus' | 'mercury' | 'sky' | 'quiet' | 'danger' | 'over';
+export type MoodName = 'earth' | 'moon' | 'mars' | 'ceres' | 'venus' | 'mercury' | 'deep' | 'sky' | 'quiet' | 'danger' | 'over';
 
 export const MOODS: Record<MoodName, Mood> = {
   earth: {
@@ -58,6 +58,11 @@ export const MOODS: Record<MoodName, Mood> = {
   mercury: {
     beat: 0.86, busy: 0.46, bright: 1150, from: 69, scale: [2, 5, 7, 9, 0], heart: [[0, 0.3], [0.5, 0.2], [2, 0.3], [2.5, 0.2]],
     chords: [[38, [53, 57, 60, 65]], [38, [53, 57, 62, 64]], [43, [53, 58, 62, 65]], [43, [50, 55, 58, 65]], [41, [53, 57, 60, 65]], [36, [52, 55, 60, 64]], [34, [53, 58, 62, 65]], [45, [52, 57, 60, 64]]],
+  },
+  // Far down: one low note that never ends, and somebody who blinks back after a while.
+  deep: {
+    beat: 1.56, busy: 0.28, bright: 850, from: 73, scale: [1, 4, 6, 8, 11], heart: [[0, 0.22], [2.6, 0.16]],
+    chords: [[37, [56, 59, 64, 68]], [37, [56, 61, 63, 68]], [33, [57, 61, 64, 68]], [40, [56, 59, 66, 68]], [42, [57, 61, 64, 69]], [37, [56, 59, 63, 68]]],
   },
   sky: {
     beat: 1.5, busy: 0.3, bright: 900, from: 70, scale: [10, 0, 2, 5, 7],

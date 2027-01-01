@@ -94,5 +94,12 @@
       "recoversPercent": 8,
       "swing": 3
     }
+  },
+  {
+    "id": "seaJar",
+    "name": "Jars of sea water",
+    "note": "Water from the warm springs on Europa. A wet lab turns every jar into answers.",
+    "most": 60,
+    "colour": "#7fd6c8"
   }
 ]

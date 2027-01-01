@@ -12,7 +12,8 @@
       "moon",
       "ceres",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": []
   },
@@ -61,7 +62,8 @@
       "moon",
       "ceres",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": [],
     "priority": 1,
@@ -156,6 +158,29 @@
         "cheers": -6,
         "bad": true,
         "words": "Beside a sun cannon: it is never dark"
+      },
+      {
+        "beside": "waterWall",
+        "shieldTimes": 0.55,
+        "only": "europa",
+        "words": "Beside a wall of water: almost half of the radiation stays outside"
+      },
+      {
+        "beside": "meltDrill",
+        "cheers": -8,
+        "bad": true,
+        "words": "Beside a melt drill: it hums through the pillow"
+      },
+      {
+        "beside": "glassBell",
+        "cheers": 10,
+        "words": "Beside the glass bell: the sea says good night"
+      },
+      {
+        "beside": "subDock",
+        "cheers": -5,
+        "bad": true,
+        "words": "Beside a submarine dock: everything smells of fish, although there are none"
       }
     ],
     "kit": true,
@@ -332,7 +357,8 @@
       "moon",
       "ceres",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": [],
     "priority": 0,
@@ -394,7 +420,8 @@
       "moon",
       "ceres",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": [],
     "priority": 7,
@@ -476,7 +503,8 @@
       "moon",
       "ceres",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": [],
     "priority": 6,
@@ -791,7 +819,8 @@
       "mars",
       "moon",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": [
       {
@@ -824,6 +853,10 @@
       {
         "change": "food.whenShort.shareDyingPercent",
         "times": 0.5
+      },
+      {
+        "change": "europa.ice.radiation.illEachPoint",
+        "times": 0.7
       }
     ],
     "says": [
@@ -981,7 +1014,8 @@
       "moon",
       "ceres",
       "venusSky",
-      "dawnTrain"
+      "dawnTrain",
+      "europa"
     ],
     "needs": [
       {
@@ -1014,7 +1048,8 @@
     ],
     "noteOn": {
       "venusSky": "Six printers in a hut. It makes small spare parts out of what the clouds leave behind in the stills.",
-      "dawnTrain": "Six printers in a wagon. It makes small spare parts out of what the drills leave over."
+      "dawnTrain": "Six printers in a wagon. It makes small spare parts out of what the drills leave over.",
+      "europa": "Six printers in a room of ice. It makes small spare parts out of the salt that the drills leave over."
     }
   },
   {
@@ -2448,7 +2483,8 @@
       "mars",
       "moon",
       "ceres",
-      "venusSky"
+      "venusSky",
+      "europa"
     ],
     "needs": [
       {
@@ -2496,6 +2532,349 @@
         "worth": 0.1,
         "words": "Beside homes: children can read outside at night"
       }
+    ],
+    "levels": [
+      0,
+      0
     ]
+  },
+  {
+    "id": "meltDrill",
+    "name": "Melt drill",
+    "plural": "Melt drills",
+    "note": "A hot nose on a long hose. It melts rooms into the ice, one after the other.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 6,
+    "priceMillions": 14,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [],
+    "priority": 3,
+    "workers": 2,
+    "powerKw": 20,
+    "makes": {},
+    "partsEachMonth": 0.03,
+    "spots": [
+      {
+        "beside": "waterWall",
+        "shieldTimes": 0.55,
+        "only": "europa",
+        "words": "Beside a wall of water: almost half of the radiation stays outside"
+      }
+    ],
+    "melts": 1
+  },
+  {
+    "id": "iceMelter",
+    "name": "Ice melter",
+    "plural": "Ice melters",
+    "note": "A kettle as big as a bus. It makes air and water for 14 people out of the walls.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 7,
+    "priceMillions": 15,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [],
+    "priority": 2,
+    "workers": 1,
+    "powerKw": 14,
+    "makes": {
+      "air": 14
+    },
+    "partsEachMonth": 0.03,
+    "spots": [
+      {
+        "on": "roomWarm",
+        "makesTimes": 1.5,
+        "words": "In a warm room: half as much again, the walls are dripping anyway"
+      },
+      {
+        "on": "roomSalt",
+        "makesTimes": 0.8,
+        "bad": true,
+        "words": "In a salty room: a fifth less, nobody likes salty tea"
+      },
+      {
+        "beside": "waterWall",
+        "shieldTimes": 0.55,
+        "only": "europa",
+        "words": "Beside a wall of water: almost half of the radiation stays outside"
+      }
+    ]
+  },
+  {
+    "id": "waterWall",
+    "name": "Wall of water",
+    "plural": "Walls of water",
+    "note": "Two metres of water between you and the sky. Everybody who lives or works beside it gets almost half the radiation.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 3,
+    "priceMillions": 4,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [],
+    "priority": 8,
+    "workers": 0,
+    "powerKw": 2,
+    "makes": {},
+    "partsEachMonth": 0.01,
+    "spots": [
+      {
+        "beside": "habitat",
+        "worth": 0.4,
+        "words": "Beside homes: that is where people spend the most time"
+      }
+    ]
+  },
+  {
+    "id": "deepLab",
+    "name": "Deep lab",
+    "plural": "Deep labs",
+    "note": "Reads the ice like an old book. Brings 3 science a month, and more where the ice is old or where it is quiet. Each further one helps a fifth less.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 8,
+    "priceMillions": 30,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [],
+    "priority": 5,
+    "workers": 3,
+    "powerKw": 14,
+    "makes": {},
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "on": "roomOld",
+        "makesTimes": 1.5,
+        "words": "In old ice: half as much science again, every line is a story"
+      },
+      {
+        "from": 4,
+        "makesTimes": 1.25,
+        "words": "Deep down: a quarter more science, because it is so quiet"
+      },
+      {
+        "beside": "meltDrill",
+        "makesTimes": 0.7,
+        "bad": true,
+        "words": "Beside a melt drill: 30% less science, everything hums"
+      },
+      {
+        "beside": "waterWall",
+        "shieldTimes": 0.55,
+        "only": "europa",
+        "words": "Beside a wall of water: almost half of the radiation stays outside"
+      }
+    ],
+    "thinks": 3,
+    "nextOneTimes": 0.8
+  },
+  {
+    "id": "subDock",
+    "name": "Submarine dock",
+    "plural": "Submarine docks",
+    "note": "A round hole in the floor, a crane, and one small yellow submarine. It can only stand on the roof of the sea.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 14,
+    "priceMillions": 55,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [],
+    "priority": 4,
+    "workers": 2,
+    "powerKw": 15,
+    "makes": {},
+    "partsEachMonth": 0.04,
+    "spots": [
+      {
+        "beside": "wetLab",
+        "worth": 0.5,
+        "words": "Beside a wet lab: the jars do not have to go far"
+      }
+    ],
+    "dives": 1,
+    "levels": [
+      6,
+      6
+    ]
+  },
+  {
+    "id": "wetLab",
+    "name": "Wet lab",
+    "plural": "Wet labs",
+    "note": "Studies one jar of sea water in two months, and turns it into answers. Nothing else can do that.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 8,
+    "priceMillions": 40,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [],
+    "priority": 4,
+    "workers": 3,
+    "powerKw": 14,
+    "makes": {},
+    "partsEachMonth": 0.02,
+    "spots": [
+      {
+        "beside": "subDock",
+        "makesTimes": 1.5,
+        "words": "Beside a submarine dock: half as many jars again, still warm from the sea"
+      },
+      {
+        "on": "roomOld",
+        "makesTimes": 1.25,
+        "words": "In old ice: a quarter more, there is something to compare it with"
+      },
+      {
+        "beside": "meltDrill",
+        "makesTimes": 0.7,
+        "bad": true,
+        "words": "Beside a melt drill: 30% less, the jars rattle"
+      },
+      {
+        "beside": "waterWall",
+        "shieldTimes": 0.55,
+        "only": "europa",
+        "words": "Beside a wall of water: almost half of the radiation stays outside"
+      }
+    ],
+    "studies": 0.5
+  },
+  {
+    "id": "springTurbine",
+    "name": "Spring turbine",
+    "plural": "Spring turbines",
+    "note": "Hangs on a cable in the hot water of a spring and makes 90 kW, for ever. Every one needs a warm spring of its own, which your submarines have to find first.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 10,
+    "priceMillions": 34,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [],
+    "priority": 0,
+    "workers": 0,
+    "powerKw": 0,
+    "makes": {
+      "power": 90
+    },
+    "partsEachMonth": 0.03,
+    "spots": [
+      {
+        "beside": "subDock",
+        "makesTimes": 1.15,
+        "words": "Beside a submarine dock: 15% more power, somebody keeps it clean"
+      }
+    ],
+    "springFed": true,
+    "levels": [
+      5,
+      6
+    ]
+  },
+  {
+    "id": "glassBell",
+    "name": "Glass bell",
+    "plural": "Glass bells",
+    "note": "A bell of thick glass that hangs down into the sea, with benches. On most days you see nothing at all, and everybody comes back.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 9,
+    "priceMillions": 45,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [
+      {
+        "tech": "pressureGlass"
+      }
+    ],
+    "priority": 7,
+    "workers": 1,
+    "powerKw": 8,
+    "makes": {},
+    "partsEachMonth": 0.01,
+    "spots": [
+      {
+        "beside": "habitat",
+        "cheersTimes": 1.3,
+        "worth": 0.4,
+        "words": "Beside homes: 30% more fun, people come in their slippers"
+      }
+    ],
+    "cheers": {
+      "points": 14,
+      "people": 60
+    },
+    "atMost": 1,
+    "levels": [
+      6,
+      6
+    ]
+  },
+  {
+    "id": "jupiterWatch",
+    "name": "Jupiter telescope",
+    "plural": "Jupiter telescopes",
+    "note": "Stands on the surface and looks at the red spot and at all four moons. Great science, and its crew gets all the radiation there is.",
+    "type": "machine",
+    "kit": true,
+    "wearsOutAfterMonths": null,
+    "tonnes": 9,
+    "priceMillions": 36,
+    "onlyTo": [
+      "europa"
+    ],
+    "needs": [
+      {
+        "tech": "jupiterWatchIdea"
+      }
+    ],
+    "priority": 6,
+    "workers": 1,
+    "powerKw": 10,
+    "makes": {},
+    "partsEachMonth": 0.01,
+    "spots": [
+      {
+        "on": "europaRidge",
+        "makesTimes": 1.5,
+        "words": "On the ice ridge: half as much science again"
+      },
+      {
+        "beside": "waterWall",
+        "shieldTimes": 0.55,
+        "only": "europa",
+        "words": "Beside a wall of water: almost half of the radiation stays outside"
+      }
+    ],
+    "thinks": 4,
+    "atMost": 1,
+    "levels": [
+      0,
+      0
+    ],
+    "confidenceEachJanuary": 2
   }
 ]

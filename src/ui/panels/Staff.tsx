@@ -31,6 +31,7 @@ export function yardNews(s: GameState, world: World): { ready: number; text: str
     resting: `${name} is resting, because you asked for it.`,
     spare: '',
     empty: `${name} has nothing to work with.`,
+    hiding: `Everybody hides from the radiation, and ${name.toLowerCase()} stands empty.`,
   };
   return { ready: 0, text: why[idle[0].why] };
 }

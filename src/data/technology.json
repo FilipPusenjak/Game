@@ -1774,5 +1774,272 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "warmNoses",
+    "row": "iceIdeas",
+    "after": [],
+    "name": "Warm noses",
+    "note": "The tip of every drill now runs hot all night. Rooms in the ice take a quarter less work.",
+    "science": 35,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": [
+      {
+        "change": "europa.ice.workTimes",
+        "times": 0.75
+      }
+    ]
+  },
+  {
+    "id": "leadCurtains",
+    "row": "iceIdeas",
+    "after": [],
+    "name": "Lead curtains",
+    "note": "Heavy, grey, and somebody has embroidered them. A quarter less radiation on every level of Europa.",
+    "science": 35,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": [
+      {
+        "change": "europa.ice.radiation.times",
+        "times": 0.75
+      }
+    ]
+  },
+  {
+    "id": "longBatteries",
+    "row": "iceIdeas",
+    "after": [
+      "warmNoses",
+      "leadCurtains"
+    ],
+    "fork": "seaRoad",
+    "name": "Long batteries",
+    "note": "A submarine can go three steps further into the dark.",
+    "science": 50,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": [
+      {
+        "change": "europa.sea.range",
+        "plus": 3
+      }
+    ]
+  },
+  {
+    "id": "twoToADock",
+    "row": "iceIdeas",
+    "after": [
+      "warmNoses",
+      "leadCurtains"
+    ],
+    "fork": "seaRoad",
+    "name": "Two to a dock",
+    "note": "Bunk beds for submarines. Every dock sends out two.",
+    "science": 50,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": [
+      {
+        "change": "subDock.dives",
+        "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "bigEars",
+    "row": "iceIdeas",
+    "after": [
+      "longBatteries",
+      "twoToADock"
+    ],
+    "name": "Big ears",
+    "note": "Submarines listen before they turn a corner. They come home with a dent 40% less often, and feel how warm the water is one step ahead.",
+    "science": 65,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": [
+      {
+        "change": "europa.sea.riskTimes",
+        "times": 0.6
+      },
+      {
+        "change": "europa.sea.sonar",
+        "to": 1
+      }
+    ]
+  },
+  {
+    "id": "pressureGlass",
+    "row": "iceIdeas",
+    "after": [
+      "longBatteries",
+      "twoToADock"
+    ],
+    "name": "Pressure glass",
+    "note": "A new building for Europa: a bell of glass that hangs down into the sea.",
+    "science": 65,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "jupiterWatchIdea",
+    "row": "iceIdeas",
+    "after": [
+      "longBatteries",
+      "twoToADock"
+    ],
+    "name": "Jupiter telescope",
+    "note": "A new building for the surface of Europa. Somebody has to sit in it, and they take turns.",
+    "science": 65,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": []
+  },
+  {
+    "id": "cleanJars",
+    "row": "iceIdeas",
+    "after": [
+      "bigEars",
+      "pressureGlass"
+    ],
+    "name": "Clean jars",
+    "note": "Boiled three times, and nobody may breathe on them. Every jar gives half as many answers again.",
+    "science": 80,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": [
+      {
+        "change": "europa.sea.answersEach",
+        "times": 1.5
+      }
+    ]
+  },
+  {
+    "id": "radiationPills",
+    "row": "iceIdeas",
+    "after": [
+      "pressureGlass",
+      "jupiterWatchIdea"
+    ],
+    "name": "Radiation pills",
+    "note": "They taste of old pennies. Half as many people on Europa fall ill.",
+    "science": 80,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "effects": [
+      {
+        "change": "europa.ice.radiation.illEachPoint",
+        "times": 0.5
+      }
+    ]
+  },
+  {
+    "id": "lampTalk",
+    "row": "iceIdeas",
+    "after": [
+      "cleanJars",
+      "radiationPills"
+    ],
+    "name": "Talking with lamps",
+    "note": "One flash means hello. Three flashes mean something else, and nobody has found out what. Springs give one jar more when they have rested.",
+    "science": 80,
+    "answers": 10,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      },
+      {
+        "life": 4
+      }
+    ],
+    "effects": [
+      {
+        "change": "europa.sea.jars.rested",
+        "plus": 1
+      }
+    ]
+  },
+  {
+    "id": "lampGardenIdea",
+    "row": "iceIdeas",
+    "after": [
+      "lampTalk"
+    ],
+    "name": "Lamp garden",
+    "note": "On Europa: a thousand lamps on the floor of the sea, which answer whoever is down there. It brings answers every month, for ever.",
+    "science": 100,
+    "answers": 20,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      },
+      {
+        "tech": "glassForestIdea"
+      }
+    ],
+    "effects": []
   }
 ]

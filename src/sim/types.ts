@@ -24,6 +24,9 @@ export type Condition =
   | { reached: number }
   /** your own explorers have been at this place */
   | { seen: string }
+  /** how much is known about what lives in the sea under the ice, in steps, and how many warm springs have been found there */
+  | { life: number }
+  | { springs: number }
   /** about the other company: it lives at this place, so many people of yours work for it, it was first so many times, or so many races are still open */
   | { rivalOn: string }
   | { rivalHired: number }
@@ -210,6 +213,11 @@ export interface SpotRule {
   lastsTimes?: number;
   /** the only world where this counts, such as shelter from storms that other worlds do not have */
   only?: string;
+  /** only between these levels of a town that is dug into ice, counted from 0 at the top */
+  from?: number;
+  to?: number;
+  /** how much of the radiation still gets in here */
+  shieldTimes?: number;
   /** for buildings that earn money */
   earnsTimes?: number;
   /** what the building gives here, instead of its usual "whileRunning" */
@@ -940,7 +948,7 @@ export interface World {
    * A world that gets what it lacks every month, for this much money, and always keeps a little in store.
    * The towns on a "partner" world give first, for a much lower price, but they always keep so many months for themselves.
    */
-  supplyLine?: { priceMillions: Record<string, number>; monthsKept: number; keeps: Record<string, number>; partner?: Partner; /** a partner that can only give while a trade route leads there */ routePartner?: Partner };
+  supplyLine?: { priceMillions: Record<string, number>; monthsKept: number; keeps: Record<string, number>; partner?: Partner; /** a partner that can only give while a trade route leads there */ routePartner?: Partner; /** how many people a mayor brings here. Otherwise the crew stays as big as it is */ mayorsCrew?: number };
   /** what its people make that others buy. In a town with a main job, that job decides */
   ware?: string;
   /** what is special about trade routes that end here */
@@ -957,6 +965,12 @@ export interface World {
   rolls?: RailRules;
   /** crews who stay for one shift and then go home */
   shifts?: ShiftRules;
+  /** a town that digs its rooms into ice. Its map is a slice, seen from the side: every row lies deeper than the one before */
+  ice?: IceRules;
+  /** the dark water under that ice */
+  sea?: SeaRules;
+  /** every rocket on its way there fills its tanks on this other world */
+  refuels?: { world: string; of: string; tonnes: number };
   peopleLiveHere: boolean;
   /** points of mood that people here have for ever, because of things that happened */
   moodPlus: number;
@@ -1019,6 +1033,102 @@ export interface Way {
   /** science points in every month on this way */
   science?: number;
   effects: Effect[];
+}
+
+/** A town under the ice. The sky is full of radiation, and every level of ice keeps a part of it out. */
+export interface IceRules {
+  /** which kind of ground each sign in the "shape" of the map stands for. All other squares are solid ice */
+  floors: Record<string, string>;
+  /** the kinds of ice: the room that each of them becomes, how many months of work it is for one drill, and where it is found */
+  kinds: { id: string; becomes: string; work: number; often: number; from: number; to: number; /** machines break so much more often in such a room */ breaksTimes?: number; /** how much of the radiation still gets in */ shieldTimes?: number }[];
+  /** how often the ice stays the same from one square to the next, in a hundred */
+  staysPercent: number;
+  /** how many squares can wait for the drills */
+  queue: number;
+  /** ideas change how much work it is */
+  workTimes: number;
+  /** goods that every melted square leaves behind */
+  leaves: Record<string, number>;
+  /** kilowatts that every person needs on top, for every level down to the deepest one: lifts and pumps */
+  liftKw: number;
+  /** from the top to the bottom, one for each row of the map */
+  levels: IceLevel[];
+  radiation: {
+    /** ideas change this */
+    times: number;
+    /** nobody notices less than this. Every point above it makes so many people in a hundred ill, up to a limit */
+    safe: number;
+    illEachPoint: number;
+    illMost: number;
+    /** above this people die, so many in a hundred every month */
+    deadly: number;
+    dyingPercent: number;
+    /** how many points of mood it costs if everybody is ill */
+    mood: number;
+  };
+  storms: { name: string; note: string; over: string; times: number; warnMonths: number; gapLow: number; gapHigh: number; monthsLow: number; monthsHigh: number; /** when everybody goes below, nobody works where there is more radiation than this on a quiet day */ hideAbove: number; mood: number };
+}
+export interface IceLevel {
+  name: string;
+  note: string;
+  /** how thick the ice above it is, in words */
+  under: string;
+  radiation: number;
+  /** how much more work the ice is down here */
+  work: number;
+  /** what people think of living here */
+  mood: number;
+}
+
+/** A sea that nobody has ever seen. Submarines explore it square by square, and look for warm springs. */
+export interface SeaRules {
+  /** rows of water. It is as wide as the town above it */
+  deep: number;
+  /** the material that stands for a jar of water from a spring */
+  of: string;
+  springs: number;
+  /** steps between two springs, at least */
+  apart: number;
+  /** how far from its dock a submarine can go, in steps */
+  range: number;
+  monthsFixed: number;
+  monthsEachStep: number;
+  /** how often a dive goes wrong in each row, in a hundred */
+  risk: number[];
+  riskTimes: number;
+  /** the same when it only fetches water from a place that is known */
+  fetchRiskTimes: number;
+  /** above zero: the temperature can be measured one square further than anybody has been */
+  sonar: number;
+  /** degrees above the rest of the sea, at a spring, one step away, two steps away and so on */
+  degrees: number[];
+  /** jars that a dive brings home: from the first visit to a spring, from a rested one, and from one that somebody has just been to */
+  jars: { first: number; rested: number; tired: number; restMonths: number };
+  /** answers that one jar gives in a wet lab */
+  answersEach: number;
+  /** above zero: nobody disturbs the springs any more */
+  closed: number;
+  /** answers that come every month without any jars, because somebody listens to the sea */
+  listens: number;
+  /** the first one is where nothing else is */
+  water: SeaKind[];
+  names: string[];
+  /** what is found out about the life down there, one step after the other */
+  story: { springs: number; studied: number; card: string; science: number }[];
+}
+export interface SeaKind {
+  id: string;
+  name: string;
+  note: string;
+  /** how many there are, and the rows where they can be */
+  count: number;
+  from: number;
+  to: number;
+  riskTimes: number;
+  science: number;
+  /** what it does when a submarine finds it */
+  card?: string;
+  brings?: Result;
 }
 
 /** Crews who take turns. */
@@ -1212,6 +1322,18 @@ export interface Cargo {
   beams?: number;
   /** kilowatts of light that it catches. What it "makes" counts only as far as light comes */
   catches?: number;
+  /** work that it does on the ice in a month */
+  melts?: number;
+  /** submarines that it sends out */
+  dives?: number;
+  /** jars of water from the springs that it studies in a month. Every one gives an answer */
+  studies?: number;
+  /** it needs a warm spring of its own, which a submarine has found */
+  springFed?: boolean;
+  /** the only levels of a town in the ice where it can stand, the upper one first */
+  levels?: [number, number];
+  /** worked out from where it stands: how much of the radiation still gets in */
+  shield?: number;
   /** emergencies never start here and never jump here */
   safe?: boolean;
   /** what it does, where the numbers above do not show it */
@@ -1647,6 +1769,8 @@ export interface Tech {
   note: string;
   /** science points it takes */
   science: number;
+  /** answers from the deep that it takes too. Only jars of water from under the ice give any */
+  answers?: number;
   /** what else must be true. All of it, unlike "after" */
   needs: Condition[];
   effects: Effect[];
@@ -2061,6 +2185,56 @@ export interface Colony {
   shift?: Shift;
   /** kilowatts of light that reach its power dishes this month */
   beams: number;
+  /** what the drills do, and how much radiation there is. Only in a town in the ice. Always replaced, never changed */
+  ice?: Icy;
+  /** what is known about the sea below. Always replaced, never changed */
+  sea?: Sea;
+}
+
+export interface Icy {
+  /** squares that wait for the drills, the next one first, and the work that has been done on that one */
+  queue: number[];
+  done: number;
+  /** true if the foreman chooses what comes next when nobody else does */
+  auto: boolean;
+  /** true if everybody goes below when a radiation storm comes */
+  hide: boolean;
+  /** while they hide, nobody works on squares before this one */
+  above: number;
+  /** the radiation that people got last month, and how many of them are ill from it */
+  dose: number;
+  ill: number;
+  storm: { starts: number; ends: number } | null;
+  next: number;
+}
+export interface SeaSpot {
+  kind: string;
+  /** the month when a submarine first came here */
+  seen: number | null;
+  /** steps to the nearest warm spring. 0 is the spring itself */
+  far: number;
+  /** the name of the spring, and when somebody last took water from it */
+  name?: string;
+  taken?: number;
+}
+export interface Dive {
+  /** the permanent name of the dock */
+  from: string;
+  spot: number;
+  left: number;
+  back: number;
+  /** decided on the day it leaves, and shown to nobody */
+  trouble: boolean;
+}
+export interface Sea {
+  spots: SeaSpot[];
+  dives: Dive[];
+  /** true if the captains choose by themselves */
+  roaming: boolean;
+  /** jars studied since the beginning */
+  studied: number;
+  /** how many steps of the story are over */
+  step: number;
 }
 
 /** A part of the way: what land it goes through, the crater it is named after, and how many sections are left. */
@@ -2266,8 +2440,8 @@ export interface GameState {
   hold: { world: string; started: number; ends: number; peopleAtStart: number } | null;
   /** ideas that are finished, and those the researchers will work on, in order. The last one is the goal */
   tech: { done: string[]; plan: string[] };
-  /** points nobody has used yet, and the firsts that have been noticed */
-  science: { points: number; firsts: string[] };
+  /** points nobody has used yet, the firsts that have been noticed, and answers from the deep that nobody has used yet */
+  science: { points: number; firsts: string[]; answers: number };
   /** bad things going on now */
   /** the big project that is being built, and the months of work done on each */
   projects: { now: string | null; built: Record<string, number> };
@@ -2346,6 +2520,13 @@ export type Action =
   /** the way at the next junction */
   | { do: 'way'; world: string; pick: number }
   | { do: 'shift'; world: string; option: string }
+  /** puts a square of ice on the list of the drills, or takes it off again */
+  | { do: 'melt'; world: string; spot: number }
+  /** whether the foreman chooses what to melt, and whether everybody goes below in a radiation storm */
+  | { do: 'iceRules'; world: string; auto: boolean; hide: boolean }
+  /** sends a submarine to a dark place, or to a spring for water */
+  | { do: 'dive'; world: string; from: string; spot: number }
+  | { do: 'divers'; world: string; on: boolean }
   /** begins a new town on a place that a rover has seen */
   | { do: 'found'; world: string; spot: number; name: string; job: string | null }
   | { do: 'townJob'; world: string; job: string }

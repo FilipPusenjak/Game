@@ -233,12 +233,15 @@ describe('what it is good for', () => {
     s.colonies.venusSky.people = 10;
     s.holidays.rested = 100;
     s.colonies.dawnTrain.people = 10;
+    // On Europa they have found out everything.
+    s.colonies.europa.people = 10;
+    s.colonies.europa.sea = { ...s.colonies.europa.sea!, step: 5 };
     // Every town that could catch light has some.
     for (const c of Object.values(s.colonies)) c.beams = 80;
     const way = joined(s, ['mars', SECOND]);
     const reach = tradeReach(all(way), way);
     expect(bigGoal(all(way), way)).toMatchObject({ now: reach.has, of: reach.all });
-    expect(reach.all).toBe(6 * 5);
+    expect(reach.all).toBe(7 * 6);
   });
   test('Vane wants to be first with it too', () => {
     const s = worlds(data);

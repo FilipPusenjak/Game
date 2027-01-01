@@ -82,7 +82,10 @@ export function TheirHill({ game: s }: { game: GameState }) {
 }
 
 const Dome = ({ x, y, r }: { x: number; y: number; r: number }) => <g transform={`translate(${x} ${y})`}><path d={`M${-r} 0a${r} ${r} 0 0 1 ${2 * r} 0z`} fill="#b99be0" /><path d={`M0 ${-r}a${r} ${r} 0 0 1 ${r} ${r}H${r * 0.35}q0 ${-r * 0.7} ${-r * 0.35} ${-r}z`} fill={DARK} opacity={0.35} /><path d={`M${-r * 0.3} 0v${-r * 0.42}h${r * 0.6}V0z`} fill={GOLD} /></g>;
-const GROUND: Record<string, [string, string]> = { mars: ['#d98458', '#bd6238'], moon: ['#bdb9c6', '#9b96a6'], ceres: ['#97a3b3', '#76838f'], venusSky: ['#d9b47c', '#b98a4c'], dawnTrain: ['#a3958d', '#756960'] };
+const GROUND: Record<string, [string, string]> = { mars: ['#d98458', '#bd6238'], moon: ['#bdb9c6', '#9b96a6'], ceres: ['#97a3b3', '#76838f'], venusSky: ['#d9b47c', '#b98a4c'], dawnTrain: ['#a3958d', '#756960'], europa: ['#cfe4ee', '#8fb4ca'] };
+
+/** Only the town, for a picture that brings its own ground. */
+export const TheirDomes = (): ReactNode => <g className="nohit"><title>{`${data.rival.short}’s town`}</title><Dome x={-34} y={17} r={17} /><Dome x={0} y={12} r={12} /><Dome x={30} y={22} r={15} /><g transform="translate(62 34)"><VaneRocket size={0.26} /></g><g transform="translate(-62 26)"><VaneFlag size={0.78} /></g></g>;
 
 /** Their town, far away behind yours. The edge of the map stands in front of it. */
 export function TheirTown({ game: s, body, wide }: { game: GameState; body: string; wide: number }): ReactNode {

@@ -122,7 +122,7 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1 to 7 are done. Step 8 (Jupiter's moons and Titan) comes next. Between step 3 and step 4 came the six steps of "Better before bigger" below.
+- Steps 1 to 7 are done, and the first part of step 8 (Jupiter's moons). The great discoveries and Titan come next. Between step 3 and step 4 came the six steps of "Better before bigger" below.
 - The company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month. Since step 4, metal can carry that for a company that looks after its mines.
 
 **How several towns work (step 1).**
@@ -297,6 +297,30 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Something small and strange lives in that sea.** The player finds it out step by step over several years, from odd chemistry to something that glows. It is the biggest moment of the game, and the player decides what to do with it.
 - **Titan is the filling station, and it is two things at once** (the owner liked both ideas). On land every building warms those beside it: too cold, and pipes and people freeze; too warm, and the ground melts and the building sinks. On the lakes a fleet of boats fetches fuel and plastics through storms, tides and fog.
 - **Great discoveries.** Besides a row of ideas for each new world, every old row of the tree grows by one or two very big ideas at its end. Only Jupiter's laboratory makes them possible, and each one changes a rule of the game.
+
+**How Jupiter's moons work (step 8, first part).**
+- **It opens when Mars has passed its test and an explorer has been there.** A window every 13 months, 10 months on the way, and every ship needs legs. The whole first flight lands safely. On the way **every ship fills its tanks at Ceres** (`refuels` in `worlds.json`), with 30 t of fuel: without the port nobody gets to Jupiter. People come from Mars, and so does their food.
+- **The town is a slice through the ice** (`ice` in `worlds.json`, rules in `ice.ts`). Every row of the map lies deeper than the one before, from the surface down to the roof of the sea. Drills melt rooms, one square after the other, and the player says in which order. Every level takes more work, and a lift needs power for every level. Clear ice shields better but takes longer, salty ice is quick but things break there, warm ice helps the ice melter, old ice helps the labs. What is melted becomes air.
+- **Radiation** falls with every level: 100 on the surface, 50, 30, 16, 5, 1, and 0 at the bottom. People get what reaches them where they sleep and where they work. Up to 12 nobody falls ill, and above that fewer and fewer people can work. From 60 on some die. Walls of water stop almost half. Every one or two years **Io is angry**: for two or three months there is more than twice as much, known two months ahead, and everybody can sleep on the floor of the deepest room instead of working near the top.
+- **The dark sea** (`sea`, `sea.ts`) is a second map under the first, five rows deep. Submarines leave from docks at the bottom of the ice and light it up square by square. The water gets warmer near a spring, so finding the four warm springs is a game of hot and cold. Every luck number has another sea.
+- **Answers** are a second kind of science, and only this laboratory makes them. A submarine brings jars of water from a spring, which has to rest between two visits, and a wet lab turns them into answers. The great discoveries will cost answers.
+- **The life in the sea** is found in five steps (`story`), from odd chemistry to gardens of light that talk to each other. Each step needs springs and jars, and brings a card with a real choice. The third step, "It is alive", has a big scene of its own. The last card is the one that the owner asked for: open a window for everybody, leave them alone for ever, or bring a little of it home.
+- **Nine new buildings**: melt drill, ice melter, wall of water, deep lab, submarine dock, wet lab, spring turbine (90 kW for ever, one for each spring), glass bell and Jupiter telescope.
+- **A thirteenth row of ideas, Europa** (eleven ideas, with the question "Long batteries" *or* "Two to a dock") and a thirteenth big project, the garden of lamps. A ware (red salt), a race against Vane, four wonders for tours, and a big goal: find out what lives in the sea.
+- **Mayors** melt their way down to the sea, keep everybody below the safe line, grow the crew to 26, and buy docks and wet labs when they can pay for everything those need.
+- **On the screen:** the slice, with Jupiter in the sky, a lift, and lamps in the water. Three cards: what is melted next, how much radiation people get, and the sea. Europa has its own music, its own landing scene and a mark for radiation storms on the line of months.
+- **Found while building this:** a mayor never bought submarines, because nothing told it that answers are worth something; and two labs took all the hands that the drills needed.
+- **Old saved games** open, without a town there.
+- **The first hour did not change:** 48 of 48 games with the old and the new rules were the same, month by month. Win rates on Normal (100 games): careful 94, everyday 34, beginner 0.
+
+| In trouble within 16 years after the Mars test (bankrupt) | Easy | Normal | Hard |
+|---|---|---|---|
+| Keen | 8% (0%) | 5% (5%) | 20% (13%) |
+| Easygoing | 25% (17%) | 50% (45%) | 67% (60%) |
+| Lazy | 42% (0%) | 90% (88%) | 93% (93%) |
+
+- Measured with 48 games on Normal (42 passed the test), 32 on Hard (15 passed) and 12 on Easy. On Normal keen and lazy are inside their aims, and easygoing is just at its upper limit of 50%, as before. A keen company on Normal now ends with about $800M instead of $1,400M, because the laboratory costs far more than it brings: it pays in answers. A rich company with towns on every world that is left completely alone is bankrupt after about five years, and the clock stops about five times a year, as before.
+- **For whoever adds such a world:** any world with `ice` is a slice that is melted out, any with `sea` has dark water below it, any with `refuels` needs fuel on the way. An idea or a project with `answers` costs answers, and a need with `life` waits for a step of the story.
 
 **How guests, settlers and sales work (step 6).** Everything here opens when Mars has passed its test. Every world keeps its own job: **tours** run through every place worth seeing, **settlers** go to Mars, the home, **rockets** for sale come from the Moon, the shipyard, and **ideas** are sold on Earth, the bank.
 - **Passenger liners** (`tours.json`, `tours.ts`). The player buys a liner for $280M, or $200M if a rocket yard on the Moon builds it. They name it, choose up to five stops, and one of three kinds of cabins. Two liners at most, three with an idea.

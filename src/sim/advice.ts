@@ -7,7 +7,9 @@ import { contractOf, contractPlan } from './contracts';
 import { cargoOf, bodyOf, eventOf, goesTo, goodOf, isOpen, midSentence, onOrIn, onWorld, townName, worldOf } from './data';
 import { beamPlan, beamsOpen, litTowns, spareLight } from './beams';
 import { liftAt, skyOf, weightOf } from './floats';
+import { digsAlone, doseNow, freeRooms } from './ice';
 import { picksAlone, railsLast } from './rails';
+import { diveSpots, divesAlone, docksAt } from './sea';
 import { holidayPlan, tiredNow } from './holidays';
 import { crisisAhead, crisisOf, hungryMonths, measuresNow, readiness, whyNotPrepare } from './crisis';
 import { crates, standing } from './map';
@@ -18,7 +20,7 @@ import { investorOffer, ownsItself, partPrice, payoutOn, whyNotAsk, whyNotBuyPar
 import { isEmpty, marketOpen, metals, metalWaits, tonnesInWords, veinAt } from './market';
 import { forecast } from './outlook';
 import { freePads, grounded, padsFreeBy } from './pads';
-import { withYards, yardsOn } from './ports';
+import { refuelsFor, withYards, yardsOn } from './ports';
 import { finished, whyNotProject } from './projects';
 import { does, groupOf, groupsAtHome, leavesIn, newcomersOpen, wantsIn } from './newcomers';
 import { modelPlan, salesOpen } from './sales';
@@ -47,7 +49,7 @@ export interface Need {
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'heavy', 'rails', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
+const ORDER = ['money', 'heavy', 'rails', 'radiation', 'short', 'crisis', 'special', 'window', 'crates', 'beds', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'weather', 'junction', 'melt', 'dive', 'jars', 'refuel', 'settlers', 'buyer', 'ore', 'research', 'pads', 'voyage', 'tired', 'dark', 'light', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'trade', 'wish', 'waiting', 'tour', 'liner', 'model', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -115,6 +117,7 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     port(data, s, world.id, add);
     clouds(data, s, world, add);
     train(data, s, world, add);
+    under(data, s, world, add);
     if (!open && !holding && !passed && counts && !buysForTown(s, world.id) && padsFreeBy(s, next) === 0) add(id('padsBusy'), !!world.independence && next - s.month <= 6, 'missions', `No free pad for ${world.name}`, `Every launch pad will be busy when the ${world.name} window opens in ${monthName(data, next)}, so no ship could leave.`);
     const shoppers = passed ? data.worlds.filter(w => bodyOf(w) === world.id && buysForTown(s, w.id) && s.colonies[w.id].people > 0).length : 0;
     if (shoppers > 0 && !open && !holding && next - s.month <= 6) {
@@ -215,6 +218,9 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   if (guests && s.holidays.rested < RESTED) return { title: 'Holidays for everybody', now: Math.round(s.holidays.rested), of: RESTED };
   const { lit, all } = litTowns(data, s);
   if (data.worlds.some(w => w.rolls && s.colonies[w.id].people > 0) && lit < all) return { title: 'Light for every town', now: lit, of: all };
+  const ice = data.worlds.find(w => w.sea && s.colonies[w.id].people > 0);
+  const step = ice ? s.colonies[ice.id].sea!.step : 0;
+  if (ice && step < ice.sea!.story.length) return { title: 'The secret of the dark sea', now: step, of: ice.sea!.story.length };
   if (marketOpen(data, s) && !ownsItself(data, s)) return { title: 'Buy back your own company', now: s.investors.bought, of: data.investors.buyOut.shares };
   const reach = tradeReach(data, s);
   if (s.trade.routes.length > 0 && reach.has < reach.all) return { title: 'Everybody has every ware', now: reach.has, of: reach.all };
@@ -254,6 +260,38 @@ function train(data: GameData, s: GameState, world: World, add: Add): void {
   if (r.lead === 0) add(`rails/${world.id}`, true, 'world', `The sun has caught the train on ${world.name}`, `Things break all the time. Two sections of rails a month would bring it back in front. ${last !== null && last < 6 ? help : ''}`, world.id);
   else if (last !== null && last <= 4) add(`rails/${world.id}`, true, 'world', `${last < 1 ? 'No more rails' : `Rails for ${last} ${last === 1 ? 'month' : 'months'}`} on ${world.name}`, `The rails take more ${metal} than the drills dig, and then the sun comes closer every month. ${help}`, world.id);
   if (r.next.length > 0 && r.pick === null && !picksAlone(s, world.id)) add(`junction/${world.id}`, r.way.left <= 1, 'world', `A junction on ${world.name}`, `The rails split in ${r.way.left} ${r.way.left === 1 ? 'month' : 'months'}. Without an answer the crew chooses the way.`, world.id);
+}
+
+/** A town in the ice: radiation, drills and submarines without anything to do, jars that nobody studies, and fuel for the next ship. */
+function under(data: GameData, s: GameState, world: World, add: Add): void {
+  const c = s.colonies[world.id];
+  const { ice, sea, refuels } = world;
+  if (!ice || !c.ice) return;
+  const next = nextWindow(world, s.month);
+  if (refuels && refuelsFor(s, world) < 1 && next - s.month <= 4) {
+    const fuel = midSentence(data, data.materials.find(m => m.id === refuels.of)!.name);
+    add(`refuel/${world.id}`, false, 'world', `No ${fuel} for a ship to ${world.name}`, `Every ship fills its tanks at ${worldOf(data, refuels.world).name}, with ${refuels.tonnes} t. There are ${Math.floor(s.colonies[refuels.world].materials[refuels.of])} t now, and the next window opens in ${monthName(data, next)}.`, refuels.world);
+  }
+  if (c.people === 0) return;
+  const { ill, queue, storm } = c.ice;
+  const now = doseNow(data, s, world.id);
+  const worst = storm && !s.mayors[world.id] ? doseNow(data, s, world.id, true) : now;
+  const help = 'Move homes and workplaces deeper, or put a wall of water beside them.';
+  if (worst.dyingPercent > 0) add(`radiation/${world.id}`, true, 'world', `Deadly radiation ${onOrIn(world)}`, `${now.dyingPercent > 0 ? 'People will die of it.' : `When the storm comes in ${monthName(data, storm!.starts)}, people will die of it if it lasts.`} ${help}`, world.id);
+  else if (ill > 0 && !s.mayors[world.id]) add(`radiation/${world.id}`, ill * 4 > c.people, 'world', `${ill} ill ${onOrIn(world)}`, `Radiation makes them ill, and they cannot work. ${help}`, world.id);
+  const drills = standing(c).some(m => cargoOf(data, m.cargo).melts && !m.repair);
+  if (!digsAlone(s, world.id) && queue.length === 0) {
+    const rooms = freeRooms(data, world, c).length;
+    add(`melt/${world.id}`, rooms === 0, 'world', drills ? `The drills ${onOrIn(world)} wait` : `No drill ${onOrIn(world)}`, drills ? `Tap the ice beside an open room to say what they should melt. ${rooms === 0 ? 'No room is free.' : `${rooms} ${rooms === 1 ? 'room is' : 'rooms are'} free.`}` : 'Without a drill there will be no new rooms.', world.id);
+  }
+  if (!sea || !c.sea) return;
+  const home = divesAlone(s, world.id) ? [] : docksAt(data, c, s.month).filter(d => d.home > 0 && diveSpots(world, c, d.machine).length > 0);
+  if (home.length > 0) add(`dive/${world.id}`, false, 'world', home.length === 1 ? 'A submarine is waiting' : `${home.length} submarines are waiting`, `Tap a dark place in the sea under ${world.name}, and it will go there.`, world.id);
+  const jars = Math.floor(c.materials[sea.of]);
+  if (jars > 0 && !standing(c).some(m => cargoOf(data, m.cargo).studies)) {
+    const lab = data.cargo.find(k => k.studies)!;
+    add(`jars/${world.id}`, false, 'world', `${jars} ${jars === 1 ? 'jar' : 'jars'} of sea water, and nobody to study ${jars === 1 ? 'it' : 'them'}`, `A ${midSentence(data, lab.name)} ${onOrIn(world)} would turn every jar into ${sea.answersEach} answers.`, world.id);
+  }
 }
 
 /** Power dishes without light, and light without a dish. */

@@ -192,7 +192,22 @@ const grandHall = () => (
   </>
 );
 
+/** Lamps on the floor of the sea, around every warm spring. */
+const LAMPS = ['#9ff5d6', '#ffd98a', '#c9b4ff', '#8fd8ff', '#ff9fb0'];
+const lampPost = (x: number, y: number, h: number, c: string, n: number) => <g key={`${x}.${y}`}><path d={`M${x} ${y}v${-h}`} stroke="#8d97a3" strokeWidth={2.4} strokeLinecap="round" /><circle className="alive" cx={x} cy={y - h} r={11} fill={c} opacity={0.3} style={{ animationDelay: `${-n * 0.6}s` }} /><circle cx={x} cy={y - h} r={4.6} fill={c} /></g>;
+export const LampGarden = ({ spots }: { spots: [number, number][] }) => <g className="nohit">{spots.flatMap(([x, y], k) => [-74, -52, -36, 36, 54, 76].map((dx, i) => lampPost(x + dx, y - 2 - (i % 2) * 3, 16 + ((i * 7 + k * 5) % 14), LAMPS[(i + k) % LAMPS.length], i + k * 3)))}</g>;
+const garden = () => (
+  <>
+    <path d="M-120 -76h240v142q-118 26 -240 0z" fill="#0a1c30" /><path d="M-120 40q60 -18 120 -6t120 -4v36q-118 26 -240 0z" fill="#241f33" />
+    <path d="M-20 42l10 -62 10 2 7 -16 9 14 9 -2 9 62z" fill="#3a2838" /><ellipse cx={2} cy={-24} rx={12} ry={4.5} fill="#ffb04a" /><path d="M-4 -30q-10 -14 2 -26t0 -18M9 -32q10 -12 0 -24t4 -18" stroke="#8a6a72" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.6} />
+    {[[-104, 50, 44], [-84, 54, 66], [-62, 48, 40], [-42, 54, 54], [48, 50, 46], [68, 54, 70], [90, 48, 42], [108, 54, 56]].map(([x, y, h], i) => lampPost(x, y, h, LAMPS[i % 5], i))}
+    {[[-70, -30], [-96, -50], [58, -46], [92, -28], [34, -56], [-34, -58]].map(([x, y], i) => <circle key={x} className="alive" cx={x} cy={y} r={3.4} fill={i % 2 ? '#9ff5d6' : '#c9b4ff'} style={{ animationDelay: `${-i * 0.8}s` }} />)}
+  </>
+);
+
 const ART: Record<string, Art> = {
+  // The town in the ice draws its own lamps, in the sea below it.
+  lampGarden: { box: [-120, -76, 240, 154], spot: () => [0, 0], draw: garden },
   floatingHotel: { box: [-122, -104, 244, 170], behind: true, size: 0.72, spot: (wide, deep) => [(wide - deep) * 26 - 40, -76], draw: floating },
   grandStation: { box: [-162, -112, 324, 214], across: true, behind: true, size: 0.66, spot: (_, deep) => [-deep * 53 + 109, -19], draw: grandHall },
   marsCannon: { box: [-174, -84, 330, 164], across: true, behind: true, size: 0.72, spot: (_, deep) => [-deep * 53 + 126, 104], draw: () => <g transform="scale(-1 1)">{cannon()}</g> },

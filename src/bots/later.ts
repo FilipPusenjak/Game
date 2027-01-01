@@ -68,6 +68,14 @@ const TO_MERCURY: Load[] = [
   { settler: 8, habitat: 1, mirrorWagon: 2, sunCannon: 2, silverDrill: 1 },
 ];
 const MERCURY = 'dawnTrain';
+/** What goes to Europa: rooms and labs first, then docks and wet labs once the sea is near. */
+const TO_EUROPA: Load[] = [
+  { settler: 12, habitat: 1, meltDrill: 2, iceMelter: 1, reactor: 1, waterWall: 1, deepLab: 1 },
+  { settler: 10, habitat: 1, iceMelter: 1, reactor: 1, subDock: 1, wetLab: 1, clubHouse: 1 },
+  { settler: 8, habitat: 1, reactor: 1, wetLab: 1, deepLab: 1, iceMelter: 1, springTurbine: 1 },
+  { settler: 8, habitat: 1, subDock: 1, deepLab: 1, glassBell: 1, springTurbine: 1 },
+];
+const EUROPA = 'europa';
 const CERES = 'ceres';
 const PEOPLE = 'settler';
 /** cash that these players keep for a bad year */
@@ -146,7 +154,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
   const diedBefore = Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
   const lived = new Set<string>();
   const lost = new Set<string>();
-  let [most, least, red, step, flown, rolling] = [everybody(s), s.cash, 0, 0, 0, 0];
+  let [most, least, red, step, flown, rolling, landed] = [everybody(s), s.cash, 0, 0, 0, 0, 0];
   const company: CompanyPlan = { ...strategies.find(b => b.id === (bot.careless ? 'everyday' : 'careful'))!.company, pads: 4, office: true, cushion: CUSHION };
 
   while (!s.outcome && s.month < began + years * 12) {
@@ -280,6 +288,19 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     if (c.people > 0 && (c.rails!.goal !== goal || !c.rails!.auto)) tryTo(files, s, { do: 'train', world: MERCURY, goal, auto: true });
   }
 
+  /** The town under the ice of Europa. A mayor digs, dives and does the rest. */
+  function laboratory(data: GameData, s: GameState, earns: boolean): void {
+    const europa = worldOf(data, EUROPA);
+    if (!isOpen(europa)) return;
+    const c = s.colonies[EUROPA];
+    for (const m of crates(c)) {
+      const spot = bestSpot(data, europa, c, m.cargo);
+      if (spot !== null) tryTo(files, s, { do: 'place', world: EUROPA, machine: m.id, spot });
+    }
+    const load = TO_EUROPA[landed] && Object.fromEntries(Object.entries(TO_EUROPA[landed]).filter(([id]) => cargoOf(data, id).needs.every(n => met(s, [n]))));
+    if (windowOpen(europa, s.month) && load && s.cash > bot.rich && earns && freePads(s).length + yardsOn(data, s, MOON).length > 0 && sendTo(files, s, EUROPA, load, bot.rich / 3)) landed++;
+  }
+
   /** Mayors, towns, Ceres and explorers: what is new after the Mars test. */
   function look(data: GameData, s: GameState): void {
     for (const w of data.worlds) {
@@ -307,6 +328,7 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     if (s.towns.length + 1 >= bot.towns && s.cash - partPrice(data, s) > AFTER_BUYING && earns) tryTo(files, s, { do: 'buyPart' });
     resort(data, s, earns);
     station(data, s, earns);
+    laboratory(data, s, earns);
     const ceres = worldOf(data, CERES);
     if (!isOpen(ceres)) return;
     const c = s.colonies[CERES];

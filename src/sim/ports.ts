@@ -27,6 +27,7 @@ const NOT_WORKING: Record<Idle, string> = {
   noPower: 'has no power',
   stopped: 'was just moved and stands still',
   resting: 'is resting, because you asked for it',
+  hiding: 'has sent its crew below',
   spare: 'has no crew',
   empty: 'has run out of fuel',
 };
@@ -121,6 +122,18 @@ export function billFor(data: GameData, s: GameState, ships: ShipPlan[]): Bill {
   }
   return bill;
 }
+
+/** What ships on their way to a far world take out of the tanks of another one: for each of them, or for so many. */
+export function refuelWords(files: GameData, s: GameState, target: World, ships: number): string | null {
+  const stop = target.refuels;
+  if (!stop) return null;
+  const have = Math.floor(s.colonies[stop.world].materials[stop.of]);
+  if (have >= stop.tonnes * ships) return null;
+  const { name } = worldOf(files, stop.world);
+  return `Every ship to ${target.name} fills its tanks at ${name}, with ${stop.tonnes} t of ${files.materials.find(m => m.id === stop.of)!.name.toLowerCase()}. There ${have < stop.tonnes ? 'is not enough for one' : `is enough for ${Math.floor(have / stop.tonnes)}`}: ${have} t.`;
+}
+/** How many ships there is fuel for. */
+export const refuelsFor = (s: GameState, target: World): number => (target.refuels ? Math.floor(s.colonies[target.refuels.world].materials[target.refuels.of] / target.refuels.tonnes + 1e-6) : 99);
 
 export function takeMaterials(c: Colony, uses: Record<string, number>): void {
   for (const [id, n] of Object.entries(uses)) c.materials[id] = Math.max(0, Math.round((c.materials[id] - n) * 1000) / 1000);

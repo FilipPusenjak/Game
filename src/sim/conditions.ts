@@ -41,6 +41,8 @@ function isMet(s: GameState, n: Condition): boolean {
   if ('passed' in n) return s.passed.some(p => p.world === n.passed);
   if ('reached' in n) return Object.keys(s.reached).length >= n.reached;
   if ('seen' in n) return s.reached[n.seen] !== undefined;
+  if ('life' in n) return Object.values(s.colonies).some(c => (c.sea?.step ?? 0) >= n.life);
+  if ('springs' in n) return Object.values(s.colonies).some(c => (c.sea?.spots.filter(x => x.far === 0 && x.seen !== null).length ?? 0) >= n.springs);
   if ('rivalOn' in n) return s.rival.places.includes(n.rivalOn);
   if ('rivalHired' in n) return s.rival.hired.length >= n.rivalHired;
   if ('rivalFirst' in n) return Object.values(s.rival.over).filter(x => x.first === 'they').length >= n.rivalFirst;
@@ -77,6 +79,8 @@ export function stillNeeds(data: GameData, s: GameState, needs: Condition[]): st
     if ('passed' in n) return `${worldOf(data, n.passed).name} to pass the final test`;
     if ('reached' in n) return `explorers on ${n.reached} new ${n.reached === 1 ? 'world' : 'worlds'}`;
     if ('seen' in n) return `an explorer at ${data.solarSystem.places.find(p => p.id === n.seen)?.name ?? n.seen}`;
+    if ('life' in n) return 'more jars of water from the sea under the ice';
+    if ('springs' in n) return n.springs === 1 ? 'a warm spring in the sea under the ice' : `${n.springs} warm springs in the sea under the ice`;
     if ('rivalOn' in n || 'rivalHired' in n || 'rivalFirst' in n || 'racing' in n) return `something to happen at ${data.rival.name}`;
     if ('material' in n) return `${n.tonnes} t of ${midSentence(data, data.materials.find(m => m.id === n.material)!.name)} ${onWorld(worldOf(data, n.on))}`;
     if ('routes' in n) return n.routes === 1 ? `a trade route${n.between ? ` between two ${n.between}` : ''}` : `${n.routes} trade routes${n.between ? ` between ${n.between}` : ''}`;

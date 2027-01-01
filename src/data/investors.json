@@ -193,6 +193,17 @@
       ]
     },
     {
+      "id": "europaCrew",
+      "name": "People live on Europa",
+      "points": 10,
+      "needs": [
+        {
+          "people": 1,
+          "on": "europa"
+        }
+      ]
+    },
+    {
       "id": "firstNewWorld",
       "name": "Your explorer reached a new world",
       "points": 10,

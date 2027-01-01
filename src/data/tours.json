@@ -314,6 +314,37 @@
       "points": 2,
       "at": "dawnTrain",
       "has": "sunWatch"
+    },
+    {
+      "id": "jupiterSky",
+      "name": "Jupiter, from below",
+      "note": "It fills half of the sky, and turns while you watch.",
+      "points": 4,
+      "at": "europa"
+    },
+    {
+      "id": "iceLift",
+      "name": "The long lift",
+      "note": "Twenty kilometres straight down. There is music, and after a while people sing along.",
+      "points": 2,
+      "at": "europa",
+      "has": "subDock"
+    },
+    {
+      "id": "bellNight",
+      "name": "A night in the glass bell",
+      "note": "Black water on all sides. Then somebody whispers: there.",
+      "points": 3,
+      "at": "europa",
+      "has": "glassBell"
+    },
+    {
+      "id": "redSpot",
+      "name": "Through the Jupiter telescope",
+      "note": "The red spot is a storm, older than your country.",
+      "points": 1.5,
+      "at": "europa",
+      "has": "jupiterWatch"
     }
   ]
 }

@@ -5,8 +5,10 @@ import { crewDeaths } from './crew';
 import { changeConfidence } from './investors';
 import { onOrIn, bodyName, cargoOf, eventOf, isOpen, midSentence, townName } from './data';
 import { freshFloats } from './floats';
+import { breaksIn, freshIce, iceWork, illIn } from './ice';
 import { freshRails } from './rails';
 import { freshShift } from './shifts';
+import { freshSea, seaWork, springsFound } from './sea';
 import { takeGoods } from './freight';
 import { cents, moveMoney } from './money';
 import { happens, roll, wholeNumber } from './luck';
@@ -27,7 +29,9 @@ export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
   const train = freshRails(world, luck);
-  return { people: 0, deaths: 0, stores, map: train?.map ?? drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...train?.materials }, dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, wares: [], talk: [], ...freshMood(data), ...freshFloats(world), ...(train ? { rails: train.rails } : {}), ...freshShift(world), beams: 0 };
+  const frozen = freshIce(world, luck);
+  const sea = freshSea(world, luck);
+  return { people: 0, deaths: 0, stores, map: train?.map ?? frozen?.map ?? drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...train?.materials }, dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, wares: [], talk: [], ...freshMood(data), ...freshFloats(world), ...(train ? { rails: train.rails } : {}), ...freshShift(world), beams: 0, ...(frozen ? { ice: frozen.ice } : {}), ...(sea ? { sea } : {}) };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -51,9 +55,10 @@ export interface Flow {
  * "spare" means there is nobody to run it, but this world already makes all it needs of that good.
  * A yard is spare as long as no ship can leave.
  * "stopped" means that it was just moved, or that it is sick. "resting" means that the player wants it so.
- * "empty" means that the material it runs on is used up, or that no light reaches it.
+ * "empty" means that the material it runs on is used up, that no light reaches it, or that there is no warm spring for it.
+ * "hiding" means that its crew has gone below, because of a radiation storm.
  */
-export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped' | 'resting' | 'empty';
+export type Idle = 'broken' | 'noWorkers' | 'noPower' | 'spare' | 'stopped' | 'resting' | 'empty' | 'hiding';
 export interface Plan {
   flows: Record<string, Flow>;
   running: Machine[];
@@ -117,6 +122,7 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
   const forShips = data.settings.work.shipsFirst > 0 ? keptForShips(data, c) : {};
   const urgent = (kind: Cargo) => Object.keys(kind.digs ?? {}).some(id => c.materials[id] < (forShips[id] ?? 0));
   let beds = 0;
+  let springs = springsFound(c);
   for (const m of built) {
     const kind = asBuilt(data, m);
     if (wornOut(kind, m, month)) continue;
@@ -124,6 +130,9 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     else if (m.repair) idle.push({ machine: m, why: 'broken' });
     else if (m.wish === 'rest') idle.push({ machine: m, why: 'resting' });
     else if (kind.catches && !c.beams) idle.push({ machine: m, why: 'empty' });
+    else if (kind.springFed && springs-- <= 0) idle.push({ machine: m, why: 'empty' });
+    else if (kind.workers && c.ice && m.spot! < c.ice.above) idle.push({ machine: m, why: 'hiding' });
+    else if (kind.melts && c.ice?.queue.length === 0) idle.push({ machine: m, why: 'spare' });
     else if (kind.burns && Object.entries(kind.burns).some(([id, n]) => tank[id] < n)) idle.push({ machine: m, why: 'empty' });
     else {
       for (const [id, n] of Object.entries(kind.burns ?? {})) tank[id] -= n;
@@ -142,8 +151,8 @@ export function planMonth(data: GameData, c: Colony, month: number, upTime = 1, 
     // An ordinary month: steady wear, plus the average cost of breakdowns.
     return kinds.reduce((sum, kind, k) => sum + (kind.partsEachMonth ? on[k] * (kind.partsEachMonth + averageRepair * (kind.breaksTimes ?? 1)) : 0), 0);
   };
-  // Whoever has no bed or is out exploring cannot work. A good commander gets a little more out of everybody else.
-  const most = Math.floor(Math.min(c.people - peopleOut(data, c), beds) * data.settings.work.handsTimes + TINY);
+  // Whoever has no bed, is ill or is out exploring cannot work. A good commander gets a little more out of everybody else.
+  const most = Math.floor(Math.min(c.people - peopleOut(data, c) - illIn(c), beds) * data.settings.work.handsTimes + TINY);
   const job = { kinds, ready: working.map(list => list.length), first, people: c.people, hands: most, goods: data.goods, power, stores: c.stores, upTime, freePower, needOf };
   const { on, handsLeft } = shareOutWork(job);
 
@@ -253,6 +262,7 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   c.idleNow = plan.idle.map(i => i.machine.id);
   dig(data, world, c, plan);
   digVeins(data, s, world, c, plan.running);
+  seaWork(data, s, world, c, plan);
   c.shortNow = data.goods.filter(g => plan.flows[g.id].missing > plan.flows[g.id].need * ENOUGH || plan.idle.some(i => i.why === 'noPower' && !cargoOf(data, i.machine.cargo).beams && g.whenShort.rule === 'machinesStop')).map(g => g.id);
   for (const good of data.goods) {
     if (good.whenShort.rule !== 'peopleDie') continue;
@@ -261,6 +271,7 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   }
   wearAndBreak(data, s, world, c, plan);
   peopleGoShort(data, s, world, c, plan);
+  if (c.people > 0) iceWork(data, s, world, c, plan);
   moodMonth(data, s, world, c, plan);
 }
 
@@ -402,7 +413,7 @@ function wearAndBreak(data: GameData, s: GameState, world: World, c: Colony, pla
   const risk = percentEachMonth * (1 + (good.whenShort.breakTimes - 1) * (flow.need > 0 ? flow.missing / flow.need : 0));
   for (const m of plan.running) {
     const kind = cargoOf(data, m.cargo);
-    if (!kind.partsEachMonth || !happens(risk * (kind.breaksTimes ?? 1), s.luck, 'breaks', s.month, m.id)) continue;
+    if (!kind.partsEachMonth || !happens(risk * (kind.breaksTimes ?? 1) * breaksIn(world, c, m.spot), s.luck, 'breaks', s.month, m.id)) continue;
     const isSmall = roll(s.luck, 'breakSize', s.month, m.id) * 100 < small.sharePercent;
     const size = isSmall ? small : serious;
     const months = wholeNumber(size.monthsOutLow, size.monthsOutHigh, s.luck, 'breakMonths', s.month, m.id);

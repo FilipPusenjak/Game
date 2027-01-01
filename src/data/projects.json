@@ -424,5 +424,37 @@
     "confidence": 15,
     "cheers": 15,
     "science": 25
+  },
+  {
+    "id": "lampGarden",
+    "name": "The garden of lamps",
+    "note": "A thousand lamps on the floor of the sea. Each can change its colour, and each has a small microphone. Nobody knows yet who will talk first.",
+    "done": "The lamps went on one after the other, and then everybody waited. After eleven minutes something in the dark went on too.",
+    "world": "europa",
+    "needs": [
+      {
+        "tech": "lampGardenIdea"
+      }
+    ],
+    "months": 15,
+    "millionsEachMonth": 24,
+    "people": 24,
+    "says": [
+      "3 answers every month, for ever, without a single jar, as long as a wet lab writes them down",
+      "People everywhere are 3 points happier"
+    ],
+    "effects": [
+      {
+        "change": "europa.sea.listens",
+        "plus": 3
+      },
+      {
+        "change": "settings.mood.base",
+        "plus": 3
+      }
+    ],
+    "confidence": 18,
+    "cheers": 15,
+    "science": 40
   }
 ]

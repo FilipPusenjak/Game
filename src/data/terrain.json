@@ -107,5 +107,83 @@
     "name": "Blue hollow",
     "note": "A bright blue hole in the ground. It was smaller last year.",
     "build": false
+  },
+  {
+    "id": "europaTop",
+    "name": "Open ice",
+    "note": "Flat ice under the open sky. Nobody should stay here long.",
+    "build": true
+  },
+  {
+    "id": "europaRidge",
+    "name": "Ice ridge",
+    "note": "A little higher than the rest. You can see all four moons.",
+    "build": true
+  },
+  {
+    "id": "iceSpikes",
+    "name": "Ice spikes",
+    "note": "Blades of ice, as tall as a house.",
+    "build": false
+  },
+  {
+    "id": "icePlain",
+    "name": "Ice",
+    "note": "Nothing but ice. It has been here for sixty million years.",
+    "build": false
+  },
+  {
+    "id": "iceSalt",
+    "name": "Salty ice",
+    "note": "Red and crumbly. Quick to melt, but the salt gets into every machine.",
+    "build": false
+  },
+  {
+    "id": "iceClear",
+    "name": "Clear ice",
+    "note": "As hard as stone. Slow to melt, and it keeps radiation out.",
+    "build": false
+  },
+  {
+    "id": "iceOld",
+    "name": "Old ice",
+    "note": "Thin dark lines, one for every thousand years. Labs love it.",
+    "build": false
+  },
+  {
+    "id": "iceWarm",
+    "name": "Warm ice",
+    "note": "Half water already. Quick to melt, and good for an ice melter.",
+    "build": false
+  },
+  {
+    "id": "roomPlain",
+    "name": "Room in the ice",
+    "note": "White walls, a round ceiling, and room for one building.",
+    "build": true
+  },
+  {
+    "id": "roomSalt",
+    "name": "Salty room",
+    "note": "Red walls. Machines break more often here.",
+    "build": true
+  },
+  {
+    "id": "roomClear",
+    "name": "Clear room",
+    "note": "Walls like glass, and hard as stone. Less radiation gets in.",
+    "build": true
+  },
+  {
+    "id": "roomOld",
+    "name": "Old room",
+    "note": "Every line in the wall is a thousand years. Labs love it.",
+    "build": true
+  },
+  {
+    "id": "roomWarm",
+    "name": "Warm room",
+    "note": "The walls drip. An ice melter makes half as much again here.",
+    "build": true
   }
 ]

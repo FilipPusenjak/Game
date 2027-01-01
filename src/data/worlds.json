@@ -1151,5 +1151,455 @@
     },
     "moodPlus": 0,
     "ware": "pocketSuns"
+  },
+  {
+    "id": "europa",
+    "name": "Europa",
+    "note": "A moon of Jupiter, wrapped in ice. Under the ice lies more water than in all the seas of Earth, and something down there is warm.",
+    "opens": [
+      {
+        "passed": "mars"
+      },
+      {
+        "seen": "jupiterMoons"
+      }
+    ],
+    "colour": "#9cc3d6",
+    "travelMonths": 10,
+    "windows": {
+      "firstMonth": 6,
+      "everyMonths": 13
+    },
+    "ship": {
+      "mustHave": [
+        "legs"
+      ],
+      "firstShipAlwaysLands": true,
+      "withAllOthers": true,
+      "carriesTimes": 0.6,
+      "seatsTimes": 0.7
+    },
+    "refuels": {
+      "world": "ceres",
+      "of": "fuel",
+      "tonnes": 30
+    },
+    "map": {
+      "wide": 9,
+      "deep": 7,
+      "shape": [
+        "^.R.L...^",
+        "###ooo###",
+        "###oo####",
+        "#########",
+        "#########",
+        "#########",
+        "#########"
+      ]
+    },
+    "peopleFrom": "mars",
+    "firstShip": {
+      "settler": 12,
+      "habitat": 1,
+      "meltDrill": 2,
+      "iceMelter": 1,
+      "reactor": 1,
+      "waterWall": 1,
+      "deepLab": 1
+    },
+    "ice": {
+      "note": "The town is a slice through the ice. Every row of the map lies deeper than the one before. Drills melt rooms, one square after the other: 'work' is how many months one drill needs, and every level makes it harder ('levels'). Radiation falls with every level. People get what reaches them where they sleep and where they work.",
+      "floors": {
+        "^": "iceSpikes",
+        ".": "europaTop",
+        "R": "europaRidge",
+        "L": "landingSite",
+        "o": "roomPlain"
+      },
+      "kinds": [
+        {
+          "id": "icePlain",
+          "becomes": "roomPlain",
+          "work": 3,
+          "often": 10,
+          "from": 1,
+          "to": 6
+        },
+        {
+          "id": "iceSalt",
+          "becomes": "roomSalt",
+          "work": 2,
+          "often": 4,
+          "from": 1,
+          "to": 6,
+          "breaksTimes": 1.6
+        },
+        {
+          "id": "iceClear",
+          "becomes": "roomClear",
+          "work": 5,
+          "often": 3,
+          "from": 1,
+          "to": 6,
+          "shieldTimes": 0.6
+        },
+        {
+          "id": "iceOld",
+          "becomes": "roomOld",
+          "work": 3.5,
+          "often": 3,
+          "from": 2,
+          "to": 6
+        },
+        {
+          "id": "iceWarm",
+          "becomes": "roomWarm",
+          "work": 1.5,
+          "often": 2.5,
+          "from": 4,
+          "to": 6
+        }
+      ],
+      "staysPercent": 42,
+      "queue": 4,
+      "workTimes": 1,
+      "leaves": {
+        "air": 4
+      },
+      "liftKw": 0.2,
+      "levels": [
+        {
+          "name": "The surface",
+          "note": "Open sky, and Jupiter fills half of it. It is beautiful, and nobody stays long.",
+          "under": "No ice above your head",
+          "radiation": 100,
+          "work": 0,
+          "mood": 4
+        },
+        {
+          "name": "Under the crust",
+          "note": "On bright days the ceiling glows blue.",
+          "under": "One metre of ice above your head",
+          "radiation": 50,
+          "work": 1,
+          "mood": 2
+        },
+        {
+          "name": "The blue rooms",
+          "note": "Here the ice is as blue as a swimming pool.",
+          "under": "Three metres of ice above your head",
+          "radiation": 30,
+          "work": 1.1,
+          "mood": 1
+        },
+        {
+          "name": "The dim rooms",
+          "note": "The last of the daylight ends here.",
+          "under": "Ten metres of ice above your head",
+          "radiation": 16,
+          "work": 1.3,
+          "mood": 0
+        },
+        {
+          "name": "The long shaft",
+          "note": "Two kilometres down by lift. It is so quiet that people begin to hum.",
+          "under": "Two kilometres of ice above your head",
+          "radiation": 5,
+          "work": 1.6,
+          "mood": -2
+        },
+        {
+          "name": "Soft ice",
+          "note": "The ice down here is warm, for ice, and moves a little every year.",
+          "under": "Ten kilometres of ice above your head",
+          "radiation": 1,
+          "work": 1.8,
+          "mood": -4
+        },
+        {
+          "name": "The roof of the sea",
+          "note": "Under the floor lies black water, a hundred kilometres deep. You can hear it.",
+          "under": "Twenty kilometres of ice above your head",
+          "radiation": 0,
+          "work": 2.1,
+          "mood": -3
+        }
+      ],
+      "radiation": {
+        "times": 1,
+        "safe": 12,
+        "illEachPoint": 0.9,
+        "illMost": 55,
+        "deadly": 60,
+        "dyingPercent": 5,
+        "mood": 22
+      },
+      "storms": {
+        "name": "Io is angry",
+        "note": "The volcanoes on the moon next door throw sulphur into the sky, and Jupiter turns it into radiation. Near the top there will be more than twice as much.",
+        "over": "The volcanoes on the moon next door have calmed down, and people move back into their rooms.",
+        "times": 2.2,
+        "warnMonths": 2,
+        "gapLow": 14,
+        "gapHigh": 24,
+        "monthsLow": 2,
+        "monthsHigh": 3,
+        "hideAbove": 8,
+        "mood": -5
+      }
+    },
+    "sea": {
+      "note": "The dark water under the ice, as wide as the town. Submarines light it up square by square. 'degrees' is how much warmer the water is at a spring, one step away, two steps away and so on. Jars of water from the springs are studied in a wet lab and give answers. 'story' is what is found out about the life down there.",
+      "deep": 5,
+      "of": "seaJar",
+      "springs": 4,
+      "apart": 4,
+      "range": 6,
+      "monthsFixed": 1,
+      "monthsEachStep": 0.15,
+      "risk": [
+        4,
+        6,
+        9,
+        12,
+        16
+      ],
+      "riskTimes": 1,
+      "fetchRiskTimes": 0.5,
+      "sonar": 0,
+      "degrees": [
+        12,
+        5,
+        2,
+        1,
+        0
+      ],
+      "jars": {
+        "first": 3,
+        "rested": 3,
+        "tired": 1,
+        "restMonths": 8
+      },
+      "answersEach": 2,
+      "closed": 0,
+      "listens": 0,
+      "water": [
+        {
+          "id": "openWater",
+          "name": "Open water",
+          "note": "Black, salty and very still.",
+          "count": 0,
+          "from": 0,
+          "to": 4,
+          "riskTimes": 1,
+          "science": 2
+        },
+        {
+          "id": "iceForest",
+          "name": "The forest that hangs",
+          "note": "Trees of ice grow down from the ceiling, as tall as churches.",
+          "count": 4,
+          "from": 0,
+          "to": 1,
+          "riskTimes": 1.2,
+          "science": 4,
+          "brings": {
+            "says": "Trees of ice grow down from the ceiling, as tall as churches. The captain turned all lamps off and on again, to be sure."
+          }
+        },
+        {
+          "id": "saltFall",
+          "name": "Salt falls",
+          "note": "Cold salt water sinks through the sea and freezes everything it touches.",
+          "count": 3,
+          "from": 0,
+          "to": 2,
+          "riskTimes": 1.8,
+          "science": 4,
+          "brings": {
+            "says": "Cold salt water sinks through the sea like smoke, and freezes everything it touches. The submarine went round it, slowly."
+          }
+        },
+        {
+          "id": "stoneGarden",
+          "name": "The stone garden",
+          "note": "Round stones of metal, all over the floor, like potatoes in a field.",
+          "count": 3,
+          "from": 3,
+          "to": 4,
+          "riskTimes": 1,
+          "science": 3,
+          "brings": {
+            "says": "Round stones of metal lie all over the floor, like potatoes in a field. Museums on Earth paid $15M for a bucket of them.",
+            "cash": 15
+          }
+        },
+        {
+          "id": "deepTrench",
+          "name": "The trench",
+          "note": "A crack in the floor, and no lamp reaches its end.",
+          "count": 2,
+          "from": 4,
+          "to": 4,
+          "riskTimes": 2,
+          "science": 6,
+          "brings": {
+            "says": "A crack in the floor, and no lamp reaches its end. They dropped a spoon. They are still listening."
+          }
+        },
+        {
+          "id": "oldProbe",
+          "name": "Somebody was here",
+          "note": "A small probe with a flag on it, older than your company.",
+          "count": 1,
+          "from": 1,
+          "to": 3,
+          "riskTimes": 1,
+          "science": 4,
+          "card": "oldProbe"
+        },
+        {
+          "id": "hummingWater",
+          "name": "The humming place",
+          "note": "The whole sea hums here, one deep note.",
+          "count": 1,
+          "from": 2,
+          "to": 4,
+          "riskTimes": 1,
+          "science": 5,
+          "brings": {
+            "says": "The whole sea hums here, one deep note, every eighty-five hours. People in the town have begun to hum along.",
+            "mood": 5
+          }
+        }
+      ],
+      "names": [
+        "The Kettle",
+        "Old Smoky",
+        "The Candle",
+        "Grandmother",
+        "The Organ",
+        "Warm Harbour",
+        "The Oven",
+        "Little Sun",
+        "The Well",
+        "Seven Chimneys"
+      ],
+      "story": [
+        {
+          "springs": 1,
+          "studied": 2,
+          "card": "lifeOne",
+          "science": 15
+        },
+        {
+          "springs": 1,
+          "studied": 6,
+          "card": "lifeTwo",
+          "science": 20
+        },
+        {
+          "springs": 2,
+          "studied": 12,
+          "card": "lifeThree",
+          "science": 60
+        },
+        {
+          "springs": 3,
+          "studied": 20,
+          "card": "lifeFour",
+          "science": 30
+        },
+        {
+          "springs": 4,
+          "studied": 30,
+          "card": "lifeFive",
+          "science": 40
+        }
+      ]
+    },
+    "peopleLiveHere": true,
+    "stores": {
+      "air": 300,
+      "food": 300,
+      "parts": 25
+    },
+    "eachPersonBrings": {
+      "air": 6
+    },
+    "feels": [
+      {
+        "words": "So far away that Earth is a dot",
+        "points": -8
+      }
+    ],
+    "localEffects": [
+      {
+        "change": "settings.work.handsTimes",
+        "times": 1.7
+      },
+      {
+        "change": "settler.priceMillions",
+        "to": 0
+      }
+    ],
+    "independence": null,
+    "incomeName": "Sounds of the sea, for radio",
+    "upkeepMillions": {
+      "fixed": 4,
+      "perPerson": 0.12
+    },
+    "earnsMillions": {
+      "perPerson": 0,
+      "firstPeople": 0
+    },
+    "spendingIs": "investment",
+    "supplyLine": {
+      "priceMillions": {
+        "food": 0.45,
+        "parts": 2.2
+      },
+      "monthsKept": 4,
+      "keeps": {
+        "parts": 8
+      },
+      "partner": {
+        "world": "mars",
+        "priceMillions": {
+          "food": 0.08,
+          "parts": 0.5
+        },
+        "leavesMonths": 6
+      },
+      "mayorsCrew": 26
+    },
+    "road": {
+      "first": "Two drills, water, power, a wall of water beside the homes, and a lab. Then straight down to the sea.",
+      "title": "The way down",
+      "steps": [
+        {
+          "cargo": "meltDrill",
+          "words": "Two melt drills, which make the rooms"
+        },
+        {
+          "cargo": "iceMelter",
+          "words": "An ice melter, for air and water"
+        },
+        {
+          "cargo": "deepLab",
+          "words": "Deep labs: best in old ice, far from the drills"
+        },
+        {
+          "cargo": "subDock",
+          "words": "A submarine dock, on the roof of the sea"
+        },
+        {
+          "cargo": "wetLab",
+          "words": "A wet lab beside it, which turns jars into answers"
+        }
+      ]
+    },
+    "moodPlus": 0,
+    "ware": "redSalt"
   }
 ]

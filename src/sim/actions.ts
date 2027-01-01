@@ -7,7 +7,9 @@ import { monthName, nextWindow } from './calendar';
 import { goodOf, missionOf, worldOf } from './data';
 import { choose, whyNotChoose } from './choices';
 import { setHeight, whyNotHeight } from './floats';
+import { setIceRules, setMelt, whyNotIceRules, whyNotMelt } from './ice';
 import { setDrive, setWay, whyNotDrive, whyNotWay } from './rails';
+import { dive, setDivers, whyNotDive, whyNotDivers } from './sea';
 import { setShift, whyNotShift } from './shifts';
 import { takeGoal, whyNotGoal } from './goals';
 import { whyNotShare } from './holidays';
@@ -125,6 +127,14 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotWay(data, s, a);
     case 'shift':
       return whyNotShift(data, s, a);
+    case 'melt':
+      return whyNotMelt(data, s, a);
+    case 'iceRules':
+      return whyNotIceRules(data, s, a.world);
+    case 'dive':
+      return whyNotDive(data, s, a);
+    case 'divers':
+      return whyNotDivers(data, s, a.world);
     case 'found':
       return whyNotFound(data, s, a);
     case 'townJob':
@@ -326,6 +336,18 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'shift':
       setShift(s, a);
+      break;
+    case 'melt':
+      setMelt(data, s, a);
+      break;
+    case 'iceRules':
+      setIceRules(data, s, a);
+      break;
+    case 'dive':
+      dive(data, s, a);
+      break;
+    case 'divers':
+      setDivers(s, a);
       break;
     case 'found':
       found(data, s, a);

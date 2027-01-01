@@ -54,7 +54,7 @@ const LOOK: Record<string, Record<string, Ground>> = {
 const DUST: Record<string, string> = { mars: '#f0b48c', moon: '#dedbe2', ceres: '#dcebf3', venusSky: '#fff3d8', dawnTrain: '#d9cbbd' };
 const groundOf = (world: World, kind: string): Ground => LOOK[bodyOf(world)]?.[kind] ?? LOOK[bodyOf(world)]?.openGround ?? LOOK.mars.openGround;
 
-const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
+export const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
   broken: { mark: '!', fill: '#c22f1c', words: 'broken' },
   noWorkers: { mark: '?', fill: '#b8720b', words: 'waiting for workers' },
   noPower: { mark: '\u26a1', fill: '#b8720b', words: 'waiting for power' },
@@ -62,6 +62,7 @@ const BADGE: Record<Idle, { mark: string; fill: string; words: string }> = {
   spare: { mark: 'z', fill: '#7c7488', words: 'not needed now' },
   resting: { mark: 'z', fill: '#7c7488', words: 'resting, as you asked' },
   empty: { mark: '\u25cb', fill: '#b8720b', words: 'waiting for fuel' },
+  hiding: { mark: '\u2193', fill: '#5b5470', words: 'empty, because everybody hides from the radiation' },
 };
 
 export interface MapProps {
@@ -92,7 +93,7 @@ function useLifting(s: GameState, world: string): Ship[] {
 }
 
 /** Buildings that were put on this map a moment ago. They come down with a bounce. */
-function useNew(world: string, machines: Machine[]): Set<string> {
+export function useNew(world: string, machines: Machine[]): Set<string> {
   const before = useRef({ world, machines });
   const [fresh, setFresh] = useState<Set<string>>(() => new Set());
   useLayoutEffect(() => {

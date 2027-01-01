@@ -10,7 +10,7 @@ import { happens } from './luck';
 import { howMany } from './outposts';
 import { crates, bedsIn } from './map';
 import { shipsEmptied } from './market';
-import { billFor, shipStats, takeMaterials, whyNotBuild } from './ports';
+import { billFor, refuelWords, shipStats, takeMaterials, whyNotBuild } from './ports';
 import { countFlight, designOf, rocketStats } from './rockets';
 import { onOrIn, bodyName, cargoOf, goesTo, goodOf, isOpen, midSentence, townName, worldOf } from './data';
 import { peopleToSpare, takePeople } from './freight';
@@ -107,6 +107,8 @@ export function whyNotLaunch(files: GameData, s: GameState, worldId: string, shi
   }
   const cannotBuild = whyNotBuild(files, s, world, ships);
   if (cannotBuild) return cannotBuild;
+  const dry = refuelWords(data, s, world, ships.length);
+  if (dry) return dry;
   const pads = freePads(s).length;
   const fromEarth = ships.filter(x => !x.from).length;
   if (fromEarth > pads) return pads === 0 ? `${noPad(data, s)}${grounded(s) ? ' Ships from other worlds still can.' : ''}` : `You have ${pads} free launch ${pads === 1 ? 'pad' : 'pads'}, and this is ${fromEarth} ships.`;
@@ -126,6 +128,7 @@ export function launch(files: GameData, s: GameState, worldId: string, ships: Sh
   spend(s, `Rockets to ${bodyName(data, world)}`, cents(bill.rockets + bill.freight), world.spendingIs);
   spend(s, `Cargo for ${bodyName(data, world)}`, cents(bill.cargo), world.spendingIs);
   for (const [from, uses] of Object.entries(bill.uses)) takeMaterials(s.colonies[from], uses);
+  if (world.refuels) takeMaterials(s.colonies[world.refuels.world], { [world.refuels.of]: world.refuels.tonnes * ships.length });
   c.flightsSent += 1;
   // People who live on another world leave it now, and meet the ships on their way.
   if (world.peopleFrom) takePeople(files, s, world.peopleFrom, ships.reduce((n, x) => n + peopleIn(data, x.load), 0));
