@@ -11,6 +11,7 @@ import { tell } from './news';
 import { drawLand, peopleOut } from './exploring';
 import { freshMood, moodMonth } from './mood';
 import { asBuilt, beside, drawMap, settle } from './map';
+import { digVeins } from './market';
 import { madeNow, outputOf, shareOutWork } from './staffing';
 import type { Cargo, Colony, GameData, GameState, Good, Machine, Stock, Wish, World } from './types';
 
@@ -22,7 +23,7 @@ export const tidy = (x: number) => Math.round(x * 1000) / 1000;
 export function newColony(data: GameData, world: World, luck: string): Colony {
   const stores: Record<string, Stock> = {};
   for (const g of data.goods) stores[g.id] = { earth: 0, local: 0 };
-  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, ...freshMood(data) };
+  return { people: 0, deaths: 0, stores, map: drawMap(data, world, luck), machines: [], arrivals: {}, shortMonths: {}, shortNow: [], idleNow: [], materials: Object.fromEntries(data.materials.map(x => [x.id, 0])), dug: {}, flightsSent: 0, parked: null, land: drawLand(data, world, luck), trips: [], roaming: false, shared: {}, worn: 0, ...freshMood(data) };
 }
 
 /** Where this month's supply of one good comes from. The five parts always add up to the need. */
@@ -245,6 +246,7 @@ export function runColony(data: GameData, s: GameState, world: World): void {
   const plan = planMonth(data, c, s.month);
   c.idleNow = plan.idle.map(i => i.machine.id);
   dig(data, c, plan);
+  digVeins(data, s, world, c, plan.running);
   c.shortNow = data.goods.filter(g => plan.flows[g.id].missing > plan.flows[g.id].need * ENOUGH || plan.idle.some(i => i.why === 'noPower' && g.whenShort.rule === 'machinesStop')).map(g => g.id);
   for (const good of data.goods) {
     if (good.whenShort.rule !== 'peopleDie') continue;

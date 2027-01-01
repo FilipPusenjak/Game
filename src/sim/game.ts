@@ -2,6 +2,7 @@ import { newColony } from './colony';
 import { crewMonth } from './crew';
 import { missionOf } from './data';
 import { refreshContracts } from './contracts';
+import { copyMarket, freshMarket } from './market';
 import { halves, refreshOffers } from './missions';
 import { freshRival } from './rival';
 import { rocketStats } from './rockets';
@@ -45,7 +46,8 @@ export function newGame(files: GameData, luck: string): GameState {
     satellitesEver: 0,
     flights: [],
     colonies: Object.fromEntries(data.worlds.map(w => [w.id, newColony(data, w, luck)])),
-    investors: { confidence: data.investors.startAt, lastAsked: null, reached: [], profit: 0, deathsCounted: 0, log: [] },
+    investors: { confidence: data.investors.startAt, lastAsked: null, reached: [], profit: 0, deathsCounted: 0, bought: 0, log: [] },
+    market: freshMarket(data),
     suggested: [],
     goal: null,
     tally: { jobs: 0, rocketsLost: 0 },
@@ -97,6 +99,7 @@ export function copyGame(s: GameState): GameState {
     flights: s.flights.slice(), // a flight never changes once it has left
     colonies: Object.fromEntries(Object.entries(s.colonies).map(([id, c]) => [id, copyColony(c)])),
     investors: { ...s.investors },
+    market: copyMarket(s.market),
     tally: { ...s.tally },
     alarm: s.alarm && { ...s.alarm, at: Object.fromEntries(Object.entries(s.alarm.at).map(([k, x]) => [k, { ...x }])), done: s.alarm.done.slice(), lost: s.alarm.lost.slice(), says: s.alarm.says.slice() },
     hold: s.hold && { ...s.hold },

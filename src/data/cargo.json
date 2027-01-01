@@ -1651,5 +1651,101 @@
     ],
     "wearsOutAfterMonths": null,
     "partsEachMonth": 0.02
+  },
+  {
+    "id": "rareMine",
+    "name": "Rare metal mine",
+    "plural": "Rare metal mines",
+    "note": "Digs for the metal that lies under this town. When the vein is empty, move the mine to fresh ground.",
+    "type": "machine",
+    "tonnes": 10,
+    "priceMillions": 24,
+    "onlyTo": [
+      "mars"
+    ],
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "priority": 6,
+    "workers": 4,
+    "powerKw": 40,
+    "makes": {},
+    "kit": true,
+    "digsVein": {
+      "times": 1,
+      "lastsMonths": 40,
+      "thenTimes": 0.2
+    },
+    "atMost": 2,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.05,
+    "spots": [
+      {
+        "on": "metalGround",
+        "makesTimes": 1.5,
+        "lastsTimes": 1.5,
+        "words": "On metal ground: half as much again, and the vein lasts half as long again"
+      },
+      {
+        "beside": "rareMine",
+        "workers": -1,
+        "worth": 0.2,
+        "words": "Beside another rare metal mine: 1 worker fewer"
+      },
+      {
+        "beside": "habitat",
+        "bad": true,
+        "workers": 1,
+        "worth": -0.2,
+        "words": "Beside homes: 1 more worker, because digging stops at night"
+      }
+    ]
+  },
+  {
+    "id": "tugStation",
+    "name": "Asteroid tugs",
+    "plural": "Asteroid tugs",
+    "note": "Little ships that fetch stones full of platinum, and bring them back to the port. Only possible from here.",
+    "type": "machine",
+    "big": true,
+    "tonnes": 16,
+    "priceMillions": 45,
+    "onlyTo": [
+      "ceres"
+    ],
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "priority": 8,
+    "workers": 4,
+    "powerKw": 25,
+    "makes": {},
+    "kit": true,
+    "burns": {
+      "fuel": 2
+    },
+    "digs": {
+      "platinum": 2
+    },
+    "atMost": 3,
+    "wearsOutAfterMonths": null,
+    "partsEachMonth": 0.04,
+    "spots": [
+      {
+        "beside": "landingSite",
+        "makesTimes": 1.3,
+        "words": "Beside the landing site: 30% more platinum"
+      },
+      {
+        "beside": "iceWorks",
+        "workers": -1,
+        "worth": 0.2,
+        "words": "Beside ice works: 1 worker fewer, the fuel runs through a pipe"
+      }
+    ]
   }
 ]

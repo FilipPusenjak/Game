@@ -16,5 +16,70 @@
     "name": "Building kits",
     "note": "Walls, tanks and panels for Mars, made in a factory out of metal.",
     "most": 240
+  },
+  {
+    "id": "lithium",
+    "name": "Lithium",
+    "note": "For batteries. The whole Earth wants it, so selling much of it hardly moves the price.",
+    "most": 300,
+    "colour": "#8fb7c9",
+    "sells": {
+      "millions": 2,
+      "depth": 75,
+      "recoversPercent": 8,
+      "swing": 2
+    }
+  },
+  {
+    "id": "cobalt",
+    "name": "Cobalt",
+    "note": "For engines and magnets. Its price jumps like a dog that hears the post.",
+    "most": 300,
+    "colour": "#3f62c4",
+    "sells": {
+      "millions": 2.5,
+      "depth": 60,
+      "recoversPercent": 8,
+      "swing": 7
+    }
+  },
+  {
+    "id": "gold",
+    "name": "Gold",
+    "note": "For jewels, satellites and people who worry. The price hardly ever moves by itself.",
+    "most": 200,
+    "colour": "#e2a91c",
+    "sells": {
+      "millions": 3,
+      "depth": 55,
+      "recoversPercent": 8,
+      "swing": 1
+    }
+  },
+  {
+    "id": "iridium",
+    "name": "Iridium",
+    "note": "Fell from the sky with the craters. Terribly dear, but only a few hundred people on Earth need any.",
+    "most": 120,
+    "colour": "#9a8fb8",
+    "sells": {
+      "millions": 7,
+      "depth": 22,
+      "recoversPercent": 8,
+      "swing": 4
+    }
+  },
+  {
+    "id": "platinum",
+    "name": "Platinum",
+    "note": "Whole asteroids are made of it. Every chemist on Earth wants some.",
+    "most": 200,
+    "colour": "#b9c4cf",
+    "sells": {
+      "millions": 4,
+      "depth": 60,
+      "recoversPercent": 8,
+      "swing": 3
+    }
   }
 ]

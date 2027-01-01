@@ -123,7 +123,7 @@ describe('ships from the Moon', () => {
     const busy = { ...s, pads: [] };
     expect(why(busy, ship({ settler: 3, habitat: 1 }, ''))).toMatch(/pad/);
     const after = apply(calm, busy, { do: 'launch', world: 'mars', ships: [ship({ settler: 3, habitat: 1 })] });
-    expect(after.colonies.moon.materials).toEqual({ metal: 300 - port.uses.metal, fuel: 300 - port.uses.fuel, kits: 92 });
+    expect(after.colonies.moon.materials).toMatchObject({ metal: 300 - port.uses.metal, fuel: 300 - port.uses.fuel, kits: 92 });
     expect(after.pads.every(p => !p.job)).toBe(true);
     expect(go(calm, after, 7).colonies.mars.people).toBe(3);
   });

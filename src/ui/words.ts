@@ -20,6 +20,12 @@ export function whatItMakes(kind: Cargo, world: string): string[] {
   const material = (id: string) => data.materials.find(m => m.id === id)!.name.toLowerCase();
   const used = Object.entries(kind.usesUp ?? {}).map(([id, n]) => `${round(n)} t of ${material(id)}`);
   for (const [id, n] of Object.entries(kind.digs ?? {})) out.push(used.length ? `Turns ${used.join(' and ')} into ${round(n)} t of ${material(id)} a month` : `Brings in ${round(n)} t of ${material(id)} a month`);
+  if (kind.digsVein) {
+    // What lies below depends on the town. Before a town is known, only the time is.
+    const { vein } = data.worlds.find(w => w.id === world) ?? {};
+    const { times, lastsMonths } = kind.digsVein;
+    if (vein) out.push(`Digs ${round(vein.tonnes * times)} t of ${material(vein.of)} a month, for ${round(lastsMonths / 12)} years`);
+  }
   if (kind.docks) out.push('Looks after one explorer at a time');
   if (kind.burns) out.push(`Uses ${Object.entries(kind.burns).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')} a month`);
   if (kind.port) out.push(`Builds one ship for every window, out of ${Object.entries(kind.port.uses).map(([id, n]) => `${n} t of ${material(id)}`).join(' and ')}`);

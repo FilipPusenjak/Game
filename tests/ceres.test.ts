@@ -68,7 +68,7 @@ describe('the way to Ceres', () => {
   test('ideas for Ceres are hidden until then', () => {
     const rows = (s: GameState) => rowsNow(withTowns(still, s), s).length;
     expect(rows(newGame(still, 'a'))).toBe(6);
-    expect(rows(passed())).toBe(7);
+    expect(rows(passed())).toBe(8); // and those for metals
   });
   test('a game saved before Ceres existed gets an empty Ceres', () => {
     const old = passed() as Partial<GameState> & GameState;

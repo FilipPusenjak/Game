@@ -5,6 +5,7 @@ import { colonyMoney, supplyBill } from './colony';
 import { worldOf } from './data';
 import { contractsMonth, flyContracts } from './contracts';
 import { finishMission, officeSigns, refreshOffers } from './missions';
+import { usualSales } from './market';
 import { cents, moveMoney } from './money';
 import { tell } from './news';
 import { freePads, padIsBuilt } from './pads';
@@ -27,7 +28,7 @@ function steadyNet(data: GameData, s: GameState): number {
 
 /** What the company gains or loses on average. The money from each job is spread over its months, so cash can fall while this is above zero. */
 export function usualMonthlyNet(data: GameData, s: GameState): number {
-  let net = steadyNet(data, s);
+  let net = steadyNet(data, s) + usualSales(s);
   for (const pad of s.pads) {
     const { job } = pad;
     if (job?.kind === 'mission') net += (job.paid + (job.toCome * (100 - job.risk)) / 100 - job.cost) / (job.endsMonth - job.signed);

@@ -110,7 +110,7 @@ export function harmAt(data: GameData, s: GameState, kind: Crisis, hit: number):
     cash: Math.round((Math.max(0, s.cash) * Math.min(90, cash * hit)) / 100),
     confidence: Math.round(confidence * hit),
     months: kind.grounds ? Math.round(kind.months * hit) : hit > 0 ? kind.months : 0,
-    says: hit > 0 ? effects.flatMap(e => {
+    says: hit > 0 ? effects.filter(e => met(s, e.needs ?? [])).flatMap(e => {
       const n = Math.round(100 * Math.abs(('times' in e ? scaled(e.times!, hit) : 1) - 1));
       return n > 0 ? [e.says.replace('{n}', String(n))] : [];
     }) : [],
@@ -137,7 +137,7 @@ const scaled = (times: number, hit: number) => Math.max(0.05, Math.round((1 + (t
 export function crisisEffects(data: GameData, s: GameState): Effect[] {
   const here = crisisHere(s);
   if (!here) return [];
-  const list: Effect[] = (crisisOf(data, here.id).blow.effects ?? []).map(({ change, times, plus }) => ({ change, ...(times !== undefined ? { times: scaled(times, here.hit) } : {}), ...(plus !== undefined ? { plus: plus * here.hit } : {}) }));
+  const list: Effect[] = (crisisOf(data, here.id).blow.effects ?? []).filter(e => met(s, e.needs ?? [])).map(({ change, times, plus }) => ({ change, ...(times !== undefined ? { times: scaled(times, here.hit) } : {}), ...(plus !== undefined ? { plus: plus * here.hit } : {}) }));
   return here.grounds ? [...list, { change: 'settings.pads.open', to: 0 }] : list;
 }
 export const crisisKey = (s: GameState): string => {

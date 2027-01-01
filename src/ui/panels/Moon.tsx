@@ -80,7 +80,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
       {beds < c.people && <p className="problem">Only {beds} have a bed. The others cannot work.</p>}
       {dark > 0 && power.need > 0 && <p className="problem">{dark} {dark === 1 ? 'machine has' : 'machines have'} no power.</p>}
       <ul className="stocks">
-        {(near ? data.materials : kept(s, world)).map(x => {
+        {(near ? data.materials.filter(x => !x.sells) : kept(s, world)).map(x => {
           const have = Math.round(c.materials[x.id]);
           const more = change(s, world, plan, x.id);
           const need = port?.uses[x.id];
@@ -90,7 +90,7 @@ export function OutpostCard({ game: s, world, plan, send, sky }: { game: GameSta
               <small>{more === 0 ? '' : `${more > 0 ? '+' : '\u2212'}${Math.abs(more)} a month`}</small>
               <strong>{have} t</strong>
               <span className="bar" aria-hidden="true">
-                <i style={{ width: `${(100 * have) / x.most}%`, background: COLOURS[x.id] }} />
+                <i style={{ width: `${(100 * have) / x.most}%`, background: x.colour ?? COLOURS[x.id] }} />
                 {need !== undefined && <em style={{ left: `${(100 * need) / x.most}%` }} />}
               </span>
             </li>

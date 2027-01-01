@@ -86,6 +86,16 @@
         "Long Shadow",
         "Little Iceland"
       ]
+    },
+    "vein": {
+      "of": "lithium",
+      "tonnes": 2.5
+    },
+    "freight": {
+      "note": "What ships from Earth take home when a window opens, tonnes for each, and how many months that takes. 'eachMonth' leaves without any of them.",
+      "eachShip": 50,
+      "eachMonth": 0,
+      "months": 7
     }
   },
   {
@@ -336,6 +346,12 @@
         }
       ]
     },
-    "moodPlus": 0
+    "moodPlus": 0,
+    "freight": {
+      "note": "Every ship that passes the port takes a little along.",
+      "eachShip": 0,
+      "eachMonth": 6,
+      "months": 9
+    }
   }
 ]

@@ -20,7 +20,8 @@
     "workerMillions": 2.5,
     "kilowattMillions": 0.35,
     "peopleAtATime": 4,
-    "mostShips": 3
+    "mostShips": 3,
+    "mineWorth": 12
   },
   "styles": [
     {

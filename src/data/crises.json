@@ -496,6 +496,16 @@
             "change": "settings.missions.payTimes",
             "times": 0.4,
             "says": "new jobs pay {n}% less"
+          },
+          {
+            "change": "market.payTimes",
+            "times": 0.5,
+            "says": "metal sells for {n}% less",
+            "needs": [
+              {
+                "passed": "mars"
+              }
+            ]
           }
         ]
       },

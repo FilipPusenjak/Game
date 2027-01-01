@@ -1,12 +1,14 @@
 // Investors: how much they trust you decides how much money they give.
 import { isJanuary, januariesSoFar, monthName, windowOpen } from './calendar';
 import { percentFromEarth, planMonth } from './colony';
-import { met, placesOn, settlers } from './conditions';
+import { met, placesOn, settlers, stillNeeds } from './conditions';
 import { crisisHere } from './crisis';
-import { cents, moveMoney } from './money';
+import { cents, moveMoney, spend } from './money';
+import { cheerUp } from './mood';
 import { tell } from './news';
 import { outpostsInJanuary } from './outposts';
 import { rulesFor } from './rules';
+import { learn } from './science';
 import type { GameData, GameState } from './types';
 
 export function changeConfidence(s: GameState, points: number, why: string): void {
@@ -16,11 +18,52 @@ export function changeConfidence(s: GameState, points: number, why: string): voi
   if (v.confidence !== before) v.log = [...v.log.slice(-11), { month: s.month, points: v.confidence - before, why }];
 }
 
-export const investorOffer = (data: GameData, s: GameState) => cents(s.investors.confidence * data.investors.millionsForEachPoint);
+/** The share of the company that still belongs to investors. What they take and what they give both follow from it. */
+export const theirShare = (data: GameData, s: GameState) => 1 - Math.min(1, s.investors.bought / data.investors.buyOut.shares);
+/** Whether the whole company belongs to the player. Then nobody asks for anything, and nobody gives anything. */
+export const ownsItself = (data: GameData, s: GameState) => s.investors.bought >= data.investors.buyOut.shares;
+
+export const investorOffer = (data: GameData, s: GameState) => cents(s.investors.confidence * data.investors.millionsForEachPoint * theirShare(data, s));
+
+/** What the next part of the company costs: more for every part, every year since the test, and everybody who lives away from Earth. */
+export function partPrice(data: GameData, s: GameState): number {
+  const { millions, perPerson, eachYear, nextTimes } = data.investors.buyOut;
+  const since = Math.min(s.month, ...s.passed.map(p => p.month));
+  const people = Object.values(s.colonies).reduce((n, c) => n + c.people, 0);
+  let price = millions + perPerson * people + eachYear * Math.floor((s.month - since) / 12);
+  for (let i = 0; i < s.investors.bought; i++) price *= nextTimes;
+  return Math.round(price);
+}
+
+export function whyNotBuyPart(data: GameData, s: GameState): string | null {
+  const missing = stillNeeds(data, s, data.investors.buyOut.needs);
+  if (missing) return `Needs ${missing} first.`;
+  if (ownsItself(data, s)) return 'The whole company is yours.';
+  const price = partPrice(data, s);
+  return s.cash < price ? `It costs $${price}M. You have $${Math.floor(s.cash)}M.` : null;
+}
+
+export function buyPart(data: GameData, s: GameState): void {
+  const { shares, confidence, cheers, science } = data.investors.buyOut;
+  spend(s, 'Parts of your own company', partPrice(data, s), 'investment');
+  s.investors.bought += 1;
+  const left = shares - s.investors.bought;
+  if (left > 0) {
+    tell(s, 'good', `You own ${s.investors.bought} of ${shares} parts`, `In January investors take ${Math.round(theirShare(data, s) * 100)}% of what they used to take, and give as much less when you ask.`, false);
+    return;
+  }
+  s.suggested = [];
+  s.goal = null;
+  s.investors.profit = 0;
+  changeConfidence(s, confidence, 'The company belongs to itself');
+  for (const w of data.worlds) cheerUp(data, s, w, cheers);
+  tell(s, 'good', 'The company is yours', `Your investors shook your hand, and one of them cried a little. Nobody takes your cash in January any more, and nobody helps you out either. ${learn(s, science)}`.trim(), true);
+}
 
 export function whyNotAsk(data: GameData, s: GameState): string | null {
   const { giveMoneyAt, monthsBetweenAsks, richAtMillions } = data.investors;
   const { confidence, lastAsked } = s.investors;
+  if (ownsItself(data, s)) return 'The whole company is yours. There is nobody left to ask.';
   const here = crisisHere(s);
   if (here?.closes) return `The banks are shut until ${monthName(data, here.ends!)}.`;
   if (confidence < giveMoneyAt) return `Investors give nothing while confidence is below ${giveMoneyAt}. It is ${confidence}.`;
@@ -48,7 +91,7 @@ export function mayKeep(data: GameData, s: GameState): number {
 /** What investors take next January if you still have this much cash. Unused money belongs to them. */
 export function payoutOn(data: GameData, s: GameState, cash = s.cash, month = s.month): number {
   if (!isPayoutYear(data, month)) return 0;
-  return cents((Math.max(0, cash - mayKeep(data, s)) * data.investors.payout.sharePercent) / 100);
+  return cents((Math.max(0, cash - mayKeep(data, s)) * data.investors.payout.sharePercent * theirShare(data, s)) / 100);
 }
 
 /** At the end of a month: profit is added up, deaths and wasted windows are noticed. */
@@ -98,6 +141,10 @@ export function investorsJudge(data: GameData, s: GameState): void {
 
   if (isJanuary(data, s.month)) {
     outpostsInJanuary(data, s);
+    if (ownsItself(data, s)) {
+      v.profit = 0;
+      return;
+    }
     const { millionsForEachPoint, mostUp, mostDown } = data.investors.yearlyLetter;
     const profit = v.profit;
     const points = Math.max(-mostDown, Math.min(mostUp, Math.trunc(profit / millionsForEachPoint)));

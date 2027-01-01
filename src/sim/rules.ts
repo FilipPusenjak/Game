@@ -61,7 +61,7 @@ function alsoInTowns(data: GameData, effects: Effect[]): Effect[] {
 export const calmRules = (data: GameData, s: GameState, worldId = ''): GameData => rulesFor(data, s.events.length || s.crisis ? { ...s, events: [], crisis: null } : s, worldId);
 
 /** Everything that an effect can point at. */
-const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises'] as const;
+const SECTIONS = ['settings', 'investors', 'science', 'rival', 'crises', 'market'] as const;
 const LISTS = ['cargo', 'goods', 'worlds', 'missions', 'rocketParts', 'satelliteParts', 'events'] as const;
 
 /** A copy of the data with the effects applied: every "to" first, then "times", then "plus". */

@@ -119,6 +119,14 @@ export function answerForThem(data: GameData, s: GameState): void {
   if (s.card) choose(data, s, cardOf(data, s.card.id).options.length - 1);
 }
 
+/** A card about a building belongs to the town where that building stands. Nothing means the first town. */
+function whereItStands(data: GameData, s: GameState, card: Card): string | undefined {
+  const kinds = card.needs.flatMap(n => ('running' in n ? [n.running] : []));
+  const home = data.worlds.find(w => w.peopleLiveHere)!.id;
+  const has = (id: string) => kinds.every(k => standing(s.colonies[id]).some(m => m.cargo === k));
+  return kinds.length === 0 || has(home) ? undefined : placesOn(s, home).find(has);
+}
+
 /** At the start of a month: old changes end, old decisions come back, and now and then something new happens. */
 export function drawCard(data: GameData, s: GameState): void {
   for (const x of s.changes) if (x.ends !== null && x.ends <= s.month) tell(s, 'plain', `${x.name}: over`, 'Things are back to normal.', false);
@@ -147,6 +155,7 @@ export function drawCard(data: GameData, s: GameState): void {
   let left = roll(s.luck, 'card', s.month, 'pick') * list.reduce((n, c) => n + c.often, 0);
   const card = list.find(c => (left -= c.often) < 0) ?? list[list.length - 1];
   const people = peopleFor(s, card);
-  s.card = { id: card.id, who: people.length ? people[Math.floor(roll(s.luck, 'cardWho', s.month, 'pick') * people.length)].id : null, ...(card.about ? { world: card.about } : {}) };
+  const world = card.about ?? whereItStands(data, s, card);
+  s.card = { id: card.id, who: people.length ? people[Math.floor(roll(s.luck, 'cardWho', s.month, 'pick') * people.length)].id : null, ...(world ? { world } : {}) };
   s.cardsSeen = [...s.cardsSeen, card.id];
 }

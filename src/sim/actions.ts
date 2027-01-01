@@ -21,7 +21,8 @@ import { designOf, whyNotDesign } from './rockets';
 import { buildSatellite, whyNotSatellite } from './satellites';
 import { outlookAfter } from './supplies';
 import { calmRules } from './rules';
-import { askInvestors, changeConfidence, whyNotAsk } from './investors';
+import { askInvestors, buyPart, changeConfidence, whyNotAsk, whyNotBuyPart } from './investors';
+import { sellMetal, whyNotRule, whyNotSell } from './market';
 import { whyNotStaff } from './colony';
 import { startHold, whyNotHold } from './hold';
 import { moveMoney, spend } from './money';
@@ -130,6 +131,12 @@ export function whyNot(files: GameData, s: GameState, a: Action): string | null 
       return whyNotLead(data, s, a.person);
     case 'askInvestors':
       return whyNotAsk(data, s);
+    case 'buyPart':
+      return whyNotBuyPart(data, s);
+    case 'sell':
+      return whyNotSell(data, s, a.ore, a.tonnes);
+    case 'sellRule':
+      return whyNotRule(data, s, a.ore, a.rule);
     default:
       return 'There is no such decision.';
   }
@@ -303,6 +310,15 @@ function carryOut(files: GameData, s: GameState, a: Action): void {
       break;
     case 'askInvestors':
       askInvestors(data, s);
+      break;
+    case 'buyPart':
+      buyPart(data, s);
+      break;
+    case 'sell':
+      sellMetal(data, s, a.ore, a.tonnes);
+      break;
+    case 'sellRule':
+      s.market.rules = { ...s.market.rules, [a.ore]: a.rule };
       break;
   }
 }

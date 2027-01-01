@@ -18,6 +18,7 @@ import { whyBankrupt } from './explain';
 import { goalsMonth } from './goals';
 import { investorOffer, investorsJudge, investorsWatch, whyNotAsk } from './investors';
 import { finishHold } from './hold';
+import { marketMonth, officeMonth } from './market';
 import { handOver, leadTeams, mayorsBuy, mayorsMonth } from './mayors';
 import { watchPrices } from './missions';
 import { throwThings } from './outposts';
@@ -47,6 +48,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   answerForThem(data, s);
   mayorsBuy(data, s);
   runCompany(rulesFor(data, s), s);
+  officeMonth(data, s);
   for (const { id } of data.worlds) {
     const rules = rulesFor(data, s, id);
     payForColony(rules, s, worldOf(rules, id));
@@ -72,6 +74,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   startOfMonth(data, s);
   crewMonth(data, s);
   landFlights(data, s);
+  marketMonth(data, s);
   voyagesMonth(data, s);
   scienceMonth(data, s);
   runEvents(data, s);

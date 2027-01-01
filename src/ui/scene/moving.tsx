@@ -139,6 +139,10 @@ export function Alive({ kind, x, y, z }: { kind: string; x: number; y: number; z
       return <>{[0, 1].map(i => <path key={i} className="note-up" d={`M${a - 10 + i * 22} ${b - 38}v-13l8 -2.500v12`} fill="none" stroke="#ffe9b8" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{ animationDelay: `${-seed * 0.5 - i * 1.7}s` }} />)}</>;
     case 'gardenDome':
       return <path className="flutter" d={`M${a - 6} ${b - 16}q-5 -6 -7 0q2 5 7 0q5 -6 7 0q-2 5 -7 0`} fill="#fff3b0" style={{ animationDelay: `${-seed * 0.6}s` }} />;
+    case 'rareMine': {
+      const [p, q] = at(x + 0.8, y + 0.62, z);
+      return <>{[[-10, -2], [6, -5], [1, 5]].map(([dx, dy], i) => <path key={dx} className="blink" d={`M${p + dx} ${q + dy - 6}l1.6 4.400 4.400 1.600 -4.400 1.600 -1.600 4.400 -1.600 -4.400 -4.400 -1.600 4.400 -1.600z`} fill="#fff" style={{ animationDelay: `${-i * 0.7 - seed * 0.3}s` }} />)}</>;
+    }
     case 'moonMine':
       return <><circle cx={a - 20} cy={b - 50} r={3} fill="#e4572e" className="blink" /><g className="drill"><path d={`M${a - 25} ${b - 14}h10l-5 16z`} fill="#6b6478" /></g></>;
     case 'moonFactory':

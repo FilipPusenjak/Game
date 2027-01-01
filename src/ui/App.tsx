@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
+  marketOpen, metalWaits, bedsIn, bodyOf, buysForTown, cardOf, checkData, crates, freePads, monthName, cashAhead, isOpen, matters, nextFar, peopleOn, placeOf, placesOn, townName, townsOn, nextWindow, openIdeas, planMonth, rulesFor, shortMonth, windowOpen, worldOf,
   type GameState, type Idle, type Need,
 } from '../sim';
 import { data } from './data';
@@ -13,6 +13,7 @@ import { Decision, StillGoing, type Answered } from './panels/Decision';
 import { EarthCard } from './panels/Earth';
 import { HoldPanel, OnTheirOwn, TheEnd } from './panels/Hold';
 import { freshDraft, Launch, type Draft } from './panels/Launch';
+import { Market } from './panels/Market';
 import { Menu } from './panels/Menu';
 import { OutpostCard } from './panels/Moon';
 import { Now } from './panels/Now';
@@ -48,7 +49,7 @@ const EARTH = 'earth';
 const SKY = 'sky';
 const mistakes = checkData(data);
 
-export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special' | 'rival' | 'crisis';
+export type Screen = 'missions' | 'crew' | 'company' | 'workshop' | 'load' | 'research' | 'hold' | 'menu' | 'send' | 'town' | 'explore' | 'towns' | 'mayor' | 'special' | 'rival' | 'crisis' | 'market';
 
 export function App() {
   if (mistakes.length > 0) {
@@ -205,7 +206,7 @@ function Game() {
   return (
     <div className={`app at-${away ? place : body} ${screen ? 'covered' : ''} ${alarm ? 'alarmed' : ''}`}>
       <TopBar play={play} canLoad={canLoad} sent={!homeLoads || mine.length === 0 || unsent.length < homes.length} openLoad={() => open('load')} waiting={waiting} busy={!!alarm && !screen} calls={s.alarm ? 'Emergency' : 'Decide'} decide={s.alarm ? () => { visit(s.alarm!.world); } : s.card && !answered ? () => { shut(); setWaitWith(0); } : null} />
-      <Rail screen={screen} passed={passed} open={open} canLoad={canLoad} mustLoad={canLoad && mine.length + hungry.length > 0} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (away || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
+      <Rail screen={screen} passed={passed} full={metalWaits(data, s)} open={open} canLoad={canLoad} mustLoad={canLoad && mine.length + hungry.length > 0} free={freePads(s).length} hiring={s.applicants.length > 0} wish={s.suggested.length > 0} home={() => (away || body === HOME ? shut() : visit(HOME))} idleLab={s.tech.plan.length === 0 && openIdeas(data, s).length > 0} />
       <main>
         <nav className="planets" aria-label="Worlds">
           <button type="button" className={earth ? 'on' : ''} aria-pressed={earth} onClick={() => visit(EARTH)}><i className="blue" />Earth</button>
@@ -270,6 +271,7 @@ function Game() {
       {screen === 'crew' && <Crew play={play} close={shut} />}
       {screen === 'rival' && <Rival play={play} close={shut} />}
       {screen === 'crisis' && <Crisis play={play} close={shut} />}
+      {screen === 'market' && marketOpen(data, s) && <Market play={play} visit={id => { shut(); visit(id); }} close={shut} />}
       {screen === 'research' && <Research play={play} close={shut} />}
       {screen === 'towns' && passed && <Towns play={play} home={worldOf(data, HOME)} visit={visit} mayor={askMayor} explore={() => { visit(HOME); setScreen('explore'); }} close={shut} />}
       {screen === 'mayor' && passed && s.colonies[ruled] && <MayorPanel key={ruled} play={play} world={worldOf(data, ruled)} close={shut} />}
@@ -373,12 +375,13 @@ const ICONS: Record<string, string> = {
   workshop: 'M17 4l7 7 -4 1 -9 9 -4 1 1 -4 9 -9zM4 24l4 -4M15 9l4 4',
   crew: 'M14 4a5.5 5.5 0 1 0 .01 0M4 25a10 9 0 0 1 20 0z',
   research: 'M10 3h8M12 3v8L5 23a2 2 0 0 0 2 3h14a2 2 0 0 0 2 -3L16 11V3M8 18h12',
+  market: 'M3 21l4 -9h7l4 9zM14 12l3 -4h5l3 7 -7 6M4 25h20',
   hold: 'M14 3l10 4v7c0 6 -4 10 -10 12C8 24 4 20 4 14V7zM9 14l4 4 7 -8',
   towns: 'M2 25h24M4 25v-9l5 -5 5 5v9M14 13l5 -6 5 6v12M8 25v-4h2v4M18 25v-6h2v6',
   menu: 'M4 7h20M4 14h20M4 21h20',
 };
 
-function Rail({ screen, passed, open, home, canLoad, mustLoad, free, hiring, wish, idleLab }: { screen: Screen | null; /** the final test is behind us */ passed: boolean; open: (s: Screen) => void; home: () => void; canLoad: boolean; /** a town waits for the player to send something */ mustLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
+function Rail({ screen, passed, full, open, home, canLoad, mustLoad, free, hiring, wish, idleLab }: { /** metal lies on Earth, and nobody sells it */ full: boolean; screen: Screen | null; /** the final test is behind us */ passed: boolean; open: (s: Screen) => void; home: () => void; canLoad: boolean; /** a town waits for the player to send something */ mustLoad: boolean; free: number; hiring: boolean; wish: boolean; idleLab: boolean }) {
   const item = (id: Screen | 'home', name: string, dot = false) => (
     <button key={id} type="button" className={(id === 'home' ? screen === null : screen === id) ? 'on' : ''} aria-pressed={id === 'home' ? screen === null : screen === id} onClick={() => (id === 'home' ? home() : open(id))}>
       <svg width={28} height={28} viewBox="0 0 28 28" aria-hidden="true"><path d={ICONS[id]} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" /></svg>
@@ -395,6 +398,7 @@ function Rail({ screen, passed, open, home, canLoad, mustLoad, free, hiring, wis
       {item('crew', 'Crew', hiring)}
       {item('research', 'Research', idleLab)}
       {item('company', 'Company', wish)}
+      {passed && item('market', 'Market', full)}
       {passed ? item('towns', 'Towns') : item('hold', 'Final test')}
       {item('menu', 'Game')}
     </nav>

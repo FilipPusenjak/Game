@@ -49,7 +49,7 @@ export function withTowns(data: GameData, s: GameState): GameData {
       const { towns: _, road: __, firstShip: ___, ...parent } = worldOf(files, t.of);
       const ground = landformOf(files, t.form).town!;
       const { effects, feels } = own(t.id);
-      worlds.push({ ...parent, id: t.id, of: t.of, name: t.name, note: ground.words, map: ground.map, ship: { ...parent.ship, firstShipAlwaysLands: false }, independence: null, localEffects: [...parent.localEffects, ...effects], feels: [...feels, ground.mood].filter(x => !!x) });
+      worlds.push({ ...parent, id: t.id, of: t.of, name: t.name, note: ground.words, map: ground.map, vein: ground.vein, ship: { ...parent.ship, firstShipAlwaysLands: false }, independence: null, localEffects: [...parent.localEffects, ...effects], feels: [...feels, ground.mood].filter(x => !!x) });
     }
     all = { ...files, worlds };
     plain.set(all, files);

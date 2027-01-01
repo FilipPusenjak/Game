@@ -122,8 +122,8 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **The last test:** Earth goes silent for five years, but ships between the player's own worlds still fly. The player chooses when, sees the odds, and can play on afterwards.
 - Steps: 1. the game goes on after Mars, several towns on one world. 2. mayors. 3. Ceres. 4. mining, selling, buying out the investors. 5. trade routes. 6. tourists, settlers, rockets and ideas for sale. 7. the map of the solar system, Venus and Mercury. 8. Jupiter's moons and Titan. 9. the last test. 10. balance, phone check, guides. After steps 3 and 6 the owner plays for a while first.
 - Saved games should keep opening. If a step would break them, tell the owner before.
-- Steps 1, 2 and 3 are done. Before step 4 come the six steps of "Better before bigger" below.
-- **For step 4:** the company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month, and a company with four towns went bankrupt in 2066. The big money of step 4 has to carry that, or the rise has to stop somewhere.
+- Steps 1 to 4 are done. Between step 3 and step 4 came the six steps of "Better before bigger" below.
+- The company's bills rise every January without end. In a test of 25 years after the Mars test they reached $42M a month. Since step 4, metal can carry that for a company that looks after its mines.
 
 **How several towns work (step 1).**
 - **The test is passed, and the month goes on.** A card celebrates it and says what is new. Investors, people and researchers enjoy it (`prize` in `worlds.json`). An unused window costs no confidence any more. If everybody in a town dies it costs confidence, and the game ends only when nobody lives away from Earth and nobody is on the way.
@@ -160,6 +160,39 @@ These replace anything above or below that disagrees. "Moon and Mars only" was f
 - **Rocket yards** on the Moon now also get their crew when a Ceres window opens, and a mayor on the Moon digs what the next ship needs before anything else (`shipsFirst`). Before, a Moon with a mayor sometimes ran out of fuel for years.
 - **Measured** with a scripted player and three saved games over eleven years: Ceres grew to 45 people, earned about $16M a month and cost about $5M, ate only food from Mars, and all four worlds were reached after about seven years. Whoever spends everything on Ceres at once while losing money every month still goes bankrupt, and the screen warns of it. With a mayor and no player, Ceres stayed alive and stood still.
 
+**How the big money works (step 4).** Everything here opens when Mars has passed its test.
+- **Every piece of land has its own metal** (`vein` in `worlds.json` and `exploring.json`), so that every town has a purpose: lithium under the first town and under flat land, iridium in craters, gold in hills, cobalt in canyons. Little ships bring platinum from the asteroids to Ceres, and that is possible only from there. The screen says what lies under a place before a town begins.
+
+| Metal | Usual price of a tonne | Where |
+|---|---|---|
+| Lithium | $2M | First town, flat land |
+| Cobalt | $2.5M | Canyons |
+| Gold | $3M | Hills |
+| Platinum | $4M | Ceres |
+| Iridium | $7M | Craters, very little of it |
+
+- **Veins run out.** A rare metal mine empties its square in 40 months, and then finds only a fifth as much until it moves. Good squares for it are therefore worth something again. At most two in a town.
+- **The way home.** On Mars the ships that landed wait for the next window, and then take 50 t each to Earth. On Ceres 6 t leave every month, because it is the port. All rules are in `market.ts`.
+- **The market** (`market.json`). Every tonne that is sold lowers the price of that metal, and it comes back slowly (8% of the way each month). Prices swing a little by themselves, and every few months there is news that moves one of them. So several kinds of metal earn more than much of one kind.
+- **Selling:** the player sells by hand, or the sales office does it for 5%: as long as the price is good, or at once. Each sell button shows what comes in and where it leaves the price.
+- **Buying back the company** (`buyOut` in `investors.json`). Five parts, each dearer than the one before, and dearer with every year and every person away from Earth. With every part investors take a fifth less of the unused cash, and also give a fifth less. Whoever owns all five has no investors: nobody takes cash, nobody suggests goals, nobody helps out. It is one of the big goals, after the four worlds.
+- **The main job "mining"** now means rare metal mines that dig 60% more. The fixed income for ordinary ore fell from $0.12M to $0.08M a month for each of the first 60 people.
+- **An eighth row of ideas, Metals** (seven ideas, with the question "Steady buyers" *or* "Auction house") and an eighth big project, the Mars cannon, which shoots 12 t of metal to Earth every month without a ship. The row is hidden until the Mars test is passed.
+- Three new cards belong to mines. A card about a building now speaks of the town where that building stands. The great crash also halves what metal is worth.
+- **Hard:** metal pays 15% less, and people away from Earth cost 60% from the test on instead of 50%. **Easy:** a part of the company costs about twice as much, because companies there get so rich.
+- **The computer players** make the first town a mining town, sell at a good price, and buy parts of the company when they can spare the money.
+- **Old saved games** open. Ships that landed in the last years count as waiting on Mars, and can carry metal.
+- **The first hour did not change:** 48 of 48 games with the old and the new rules were the same, month by month.
+
+| In trouble within 16 years after the Mars test (bankrupt) | Easy | Normal | Hard |
+|---|---|---|---|
+| Keen | 8% (0%) | 0% (0%) | 33% (27%) |
+| Easygoing | 33% (0%) | 36% (23%) | 53% (40%) |
+| Lazy | 33% (0%) | 59% (36%) | 67% (53%) |
+
+- Measured with 24 games on Normal, 32 on Hard (about half of them pass the test) and 12 on Easy. All three are inside their aims on Normal (keen under 10%, easygoing 20 to 50%, lazy more than half). The clock stops 48 times in ten late years, as before.
+- **Still open:** a keen company owns itself after about ten years. After that its cash grows with little to spend it on. The next steps (trade routes, new worlds) have to give that money a use.
+
 ## Better before bigger (agreed after the owner beat the game)
 The owner reached all four worlds beyond Ceres and called it "a good start" that "needs a lot of work": too easy, repetitive, cluttered, and without much look, feel and sound. So the game gets better first. Step 4 of "Beyond Mars" begins after step 6 here. These replace anything above that disagrees.
 
@@ -172,7 +205,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 | 5. Great crises | Every few years something big hits several worlds at once, such as a huge solar storm or a year without ships from Earth. About a year of warning, and preparation decides how bad it gets | No tension, too easy |
 | 6. Balance | All three levels again, the late game too. A company that does nothing has to get into real trouble | Too easy |
 
-- All six steps are done. Step 4 of "Beyond Mars" begins when the owner says so.
+- All six steps are done.
 - **What was found before step 1:** a company with Mars, the Moon and Ceres, left almost alone for ten years, survived 14 times out of 14 with more than $500M. The clock stopped about 80 times before the Mars test, often only for a report. Most screens showed 250 to 750 words.
 
 **How the clear screen works (step 1).**
@@ -257,7 +290,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 | Easygoing | 25% (0%) | 50% (32%) | 53% (37%) |
 | Lazy | 30% (0%) | 86% (77%) | 63% (37%) |
 
-- "In trouble" means bankrupt, a town lost, or three in ten people gone. Aims on Normal: keen under 10%, easygoing 20 to 50%, lazy more than half.
+- These were the numbers after step 6. The newest stand in "How the big money works". "In trouble" means bankrupt, a town lost, or three in ten people gone. Aims on Normal: keen under 10%, easygoing 20 to 50%, lazy more than half.
 - **"Doing nothing survives" was true only for a rich company with many towns.** A company that is left alone right after the test was already bankrupt within four years (11 out of 11), before anything was changed. The rich one of the earlier tests, left alone for ten years, now ends with $237M instead of $422M, 92 dead instead of 81, and confidence at 4. 1 or 2 of 8 such companies go bankrupt, where all 8 survived before.
 - **Easy stays as it is.** The everyday player still wins about 95 in 100 there, above the aim of 90. Everything that held them back (five launch pads, less work, more emergencies) hurt beginners more.
 - **What each part is worth** to the careful player on Normal (60 games each, 95 in 100 with everything): without research 78, without own rockets 76, without the Moon 48, without good squares 90, without a happy town 93. The owner wanted the Moon to matter, so it stays. Squares and happy towns still matter less than they should.
@@ -285,7 +318,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - Helpers do sums and give warnings. The player chooses factories, people, projects and when to hold.
 - **The money shown is the money that moves.** Customers pay half at the end of a job, so a company with a rocket on every pad still loses cash each month until one flies. The owner went bankrupt before the second window while the screen showed a plus, because it spread that payment over the months. Now the number under the cash is this month's real change, with the next payment beside it. `cashAhead` in `src/sim/cash.ts` plays the coming year: it warns when cash runs out within twelve months, stops the clock at six, and every big purchase shows what it leaves. `usualMonthlyNet` is the average, and only the computer players use it.
 - **Waiting costs money, and Mars makes you famous** (added while balancing, because without it a company that ignored Mars always won). Customer prices hold for four years, then fall by a tenth of the first price every January, down to a tenth. Every person living on Mars wins back 1.6%, so 57 people keep the full price for ever. (Until the owner played after Ceres, they fell by a fifth. With few people on Mars, a contract of nine months then left $3M, less than an empty pad earns. The owner asked for a slower fall.)
-- **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $2.5M, up to 100 people ($400M). While nobody lives on Mars the limit is only $80M, because a company that ignored Mars won too often. They give nothing to a company with $300M or more.
+- **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $2.5M, up to 100 people ($400M). While nobody lives on Mars the limit is only $80M, because a company that ignored Mars won too often. They give nothing to a company with $300M or more. After the Mars test the player can buy the company back, part by part.
 - **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%. The owner decided to keep it that way, as the reward for good planning.
 - **Help for a new player:** an opening card tells the goal and the first four things to do. The loading screen suggests a first load (`firstShip` in `worlds.json`), and packs enough to outlast a lost ship unless the player changes that.
 - **Left out for now:** births, return trips.
@@ -293,7 +326,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 ## How the code is organised
 | Folder | What is in it |
 |---|---|
-| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
+| `src/data` | Easy, Normal and Hard, worlds, ground, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |

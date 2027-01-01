@@ -44,6 +44,16 @@
           "passed": "mars"
         }
       ]
+    },
+    {
+      "id": "metalIdeas",
+      "name": "Metals",
+      "colour": "#9a7412",
+      "opens": [
+        {
+          "passed": "mars"
+        }
+      ]
     }
   ],
   "firsts": [

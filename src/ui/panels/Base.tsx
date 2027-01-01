@@ -1,5 +1,5 @@
 // Unpacking crates and looking at buildings: the card beside the map.
-import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World, goesTo } from '../../sim';
+import { asBuilt, bestSpot, cargoOf, crates, monthName, perksAt, stillNeeds, whyNot, type GameData, type GameState, type Idle, type Machine, type Plan, type SpotRule, type World, goesTo, veinAt } from '../../sim';
 import { data } from '../data';
 import { BuildingIcon } from '../scene/Building';
 import { whyIdle } from '../scene/WorldMap';
@@ -88,6 +88,7 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
   const better = perks.some(r => r.on) ? [] : rules.cargo.filter(x => goesTo(x, world) && !stillNeeds(rules, play.game, x.needs) && x.spots?.some(r => r.on === c.map[spot] && !r.bad));
   const nearby = neighbours(rules, world, play.game, placing, spot);
   const action = { do: 'place' as const, world: world.id, machine: placing.machine, spot };
+  const dug = item.digsVein ? c.dug[spot] ?? 0 : 0;
   const problem = whyNot(data, play.game, action);
   return (
     <section className="card choice" aria-live="polite">
@@ -97,6 +98,7 @@ export function PlaceCard({ play, world, rules, placing, spot, done, cancel, sho
       {better.length > 0 && <p className="note">This ground suits {better.map(x => x.plural.toLowerCase()).join(' and ')} better. There is not much of it.</p>}
       <p className="makes">{whatItMakes(kind, world.id).join('. ') || noteOf(item, world.id)}</p>
       <p className="note">{whatItNeeds(kind)}</p>
+      {dug > 0 && <p className="problem">Somebody has dug here before. {dug >= kind.digsVein!.lastsMonths ? 'The vein is empty.' : `It is good for only ${Math.round(kind.digsVein!.lastsMonths - dug)} more months.`}</p>}
       {problem && <p className="problem">{problem}</p>}
       <div className="row">
         <button type="button" className="btn" disabled={!!problem} onClick={() => { play.act(action); done(); }}>{moving ? 'Move it here' : 'Build here'}</button>
@@ -138,6 +140,7 @@ export function BuildingCard({ play, world, rules, plan, machine, why, move, clo
   const kind = asBuilt(rules, machine);
   const perks = perksAt(rules, world, { ...c, machines: c.machines.filter(m => m.id !== machine.id) }, machine.cargo, machine.spot!);
   const packIt = { do: 'pack' as const, world: world.id, machine: machine.id };
+  const vein = veinAt(rules, c, machine);
   const wears = kind.wearsOutAfterMonths ? machine.arrived + kind.wearsOutAfterMonths : null;
   return (
     <section className="card choice">
@@ -160,6 +163,7 @@ export function BuildingCard({ play, world, rules, plan, machine, why, move, clo
       {perks.length > 0 && <Perks rules={perks} world={world} />}
       {kind.builds && <MakeList play={play} world={world} rules={rules} material={kind.builds} />}
       {(kind.explores || kind.docks) && <button type="button" className="btn" onClick={sky}>Choose a new world</button>}
+      {vein && <div className="veinleft"><span className="bar tall" aria-hidden="true"><i style={{ width: `${Math.round(100 * (1 - vein.used / vein.of))}%` }} /></span><p className={vein.used >= vein.of ? 'problem' : 'note'}>{vein.used >= vein.of ? 'The vein is empty. Move the mine to fresh ground.' : `The vein lasts ${vein.of - vein.used} more months of digging.`}</p></div>}
       {wears !== null && <p className="note">Worn out in {monthName(data, wears)}. Only a ship can replace it.</p>}
       <div className="row">
         <button type="button" className="btn quiet" onClick={move}>Move it</button>

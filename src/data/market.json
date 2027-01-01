@@ -1,0 +1,133 @@
+{
+  "note": "Selling metal on Earth. It opens when all of 'needs' is true. Every tonne that is sold lowers the price by one part in 'depth' (materials.json), and every month it goes back towards the usual price by 'recoversPercent'.",
+  "needs": [
+    {
+      "passed": "mars"
+    }
+  ],
+  "payTimes": 1,
+  "depthTimes": 1,
+  "office": {
+    "commissionPercent": 5,
+    "goodFrom": 0.75,
+    "callsFrom": 15
+  },
+  "remembers": 30,
+  "mostShips": 8,
+  "news": {
+    "first": 5,
+    "low": 4,
+    "high": 8,
+    "atOnce": 0.6,
+    "goodTimes": 1,
+    "badTimes": 1,
+    "list": [
+      {
+        "id": "batteries",
+        "ore": "lithium",
+        "times": 1.7,
+        "months": 12,
+        "title": "Every car wants a battery",
+        "text": "Three countries have forbidden petrol on the same day. Nobody had asked the battery makers."
+      },
+      {
+        "id": "sodium",
+        "ore": "lithium",
+        "times": 0.6,
+        "months": 12,
+        "title": "Batteries made of salt",
+        "text": "They are heavy and slow, and they cost nothing. Nobody needs as much lithium now."
+      },
+      {
+        "id": "magnets",
+        "ore": "cobalt",
+        "times": 2.1,
+        "months": 8,
+        "title": "Cobalt for the big magnets",
+        "text": "A city is building trains that float. Floating turns out to need a lot of cobalt."
+      },
+      {
+        "id": "strikeOver",
+        "ore": "cobalt",
+        "times": 0.45,
+        "months": 8,
+        "title": "Too much cobalt",
+        "text": "Somebody found a ship full of it that had been forgotten in a harbour."
+      },
+      {
+        "id": "worry",
+        "ore": "gold",
+        "times": 1.4,
+        "months": 14,
+        "title": "People worry, and buy gold",
+        "text": "Nobody can say what they are worried about. It works just the same."
+      },
+      {
+        "id": "calm",
+        "ore": "gold",
+        "times": 0.8,
+        "months": 12,
+        "title": "People are calm, and sell gold",
+        "text": "It was a good summer. Grandmothers are emptying their drawers."
+      },
+      {
+        "id": "sparks",
+        "ore": "iridium",
+        "times": 1.8,
+        "months": 10,
+        "title": "Iridium for a telescope",
+        "text": "The mirror is as large as a football pitch, and somebody wants to cover it."
+      },
+      {
+        "id": "recycled",
+        "ore": "iridium",
+        "times": 0.65,
+        "months": 10,
+        "title": "Iridium out of old telephones",
+        "text": "A school class collected two million of them. They won a prize, and you did not."
+      },
+      {
+        "id": "waterShips",
+        "ore": "platinum",
+        "times": 1.6,
+        "months": 12,
+        "title": "Ships that run on water",
+        "text": "Every one of them needs a little platinum, and there are forty thousand ships."
+      },
+      {
+        "id": "fakes",
+        "ore": "platinum",
+        "times": 0.65,
+        "months": 10,
+        "title": "A cheaper kind of platinum",
+        "text": "It is not really platinum. Chemists say that it is good enough on weekdays."
+      },
+      {
+        "id": "vaneDigs",
+        "ore": "lithium",
+        "times": 0.65,
+        "months": 10,
+        "needs": [
+          {
+            "rivalOn": "mars"
+          }
+        ],
+        "title": "Vane sells lithium",
+        "text": "Augusta Vane has sold a whole shipload in one morning, for the photograph. The price will need a while."
+      },
+      {
+        "id": "vaneGold",
+        "ore": "gold",
+        "times": 1.5,
+        "months": 9,
+        "needs": [
+          {
+            "rivalOn": "mars"
+          }
+        ],
+        "title": "Augusta Vane wants a gold rocket",
+        "text": "Not a real one. It is for the roof of her house. She is buying everything there is."
+      }
+    ]
+  }
+}

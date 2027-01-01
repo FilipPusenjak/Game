@@ -99,6 +99,7 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
     let earns = base.earnsMillions ?? 0;
     let homeCheers = 0;
     let fun = 1;
+    let lasts = 1;
     for (const r of rules) {
       times *= r.makesTimes ?? 1;
       workers += r.workers ?? 0;
@@ -106,12 +107,14 @@ export function asBuilt(data: GameData, m: Pick<Machine, 'cargo' | 'perks'>): Ca
       earns *= r.earnsTimes ?? 1;
       homeCheers += r.cheers ?? 0;
       fun *= r.cheersTimes ?? 1;
+      lasts *= r.lastsTimes ?? 1;
     }
     const makes: Record<string, number> = {};
     for (const good in base.makes) makes[good] = Math.round(base.makes[good] * times * 1000) / 1000;
     const digs: Record<string, number> = {};
     for (const id in base.digs) digs[id] = Math.round(base.digs[id] * times * 1000) / 1000;
-    kind = { ...base, homeCheers, ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, ...(base.thinks ? { thinks: Math.round(base.thinks * times * 100) / 100 } : {}), earnsMillions: Math.round(earns * 100) / 100 };
+    const vein = base.digsVein && { ...base.digsVein, times: Math.round(base.digsVein.times * times * 1000) / 1000, lastsMonths: Math.round(base.digsVein.lastsMonths * lasts) };
+    kind = { ...base, homeCheers, ...(vein ? { digsVein: vein } : {}), ...(base.cheers ? { cheers: { ...base.cheers, points: Math.round(base.cheers.points * fun * 10) / 10 } } : {}), digs, workers: Math.max(0, workers), beds: Math.max(0, beds), makes, ...(base.thinks ? { thinks: Math.round(base.thinks * times * 100) / 100 } : {}), earnsMillions: Math.round(earns * 100) / 100 };
     kinds.set(m.perks, kind);
   }
   return kind;
@@ -131,7 +134,8 @@ export function whyNotPlace(data: GameData, world: World, c: Colony, id: string,
 /** How good a square is for a building, counting what it does to its neighbours. */
 export function spotWorth(data: GameData, world: World, c: Colony, cargo: string, spot: number, stands = whatStands(c)): number {
   const worth = (item: Cargo, at: number) => {
-    let sum = 0;
+    // A square where a mine has dug before has less to give.
+    let sum = item.digsVein ? -Math.min(1, (c.dug[at] ?? 0) / item.digsVein.lastsMonths) * 2 : 0;
     for (const i of rulesAt(world, c, stands, item, at)) {
       const r = item.spots![i];
       sum += (r.makesTimes ?? 1) - 1 + (r.beds ?? 0) / 10 - (r.workers ?? 0) / 12 + (r.cheers ?? 0) / 50 + (r.worth ?? 0);

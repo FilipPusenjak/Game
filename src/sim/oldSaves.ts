@@ -1,7 +1,8 @@
 // Opens a game that an older version saved, when only a few things have been added since.
-import { met } from './conditions';
+import { met, placesOn } from './conditions';
 import { refreshContracts } from './contracts';
 import { copyGame, newGame } from './game';
+import { marketOpen } from './market';
 import { restOfMorning } from './month';
 import { tell } from './news';
 import { begin } from './race';
@@ -16,6 +17,17 @@ export function openOld(data: GameData, saved: GameState): GameState {
   for (const c of Object.values(s.colonies)) {
     c.shared ??= {};
     c.worn ??= 0;
+    c.dug ??= {};
+    c.materials = { ...Object.fromEntries(data.materials.map(x => [x.id, 0])), ...c.materials };
+  }
+  s.investors.bought ??= 0;
+  if (!saved.market && marketOpen(data, s)) {
+    // The market came later. Ships that landed since the last window still stand there, and can take the first metal home.
+    for (const w of data.worlds) {
+      if (!w.freight || w.freight.eachShip === 0) continue;
+      const landed = placesOn(s, w.id).filter(id => (s.colonies[id].parked?.landed ?? -99) > s.month - w.windows.everyMonths).length;
+      if (landed > 0) s.market.empties[w.id] = Math.min(data.market.mostShips, 2 * landed);
+    }
   }
   if (!saved.contracts) {
     // Long contracts and special missions came later. The first customers are there at once.

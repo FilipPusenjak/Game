@@ -2,7 +2,7 @@
 import { monthName } from './calendar';
 import { percentFromEarth, planMonth } from './colony';
 import { met, peopleOn, placesOn } from './conditions';
-import { changeConfidence } from './investors';
+import { changeConfidence, ownsItself } from './investors';
 import { roll } from './luck';
 import { standing } from './map';
 import { moveMoney } from './money';
@@ -86,7 +86,7 @@ export function goalsMonth(data: GameData, s: GameState): void {
       s.goal = null;
     }
   }
-  if (s.month < firstMonth || (s.month - firstMonth) % everyMonths !== 0 || s.hold || s.goal) return;
+  if (s.month < firstMonth || (s.month - firstMonth) % everyMonths !== 0 || s.hold || s.goal || ownsItself(data, s)) return;
   const able = list.filter(g => met(s, g.needs)).flatMap(g => {
     const target = targetOf(data, s, g);
     return target === null ? [] : [{ id: g.id, target, from: goalNow(data, s, g), since: s.month, due: s.month + everyMonths, until: s.month + openMonths, luck: roll(s.luck, 'goal', s.month, g.id) }];

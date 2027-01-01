@@ -9,6 +9,7 @@ import { rulesFor } from './rules';
 import { happens } from './luck';
 import { howMany } from './outposts';
 import { crates, bedsIn } from './map';
+import { shipsEmptied } from './market';
 import { billFor, shipStats, takeMaterials, whyNotBuild } from './ports';
 import { countFlight, designOf, rocketStats } from './rockets';
 import { onOrIn, bodyName, cargoOf, goesTo, goodOf, isOpen, midSentence, townName, worldOf } from './data';
@@ -196,6 +197,7 @@ export function landFlights(files: GameData, s: GameState): void {
     });
     c.deaths += killed;
     const landed = flight.ships.length - lost.length;
+    if (!flight.road) shipsEmptied(data, s, world, landed);
     if (lost.length > 0) {
       s.tally.rocketsLost += lost.length;
       changeConfidence(s, -lost.length * data.investors.bad.shipLost, `${lost.length === 1 ? 'A ship' : `${lost.length} ships`} lost at ${townName(world)}`);

@@ -255,5 +255,32 @@
     "confidence": 15,
     "cheers": 15,
     "science": 25
+  },
+  {
+    "id": "marsCannon",
+    "name": "The Mars cannon",
+    "note": "Four kilometres of barrel, pointing at the one planet where everybody you know lives. It is aimed very carefully.",
+    "done": "The first shot landed in a salt lake, eleven metres from the cross. Metal now leaves Mars every month, whether a window is open or not.",
+    "world": "mars",
+    "needs": [
+      {
+        "tech": "cannonIdea"
+      }
+    ],
+    "months": 14,
+    "millionsEachMonth": 20,
+    "people": 60,
+    "says": [
+      "12 t of metal leave Mars every month, without any ship"
+    ],
+    "effects": [
+      {
+        "change": "mars.freight.eachMonth",
+        "plus": 12
+      }
+    ],
+    "confidence": 15,
+    "cheers": 10,
+    "science": 25
   }
 ]

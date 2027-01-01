@@ -874,5 +874,173 @@
       }
     ],
     "effects": []
+  },
+  {
+    "id": "groundEars",
+    "row": "metalIdeas",
+    "after": [],
+    "name": "Ground radar",
+    "note": "Listens to the rock before anybody digs. Every vein lasts half as long again.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "rareMine.digsVein.lastsMonths",
+        "times": 1.5
+      }
+    ]
+  },
+  {
+    "id": "fullHolds",
+    "row": "metalIdeas",
+    "after": [],
+    "name": "Full holds",
+    "note": "Empty seats fold away on the flight home. Every ship takes 60% more metal to Earth.",
+    "science": 30,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "mars.freight.eachShip",
+        "times": 1.6
+      }
+    ]
+  },
+  {
+    "id": "steadyBuyers",
+    "row": "metalIdeas",
+    "after": [
+      "groundEars",
+      "fullHolds"
+    ],
+    "fork": "metalRoad",
+    "name": "Steady buyers",
+    "note": "Factories that sign for ten years. Selling lowers the price only half as much, and news moves it only half as far.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "market.depthTimes",
+        "times": 2
+      },
+      {
+        "change": "market.news.goodTimes",
+        "times": 0.5
+      },
+      {
+        "change": "market.news.badTimes",
+        "times": 0.5
+      }
+    ]
+  },
+  {
+    "id": "auctionHouse",
+    "row": "metalIdeas",
+    "after": [
+      "groundEars",
+      "fullHolds"
+    ],
+    "fork": "metalRoad",
+    "name": "Auction house",
+    "note": "A hammer, a nice carpet and a lot of noise. Good news lifts prices twice as far, and there is news far more often.",
+    "science": 45,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "market.news.goodTimes",
+        "times": 2
+      },
+      {
+        "change": "market.news.low",
+        "times": 0.5
+      },
+      {
+        "change": "market.news.high",
+        "times": 0.5
+      }
+    ]
+  },
+  {
+    "id": "robotMiners",
+    "row": "metalIdeas",
+    "after": [
+      "steadyBuyers",
+      "auctionHouse"
+    ],
+    "name": "Robot miners",
+    "note": "They sing while they work. Nobody taught them that. Mines need 2 workers fewer and dig a quarter more.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "rareMine.workers",
+        "plus": -2
+      },
+      {
+        "change": "rareMine.digsVein.times",
+        "times": 1.25
+      }
+    ]
+  },
+  {
+    "id": "pureMetal",
+    "row": "metalIdeas",
+    "after": [
+      "steadyBuyers",
+      "auctionHouse"
+    ],
+    "name": "Pure metal",
+    "note": "Melted where there is hardly any weight, it comes out perfect. Everything you sell pays a fifth more.",
+    "science": 60,
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "effects": [
+      {
+        "change": "market.payTimes",
+        "times": 1.2
+      }
+    ]
+  },
+  {
+    "id": "cannonIdea",
+    "row": "metalIdeas",
+    "after": [
+      "robotMiners",
+      "pureMetal"
+    ],
+    "name": "The Mars cannon",
+    "note": "On Mars: a barrel four kilometres long that shoots metal to Earth, every month, without any ship.",
+    "science": 90,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "tech": "steelIdea"
+      }
+    ],
+    "effects": []
   }
 ]

@@ -155,7 +155,25 @@ function glass(wide: number, deep: number) {
 }
 const homeMap = data.worlds[0].map;
 
+/** A very long rail up a slope. It throws metal at Earth, politely. */
+const cannon = () => {
+  const on = (f: number): Point => [-140 + 300 * f, 62 - 150 * f * f * 0.72 - 18 * f];
+  const rail = Array.from({ length: 13 }, (_, i) => on(i / 12));
+  return (
+    <>
+      <path d="M-150 74L150 74 168 -40 120 -28 60 10 -30 48z" fill="#c9714a" /><path d="M150 74L168 -40 120 -28 92 74z" fill="#ad5a38" />
+      {[1, 3, 5, 7, 9, 11].map(i => <path key={i} d={`M${rail[i][0]} ${rail[i][1]}v${16 + i}`} stroke="#6f6579" strokeWidth={5} />)}
+      <polyline points={points(rail)} fill="none" stroke="#5b5470" strokeWidth={17} strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={points(rail.map(([a, b]) => [a, b - 5]))} fill="none" stroke={CREAM} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+      {rail.filter((_, i) => i % 2 === 0).map(([a, b]) => <circle key={a} cx={a} cy={b - 2} r={11} fill="none" stroke="#ffb52e" strokeWidth={4.5} />)}
+      <g transform={`translate(${on(0.3)[0]} ${on(0.3)[1] - 7}) rotate(-12)`}><rect x={-19} y={-10} width={38} height={19} rx={8} fill={RED} /><rect x={-5} y={-10} width={9} height={19} fill={CREAM} /></g>
+      <path d="M-152 76v-34h34v34z" fill={CREAM} /><path d="M-118 76v-34l12 -7v34z" fill="#cbc4d2" /><path d="M-152 42l12 -7h34l-12 7z" fill={RED} /><rect x={-144} y={52} width={10} height={10} rx={2} fill="#3f8fc0" stroke={INK} strokeWidth={1.5} />
+    </>
+  );
+};
+
 const ART: Record<string, Art> = {
+  marsCannon: { box: [-174, -84, 330, 164], across: true, behind: true, size: 0.72, spot: (_, deep) => [-deep * 53 + 126, 104], draw: () => <g transform="scale(-1 1)">{cannon()}</g> },
   marsExpress: { box: [-134, -62, 268, 124], across: true, behind: true, size: 0.82, spot: (_, deep) => [-deep * 53 + 156, -50], draw: express },
   moonLift: { box: [-54, -196, 108, 252], small: [-86, -196, 172, 246], behind: true, spot: wide => [wide * 53 - 62, 60], draw: lift },
   secondSun: {

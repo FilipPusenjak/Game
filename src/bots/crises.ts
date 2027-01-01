@@ -1,5 +1,5 @@
 // How the computer players get ready for a great crisis.
-import { couldLead, crisisAhead, crisisOf, harmAt, hitAt, hungryWords, measuresNow, priceOf, readiness, tryTo, whyNot, type GameData, type GameState, type Measure } from '../sim';
+import { couldLead, crisisAhead, crisisOf, harmAt, hitAt, hungryWords, measuresNow, met, priceOf, readiness, tryTo, whyNot, type GameData, type GameState, type Measure } from '../sim';
 
 /** Good players pay for whatever brings the most points for its price. Careless ones begin anything, now and then. */
 export function getReady(data: GameData, s: GameState, careless: boolean, cushion: number, pick: (n: number) => number): void {
@@ -21,7 +21,7 @@ export function getReady(data: GameData, s: GameState, careless: boolean, cushio
   // What it would cost to be hit, against what it costs to be ready.
   const kind = crisisOf(data, now.id);
   const harm = harmAt(data, s, kind, hitAt(now.force, 0));
-  const pain = harm.dead * 6 + harm.breaks * 5 + harm.loses * 25 + harm.satellites * 25 + harm.cash + harm.confidence * 1.5 + harm.months * (kind.grounds ? 14 : (kind.blow.effects ?? []).length * 6);
+  const pain = harm.dead * 6 + harm.breaks * 5 + harm.loses * 25 + harm.satellites * 25 + harm.cash + harm.confidence * 1.5 + harm.months * (kind.grounds ? 14 : (kind.blow.effects ?? []).filter(e => met(s, e.needs ?? [])).length * 6);
   const begun = kind.measures.reduce((n, m) => n + (now.done[m.id] && now.done[m.id].ready > s.month ? m.points : 0), 0);
   let ready = readiness(data, s) + begun;
   // A crew that would run out of air comes first.

@@ -59,6 +59,14 @@
       {
         "change": "crises.force.times",
         "to": 0.7
+      },
+      {
+        "change": "investors.buyOut.millions",
+        "to": 300
+      },
+      {
+        "change": "investors.buyOut.eachYear",
+        "to": 25
       }
     ]
   },
@@ -115,7 +123,11 @@
       },
       {
         "change": "mars.independence.thenCostsTimes",
-        "to": 0.5
+        "to": 0.6
+      },
+      {
+        "change": "market.payTimes",
+        "to": 0.85
       }
     ]
   }

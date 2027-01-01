@@ -38,6 +38,10 @@
               "tilesHigh": 1
             }
           }
+        },
+        "vein": {
+          "of": "lithium",
+          "tonnes": 3.5
         }
       }
     },
@@ -81,6 +85,10 @@
               "tilesHigh": 1
             }
           }
+        },
+        "vein": {
+          "of": "iridium",
+          "tonnes": 0.9
         }
       }
     },
@@ -124,6 +132,10 @@
               "tilesHigh": 1
             }
           }
+        },
+        "vein": {
+          "of": "gold",
+          "tonnes": 2.2
         }
       }
     },
@@ -176,6 +188,10 @@
         "mood": {
           "words": "The view over the canyon",
           "points": 8
+        },
+        "vein": {
+          "of": "cobalt",
+          "tonnes": 2.6
         }
       }
     }

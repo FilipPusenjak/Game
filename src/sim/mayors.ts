@@ -420,6 +420,13 @@ function extras(d: Draft, style: MayorStyle, most: number): number {
   for (const k of [...useful, ...once]) {
     if (n >= most) break;
     if (!fits(d, k) || !handsFor(k)) continue;
+    if (k.digsVein) {
+      // A mine is only worth it with everything it needs, and that is mostly power.
+      const before = { c: copyColony(d.c), list: d.list.slice(), room: d.room, money: d.money };
+      if (add(d, k) && meetNeeds(d, style)) n++;
+      else Object.assign(d, before);
+      continue;
+    }
     const undo = tryOut(d, k);
     if (!undo) break;
     const b = [...balance(d)].every(([good, x]) => !vital(d, good) || x.makes >= x.need);
@@ -548,7 +555,8 @@ function fleet(files: GameData, s: GameState, draft: Draft, slots: (string | und
       if (came > 0) load[person] = came;
       const price = left - d.money;
       const risk = from && !port ? 0 : rocketStats(data, s, design.build).landRisk;
-      const worth = wellBeing(d, style) - before + d.list.length * 3 - price * 0.1 - risk;
+      const mines = d.list.filter(id => cargoOf(data, id).digsVein).length;
+      const worth = wellBeing(d, style) - before + d.list.length * 3 + mines * data.mayors.buying.mineWorth - price * 0.1 - risk;
       if (!best || worth > best.worth) best = { d, plan: { design: design.id, ...(from ? { from } : {}), load }, worth, price, came };
     }
     const b = best as { d: Draft; plan: ShipPlan; worth: number; price: number; came: number } | null;

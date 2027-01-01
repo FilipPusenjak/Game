@@ -138,7 +138,7 @@ footer .after { margin-top: 0; }
 .bar.tall { height: 14px; margin: 8px 0; }
 .bar.tall i { background: var(--red); }
 .needs ul { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; gap: 12px; }
-.needs summary, .stocks li { display: grid; grid-template-columns: auto 1fr 3.4ch; gap: 3px 10px; align-items: baseline; padding: 0; list-style: none; font-weight: 400; }
+.needs summary, .stocks li { display: grid; grid-template-columns: auto 1fr minmax(3.4ch, auto); gap: 3px 10px; align-items: baseline; padding: 0; list-style: none; font-weight: 400; }
 .stocks li { grid-template-columns: auto 1fr auto; }
 .needs summary small, .stocks small { text-align: right; }
 .needs summary strong { text-align: right; }
@@ -1090,3 +1090,49 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .town .wear.verybad .bar i { background: var(--red); }
 .town .wear p { margin: 0 0 10px; }
 .renovateall { margin: 4px 0 10px; align-items: center; }
+
+/* ---------- the metal market ---------- */
+.jobs.metals { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.metalcard header { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.job.metalcard header svg { background: none; padding: 0; border-radius: 0; }
+.metalcard header p { margin: 0; }
+.metalcard header > strong { font: 600 1.5rem/1.1 Fredoka, sans-serif; text-align: right; }
+.metalcard header > strong small { display: block; font-size: 0.86rem; font-weight: 500; }
+.metalcard header .up, .metalcard header .down { padding: 1px 7px; border-radius: 8px; text-align: center; }
+.pricegraph { margin: 0; }
+.pricegraph svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+.pricegraph figcaption { min-height: 1.4em; font-size: 0.86rem; color: var(--soft); }
+.marketnews { border-radius: 12px; background: var(--tint); padding: 2px 12px; }
+.marketnews summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; list-style: none; cursor: pointer; }
+.marketnews small { white-space: nowrap; }
+.marketnews p { padding: 0 0 8px; font-size: 0.93rem; }
+.stockline b { font: 600 1.15rem/1 Fredoka, sans-serif; }
+.sellrow { display: grid; gap: 6px; }
+.sellrow button { display: grid; grid-template-columns: 1.1fr 1fr 1.1fr; align-items: baseline; gap: 8px; min-height: 42px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--red); color: #fff; box-shadow: 0 3px 0 var(--red-dark); text-align: left; }
+.sellrow button:hover { filter: brightness(1.07); }
+.sellrow button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--red-dark); }
+.sellrow b { font: 600 1.05rem/1 Fredoka, sans-serif; }
+.sellrow small { color: #ffe3d3; text-align: right; }
+.salesrule { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+.salesrule button { border: 0; background: #fff; min-height: 40px; padding: 4px 2px; font-size: 0.93rem; }
+.salesrule button + button { border-left: 2px solid var(--line); }
+.salesrule button.on { background: #ffe9d6; font-weight: 800; }
+.homeward, .minelist, .veins { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.homeward li { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+.homeward small { flex-basis: 100%; }
+.minelist li { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(120px, 1.3fr) minmax(110px, 1.5fr); gap: 2px 12px; align-items: center; }
+.minelist .icon { display: inline-block; vertical-align: middle; }
+.veins li { display: flex; align-items: center; gap: 10px; }
+.veins li span { flex: 1; }
+.townvein { display: grid; justify-items: center; margin-left: auto; font-size: 0.84rem; color: var(--soft); }
+.job .townvein svg { background: none; padding: 0; }
+.veinleft { display: grid; gap: 4px; }
+.veinleft .bar i { background: #b9773a; }
+.veinhere { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--tint); }
+.shares .parts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; margin: 8px 0; }
+.shares .parts i { display: grid; place-items: center; height: 34px; border: 2px dashed #c9a894; border-radius: 9px; background: #fff; font: 600 1.1rem/1 Fredoka, sans-serif; color: #fff; }
+.shares .parts i.yours { border: 2px solid #3f8a3a; background: #4d9a47; }
+@media (max-width: 620px) {
+  .jobs.metals { grid-template-columns: 1fr; }
+  .minelist li { grid-template-columns: 1fr; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+}

@@ -43,4 +43,5 @@ export { bestOrder, builtOn, dangerOf, emergencyOf, mayorLeads, teamsIn, threate
 export { candidate, loadInWords, mayorsPlan, ofTown, styleOf, type Order as MayorsOrder } from './mayors';
 export { atHome, canReach, easiest, findOf, landformOf, landMap, peopleOut, stepsBetween, stepsTo, townSpot, tripMonths, tripRisk, vehicles } from './exploring';
 export { rehearseHold, type Rehearsal } from './hold';
-export { investorOffer, mayKeep, payoutOn, whyNotAsk } from './investors';
+export { investorOffer, mayKeep, ownsItself, partPrice, payoutOn, theirShare, whyNotAsk } from './investors';
+export { digsNow, freightPlan, handles, isEmpty, marketOpen, metalOf, metals, metalWaits, priceNow, sale, tonnesInWords, usualPrice, usualSales, veinAt, type FreightPlan } from './market';

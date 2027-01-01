@@ -59,6 +59,8 @@ describe('the big goal', () => {
     after.colonies.ceres = { ...after.colonies.ceres, people: 12 };
     expect(bigGoal(files, after)).toMatchObject({ title: 'Explorers reach every new world', now: 0, of: 4 });
     after.reached = Object.fromEntries(data.solarSystem.places.filter(p => p.trip).map(p => [p.id, 200]));
+    expect(bigGoal(files, after)).toMatchObject({ title: 'Buy back your own company', now: 0, of: data.investors.buyOut.shares });
+    after.investors.bought = data.investors.buyOut.shares;
     expect(bigGoal(files, after)).toMatchObject({ title: 'Build every big project', now: 0, of: data.projects.length });
   });
 

@@ -7,6 +7,7 @@ import { unload } from './flights';
 import { copyColony } from './game';
 import { payoutOn } from './investors';
 import { placeAll } from './map';
+import { calmMonth, copyMarket, officeSells } from './market';
 import { cents } from './money';
 import { grounded } from './pads';
 import { projectMoney } from './projects';
@@ -48,6 +49,8 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
     return t;
   });
   const closed = grounded(s) ?? 0;
+  // Metal that the sales office will sell by its rules, if prices only do what they usually do.
+  const office = Object.values(s.market.rules).some(r => r !== 'hand') ? { rules: rulesFor(data, s), market: copyMarket(s.market) } : null;
   const coming: Satellite[] = s.pads.flatMap(({ id, job }) => (job?.kind === 'satellite' ? [{ id: -id, build: job.satellite, worksFrom: job.endsMonth, endsMonth: Infinity }] : []));
   for (let month = s.month; ; month++) {
     // When a great crisis is over, the usual rules are back, and the supply ships with them.
@@ -70,6 +73,10 @@ function* monthsAhead(data: GameData, s: GameState, keepWorking: boolean): Gener
     for (const { job, readyMonth } of s.pads) {
       if (job?.kind === 'mission' && job.endsMonth <= month && keepWorking) net += (job.paid + (job.toCome * (100 - job.risk)) / 100 - job.cost) / (job.endsMonth - job.signed);
       else if (month >= closed && readyMonth <= month && (!job || job.endsMonth <= month)) net += data.settings.pads.smallJobsMillions;
+    }
+    if (office) {
+      if (month > s.month) calmMonth(office.rules, office.market, month);
+      net += officeSells(office.rules, office.market);
     }
     const end = cents(cash + net);
     cash = end;

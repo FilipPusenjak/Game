@@ -199,6 +199,8 @@ export interface SpotRule {
   workers?: number;
   beds?: number;
   sheltered?: boolean;
+  /** for mines: how much longer the vein lasts here */
+  lastsTimes?: number;
   /** the only world where this counts, such as shelter from storms that other worlds do not have */
   only?: string;
   /** for buildings that earn money */
@@ -456,7 +458,7 @@ export interface Crisis {
     satellites?: number;
     cash?: number;
     confidence?: number;
-    effects?: (Effect & { says: string })[];
+    effects?: (Effect & { says: string; /** only if all of this is true */ needs?: Condition[] })[];
   };
   measures: Measure[];
   /** the decision on the day when it comes */
@@ -691,7 +693,7 @@ export interface Landform {
   tilesLow?: number;
   tilesHigh?: number;
   /** what the ground is like for a new town, and what that is good for */
-  town?: { words: string; map: World['map']; mood?: { words: string; points: number } };
+  town?: { words: string; map: World['map']; vein?: Vein; mood?: { words: string; points: number } };
 }
 export interface Find {
   id: string;
@@ -839,7 +841,7 @@ export interface MayorRules {
   nearOrdersEveryMonths: number;
   /** how many of their latest doings the player can read */
   diary: number;
-  buying: { months: number; tonneMillions: number; workerMillions: number; kilowattMillions: number; peopleAtATime: number; mostShips: number };
+  buying: { months: number; tonneMillions: number; workerMillions: number; kilowattMillions: number; peopleAtATime: number; mostShips: number; /** what a mine for rare metals is worth on a ship, in the points that compare ships */ mineWorth: number };
   styles: MayorStyle[];
 }
 
@@ -927,6 +929,10 @@ export interface World {
   eachPersonBrings: Record<string, number>;
   upkeepMillions: { fixed: number; perPerson: number };
   earnsMillions: { perPerson: number; firstPeople: number };
+  /** the metal under the first town */
+  vein?: Vein;
+  /** how metal gets from here to Earth: tonnes for every empty ship when a window opens, tonnes that leave every month anyway, and months on the way */
+  freight?: { eachShip: number; eachMonth: number; months: number };
   /** the final test: hold back every ship for one whole gap between windows. Null where it does not apply. */
   independence: { peopleToHold: number; aliveToWin: number; prize: { confidence: number; cheers: number; science: number; millions: number }; /** once it has passed, every person away from Earth costs this much of what they cost before */ thenCostsTimes: number } | null;
   localEffects: Effect[];
@@ -993,6 +999,8 @@ export interface Cargo {
   makes?: Record<string, number>;
   /** materials it brings up or makes each month */
   digs?: Record<string, number>;
+  /** it digs for whatever lies under the town: how much of it, for how many months on one square, and what is left of it after that */
+  digsVein?: { times: number; lastsMonths: number; thenTimes: number };
   /** materials it turns into something else each month. What ships need is left alone */
   usesUp?: Record<string, number>;
   /** materials it needs every month. Without them it stands still */
@@ -1097,6 +1105,75 @@ export interface Material {
   note: string;
   /** the most that fits in the store */
   most: number;
+  colour?: string;
+  /**
+   * For metals that Earth buys: the usual price of a tonne, how many tonnes lower it a lot, how fast it comes back
+   * every month, and how much it moves by itself
+   */
+  sells?: { millions: number; depth: number; recoversPercent: number; swing: number };
+}
+
+/** The metal under a town, and how many tonnes one mine brings up each month. */
+export interface Vein {
+  of: string;
+  tonnes: number;
+}
+
+/** Something that happens on Earth and moves the price of one metal. */
+export interface MarketNews {
+  id: string;
+  /** the metal it is about */
+  ore: string;
+  /** where the price goes, compared with the usual one */
+  times: number;
+  months: number;
+  needs?: Condition[];
+  title: string;
+  text: string;
+}
+
+/** How metal is sold on Earth. */
+export interface MarketRules {
+  needs: Condition[];
+  payTimes: number;
+  depthTimes: number;
+  /** what the sales office takes for selling, and from what share of the usual price on it calls a price good */
+  office: { commissionPercent: number; goodFrom: number; /** the player hears of metal once it is worth so many millions */ callsFrom: number };
+  /** months of old prices that are kept */
+  remembers: number;
+  /** the most empty ships that wait on one world */
+  mostShips: number;
+  news: {
+    first: number;
+    low: number;
+    high: number;
+    /** the share of a change that comes at once. The rest follows month by month */
+    atOnce: number;
+    goodTimes: number;
+    badTimes: number;
+    list: MarketNews[];
+  };
+}
+
+/** How the sales office sells a metal: not at all, only for a good price, or at once. */
+export type SellRule = 'hand' | 'good' | 'always';
+
+export interface Market {
+  /** tonnes in the warehouse on Earth */
+  stock: Record<string, number>;
+  /** the price of each metal, where 1 is the usual one */
+  level: Record<string, number>;
+  news: { id: string; until: number }[];
+  nextNews: number;
+  rules: Record<string, SellRule>;
+  /** metal on its way to Earth */
+  coming: { from: string; lands: number; ships: number; tonnes: Record<string, number> }[];
+  /** ships that have been unloaded on a world and wait for the next window */
+  empties: Record<string, number>;
+  /** the price of each metal in the last months, the newest last */
+  past: Record<string, number[]>;
+  /** what selling brought in each of the last months */
+  sales: { month: number; millions: number }[];
 }
 
 /** An idea in the tree. */
@@ -1177,6 +1254,8 @@ export interface InvestorRules {
   bad: { smallCrewDied: number; shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; launchFailureWithPeople: number; emptyWindow: number; brokenMission: number };
   milestones: Milestone[];
   goals: { firstMonth: number; everyMonths: number; suggest: number; openMonths: number; list: Goal[] };
+  /** buying the company back, one part at a time, and what everybody thinks of it */
+  buyOut: { needs: Condition[]; shares: number; millions: number; perPerson: number; eachYear: number; nextTimes: number; confidence: number; cheers: number; science: number; /** cash that has to stay before the screen speaks of it */ leaves: number };
 }
 /** Something investors would like. {n} in the words is the number to reach. */
 export interface Goal {
@@ -1227,6 +1306,7 @@ export interface GameData {
   specials: SpecialRules;
   rival: RivalRules;
   crises: CrisisRules;
+  market: MarketRules;
   satelliteParts: SatellitePart[];
   crew: CrewRules;
   choices: Card[];
@@ -1468,6 +1548,8 @@ export interface Colony {
   stores: Record<string, Stock>;
   /** metal, fuel and kits */
   materials: Record<string, number>;
+  /** for how many months a mine has dug on a square */
+  dug: Record<string, number>;
   /** what kind of ground every square is, row by row */
   map: string[];
   machines: Machine[];
@@ -1634,9 +1716,13 @@ export interface GameState {
     /** profit or loss since last January */
     profit: number;
     deathsCounted: number;
+    /** parts of the company that the player has bought back */
+    bought: number;
     /** why confidence last changed */
     log: { month: number; points: number; why: string }[];
   };
+  /** rare metals: the warehouse on Earth, the prices, and what is on its way */
+  market: Market;
   /** goals investors suggest now, and the one the player took */
   suggested: (GoalTaken & { until: number })[];
   goal: GoalTaken | null;
@@ -1733,6 +1819,11 @@ export type Action =
   /** begins to get ready for the crisis, and says who leads it */
   | { do: 'prepare'; measure: string }
   | { do: 'lead'; person: number | null }
-  | { do: 'askInvestors' };
+  | { do: 'askInvestors' }
+  /** buys back a part of the company from the investors */
+  | { do: 'buyPart' }
+  /** sells metal out of the warehouse on Earth, or says how the sales office sells it from now on */
+  | { do: 'sell'; ore: string; tonnes: number }
+  | { do: 'sellRule'; ore: string; rule: SellRule };
 
 export type Move = { month: number; action: Action };

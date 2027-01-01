@@ -162,4 +162,41 @@ export const harbour = () => {
   );
 };
 
-export const PORT_DRAWINGS: Record<string, Draw> = { iceWorks, gravityWheel, dock, explorer, tankerDock, lighthouse };
+/** A tower with a wheel over a deep hole, and a heap of stones that glitter. */
+const rareMine: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.46, y + 0.5, z);
+  const [p, q] = at(x + 0.8, y + 0.62, z);
+  return (
+    <>
+      <Shadow p={at(x + 0.5, y + 0.5, z)} r={44} />
+      <Box x={x + 0.1} y={y + 0.12} w={0.36} d={0.3} z={z} h={22} c={['#e4572e', '#b9431f', '#9c3213']} />
+      <ellipse cx={a} cy={b + 8} rx={24} ry={12} fill="#7a4a2c" /><ellipse cx={a} cy={b + 7} rx={18} ry={8.5} fill="#2c1a26" />
+      <path d={`M${a - 19} ${b + 12}l15 -66h8l15 66M${a - 14} ${b - 10}h28M${a - 10} ${b - 30}h20`} fill="none" stroke="#17707f" strokeWidth={4.5} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={`M${a + 1} ${b - 50}L${at(x + 0.28, y + 0.27, z + 22).join(' ')}`} stroke="#3a2230" strokeWidth={2} />
+      <path d={`M${a} ${b - 50}v52`} stroke="#3a2230" strokeWidth={2} />
+      <circle cx={a} cy={b - 55} r={9} fill={CREAM} stroke="#17707f" strokeWidth={4} /><path d={`M${a - 8} ${b - 55}h16M${a} ${b - 63}v16`} stroke="#17707f" strokeWidth={2} />
+      <path d={`M${p - 20} ${q + 7}l7 -15 9 -6 11 5 10 15 -17 9z`} fill="#8a6a58" /><path d={`M${p - 4} ${q - 14}l11 5 10 15 -17 9z`} fill="#6f5347" />
+      {[[-11, 0], [-3, -7], [5, -2], [1, 6], [11, 5]].map(([dx, dy], i) => <path key={dx} d={`M${p + dx - 4} ${q + dy}l4 -4 4 4 -4 4z`} fill={i % 2 ? '#fff0b8' : '#ffcf4a'} />)}
+    </>
+  );
+};
+
+/** A landing plate with a small ship that holds a shining stone in its arms. */
+const tugStation: Draw = (x, y, z) => {
+  const [a, b] = at(x + 0.42, y + 0.56, z + 5);
+  return (
+    <>
+      <Shadow p={at(x + 0.5, y + 0.5, z)} r={44} />
+      <Box x={x + 0.08} y={y + 0.08} w={0.84} d={0.84} z={z} h={5} c={['#e6e1ec', '#a89fb6', '#948ba4']} />
+      <ellipse cx={a} cy={b} rx={25} ry={12} fill="none" stroke={RED} strokeWidth={3} strokeDasharray="8 6" />
+      <Box x={x + 0.62} y={y + 0.14} w={0.24} d={0.28} z={z + 5} h={26} c={['#f2f6fa', '#9fb2c6', '#879cb3']} />
+      <path d={`M${a - 15} ${b + 1}l7 -14M${a + 15} ${b + 1}l-7 -14`} stroke="#5b5470" strokeWidth={3.4} strokeLinecap="round" />
+      <rect x={a - 15} y={b - 35} width={30} height={24} rx={9} fill={CREAM} /><path d={`M${a + 4} ${b - 35}h2a9 9 0 0 1 9 9v6a9 9 0 0 1 -9 9h-2z`} fill="#dccfc8" />
+      <circle cx={a - 3} cy={b - 24} r={5.5} fill="#3f8fc0" stroke="#3a2230" strokeWidth={2} />
+      <path d={`M${a - 12} ${b - 34}q-10 -10 -2 -20M${a + 12} ${b - 34}q10 -10 2 -20`} fill="none" stroke="#e4572e" strokeWidth={4} strokeLinecap="round" />
+      <path d={`M${a - 14} ${b - 51}l5 -12 11 -5 11 6 3 11 -9 9 -14 0z`} fill="#b9c4cf" /><path d={`M${a + 2} ${b - 68}l11 6 3 11 -9 9z`} fill="#8c99a8" /><path d={`M${a - 7} ${b - 57}l6 -5M${a - 5} ${b - 51}l3 -2`} stroke="#fff" strokeWidth={2.4} strokeLinecap="round" />
+    </>
+  );
+};
+
+export const PORT_DRAWINGS: Record<string, Draw> = { rareMine, tugStation, iceWorks, gravityWheel, dock, explorer, tankerDock, lighthouse };

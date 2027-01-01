@@ -48,11 +48,19 @@
   {
     "id": "miningTown",
     "name": "Mining",
-    "note": "Rare metals bring $0.12M a month for every one of the first 60 people, however they feel. Nobody likes the dust, and 15% more things break.",
+    "note": "Ordinary ore brings $0.08M a month for every one of the first 60 people, however they feel. Rare metal mines dig 60% more. Nobody likes the dust, and 15% more things break.",
     "effects": [
       {
         "change": "world.earnsMillions.perPerson",
-        "plus": 0.12
+        "plus": 0.08
+      },
+      {
+        "change": "rareMine.digsVein.times",
+        "times": 1.6
+      },
+      {
+        "change": "rareMine.priority",
+        "to": 4
       },
       {
         "change": "settings.breakdowns.percentEachMonth",

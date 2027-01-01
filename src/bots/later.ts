@@ -1,6 +1,6 @@
 // Three ways of playing on after the Mars test, used to check that the long game stays tense and fair.
 import {
-  bestSpot, crates, freePads, isOpen, oldTowns, placesOn, renovationPrice, standing, tryTo, usualMonthlyNet, whyNot, windowOpen, withTowns, worldOf, yardsOn, finishMonth,
+  bestSpot, crates, freePads, isOpen, landformOf, metals, oldTowns, partPrice, placesOn, renovationPrice, standing, tryTo, usualMonthlyNet, usualPrice, whyNot, windowOpen, withTowns, worldOf, yardsOn, finishMonth,
   type GameData, type GameState, type Load, type ShipPlan,
 } from '../sim';
 import { answerAlarm } from './alarm';
@@ -28,22 +28,24 @@ export interface LatePlayer {
   /** how old a town may get before it is renovated */
   renovatesAt: number;
   careless: boolean;
+  /** how far it lets a price fall before it stops selling, or null if the sales office sells by its own rule */
+  sellsTo: number | null;
   /** after this many years it only presses "Go on"; null means never */
   stopsAfter: number | null;
 }
 
 export const latePlayers: LatePlayer[] = [
-  { id: 'keen', name: 'Keen', about: 'Mayors everywhere, new towns, Ceres and explorers, and ready for every crisis.', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, stopsAfter: null },
-  { id: 'easygoing', name: 'Easygoing', about: 'Mayors and a second town, then Ceres. Gets ready for a crisis only now and then, and often picks at random.', mayor: 'kindMayor', budget: 200, towns: 2, rich: 260, prepares: false, renovatesAt: 70, careless: true, stopsAfter: null },
-  { id: 'lazy', name: 'Lazy', about: 'Plays like the keen one for six years, then only presses "Go on".', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, stopsAfter: 6 },
+  { id: 'keen', name: 'Keen', about: 'Mayors everywhere, new towns, Ceres and explorers, and ready for every crisis.', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, stopsAfter: null },
+  { id: 'easygoing', name: 'Easygoing', about: 'Mayors and a second town, then Ceres. Gets ready for a crisis only now and then, and often picks at random.', mayor: 'kindMayor', budget: 200, towns: 2, rich: 260, prepares: false, renovatesAt: 70, careless: true, sellsTo: null, stopsAfter: null },
+  { id: 'lazy', name: 'Lazy', about: 'Plays like the keen one for six years, then only presses "Go on".', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, sellsTo: 0.45, stopsAfter: 6 },
 ];
 
 /** What goes to Ceres, window after window. What does not fit or costs too much stays behind, the last first. */
 const TO_CERES: Load[] = [
   { settler: 14, habitat: 2, reactor: 2, waterPlant: 2, iceWorks: 2, gravityWheel: 1, dock: 1 },
-  { settler: 14, habitat: 1, reactor: 2, dock: 1, iceWorks: 1, explorer: 1, clubHouse: 1 },
+  { settler: 14, habitat: 1, reactor: 2, dock: 1, iceWorks: 1, explorer: 1, clubHouse: 1, tugStation: 1 },
   { settler: 10, habitat: 1, reactor: 1, dock: 1, explorer: 1, waterPlant: 1, moonMine: 1, tankerDock: 1, lighthouse: 1 },
-  { reactor: 3, explorer: 1, gardenDome: 1, iceWorks: 1 },
+  { reactor: 3, explorer: 1, gardenDome: 1, iceWorks: 1, tugStation: 1 },
   { reactor: 3, explorer: 1, settler: 8, habitat: 1 },
 ];
 const CERES = 'ceres';
@@ -51,7 +53,9 @@ const PEOPLE = 'settler';
 /** cash that these players keep for a bad year */
 const CUSHION = 120;
 const FAR = ['venus', 'mercury', 'jupiterMoons', 'titan'];
-const TOWN_JOBS = ['touristTown', 'foodTown', 'miningTown', 'factoryTown'];
+const TOWN_JOBS = ['miningTown', 'touristTown', 'foodTown', 'factoryTown'];
+/** cash that has to be left after a part of the company was bought back */
+const AFTER_BUYING = 200;
 
 /** Sends a load with one ship for people and one for things, from the Moon if it can build them. Gives true if something left. */
 function sendTo(data: GameData, s: GameState, world: string, wanted: Load, keep: number): boolean {
@@ -154,19 +158,40 @@ export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: str
     townsLost: lost.size, reached: Object.keys(s.reached).length, least: Math.round(least), cash: Math.round(s.cash), red,
   };
 
+  /** Metal that lies on Earth: by hand down to a certain price, or by the rule of the sales office. */
+  function sellMetals(s: GameState): void {
+    for (const { id } of metals(files)) {
+      if (bot.sellsTo === null) {
+        if (!s.market.rules[id]) tryTo(files, s, { do: 'sellRule', ore: id, rule: 'good' });
+        continue;
+      }
+      for (let n = 0; n < 200 && s.market.stock[id] > 0 && (s.market.level[id] > bot.sellsTo || s.cash < CUSHION / 2); n++) if (!tryTo(files, s, { do: 'sell', ore: id, tonnes: Math.min(1, s.market.stock[id]) })) break;
+    }
+  }
+
   /** Mayors, towns, Ceres and explorers: what is new after the Mars test. */
   function look(data: GameData, s: GameState): void {
     for (const w of data.worlds) {
       if (s.colonies[w.id].people === 0 || s.mayors[w.id] || s.cash < 120) continue;
       tryTo(files, s, { do: 'mayor', world: w.id, style: bot.mayor, budget: w.id === MOON ? 100 : bot.budget, calls: false, rules: true });
     }
+    sellMetals(s);
     for (const w of oldTowns(data, s, bot.renovatesAt)) if (s.cash - renovationPrice(data, s.colonies[w.id]) > CUSHION) tryTo(files, s, { do: 'renovate', world: w.id });
-    if (!s.townJobs[MARS]) tryTo(files, s, { do: 'townJob', world: MARS, job: 'factoryTown' });
+    if (!s.townJobs[MARS]) tryTo(files, s, { do: 'townJob', world: MARS, job: 'miningTown' });
     const earns = usualMonthlyNet(data, s) > -6;
     if (s.towns.length + 1 < bot.towns && s.cash > bot.rich && earns) {
       const spots = s.colonies[MARS].land.map((_, i) => i).filter(i => !whyNot(files, s, { do: 'found', world: MARS, spot: i, name: 'New town', job: null }));
-      if (spots.length > 0) tryTo(files, s, { do: 'found', world: MARS, spot: spots[pick(spots.length)], name: `Town ${s.towns.length + 2}`, job: TOWN_JOBS[s.towns.length] });
+      // Good players look for the dearest metal that no town of theirs has yet.
+      const veins = data.worlds.map(w => w.vein?.of);
+      const worth = (i: number) => {
+        const vein = landformOf(data, s.colonies[MARS].land[i].form).town?.vein;
+        return vein && !veins.includes(vein.of) ? vein.tonnes * usualPrice(data, vein.of) : 0;
+      };
+      if (!bot.careless) spots.sort((a, b) => worth(b) - worth(a));
+      if (spots.length > 0) tryTo(files, s, { do: 'found', world: MARS, spot: spots[bot.careless ? pick(spots.length) : 0], name: `Town ${s.towns.length + 2}`, job: TOWN_JOBS[s.towns.length] });
     }
+    // First the towns, then the company itself.
+    if (s.towns.length + 1 >= bot.towns && s.cash - partPrice(data, s) > AFTER_BUYING && earns) tryTo(files, s, { do: 'buyPart' });
     const ceres = worldOf(data, CERES);
     if (!isOpen(ceres)) return;
     const c = s.colonies[CERES];

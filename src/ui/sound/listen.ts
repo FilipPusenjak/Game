@@ -7,6 +7,7 @@ import type { MoodName } from './tunes';
 const missions = (s: GameState) => s.pads.filter(p => p.job).length + s.contracts.length;
 const contracts = (s: GameState) => Object.values(s.contractsDone).reduce((n, x) => n + x, 0);
 const standing = (s: GameState) => Object.values(s.colonies).reduce((n, c) => n + c.machines.filter(m => m.spot !== null).length, 0);
+const earned = (s: GameState) => s.market.sales.reduce((n, x) => n + x.millions, 0);
 const deaths = (s: GameState) => Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
 const built = (s: GameState) => data.projects.filter(p => monthsBuilt(s, p.id) >= p.months).length;
 
@@ -15,6 +16,8 @@ function decided(a: GameState, b: GameState): SoundName[] {
   if (a.alarm && !b.alarm) return [b.news[b.news.length - 1]?.tone === 'bad' ? 'loss' : 'calm'];
   if (a.alarm && b.alarm) return b.alarm.hour > a.alarm.hour ? ['hour'] : b.alarm.teams < a.alarm.teams ? ['team'] : [];
   if (b.hold && !a.hold) return ['hold'];
+  if (b.investors.bought > a.investors.bought) return [b.investors.bought >= data.investors.buyOut.shares ? 'triumph' : 'sign'];
+  if (earned(b) > earned(a)) return ['coins'];
   if (b.flights.length > a.flights.length) return [b.flights[b.flights.length - 1].road ? 'drive' : 'launch'];
   if (b.voyages.length > a.voyages.length) return ['launch'];
   if (b.towns.length > a.towns.length) return ['drive'];

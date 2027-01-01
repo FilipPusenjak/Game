@@ -1,7 +1,7 @@
 // The money: what investors want, how they feel, and what came in and went out last month.
-import { expectedCash, goalNow, goalOf, goalWords, investorOffer, mayKeep, monthName, nextWindow, payoutOn, type GoalTaken } from '../../sim';
+import { expectedCash, goalNow, goalOf, goalWords, investorOffer, marketOpen, mayKeep, monthName, nextWindow, ownsItself, partPrice, payoutOn, theirShare, type GoalTaken } from '../../sim';
 import { data } from '../data';
-import { Do, money, More, Panel, signed } from '../parts';
+import { After, Do, money, More, Panel, signed } from '../parts';
 import type { Play } from '../useGame';
 
 export function Company({ play, close }: { play: Play; close: () => void }) {
@@ -11,6 +11,7 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
   const window = nextWindow(data.worlds[0], s.month + 1);
   const taken = payoutOn(data, s);
   const [good, bad] = [s.lastMoney.filter(l => l.amount > 0), s.lastMoney.filter(l => l.amount < 0)];
+  const free = ownsItself(data, s);
   const most = Math.max(1, ...s.lastMoney.map(l => Math.abs(l.amount)));
   return (
     <Panel wide title="Company" note={`About ${money(expectedCash(data, s, window))} at the ${data.worlds[0].name} window in ${monthName(data, window)}, if you sign nothing more.`} onClose={close}>
@@ -38,16 +39,17 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
       <div className="halves">
         <section>
           {s.goal && <GoalCard play={play} goal={s.goal} />}
-          <h3>Investors</h3>
-          <Mood confidence={confidence} />
+          {marketOpen(data, s) && <Shares play={play} />}
+          {free ? <h3>How much people trust you</h3> : <h3>Investors</h3>}
+          {!free && <Mood confidence={confidence} />}
           <div className="mood">
             <i className="bar tall"><i style={{ width: `${confidence}%` }} className={confidence < giveMoneyAt ? 'low' : ''} /><u style={{ left: `${giveMoneyAt}%` }} /></i>
-            <p><b>{confidence}</b> out of 100. Below {giveMoneyAt} they give no money.</p>
+            <p><b>{confidence}</b> out of 100.{free ? '' : ` Below ${giveMoneyAt} they give no money.`}</p>
           </div>
           {log.length > 0 && <ul className="log">{log.slice(-4).reverse().map((l, i) => <li key={i} className={l.points > 0 ? 'up' : 'down'}><b>{l.points > 0 ? '+' : '\u2212'}{Math.abs(l.points)}</b> {l.why}</li>)}</ul>}
-          <Do play={play} action={{ do: 'askInvestors' }}>Ask them for {money(investorOffer(data, s))}</Do>
+          {!free && <><Do play={play} action={{ do: 'askInvestors' }}>Ask them for {money(investorOffer(data, s))}</Do>
           <p className="note">Asking costs {data.investors.askingCosts} points.{taken > 0 ? ` In January they take ${money(taken)} that you do not use.` : ''}</p>
-          <More label="When do they take money?"><p>After your first {payout.firstYearsFree} years, they take {payout.sharePercent === 100 ? 'all' : `${payout.sharePercent}% of the`} cash above {money(mayKeep(data, s))} every January. {mayKeepMore(data.worlds[0].name)}</p></More>
+          <More label="When do they take money?"><p>After your first {payout.firstYearsFree} years, they take {payout.sharePercent === 100 ? 'all' : `${payout.sharePercent}% of the`} cash above {money(mayKeep(data, s))} every January. {mayKeepMore(data.worlds[0].name)}</p></More></>}
         </section>
         <section>
           <h3>Last month</h3>
@@ -59,6 +61,29 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
         </section>
       </div>
     </Panel>
+  );
+}
+
+/** The company in parts: those that are yours, and those that still belong to investors. */
+function Shares({ play }: { play: Play }) {
+  const s = play.game;
+  const { shares, cheers } = data.investors.buyOut;
+  const { bought } = s.investors;
+  const left = Math.round(100 * theirShare(data, s));
+  const next = Math.round((100 * (shares - bought - 1)) / shares);
+  return (
+    <div className={`promise shares ${bought === shares ? 'mine' : ''}`}>
+      <h3>{bought === shares ? 'The company is yours' : `You own ${bought} of ${shares} parts`}</h3>
+      <div className="parts" role="img" aria-label={`${bought} of ${shares} parts are yours`}>{Array.from({ length: shares }, (_, i) => <i key={i} className={i < bought ? 'yours' : ''}>{i < bought ? '\u2713' : ''}</i>)}</div>
+      {bought === shares ? <p>Nobody takes your cash in January, and nobody asks for anything. Nobody helps you out either.</p> : (
+        <>
+          <p>{bought + 1 === shares ? `The last part. After it nobody takes your cash in January, and people everywhere are ${cheers} points happier.` : `After it investors take ${next}% of your unused cash instead of ${left}%. They also give less when you ask.`}</p>
+          <Do play={play} action={{ do: 'buyPart' }}>Buy one part for {money(partPrice(data, s))}</Do>
+          <After play={play} action={{ do: 'buyPart' }} />
+          <small>It gets dearer every year, and with everybody who lives away from Earth.</small>
+        </>
+      )}
+    </div>
   );
 }
 

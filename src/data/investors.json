@@ -313,5 +313,22 @@
         "down": 7
       }
     ]
+  },
+  "buyOut": {
+    "note": "After the Mars test the company can buy itself back, one part at a time. Every part costs more than the one before, and more for every year since the test and every person away from Earth.",
+    "needs": [
+      {
+        "passed": "mars"
+      }
+    ],
+    "shares": 5,
+    "millions": 140,
+    "perPerson": 0.5,
+    "eachYear": 8,
+    "nextTimes": 1.12,
+    "confidence": 5,
+    "cheers": 10,
+    "science": 30,
+    "leaves": 250
   }
 }

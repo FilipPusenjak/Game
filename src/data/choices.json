@@ -3845,5 +3845,171 @@
         }
       }
     ]
+  },
+  {
+    "id": "bigNugget",
+    "title": "A nugget as big as a cat",
+    "text": "A miner has found one piece of pure metal, as big as a cat. They have given it a name already.",
+    "art": "stone",
+    "often": 2,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "running": "rareMine",
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sell it in one piece",
+        "note": "Collectors pay more than the market does.",
+        "now": {
+          "says": "A man without any expression bought it on the telephone.",
+          "cash": 22
+        }
+      },
+      {
+        "label": "Put it in the middle of the town",
+        "note": "Nobody earns anything, and everybody can look at it.",
+        "now": {
+          "says": "People walk past it on purpose. Somebody has knitted it a hat.",
+          "mood": 10,
+          "confidence": 3
+        }
+      },
+      {
+        "label": "The miner may keep it",
+        "note": "The others will hear of it.",
+        "now": {
+          "says": "Now everybody digs as if their own name was on the next one. Mines bring in 10% more for ever.",
+          "name": "Finders keepers",
+          "effects": [
+            {
+              "change": "rareMine.digsVein.times",
+              "times": 1.1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "oneBigBuyer",
+    "title": "Somebody wants all of it",
+    "text": "A very large company would like to buy every tonne you ever bring home. Their lawyers are at the door, all eleven of them.",
+    "art": "money",
+    "often": 2,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "running": "rareMine",
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for three years",
+        "note": "They pay 10% less for every tonne. But selling much at once lowers the price only half as fast.",
+        "now": {
+          "says": "Eleven signatures, eleven fountain pens.",
+          "name": "One big buyer",
+          "months": 36,
+          "effects": [
+            {
+              "change": "market.payTimes",
+              "times": 0.9
+            },
+            {
+              "change": "market.depthTimes",
+              "times": 2
+            }
+          ]
+        }
+      },
+      {
+        "label": "Take their money now",
+        "note": "$45M at once. Then their warehouses are full, and for two years prices fall faster when you sell.",
+        "now": {
+          "says": "They paid, and then they filled every warehouse they own.",
+          "cash": 45,
+          "name": "Full warehouses",
+          "months": 24,
+          "effects": [
+            {
+              "change": "market.depthTimes",
+              "times": 0.7
+            }
+          ]
+        }
+      },
+      {
+        "label": "Sell to everybody, as before",
+        "note": "It costs nothing.",
+        "now": {
+          "says": "The lawyers left. One of them asked for a small stone, and got it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "mineSings",
+    "title": "The mine is singing",
+    "text": "Since Tuesday the rock above the mine makes a sound like a very large cello. The miners find it beautiful. The engineer does not.",
+    "art": "tunnel",
+    "often": 2,
+    "needs": [
+      {
+        "passed": "mars"
+      },
+      {
+        "running": "rareMine",
+        "on": "mars"
+      }
+    ],
+    "options": [
+      {
+        "label": "Prop up the roof",
+        "note": "Then it is safe.",
+        "now": {
+          "says": "The mine has gone quiet. Some people miss it.",
+          "cash": -14
+        }
+      },
+      {
+        "label": "Keep everybody out for half a year",
+        "note": "The mine stands still until then.",
+        "now": {
+          "says": "It sang for five months, and then it stopped.",
+          "stops": {
+            "cargo": "rareMine",
+            "count": 1,
+            "months": 6
+          }
+        }
+      },
+      {
+        "label": "It is only music",
+        "note": "It may really be only music.",
+        "chance": {
+          "percent": 55,
+          "good": {
+            "says": "It was only music. There is a recording.",
+            "mood": 4
+          },
+          "bad": {
+            "says": "The last note was very loud. Two people were under it, and the mine is gone.",
+            "dead": 2,
+            "mood": -5,
+            "destroys": {
+              "cargo": "rareMine"
+            }
+          }
+        }
+      }
+    ]
   }
 ]

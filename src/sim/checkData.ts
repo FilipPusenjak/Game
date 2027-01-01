@@ -23,6 +23,7 @@ export function checkData(data: GameData): string[] {
     ['crises.json', data.crises.twists],
     ['crises.json', data.crises.list.flatMap(x => x.measures)],
     ['specials.json', data.specials.list.flatMap(x => x.ways)],
+    ['market.json', data.market.news.list.map(n => ({ id: n.id, name: n.title }))],
     ['satelliteParts.json', data.satelliteParts],
     ['choices.json', data.choices.map(c => ({ id: c.id, name: c.title }))],
     ['crew.json', data.crew.jobs],
@@ -176,6 +177,7 @@ export function checkData(data: GameData): string[] {
     mustExist('crises.json', c.id, c.leader, data.crew.jobs, 'crew job');
     if (c.blow.effects) {
       effects('crises.json', c.id, c.blow.effects);
+      for (const e of c.blow.effects) needs('crises.json', c.id, e.needs ?? []);
       if (c.blow.effects.some(e => !e.says)) say('crises.json', c.id, 'everything in "effects" needs "says", a few words for the player.');
     }
     if (c.measures.reduce((n, m) => n + m.points, 0) < 100) say('crises.json', c.id, 'the points of all measures together must reach 100, or nobody could ever be ready.');
@@ -249,6 +251,7 @@ export function checkData(data: GameData): string[] {
     for (const good of Object.keys({ ...c.brings, ...c.makes, ...c.throws?.brings })) mustExist('cargo.json', c.id, good, data.goods, 'good');
     for (const x of Object.keys({ ...c.digs, ...c.usesUp, ...c.burns, ...c.port?.uses, ...c.throws?.uses, ...(c.builds ? { [c.builds]: 1 } : {}), ...(c.port ? { [c.port.madeOf]: 1 } : {}) })) mustExist('cargo.json', c.id, x, data.materials, 'material');
     if (c.type === 'machine') for (const k of ['workers', 'powerKw', 'partsEachMonth', 'priority']) number('cargo.json', c.id, c, k);
+    if (c.digsVein) for (const k of ['times', 'lastsMonths', 'thenTimes']) number('cargo.json', c.id, c.digsVein, k);
   }
   for (const j of data.townJobs) {
     if (!j.note) say('townJobs.json', j.id, '"note" must tell the player what it does.');
@@ -272,6 +275,36 @@ export function checkData(data: GameData): string[] {
     for (const f of data.exploring.landforms) if (!f.town) say('exploring.json', f.id, `towns can begin on ${w.name}, so it needs "town" with "words" and a "map".`);
   }
   for (const f of data.exploring.landforms) for (const x of Object.keys(f.town?.map.ground ?? {})) mustExist('exploring.json', f.id, x, data.terrain, 'kind of ground');
+  // Rare metals: what lies where must be something that Earth buys.
+  const sold = data.materials.filter(m => m.sells);
+  const vein = (file: string, thing: string, v: { of: string; tonnes: number } | undefined) => {
+    if (!v) return;
+    mustExist(file, thing, v.of, sold, 'material with "sells" in materials.json');
+    number(file, thing, v, 'tonnes');
+  };
+  for (const f of data.exploring.landforms) vein('exploring.json', f.id, f.town?.vein);
+  for (const w of data.worlds) {
+    vein('worlds.json', w.id, w.vein);
+    if (w.freight) for (const k of ['eachShip', 'eachMonth', 'months']) number('worlds.json', w.id, w.freight, k);
+  }
+  for (const m of sold) {
+    for (const k of ['millions', 'depth']) number('materials.json', m.id, m.sells!, k, 0.01);
+    for (const k of ['recoversPercent', 'swing']) number('materials.json', m.id, m.sells!, k);
+    if (!/^#[0-9a-f]{6}$/i.test(m.colour ?? '')) say('materials.json', m.id, 'a metal that is sold needs a "colour" such as "#e2a91c".');
+  }
+  needs('market.json', 'needs', data.market.needs);
+  for (const n of data.market.news.list) {
+    mustExist('market.json', n.id, n.ore, sold, 'material that Earth buys');
+    needs('market.json', n.id, n.needs ?? []);
+    for (const k of ['times', 'months']) number('market.json', n.id, n, k);
+    if (!n.text) say('market.json', n.id, 'it has no "text".');
+  }
+  if (data.market.news.low > data.market.news.high) say('market.json', 'news', '"low" must not be more than "high".');
+  const { buyOut } = data.investors;
+  needs('investors.json', 'buyOut', buyOut.needs);
+  for (const k of ['shares', 'millions', 'nextTimes']) number('investors.json', 'buyOut', buyOut, k, 1);
+  for (const k of ['perPerson', 'eachYear', 'confidence', 'cheers', 'science']) number('investors.json', 'buyOut', buyOut, k);
+
   for (const p of data.projects) {
     for (const k of ['months', 'millionsEachMonth', 'people', 'confidence', 'cheers', 'science']) number('projects.json', p.id, p, k);
     mustExist('projects.json', p.id, p.world, data.worlds, 'world');
@@ -414,6 +447,7 @@ function allPlaces(data: GameData): string[] {
   };
   for (const list of [data.cargo, data.goods, data.worlds, data.missions, data.rocketParts, data.satelliteParts, data.events] as { id: string }[][]) for (const x of list) walk(x, x.id);
   walk(data.settings, 'settings');
+  walk(data.market, 'market');
   return out;
 }
 

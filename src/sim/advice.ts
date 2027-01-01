@@ -6,11 +6,12 @@ import { buysForTown, matters } from './conditions';
 import { contractOf, contractPlan } from './contracts';
 import { bodyOf, eventOf, goodOf, isOpen, onOrIn, worldOf } from './data';
 import { crisisAhead, crisisOf, hungryMonths, measuresNow, readiness, whyNotPrepare } from './crisis';
-import { crates } from './map';
+import { crates, standing } from './map';
 import { levelOf } from './mood';
 import { nextPossibleLanding } from './flights';
 import { whyNotHold } from './hold';
-import { investorOffer, payoutOn, whyNotAsk } from './investors';
+import { investorOffer, ownsItself, partPrice, payoutOn, whyNotAsk, whyNotBuyPart } from './investors';
+import { isEmpty, marketOpen, metals, metalWaits, tonnesInWords, veinAt } from './market';
 import { forecast } from './outlook';
 import { freePads, grounded, padsFreeBy } from './pads';
 import { withYards, yardsOn } from './ports';
@@ -32,13 +33,13 @@ export interface Need {
   about?: string;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis';
+  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis' | 'market';
   /** the world it is about, if that is not the first one */
   world?: string;
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'research', 'pads', 'voyage', 'mood', 'old', 'project', 'newTown', 'freight', 'payout'];
+const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'ore', 'research', 'pads', 'voyage', 'mood', 'old', 'emptyMine', 'project', 'newTown', 'part', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -62,6 +63,8 @@ export function needsYou(data: GameData, s: GameState): Need[] {
       const bad = worn >= data.settings.wear.badAt;
       add(`old/${world.id}`, bad, 'towns', `${bad ? 'Things are falling apart' : 'Old buildings'} ${onOrIn(world)}`, `The town is ${worn}% worn, so ${Math.round(100 * (1 - wornHarm(data, worn).workTimes))}% less work gets done and things break more often. Renovating it costs $${renovationPrice(data, c)}M.`, world.id);
     }
+    const used = s.mayors[world.id] ? 0 : standing(c).filter(m => isEmpty(veinAt(data, c, m))).length;
+    if (c.people > 0 && used > 0) add(`emptyMine/${world.id}`, false, 'world', `${used === 1 ? 'A mine is' : `${used} mines are`} empty ${onOrIn(world)}`, 'The vein is used up. Tap the mine and move it to fresh ground.', world.id);
     // Those that came on a ship are unpacked by the mayor, if there is one.
     const packed = c.people > 0 ? crates(c).filter(m => !s.mayors[world.id] || m.outUntil > 0).length : 0;
     if (packed > 0) add(`crates/${world.id}`, false, 'unpack', `Crates to unpack ${onOrIn(world)}`, `${packed === 1 ? 'One building waits in its crate' : `${packed} buildings wait in their crates`}. Choose a square for ${packed === 1 ? 'it' : 'each'}.`, world.id);
@@ -159,6 +162,9 @@ export function needsYou(data: GameData, s: GameState): Need[] {
   if (s.applicants.length > 0) add('hire', false, 'crew', `${s.applicants.length} people want to work for you`, 'You can hire one of them.');
   if (s.tech.plan.length === 0 && openIdeas(data, s).length > 0) add('research', false, 'research', 'Your researchers need a goal', 'Their science is kept until you choose an idea.');
 
+  if (metalWaits(data, s)) add('ore', false, 'market', 'Metal to sell', `On Earth wait ${tonnesInWords(data, Object.fromEntries(metals(data).map(m => [m.id, s.market.stock[m.id]])))}, and prices are good.`);
+  if (whyNotBuyPart(data, s) === null && runsOut === null && s.cash - partPrice(data, s) > data.investors.buyOut.leaves) add('part', false, 'company', 'You could own more of your company', `Investors would sell you a part of it for $${partPrice(data, s)}M. Then they take less of your cash in January.`);
+
   // What could be begun, once the company can carry it.
   if (!s.projects.now) {
     const p = data.projects.find(x => !whyNotProject(data, s, x.id) && s.colonies[x.world].people >= x.people && s.cash > x.millionsEachMonth * x.months);
@@ -190,6 +196,7 @@ export function bigGoal(data: GameData, s: GameState): BigGoal | null {
   const trips = data.solarSystem.places.filter(p => p.trip);
   const seen = trips.filter(p => s.reached[p.id] !== undefined).length;
   if (seen < trips.length) return { title: 'Explorers reach every new world', now: seen, of: trips.length };
+  if (marketOpen(data, s) && !ownsItself(data, s)) return { title: 'Buy back your own company', now: s.investors.bought, of: data.investors.buyOut.shares };
   const built = finished(data, s).length;
   return built < data.projects.length ? { title: 'Build every big project', now: built, of: data.projects.length } : null;
 }
