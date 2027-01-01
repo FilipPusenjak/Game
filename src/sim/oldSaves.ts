@@ -13,7 +13,10 @@ export function openOld(data: GameData, saved: GameState): GameState {
   const usual = newGame(data, saved.luck);
   // Worlds that came later are still empty.
   const s = copyGame({ ...usual, ...saved, colonies: { ...usual.colonies, ...saved.colonies } });
-  for (const c of Object.values(s.colonies)) c.shared ??= {};
+  for (const c of Object.values(s.colonies)) {
+    c.shared ??= {};
+    c.worn ??= 0;
+  }
   if (!saved.contracts) {
     // Long contracts and special missions came later. The first customers are there at once.
     s.contractOffers = [];

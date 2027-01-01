@@ -112,6 +112,10 @@
       {
         "change": "crises.force.times",
         "to": 1.2
+      },
+      {
+        "change": "mars.independence.thenCostsTimes",
+        "to": 0.5
       }
     ]
   }

@@ -44,8 +44,10 @@
       "prize": {
         "confidence": 20,
         "cheers": 15,
-        "science": 20
-      }
+        "science": 20,
+        "millions": 150
+      },
+      "thenCostsTimes": 1
     },
     "incomeName": "Mars TV and research",
     "upkeepMillions": {

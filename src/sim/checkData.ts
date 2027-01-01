@@ -164,7 +164,7 @@ export function checkData(data: GameData): string[] {
   }
   for (const k of ['first', 'gapLow', 'gapHigh', 'leaderMonths', 'wellFrom', 'badBelow', 'twistLow', 'twistHigh']) number('crises.json', k, data.crises, k);
   number('crises.json', 'warnMonths', data.crises, 'warnMonths', 3);
-  for (const k of ['start', 'eachYear', 'most', 'times']) number('crises.json', 'force', data.crises.force, k);
+  for (const k of ['start', 'eachYear', 'eachYearAfterTest', 'most', 'times']) number('crises.json', 'force', data.crises.force, k);
   for (const [r, label] of [[data.crises.well, '"well"'], [data.crises.badly, '"badly"']] as const) result('crises.json', label, r, label);
   for (const x of data.crises.twists) number('crises.json', x.id, x, 'often');
   for (const c of data.crises.list) {
@@ -378,6 +378,14 @@ export function checkData(data: GameData): string[] {
     if (f.card) mustExist('exploring.json', f.id, f.card, data.choices, 'choice');
     if (!f.card === !f.brings) say('exploring.json', f.id, 'it needs either a "card" or "brings".');
     for (const g of Object.keys(f.brings?.goods ?? {})) mustExist('exploring.json', f.id, g, data.goods, 'good');
+  }
+  const { wear } = data.settings;
+  for (const k of ['years', 'step', 'millionsForEachBuilding', 'asksAt', 'badAt']) number('settings.json', 'wear', wear, k, 1);
+  for (const k of ['workTimes', 'breaksTimes']) number('settings.json', 'wear/worst', wear.worst, k);
+  for (const k of ['cashAboveMillions', 'ifNobodyLivesThereMillions', 'moreForEachPersonMillions', 'mostPeople']) number('investors.json', 'payout', data.investors.payout, k);
+  for (const w of data.worlds) if (w.independence) {
+    number('worlds.json', `${w.id}/prize`, w.independence.prize, 'millions');
+    number('worlds.json', w.id, w.independence, 'thenCostsTimes');
   }
   const { levels, strike } = data.settings.mood;
   if (levels[0]?.from !== 0) say('settings.json', 'mood', 'the first level must start "from" 0.');

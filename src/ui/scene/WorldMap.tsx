@@ -1,6 +1,6 @@
 // The map of a world: its ground, the buildings on it, and the squares you can choose.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { bodyOf, builtOn, cargoOf, crisisHere, crisisOf, emergencyOf, eventOf, threatened, portOf, spotWorth, townName, whyNotPlace, type GameState, type Machine, type Ship, type Idle, type World } from '../../sim';
+import { bodyOf, builtOn, cargoOf, crisisHere, crisisOf, emergencyOf, eventOf, threatened, portOf, spotWorth, townName, whyNotPlace, wornNow, type GameState, type Machine, type Ship, type Idle, type World } from '../../sim';
 import { data } from '../data';
 import { at, points, TILE, type Shades } from './iso';
 import { Box, Building } from './Building';
@@ -94,6 +94,18 @@ function useNew(world: string, machines: Machine[]): Set<string> {
 const HEAD = 92;
 const FOOT = 52;
 
+/** Rust, a crooked board and sand in front of the door. */
+function OldMarks({ x, y, n, sand }: { x: number; y: number; n: number; sand: string }) {
+  const side = n % 2 ? 1 : -1;
+  return (
+    <g transform={`translate(${x} ${y})`} className="nohit">
+      <g stroke="#8a4a26" strokeWidth={2.6} strokeLinecap="round" opacity={0.55}>{[[14, -20, 9], [18, -18, 14], [22, -19, 7]].map(([q, w, h]) => <path key={q} d={`M${side * q} ${w}v${h}`} />)}</g>
+      <g stroke="#a9773f" strokeWidth={4} strokeLinecap="round"><path d={`M${side * -24} 6l${side * 15} -17`} /><path d={`M${side * -25} -7l${side * 17} 9`} stroke="#8d5f2f" /></g>
+      <ellipse cx={side * 15} cy={12} rx={15} ry={6} fill={sand} /><ellipse cx={side * 9} cy={14} rx={9} ry={4} fill="#fff" opacity={0.25} />
+    </g>
+  );
+}
+
 export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapProps) {
   const [over, setOver] = useState<number | null>(null);
   const { wide, deep } = world.map;
@@ -119,6 +131,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
   const storm = game.events.some(e => eventOf(data, e.id).world === bodyOf(world) && !eventOf(data, e.id).hits);
   const lifting = useLifting(game, world.id);
   const fresh = useNew(world.id, c.machines);
+  const worn = c.people > 0 ? wornNow(data, c) : 0;
   // A yard with enough metal and fuel shows the ship it could send.
   const port = portOf(data, game, world.id);
   const ready = port ? Math.min(...Object.entries(port.uses).map(([id, n]) => Math.floor(c.materials[id] / n))) : 0;
@@ -204,6 +217,7 @@ export function WorldMap({ game, world, idle, placing, chosen, onChoose }: MapPr
             {chosen === i && <polygon points={face} className="chosen" />}
             {m && fresh.has(m.id) && <g transform={`translate(${a} ${b})`}><GroundCloud fill={DUST[bodyOf(world)] ?? DUST.moon} /></g>}
             {m && m.id !== placing?.machine && <g className={fresh.has(m.id) ? 'pops' : undefined} style={fresh.has(m.id) ? { transformOrigin: `${a}px ${b + 14}px` } : undefined} opacity={why === 'broken' || why === 'noPower' ? 0.62 : 1}><Building kind={c.trips.some(t => t.machine === m.id) ? 'emptyPlace' : m.cargo} x={x} y={y} z={z} />{!why && <Alive kind={m.cargo} x={x} y={y} z={z} />}{!alarm && !!cargoOf(data, m.cargo).beds && c.people > 0 && <Feeling level={c.level} x={x} y={y} z={z} n={i} />}</g>}
+            {m && m.id !== placing?.machine && worn >= data.settings.wear.asksAt && (i * 7 + 3) % 10 < worn / 10 && <OldMarks x={a} y={b} n={i} sand={DUST[bodyOf(world)] ?? DUST.moon} />}
             {m && yards.includes(m.id) && m.id !== placing?.machine && (
               <g transform={`translate(${a + 4} ${b + 2}) scale(0.42)`} className="nohit">
                 {lifting[yards.indexOf(m.id)] && !still ? (

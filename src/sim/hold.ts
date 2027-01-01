@@ -7,6 +7,7 @@ import { freePads } from './pads';
 import { goodOf, worldOf } from './data';
 import { copyGame } from './game';
 import { changeConfidence } from './investors';
+import { moveMoney } from './money';
 import { cheerUp } from './mood';
 import { learn } from './science';
 import { finishMonth } from './month';
@@ -49,6 +50,7 @@ export function finishHold(data: GameData, s: GameState): void {
     s.passed = [...s.passed, { world: worldId, month: s.month, alive, of: peopleAtStart }];
     changeConfidence(s, prize.confidence, `${world.name} survived without Earth`);
     for (const w of data.worlds) cheerUp(data, s, w, prize.cheers);
+    moveMoney(s, 'Prize for a second home', prize.millions, 'raised');
     tell(s, 'good', `${world.name} survived without Earth`, `${alive} of ${peopleAtStart} people are alive after ${s.month - started} months without a single ship. Humanity now has two homes. ${learn(s, prize.science)}`, true);
   } else {
     tell(s, 'bad', `${world.name} was not ready`, `Only ${alive} of ${peopleAtStart} people lived through it. It needed ${world.independence!.aliveToWin}. The window is open again, so you can send help and try again later.`, true);

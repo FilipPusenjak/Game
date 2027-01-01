@@ -37,8 +37,11 @@ describe('investors', () => {
       return s;
     };
     expect(payoutOn(rules, at(33, 0))).toBe(0); // the third January
-    expect(payoutOn(rules, at(45, 0))).toBe(850);
-    expect(payoutOn(rules, at(45, 50))).toBe(850 - 50 * rules.investors.payout.moreForEachPersonMillions);
+    const { ifNobodyLivesThereMillions, cashAboveMillions, moreForEachPersonMillions, mostPeople } = rules.investors.payout;
+    expect(payoutOn(rules, at(45, 0))).toBe(1000 - ifNobodyLivesThereMillions);
+    expect(payoutOn(rules, at(45, 50))).toBe(1000 - cashAboveMillions - 50 * moreForEachPersonMillions);
+    // A great pile of cash does not grow with the company for ever.
+    expect(payoutOn(rules, at(45, 300))).toBe(1000 - cashAboveMillions - mostPeople * moreForEachPersonMillions);
   });
   test('write every January about last year. Pads and satellites are not losses, and their own money is not profit', () => {
     let s = apply(data, apply(data, { ...newGame(data, 'a'), cash: 250 }, { do: 'buildPad' }), { do: 'satellite', build: { job: 'phoneDish', power: 'bigPanels', orbit: 'lowOrbit' }, design: 3 });

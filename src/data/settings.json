@@ -76,6 +76,20 @@
       "monthsOutHigh": 6
     }
   },
+  "wear": {
+    "note": "Towns get old once a world has passed the final test. \"years\" is how long it takes until a town is as old as it can get, and \"worst\" is what it is like then. Halfway there it is half as bad. \"step\" is how finely it is counted, in percent. Renovating a town that is as old as it can get costs \"millionsForEachBuilding\" for each building, and less if it is not so old. The card \"What now?\" speaks of it from \"asksAt\" percent, and the clock stops once at \"badAt\".",
+    "years": 10,
+    "step": 10,
+    "worst": {
+      "workTimes": 0.7,
+      "breaksTimes": 2.5,
+      "mood": -15
+    },
+    "millionsForEachBuilding": 3,
+    "cheers": 5,
+    "asksAt": 40,
+    "badAt": 70
+  },
   "rocket": {
     "note": "A part that has never flown adds the first number to the risk, one that has flown once adds the second, and so on.",
     "riskTimes": 1,

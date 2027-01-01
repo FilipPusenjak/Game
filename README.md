@@ -26,8 +26,9 @@ Choose **Easy** for a first game. Normal and Hard are much less forgiving.
 12. **Final test.** With 100 people on Mars, watch the dial. When you like the odds, hold every ship back.
 13. **More towns.** Once Mars has passed the test, the same game goes on. Open the map of the land around your town, tap a place that a rover has seen, and begin a town there. Craters have ice, hills have sun and metal, canyons are small but people love them. Give every town a main job: food, factories, mining, tourists or science. Towns share food, air and spare parts by themselves, but not power. Lorries take people and crates from one to another.
 14. **Mayors.** Once Mars has passed the test, any town can get a mayor, also the Moon. Choose what kind of person it is, how much money they may spend on ships, and whether they should call you when something big goes wrong. They unpack, build, order ships and set the town rules. The loading screen shows what they are about to send. You can always send a ship first, or change anything yourself. Keep enough launch pads free for them.
-15. **Ceres, the port.** Passing the Mars test also opens the way to Ceres. Its window opens every 15 months, and its people come from Mars. Nothing grows there: food comes from Mars every month for little money, or from Earth for a lot. Ceres has ice, and an ice works turns it into fuel. A **gravity wheel** keeps people strong, so that they get more done. A **dock** sells fuel to passing ships, and looks after your explorers.
-16. **Beyond.** Tap **Beyond** to see the whole solar system, and what each world is for. Send an **explorer** from Ceres to Venus, Mercury, Jupiter's moons or Titan. That takes a dock with a crew, an explorer ship, fuel and some money. Robots are cheap and stay there. Six people find twice as much and come home, but some never do. Every arrival is a decision that helps you for ever. Towns on those worlds come in a later part of the game.
+15. **Old towns.** After the test every town slowly gets old: less work gets done and more breaks. Renovate it on the **Towns** screen before things fall apart. Waiting makes it dearer, and mayors never do it for you.
+16. **Ceres, the port.** Passing the Mars test also opens the way to Ceres. Its window opens every 15 months, and its people come from Mars. Nothing grows there: food comes from Mars every month for little money, or from Earth for a lot. Ceres has ice, and an ice works turns it into fuel. A **gravity wheel** keeps people strong, so that they get more done. A **dock** sells fuel to passing ships, and looks after your explorers.
+17. **Beyond.** Tap **Beyond** to see the whole solar system, and what each world is for. Send an **explorer** from Ceres to Venus, Mercury, Jupiter's moons or Titan. That takes a dock with a crew, an explorer ship, fuel and some money. Robots are cheap and stay there. Six people find twice as much and come home, but some never do. Every arrival is a decision that helps you for ever. Towns on those worlds come in a later part of the game.
 
 **Watch your cash.** Customers pay half when you sign and half when the rocket has flown, but the bills come every month. The number under your cash is what really comes in or goes out each month, and beside it stands the next payment. Every big purchase says how much it leaves you. If cash is short, ask your investors on the Company screen before it is gone.
 
@@ -55,17 +56,27 @@ Open the address it prints. To make a single file you can open or share, run `np
 | `npm run bots -- 100 careful beginner` | The same with 100 games, for only the players you name |
 | `npm run bots -- 100 --level=hard` | The same on Hard, or on Easy |
 | `npm run bots -- 1000 --pay=0.9` | The same with customers paying 10% less |
+| `npm run late` | Three computer players go on for 16 years after the Mars test: one that looks after everything, one that is average and one that stops caring after six years |
+| `npm run late -- 40 16 --level=hard` | The same with 40 games, on Hard |
 
 ## Is it fair?
 Computer players, 100 games each on Normal and 40 on the other levels:
 
 | Player | Easy | Normal | Hard | What it does |
 |---|---|---|---|---|
-| Careful | 98% | 94% | 53% | Does everything well |
+| Careful | 98% | 94% | 48% | Does everything well |
 | Everyday | 95% | 34% | 0% | Picks good work, but builds anywhere and lets the town look after itself |
 | Beginner | 40% | 0% | 0% | Picks jobs at random and ignores the warnings |
 
-On Normal, sending people quickly wins 92% and gambling on the final test 94%. Ignoring Mars for nine years wins 38%, which is still too many and will be mended. Never building a factory, or never daring to take the final test, never wins.
+On Normal, sending people quickly wins 92% and gambling on the final test 94%. Ignoring Mars for nine years wins 15%. Never building a factory, or never daring to take the final test, never wins.
+
+After the Mars test the game goes on, and three other computer players show how hard that is. This is how many got into real trouble within 16 years (bankrupt, a town lost, or three in ten people gone):
+
+| Player | Easy | Normal | Hard | What it does |
+|---|---|---|---|---|
+| Keen | 5% | 5% | 42% | Looks after everything |
+| Easygoing | 25% | 50% | 53% | Kind mayors, no preparation for crises, renovates late |
+| Lazy | 30% | 86% | 63% | Stops caring after six years |
 
 ## Add a technology yourself
 You only need to copy a block of text. No programming.

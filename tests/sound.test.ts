@@ -93,12 +93,13 @@ describe('sounds', () => {
   });
   test('a month never brings more than three, and another game brings none', () => {
     let s = start();
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 60 && !s.outcome; i++) {
       const next = advance(data, s);
       expect(soundsOf(s, next, true).length).toBeLessThanOrEqual(3);
       expect(soundsOf(s, next, true).length).toBeGreaterThan(0);
       s = next;
     }
+    expect(s.month).toBeGreaterThan(30);
     expect(soundsOf(s, start())).toEqual([]);
     expect(soundsOf(s, start({}, 'b'))).toEqual([]);
     expect(soundsOf(s, s)).toEqual([]);

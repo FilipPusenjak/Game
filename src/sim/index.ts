@@ -37,6 +37,7 @@ export { asBuilt, bedsIn, beside, bestSpot, crates, drawMap, perksAt, placeAll, 
 export { billFor, portOf, shipStats, withYards, yardsOn, yardsThen, type Bill } from './ports';
 export { finished, greatShip, isFinished, monthsBuilt, projectOf, projectsOn, whyStill } from './projects';
 export { designOf, partOf, partsFor, rocketStats, type RocketStats } from './rockets';
+export { oldTowns, renovationPrice, whyNotRenovate, wornHarm, wornNow } from './wear';
 export { levelOf, moodReasons, moodTarget, type Reason } from './mood';
 export { bestOrder, builtOn, dangerOf, emergencyOf, mayorLeads, teamsIn, threatened, troubled } from './alarms';
 export { candidate, loadInWords, mayorsPlan, ofTown, styleOf, type Order as MayorsOrder } from './mayors';

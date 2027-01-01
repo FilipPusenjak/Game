@@ -81,6 +81,8 @@ export interface Settings {
   };
   /** "shipsFirst" above zero: whatever the next ships still need is dug before anything else. Mayors see to that */
   work: { handsTimes: number; shipsFirst: number };
+  /** towns get old after the final test */
+  wear: { years: number; step: number; worst: { workTimes: number; breaksTimes: number; mood: number }; millionsForEachBuilding: number; cheers: number; asksAt: number; badAt: number };
   /** months until the first choice, and between one and the next */
   choices: { first: number; gapLow: number; gapHigh: number };
   breakdowns: {
@@ -468,7 +470,7 @@ export interface CrisisRules {
   gapHigh: number;
   warnMonths: number;
   /** percent. It grows every year after the first warning */
-  force: { start: number; eachYear: number; most: number; times: number };
+  force: { start: number; eachYear: number; eachYearAfterTest: number; most: number; times: number };
   /** what somebody with a name adds who leads the preparations: poor, fair and great at the job */
   leaderPoints: number[];
   /** how long they must lead before all of that counts */
@@ -926,7 +928,7 @@ export interface World {
   upkeepMillions: { fixed: number; perPerson: number };
   earnsMillions: { perPerson: number; firstPeople: number };
   /** the final test: hold back every ship for one whole gap between windows. Null where it does not apply. */
-  independence: { peopleToHold: number; aliveToWin: number; prize: { confidence: number; cheers: number; science: number } } | null;
+  independence: { peopleToHold: number; aliveToWin: number; prize: { confidence: number; cheers: number; science: number; millions: number }; /** once it has passed, every person away from Earth costs this much of what they cost before */ thenCostsTimes: number } | null;
   localEffects: Effect[];
   incomeName: string;
   /** whether flights there count as a cost or as an investment for the yearly letter */
@@ -1170,7 +1172,7 @@ export interface InvestorRules {
   askingCosts: number;
   /** every January they take this share of any cash above the limit */
   /** the share of unused cash that investors take each January. Each person living on another world lets the company keep more */
-  payout: { cashAboveMillions: number; sharePercent: number; moreForEachPersonMillions: number; firstYearsFree: number };
+  payout: { cashAboveMillions: number; /** the same while nobody has a home on the first world */ ifNobodyLivesThereMillions: number; sharePercent: number; moreForEachPersonMillions: number; /** how many people count for that, at most */ mostPeople: number; firstYearsFree: number };
   yearlyLetter: { millionsForEachPoint: number; mostUp: number; mostDown: number };
   bad: { smallCrewDied: number; shipLost: number; eachDeath: number; mostForDeathsInAMonth: number; launchFailure: number; launchFailureWithPeople: number; emptyWindow: number; brokenMission: number };
   milestones: Milestone[];
@@ -1497,6 +1499,8 @@ export interface Colony {
   shared: Record<string, number>;
   /** for each good that a partner world can send: the share of last month's supplies that came from there */
   freight?: Record<string, number>;
+  /** how old the town is, from 0 to 100 */
+  worn: number;
 }
 
 /** An explorer on its way. Always replaced, never changed. */
@@ -1716,6 +1720,8 @@ export type Action =
   /** begins a new town on a place that a rover has seen */
   | { do: 'found'; world: string; spot: number; name: string; job: string | null }
   | { do: 'townJob'; world: string; job: string }
+  /** makes an old town as good as new */
+  | { do: 'renovate'; world: string }
   /** gives a town a mayor, changes what they may do, or sends them home if there is no style */
   | { do: 'mayor'; world: string; style: string | null; budget: number; calls: boolean; rules: boolean }
   /** sends people and crates by road to another town on the same world */

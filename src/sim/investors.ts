@@ -38,9 +38,12 @@ export function askInvestors(data: GameData, s: GameState): void {
 /** Investors leave a young company alone. */
 const isPayoutYear = (data: GameData, month: number) => januariesSoFar(data, month + (isJanuary(data, month) ? 0 : 12)) > data.investors.payout.firstYearsFree;
 
-/** The cash that investors leave alone in January. They let a company keep more when it has people to look after. */
-export const mayKeep = (data: GameData, s: GameState) =>
-  data.investors.payout.cashAboveMillions + data.investors.payout.moreForEachPersonMillions * settlers(data, s);
+/** The cash that investors leave alone in January. They let a company keep more when it has people to look after, and little when it has not even begun. */
+export function mayKeep(data: GameData, s: GameState): number {
+  const { cashAboveMillions, ifNobodyLivesThereMillions, moreForEachPersonMillions, mostPeople } = data.investors.payout;
+  const people = settlers(data, s);
+  return people === 0 ? ifNobodyLivesThereMillions : cashAboveMillions + moreForEachPersonMillions * Math.min(mostPeople, people);
+}
 
 /** What investors take next January if you still have this much cash. Unused money belongs to them. */
 export function payoutOn(data: GameData, s: GameState, cash = s.cash, month = s.month): number {

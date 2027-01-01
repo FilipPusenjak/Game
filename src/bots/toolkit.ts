@@ -47,7 +47,7 @@ export function reserve(data: GameData, s: GameState, share: number): number {
 }
 
 /** One month of running the company. "ships" is how many it means to send at the next window. */
-export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, ships: number, pick: (n: number) => number): void {
+export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, ships: number, pick: (n: number) => number, prepares = true): void {
   const world = worldOf(data, MARS);
   const toWindow = nextWindow(world, s.month + 1) - s.month;
   const income = Math.max(0, usualMonthlyNet(rulesFor(data, s, MARS), s)) * toWindow;
@@ -60,7 +60,7 @@ export function runTheCompany(data: GameData, s: GameState, plan: CompanyPlan, s
   if (plan.drawsRockets) useNewParts(data, s);
   if (s.cash < plan.askBelow) tryTo(data, s, { do: 'askInvestors' });
 
-  getReady(data, s, !!plan.careless, plan.cushion, pick);
+  getReady(data, s, !!plan.careless || !prepares, plan.cushion, pick);
   // Pads pay for themselves in about a year, so they come first.
   if (s.pads.length < plan.pads && toWindow > 1 && canSpend(data.settings.pads.priceMillions)) tryTo(data, s, { do: 'buildPad' });
   if (s.tech.plan.length === 0 && plan.research.length > 0) pickAGoal(data, s, plan.research, !!plan.careless, pick);

@@ -1,7 +1,7 @@
 // How people in a town feel, why, and the rules the player sets for their days.
-import { calmRules, levelOf, moodReasons, moodTarget, onOrIn, planMonth, rulesFor, whyNot, worldOf, type GameState, type Plan, type World } from '../../sim';
+import { calmRules, levelOf, moodReasons, moodTarget, onOrIn, planMonth, renovationPrice, rulesFor, whyNot, wornHarm, wornNow, worldOf, type GameState, type Plan, type World } from '../../sim';
 import { data } from '../data';
-import { Panel } from '../parts';
+import { After, Do, money, More, Panel } from '../parts';
 import type { Play } from '../useGame';
 import { firstName } from './Mayor';
 
@@ -37,6 +37,23 @@ function feel(s: GameState, world: World, plan: Plan) {
   const reasons = moodReasons(rules, worldOf(rules, world.id), c, s.month, plan);
   return { c, level: levelOf(data, c), reasons, target: moodTarget(reasons) };
 }
+/** How old the town is, what that does to it, and the button that mends it. */
+function Wear({ play, world, worn }: { play: Play; world: World; worn: number }) {
+  const { workTimes, breaksTimes } = wornHarm(data, worn);
+  const action = { do: 'renovate' as const, world: world.id };
+  const { badAt, years } = data.settings.wear;
+  return (
+    <div className={`wear ${worn >= badAt ? "verybad" : ""}`}>
+      <h3>The town is {worn}% worn</h3>
+      <span className="bar tall" aria-hidden="true"><i style={{ width: `${worn}%` }} /></span>
+      <p>{Math.round(100 * (1 - workTimes))}% less work gets done, and things break {Math.round(100 * (breaksTimes - 1))}% more often.</p>
+      <Do play={play} action={action}>Renovate for {money(renovationPrice(data, play.game.colonies[world.id]))}</Do>
+      <After play={play} action={action} onlyBad />
+      <More><p>Every town gets old, in about {years} years. The longer you wait, the more it costs and the worse it works. Mayors build new things but never renovate: that is up to you.</p></More>
+    </div>
+  );
+}
+
 export function Town({ play, world, close }: { play: Play; world: World; close: () => void }) {
   const s = play.game;
   const plan = planMonth(calmRules(data, s, world.id), s.colonies[world.id], s.month);
@@ -44,6 +61,7 @@ export function Town({ play, world, close }: { play: Play; world: World; close: 
   const { levels } = data.settings.mood;
   const mayor = s.mayors[world.id];
   const most = Math.max(...reasons.map(r => Math.abs(r.points)));
+  const worn = wornNow(data, c);
   return (
     <Panel title={`Life ${onOrIn(world)}`} note="Every month the mood moves a little towards what life is like now." onClose={close} wide>
       <div className="town">
@@ -57,6 +75,7 @@ export function Town({ play, world, close }: { play: Play; world: World; close: 
               <p className="note">{plan.hands} of them can run machines, and {plan.jobs} do. The others cook, heal, teach and mend.</p>
             </div>
           </div>
+          {worn > 0 && <Wear play={play} world={world} worn={worn} />}
           <ul className="levels">{[...levels].reverse().map(l => <li key={l.id} className={l.id === level.id ? 'now' : ''}><MoodFace level={l.id} size={24} /> <b>{l.name[0].toUpperCase() + l.name.slice(1)}</b> {l.note}</li>)}</ul>
         </section>
         <section>

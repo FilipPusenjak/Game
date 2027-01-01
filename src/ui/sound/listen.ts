@@ -18,6 +18,7 @@ function decided(a: GameState, b: GameState): SoundName[] {
   if (b.flights.length > a.flights.length) return [b.flights[b.flights.length - 1].road ? 'drive' : 'launch'];
   if (b.voyages.length > a.voyages.length) return ['launch'];
   if (b.towns.length > a.towns.length) return ['drive'];
+  if (Object.keys(b.colonies).some(w => b.colonies[w].worn < (a.colonies[w]?.worn ?? 0))) return ['build'];
   if (standing(b) > standing(a) || b.pads.length > a.pads.length || (b.projects.now && b.projects.now !== a.projects.now)) return ['build'];
   if (standing(b) < standing(a)) return ['crate'];
   if (missions(b) > missions(a) || (b.goal && !a.goal) || (b.office && !a.office)) return ['sign'];

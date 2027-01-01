@@ -1,5 +1,5 @@
 {
-  "note": "Great crises. One hits several worlds at once every few years, and everybody knows about it a year before (\"warnMonths\"). \"force\" is how hard it hits a company that has done nothing: 70 means 70 percent of the numbers in \"blow\". It grows every year, and so do the prices of the measures. Every measure has points. All points together are how ready the company is, from 0 to 100, and at 100 nothing happens. A measure is either something the player begins (\"millions\", \"science\", \"months\"), or something that counts by itself as long as it is true (\"have\"). In a text of \"effects\", {n} becomes the percent.",
+  "note": "Great crises. One hits several worlds at once every few years, and everybody knows about it a year before (\"warnMonths\"). \"force\" is how hard it hits a company that has done nothing: 70 means 70 percent of the numbers in \"blow\". It grows every year, and faster once a world has passed the final test (\"eachYearAfterTest\" is added for each year since then). The prices of the measures grow too. Every measure has points. All points together are how ready the company is, from 0 to 100, and at 100 nothing happens. A measure is either something the player begins (\"millions\", \"science\", \"months\"), or something that counts by itself as long as it is true (\"have\"). In a text of \"effects\", {n} becomes the percent.",
   "first": 44,
   "gapLow": 26,
   "gapHigh": 38,
@@ -7,7 +7,8 @@
   "force": {
     "start": 70,
     "eachYear": 4,
-    "most": 150,
+    "eachYearAfterTest": 4,
+    "most": 200,
     "times": 1
   },
   "leaderPoints": [

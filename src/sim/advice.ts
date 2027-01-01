@@ -20,6 +20,7 @@ import { openIdeas } from './science';
 import { specialOf } from './specials';
 import { canHaveTowns, priceOfTown, sistersCanHelp, townsOn, whyNotHere } from './towns';
 import { docksOn, explorersOn, outbound, whyNotVoyage } from './voyages';
+import { renovationPrice, wornHarm, wornNow } from './wear';
 import type { GameData, GameState } from './types';
 
 export interface Need {
@@ -31,13 +32,13 @@ export interface Need {
   about?: string;
   text: string;
   /** the screen where something can be done about it */
-  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis';
+  where: 'company' | 'crew' | 'missions' | 'special' | 'world' | 'load' | 'research' | 'town' | 'towns' | 'sky' | 'unpack' | 'explore' | 'rival' | 'crisis';
   /** the world it is about, if that is not the first one */
   world?: string;
 }
 
 /** What comes first if two things wait. Anything urgent comes before all of these. */
-const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'research', 'pads', 'voyage', 'mood', 'project', 'newTown', 'freight', 'payout'];
+const ORDER = ['money', 'short', 'crisis', 'special', 'window', 'crates', 'mayorsPads', 'padsBusy', 'late', 'wanted', 'hire', 'race', 'contract', 'goal', 'research', 'pads', 'voyage', 'mood', 'old', 'project', 'newTown', 'freight', 'payout'];
 const rank = (n: Need) => (n.urgent ? 0 : 100) + (ORDER.indexOf(n.id.split('/')[0]) + 1 || 50);
 
 type Add = (id: string, urgent: boolean, where: Need['where'], title: string, text: string, world?: string) => void;
@@ -56,6 +57,11 @@ export function needsYou(data: GameData, s: GameState): Need[] {
     const { levels } = data.settings.mood;
     const level = levels.indexOf(levelOf(data, c));
     if (c.people > 0 && level < 2) add(`mood/${world.id}`, level === 0, 'town', `People ${onOrIn(world)} are ${levels[level].name}`, `${levels[level].note}.`, world.id);
+    const worn = c.people > 0 ? wornNow(data, c) : 0;
+    if (worn >= data.settings.wear.asksAt) {
+      const bad = worn >= data.settings.wear.badAt;
+      add(`old/${world.id}`, bad, 'towns', `${bad ? 'Things are falling apart' : 'Old buildings'} ${onOrIn(world)}`, `The town is ${worn}% worn, so ${Math.round(100 * (1 - wornHarm(data, worn).workTimes))}% less work gets done and things break more often. Renovating it costs $${renovationPrice(data, c)}M.`, world.id);
+    }
     // Those that came on a ship are unpacked by the mayor, if there is one.
     const packed = c.people > 0 ? crates(c).filter(m => !s.mayors[world.id] || m.outUntil > 0).length : 0;
     if (packed > 0) add(`crates/${world.id}`, false, 'unpack', `Crates to unpack ${onOrIn(world)}`, `${packed === 1 ? 'One building waits in its crate' : `${packed} buildings wait in their crates`}. Choose a square for ${packed === 1 ? 'it' : 'each'}.`, world.id);

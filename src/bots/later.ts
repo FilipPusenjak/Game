@@ -1,0 +1,186 @@
+// Three ways of playing on after the Mars test, used to check that the long game stays tense and fair.
+import {
+  bestSpot, crates, freePads, isOpen, oldTowns, placesOn, renovationPrice, standing, tryTo, usualMonthlyNet, whyNot, windowOpen, withTowns, worldOf, yardsOn, finishMonth,
+  type GameData, type GameState, type Load, type ShipPlan,
+} from '../sim';
+import { answerAlarm } from './alarm';
+import { decide } from './choices';
+import { hireSomebody } from './crew';
+import { sendRovers } from './explore';
+import { MARS } from './fleet';
+import { MOON, promise } from './moon';
+import { playGame, strategies } from './strategies';
+import { runTheCompany, type CompanyPlan } from './toolkit';
+
+export interface LatePlayer {
+  id: string;
+  name: string;
+  about: string;
+  /** the kind of mayor for every town, and what they may spend at each window */
+  mayor: string;
+  budget: number;
+  /** towns on Mars to work towards */
+  towns: number;
+  /** cash it wants before it begins something big */
+  rich: number;
+  /** how ready it gets for a crisis, and whether it thinks before it answers */
+  prepares: boolean;
+  /** how old a town may get before it is renovated */
+  renovatesAt: number;
+  careless: boolean;
+  /** after this many years it only presses "Go on"; null means never */
+  stopsAfter: number | null;
+}
+
+export const latePlayers: LatePlayer[] = [
+  { id: 'keen', name: 'Keen', about: 'Mayors everywhere, new towns, Ceres and explorers, and ready for every crisis.', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, stopsAfter: null },
+  { id: 'easygoing', name: 'Easygoing', about: 'Mayors and a second town, then Ceres. Gets ready for a crisis only now and then, and often picks at random.', mayor: 'kindMayor', budget: 200, towns: 2, rich: 260, prepares: false, renovatesAt: 70, careless: true, stopsAfter: null },
+  { id: 'lazy', name: 'Lazy', about: 'Plays like the keen one for six years, then only presses "Go on".', mayor: 'builderMayor', budget: 200, towns: 3, rich: 260, prepares: true, renovatesAt: 40, careless: false, stopsAfter: 6 },
+];
+
+/** What goes to Ceres, window after window. What does not fit or costs too much stays behind, the last first. */
+const TO_CERES: Load[] = [
+  { settler: 14, habitat: 2, reactor: 2, waterPlant: 2, iceWorks: 2, gravityWheel: 1, dock: 1 },
+  { settler: 14, habitat: 1, reactor: 2, dock: 1, iceWorks: 1, explorer: 1, clubHouse: 1 },
+  { settler: 10, habitat: 1, reactor: 1, dock: 1, explorer: 1, waterPlant: 1, moonMine: 1, tankerDock: 1, lighthouse: 1 },
+  { reactor: 3, explorer: 1, gardenDome: 1, iceWorks: 1 },
+  { reactor: 3, explorer: 1, settler: 8, habitat: 1 },
+];
+const CERES = 'ceres';
+const PEOPLE = 'settler';
+/** cash that these players keep for a bad year */
+const CUSHION = 120;
+const FAR = ['venus', 'mercury', 'jupiterMoons', 'titan'];
+const TOWN_JOBS = ['touristTown', 'foodTown', 'miningTown', 'factoryTown'];
+
+/** Sends a load with one ship for people and one for things, from the Moon if it can build them. Gives true if something left. */
+function sendTo(data: GameData, s: GameState, world: string, wanted: Load, keep: number): boolean {
+  const load = { ...wanted };
+  const yard = yardsOn(data, s, MOON).length > 0 ? [MOON, undefined] : [undefined];
+  for (;;) {
+    const entries = Object.entries(load);
+    const people = Object.fromEntries(entries.filter(([id]) => id === PEOPLE));
+    const things = Object.fromEntries(entries.filter(([id]) => id !== PEOPLE));
+    const loads = [people, things].filter(x => Object.keys(x).length > 0);
+    if (loads.length === 0) return false;
+    const pick = (i: number, ships: ShipPlan[]): boolean => {
+      if (i === loads.length) {
+        const before = s.cash;
+        if (whyNot(data, s, { do: 'launch', world, ships })) return false;
+        const copy = structuredClone(s);
+        tryTo(data, copy, { do: 'launch', world, ships });
+        return before - (before - copy.cash) >= keep && tryTo(data, s, { do: 'launch', world, ships });
+      }
+      for (const from of yard) for (const d of s.designs) if (pick(i + 1, [...ships, { design: d.id, load: loads[i], ...(from ? { from } : {}) }])) return true;
+      return false;
+    };
+    if (pick(0, [])) return true;
+    const last = entries.filter(([id]) => id !== PEOPLE).pop() ?? entries.pop();
+    if (!last) return false;
+    delete load[last[0]];
+  }
+}
+
+export interface LateResult {
+  /** how it ended, or "goes on" */
+  end: 'bankrupt' | 'everybodyDied' | 'goesOn';
+  years: number;
+  people: number;
+  most: number;
+  deaths: number;
+  townsLost: number;
+  reached: number;
+  /** the least cash at any time, and cash at the end */
+  least: number;
+  cash: number;
+  /** months with less than nothing in the bank */
+  red: number;
+}
+
+const everybody = (s: GameState) => Object.values(s.colonies).reduce((n, c) => n + c.people, 0);
+
+/** Bankrupt, everybody dead, a whole town lost, or nearly a third of the people gone. */
+export const inTrouble = (r: LateResult) => r.end !== 'goesOn' || r.townsLost > 0 || r.people < r.most * 0.7;
+
+/** The careful player's game on the day when Mars passes its test, or null if that never happens with this luck. */
+export function passTheTest(data: GameData, luck: string): GameState | null {
+  let last: GameState | null = null;
+  playGame(data, strategies.find(b => b.id === 'careful')!, luck, 20, undefined, s => { last = s; });
+  return last && (last as GameState).passed.length > 0 ? last : null;
+}
+
+/** Plays on from a game that has passed the test. It changes the game it is given. */
+
+export function playOn(files: GameData, s: GameState, bot: LatePlayer, luck: string, years: number, watch?: (s: GameState) => void): LateResult {
+  let dice = 7;
+  for (const c of luck) dice = (dice * 31 + c.charCodeAt(0)) >>> 0;
+  const pick = (n: number) => {
+    dice = (Math.imul(dice, 1103515245) + 12345) >>> 0;
+    return Math.floor((dice / 4294967296) * n);
+  };
+  const began = s.month;
+  const diedBefore = Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0);
+  const lived = new Set<string>();
+  const lost = new Set<string>();
+  let [most, least, red, step] = [everybody(s), s.cash, 0, 0];
+  const company: CompanyPlan = { ...strategies.find(b => b.id === (bot.careless ? 'everyday' : 'careful'))!.company, pads: 4, office: true, cushion: CUSHION };
+
+  while (!s.outcome && s.month < began + years * 12) {
+    const data = withTowns(files, s);
+    const asleep = bot.stopsAfter !== null && s.month >= began + bot.stopsAfter * 12;
+    if (asleep) onlyGoOn(data, s);
+    else {
+      if (s.alarm) answerAlarm(data, s, bot.careless);
+      decide(data, s, bot.careless, pick);
+      look(data, s);
+      sendRovers(data, s, bot.careless);
+      promise(data, s, bot.careless, pick);
+      hireSomebody(data, s, bot.careless);
+      runTheCompany(files, s, bot.prepares ? company : { ...company, careless: false }, Math.min(2, placesOn(s, MARS).length), pick, bot.prepares);
+    }
+    finishMonth(files, s);
+    for (const [id, c] of Object.entries(s.colonies)) {
+      if (c.people > 0) lived.add(id);
+      else if (lived.has(id)) lost.add(id);
+    }
+    most = Math.max(most, everybody(s));
+    least = Math.min(least, s.cash);
+    if (s.cash < 0) red++;
+    watch?.(s);
+  }
+  return {
+    end: !s.outcome ? 'goesOn' : s.outcome.kind === 'bankrupt' ? 'bankrupt' : 'everybodyDied',
+    years: Math.round((s.month - began) / 1.2) / 10, people: everybody(s), most, deaths: Object.values(s.colonies).reduce((n, c) => n + c.deaths, 0) - diedBefore,
+    townsLost: lost.size, reached: Object.keys(s.reached).length, least: Math.round(least), cash: Math.round(s.cash), red,
+  };
+
+  /** Mayors, towns, Ceres and explorers: what is new after the Mars test. */
+  function look(data: GameData, s: GameState): void {
+    for (const w of data.worlds) {
+      if (s.colonies[w.id].people === 0 || s.mayors[w.id] || s.cash < 120) continue;
+      tryTo(files, s, { do: 'mayor', world: w.id, style: bot.mayor, budget: w.id === MOON ? 100 : bot.budget, calls: false, rules: true });
+    }
+    for (const w of oldTowns(data, s, bot.renovatesAt)) if (s.cash - renovationPrice(data, s.colonies[w.id]) > CUSHION) tryTo(files, s, { do: 'renovate', world: w.id });
+    if (!s.townJobs[MARS]) tryTo(files, s, { do: 'townJob', world: MARS, job: 'factoryTown' });
+    const earns = usualMonthlyNet(data, s) > -6;
+    if (s.towns.length + 1 < bot.towns && s.cash > bot.rich && earns) {
+      const spots = s.colonies[MARS].land.map((_, i) => i).filter(i => !whyNot(files, s, { do: 'found', world: MARS, spot: i, name: 'New town', job: null }));
+      if (spots.length > 0) tryTo(files, s, { do: 'found', world: MARS, spot: spots[pick(spots.length)], name: `Town ${s.towns.length + 2}`, job: TOWN_JOBS[s.towns.length] });
+    }
+    const ceres = worldOf(data, CERES);
+    if (!isOpen(ceres)) return;
+    const c = s.colonies[CERES];
+    for (const m of crates(c)) {
+      const spot = bestSpot(data, ceres, c, m.cargo);
+      if (spot !== null) tryTo(files, s, { do: 'place', world: CERES, machine: m.id, spot });
+    }
+    if (windowOpen(ceres, s.month) && TO_CERES[step] && s.cash > bot.rich && earns && freePads(s).length + yardsOn(data, s, MOON).length > 0 && sendTo(files, s, CERES, TO_CERES[step], bot.rich / 3)) step++;
+    if (standing(c).length > 0 && s.cash > bot.rich / 2) for (const to of FAR) for (const way of bot.careless ? ['robotsOnly'] : ['crewOfSix', 'robotsOnly']) if (!s.reached[to]) tryTo(files, s, { do: 'voyage', world: CERES, to, way });
+  }
+}
+
+/** Nobody is at the desk: the crews help themselves, and every question gets the answer that is always possible. */
+export function onlyGoOn(data: GameData, s: GameState): void {
+  if (s.alarm) tryTo(data, s, { do: 'handOver' });
+  if (s.card) for (let k = 3; k >= 0 && s.card; k--) tryTo(data, s, { do: 'choose', option: k });
+}

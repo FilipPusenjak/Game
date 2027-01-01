@@ -8,8 +8,10 @@
   "askingCosts": 15,
   "payout": {
     "cashAboveMillions": 150,
+    "ifNobodyLivesThereMillions": 80,
     "sharePercent": 100,
     "moreForEachPersonMillions": 2.5,
+    "mostPeople": 100,
     "firstYearsFree": 3
   },
   "yearlyLetter": {

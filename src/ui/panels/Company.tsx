@@ -47,7 +47,7 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
           {log.length > 0 && <ul className="log">{log.slice(-4).reverse().map((l, i) => <li key={i} className={l.points > 0 ? 'up' : 'down'}><b>{l.points > 0 ? '+' : '\u2212'}{Math.abs(l.points)}</b> {l.why}</li>)}</ul>}
           <Do play={play} action={{ do: 'askInvestors' }}>Ask them for {money(investorOffer(data, s))}</Do>
           <p className="note">Asking costs {data.investors.askingCosts} points.{taken > 0 ? ` In January they take ${money(taken)} that you do not use.` : ''}</p>
-          <More label="When do they take money?"><p>After your first {payout.firstYearsFree} years, they take {payout.sharePercent === 100 ? 'all' : `${payout.sharePercent}% of the`} cash above {money(mayKeep(data, s))} every January. Each person on {data.worlds[0].name} lets you keep {money(payout.moreForEachPersonMillions)} more.</p></More>
+          <More label="When do they take money?"><p>After your first {payout.firstYearsFree} years, they take {payout.sharePercent === 100 ? 'all' : `${payout.sharePercent}% of the`} cash above {money(mayKeep(data, s))} every January. {mayKeepMore(data.worlds[0].name)}</p></More>
         </section>
         <section>
           <h3>Last month</h3>
@@ -61,6 +61,11 @@ export function Company({ play, close }: { play: Play; close: () => void }) {
     </Panel>
   );
 }
+
+const mayKeepMore = (home: string) => {
+  const { cashAboveMillions, ifNobodyLivesThereMillions, moreForEachPersonMillions, mostPeople } = data.investors.payout;
+  return `While nobody lives on ${home}, you may keep only ${money(ifNobodyLivesThereMillions)}. After that it is ${money(cashAboveMillions)}, and ${money(moreForEachPersonMillions)} more for each person there, up to ${mostPeople} people. So the most is ${money(cashAboveMillions + moreForEachPersonMillions * mostPeople)}.`;
+};
 
 function GoalCard({ play, goal: g }: { play: Play; goal: GoalTaken }) {
   const goal = goalOf(data, g.id);

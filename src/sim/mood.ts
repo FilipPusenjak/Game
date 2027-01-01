@@ -6,6 +6,7 @@ import { asBuilt } from './map';
 import { tell } from './news';
 import type { Colony, Effect, GameData, GameState, MoodLevel, World } from './types';
 import type { Plan } from './colony';
+import { wornHarm, wornNow } from './wear';
 
 export const levelOf = (data: GameData, c: Colony): MoodLevel => data.settings.mood.levels.find(l => l.id === c.level)!;
 const optionOf = (data: GameData, c: Colony, rule: string) => {
@@ -77,6 +78,7 @@ export function moodReasons(data: GameData, world: World, c: Colony, month: numb
     const o = optionOf(data, c, r.id);
     add(`${r.name}: ${o.name.toLowerCase()}`, o.mood);
   }
+  add('Everything is old and worn', wornHarm(data, wornNow(data, c)).mood);
   add('People they miss', -c.grief);
   return list;
 }

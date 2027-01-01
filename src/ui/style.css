@@ -1082,3 +1082,11 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .shooting { animation: shooting 5s linear infinite; }
 }
 @keyframes shooting { 0% { opacity: 0; transform: translate(120px, -160px); } 4% { opacity: 1; } 16% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: none; } }
+
+/* Towns get old, and are renovated */
+.town .wear { padding: 14px 16px; border-radius: 18px; background: #f6e8d8; }
+.town .wear .bar i { background: #b9773a; }
+.town .wear.verybad { background: #fbe0da; }
+.town .wear.verybad .bar i { background: var(--red); }
+.town .wear p { margin: 0 0 10px; }
+.renovateall { margin: 4px 0 10px; align-items: center; }

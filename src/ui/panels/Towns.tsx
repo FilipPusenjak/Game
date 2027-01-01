@@ -1,6 +1,6 @@
 // After the final test: all towns of one world, what each is for, how they help each other, and the lorries between them.
 import { useState } from 'react';
-import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, peopleOn, priceOfTown, raceOf, rulesFor, townJobOf, townName, townsOn, whyNotHere, type GameState, type Load, type TownJob, type World } from '../../sim';
+import { bedsIn, canHaveTowns, cargoOf, crates, levelOf, monthName, nextWindow, oldTowns, peopleOn, priceOfTown, raceOf, renovationPrice, rulesFor, townJobOf, townName, townsOn, whyNotHere, whyNotRenovate, wornNow, type GameState, type Load, type TownJob, type World } from '../../sim';
 import { data } from '../data';
 import { After, Do, money, More, Panel, Stepper } from '../parts';
 import { Face } from '../scene/Face';
@@ -38,6 +38,7 @@ export function Towns({ play, home, visit, mayor, explore, close }: { play: Play
   return (
     <Panel wide title={`Towns on ${home.name}`} note={`${peopleOn(s, home.id)} people. Towns share food, air and spare parts by themselves.`} onClose={close}>
       <MayorsPads game={s} home={home} />
+      <RenovateAll play={play} />
       <div className="townlist">
         {[...towns, ...elsewhere].map(w => <TownCard key={w.id} play={play} world={w} visit={() => visit(w.id)} mayor={() => mayor(w.id)} />)}
         {more && (
@@ -54,6 +55,20 @@ export function Towns({ play, home, visit, mayor, explore, close }: { play: Play
   );
 }
 
+/** One button for every town that has become old, as far as the money goes. */
+function RenovateAll({ play }: { play: Play }) {
+  const s = play.game;
+  const old = oldTowns(data, s);
+  if (old.length < 2) return null;
+  const price = old.reduce((n, w) => n + renovationPrice(data, s.colonies[w.id]), 0);
+  return (
+    <div className="row renovateall">
+      <button type="button" className="btn" disabled={s.cash < price} onClick={() => old.forEach(w => play.act({ do: 'renovate', world: w.id }))}>Renovate {old.length} old towns for {money(price)}</button>
+      {s.cash < price && <small>You have {money(Math.floor(Math.max(0, s.cash)))}.</small>}
+    </div>
+  );
+}
+
 function TownCard({ play, world, visit, mayor }: { play: Play; world: World; visit: () => void; mayor: () => void }) {
   const s = play.game;
   const c = s.colonies[world.id];
@@ -67,6 +82,8 @@ function TownCard({ play, world, visit, mayor }: { play: Play; world: World; vis
   const packed = crates(c).length;
   const short = c.shortNow.map(id => data.goods.find(g => g.id === id)!.name.toLowerCase());
   const months = data.settings.towns.newJobMonths;
+  const worn = c.people > 0 ? wornNow(data, c) : 0;
+  const { asksAt, badAt } = data.settings.wear;
   return (
     <article className="job towncard">
       <header>
@@ -78,6 +95,12 @@ function TownCard({ play, world, visit, mayor }: { play: Play; world: World; vis
       </header>
       {short.length > 0 && c.people > 0 && <p className="problem">Short of {short.join(' and ')}</p>}
       {packed > 0 && c.people > 0 && !m && <p className="problem">{packed} {packed === 1 ? 'crate waits' : 'crates wait'} for a square</p>}
+      {worn >= asksAt && (
+        <div className="row">
+          <span className={worn >= badAt ? 'problem' : 'note'}>{worn}% worn</span>
+          <button type="button" className="btn quiet small" disabled={!!whyNotRenovate(data, s, world.id)} onClick={() => play.act({ do: 'renovate', world: world.id })}>Renovate for {money(renovationPrice(data, c))}</button>
+        </div>
+      )}
       <div className="row">
         <button type="button" className="btn quiet small" onClick={visit}>Go there</button>
         {c.people > 0 && <button type="button" className="themayor" onClick={mayor} aria-label={m ? `Talk to ${m.name}` : 'Choose a mayor'}>{m ? <Face look={m.look} size={34} /> : <NoFace size={34} />}<b>{m ? firstName(m) : 'No mayor'}</b></button>}
@@ -175,10 +198,12 @@ export function Celebration({ game: s, towns, close }: { game: GameState; towns:
   const p = s.passed[s.passed.length - 1];
   const world = data.worlds.find(w => w.id === p.world)!;
   const years = Math.floor(p.month / 12);
+  const cheaper = Math.round(100 * (1 - world.independence!.thenCostsTimes));
   const title = `${world.name} survived without Earth`;
   const facts: [string | number, string][] = [
     [p.alive, `of ${p.of} people alive`],
     [years, 'years'],
+    [money(world.independence!.prize.millions), 'prize'],
     [s.tally.jobs, 'jobs flown'],
     [s.tally.rocketsLost, s.tally.rocketsLost === 1 ? 'rocket lost' : 'rockets lost'],
   ];
@@ -197,6 +222,8 @@ export function Celebration({ game: s, towns, close }: { game: GameState; towns:
         <li><b>Main jobs.</b> Every town can be best at one thing: {data.townJobs.map(j => j.name.toLowerCase()).join(', ')}.</li>
         <li><b>Mayors.</b> Every town can get one, who builds, orders ships and handles small emergencies, so that you have time for the rest.</li>
         <li><b>Less to fear.</b> Investors no longer mind a window without ships to {world.name}. The game ends only if you go bankrupt, or if nobody is left alive away from Earth.</li>
+        {cheaper > 0 && <li><b>Life is cheaper.</b> Everybody who lives away from Earth costs you {cheaper}% less.</li>}
+        <li><b>And more to look after.</b> From now on towns get old, and you renovate them. Great crises grow faster too.</li>
       </ul>
       <div className="row">
         <button type="button" className="btn" onClick={towns}>Plan a second town</button>

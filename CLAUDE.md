@@ -172,7 +172,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 | 5. Great crises | Every few years something big hits several worlds at once, such as a huge solar storm or a year without ships from Earth. About a year of warning, and preparation decides how bad it gets | No tension, too easy |
 | 6. Balance | All three levels again, the late game too. A company that does nothing has to get into real trouble | Too easy |
 
-- Steps 1 to 5 are done. Step 6 begins when the owner says so.
+- All six steps are done. Step 4 of "Beyond Mars" begins when the owner says so.
 - **What was found before step 1:** a company with Mars, the Moon and Ceres, left almost alone for ten years, survived 14 times out of 14 with more than $500M. The clock stopped about 80 times before the Mars test, often only for a report. Most screens showed 250 to 750 words.
 
 **How the clear screen works (step 1).**
@@ -233,7 +233,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - **The first is announced in month 44**, and strikes a year later. After each one it is quiet for 26 to 38 months. Those that have not come yet come first. About halfway through the year the news changes once: it comes two months sooner or later, or stronger or weaker than they said.
 - **Ready from 0 to 100.** Every measure has points, and at 100 nothing happens. Some are begun (money or science, and a few months). Others count by themselves as long as they are true: a power bank in every town, spare parts in store, confidence, a rocket yard on the Moon. All points of one crisis together make 100 (a few more for the storm and the fuel crisis), so being fully ready is rare. Somebody from the crew can lead it, for up to 20 points on top. That grows over six months, and their own job rests until then.
 - **The screen shows the harm in numbers before it comes** ("If it came today"), and what no preparation would mean. A test checks for every crisis that exactly this happens. Chance decides only who is hit, never how much.
-- **It grows** (`force`): 70% of the numbers in the file at first, 4 points more every year, at most 150. Prices grow with the years and with the people. Easy takes 0.7 of it, Hard 1.2.
+- **It grows** (`force`): 70% of the numbers in the file at first, 4 points more every year, and another 4 for every year since the Mars test, at most 200. Prices grow with the years and with the people. Easy takes 0.7 of it, Hard 1.2.
 - **Nobody is punished for something they could not help.** Somebody always lives in every town. While nobody may launch, contracts, promises, special missions and Vane wait as long as the player does. Ships built on other worlds still fly, so the rocket yard on the Moon is suddenly the most important building there is. A crew without a farm must have its stores filled before, and the screen says for how many months they last.
 - **On the day it comes** a card asks one question (`often` 0, only the crisis brings it). At the end a card shows what it did and what the preparation saved. 75% ready or more pleases everybody, less than 30% annoys everybody.
 - **The final test:** nothing new is announced, and a crisis that is on its way waits until the test is over, so the odds shown stay true.
@@ -242,6 +242,27 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - The cash forecast knows about a grounding: empty pads earn nothing until then, and supply ships cost money again after it.
 - **Old saved games** open. Their first crisis is announced after eight months at the earliest.
 - **Measured:** the clock stops 75 times before the Mars test and 44 times in ten late years (71 and 37 before): the warning, the day it comes, its card, and what follows from it. In ten late years (8 games each) 48 people died without any crisis, 81 with crises and no preparation, and 60 with preparation. Confidence ended at 56, 18 and 37.
+
+**How the long game stays tense (step 6).**
+- **Towns get old** (`wear` in `settings.json`, `wear.ts`), from the Mars test on, in about 10 years. A town that is completely worn does 30% less work, its things break two and a half times as often, and people are 15 points unhappier. It counts in steps of ten. The player renovates a town for up to $3M a building. The more worn it is, the more it costs. Mayors never do it: looking after old towns is the player's job.
+- "What now?" speaks of it from 40%, in red from 70%. The clock stops once, at 70%. The Towns screen has one button for all old towns. The map shows rust, loose boards and sand.
+- **A pile of cash no longer protects from everything.** What investors leave alone stops growing at 100 people on Mars.
+- **Great crises grow twice as fast** after the Mars test.
+- **Passing the test brings $150M**, because the years right after it are the hardest. On Hard everybody away from Earth also costs half from then on (`thenCostsTimes`). Before that, all 21 companies on Hard that passed the test (of 40) went bankrupt within about seven years, also with the rules before step 6 and however well they were led.
+- **Three computer players for the long game** (`src/bots/later.ts`, `npm run late`). Keen looks after everything. Easygoing has kind mayors, prepares for no crisis and renovates late. Lazy plays like the keen one for six years and then only presses "Go on".
+
+| In trouble within 16 years after the Mars test (bankrupt) | Easy | Normal | Hard |
+|---|---|---|---|
+| Keen | 5% (0%) | 5% (5%) | 42% (16%) |
+| Easygoing | 25% (0%) | 50% (32%) | 53% (37%) |
+| Lazy | 30% (0%) | 86% (77%) | 63% (37%) |
+
+- "In trouble" means bankrupt, a town lost, or three in ten people gone. Aims on Normal: keen under 10%, easygoing 20 to 50%, lazy more than half.
+- **"Doing nothing survives" was true only for a rich company with many towns.** A company that is left alone right after the test was already bankrupt within four years (11 out of 11), before anything was changed. The rich one of the earlier tests, left alone for ten years, now ends with $237M instead of $422M, 92 dead instead of 81, and confidence at 4. 1 or 2 of 8 such companies go bankrupt, where all 8 survived before.
+- **Easy stays as it is.** The everyday player still wins about 95 in 100 there, above the aim of 90. Everything that held them back (five launch pads, less work, more emergencies) hurt beginners more.
+- **What each part is worth** to the careful player on Normal (60 games each, 95 in 100 with everything): without research 78, without own rockets 76, without the Moon 48, without good squares 90, without a happy town 93. The owner wanted the Moon to matter, so it stays. Squares and happy towns still matter less than they should.
+- **The clock** stops 73 times before the Mars test and 48 times in ten late years (75 and 44 before).
+- **Old saved games** open. Their towns start as good as new. A company with more than $400M loses the rest to its investors in the next January.
 
 ## Agreed rules
 - **Shared launch pads.** Customers, satellites, Moon ships and Mars ships all need a free pad. A pad that is busy cannot launch for Mars, so every offer shows whether it ends before the next window.
@@ -264,7 +285,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - Helpers do sums and give warnings. The player chooses factories, people, projects and when to hold.
 - **The money shown is the money that moves.** Customers pay half at the end of a job, so a company with a rocket on every pad still loses cash each month until one flies. The owner went bankrupt before the second window while the screen showed a plus, because it spread that payment over the months. Now the number under the cash is this month's real change, with the next payment beside it. `cashAhead` in `src/sim/cash.ts` plays the coming year: it warns when cash runs out within twelve months, stops the clock at six, and every big purchase shows what it leaves. `usualMonthlyNet` is the average, and only the computer players use it.
 - **Waiting costs money, and Mars makes you famous** (added while balancing, because without it a company that ignored Mars always won). Customer prices hold for four years, then fall by a tenth of the first price every January, down to a tenth. Every person living on Mars wins back 1.6%, so 57 people keep the full price for ever. (Until the owner played after Ceres, they fell by a fifth. With few people on Mars, a contract of nine months then left $3M, less than an empty pad earns. The owner asked for a slower fall.)
-- **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $2.5M. They give nothing to a company with $300M or more.
+- **Unused cash belongs to investors.** From the fourth January they take all cash above $150M, and every person on Mars raises that limit by $2.5M, up to 100 people ($400M). While nobody lives on Mars the limit is only $80M, because a company that ignored Mars won too often. They give nothing to a company with $300M or more.
 - **Mars electronics** needs 100 people first, so the first hold is still a gamble. A player who prepares very well can still bring the odds close to 100%. The owner decided to keep it that way, as the reward for good planning.
 - **Help for a new player:** an opening card tells the goal and the first four things to do. The loading screen suggests a first load (`firstShip` in `worlds.json`), and packs enough to outlast a lost ship unless the player changes that.
 - **Left out for now:** births, return trips.
@@ -276,7 +297,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 | `src/sim` | The rules of the game. No React, no browser, no clock, no `Math.random` |
 | `src/ui` | The screens (React). They only show the game and send it the player's decisions. They read all numbers from `src/ui/data.ts`, which follows the level of the open game, never from `gameData`. `scene` draws the map, buildings, rockets and big scenes; `panels` are the cards; `sound` makes the music and all sounds |
 | `src/bots` | Computer players. They use the same decisions a person has |
-| `scripts` | `npm run bots` (win rates) and `npm run check-data` (finds mistakes in the data files) |
+| `scripts` | `npm run bots` (win rates), `npm run late` (how companies do after the Mars test) and `npm run check-data` (finds mistakes in the data files) |
 | `tests` | Automatic checks, run with `npm test` |
 
 ## Rules for whoever works on this
@@ -286,7 +307,7 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 - In `src/sim` use only + - x / and rounding, so every browser gets the same answer.
 - When a change to the code makes the same decisions play out differently, raise `RULES` in `src/sim/replay.ts` by one. That, or changing a data file, throws away the game a player has saved in their browser, so say so to the owner. After a small change, old games may stay: add the version before it to `STILL_OPEN` in the same file, and test it with a game saved by the old version. Such a game can go back in time only if its decisions still play out the same. Empty the list when old games would break.
 - Player, bots, tests and replays all go through the same `apply` and `advance` functions.
-- Run `npm test` before every commit. After any rule or number change, run `npm run bots` and put the win rates in the commit message.
+- Run `npm test` before every commit. After any rule or number change, run `npm run bots` and put the win rates in the commit message. If it changes the game after the Mars test, run `npm run late` too.
 - Build in small playable steps, with one commit per step.
 
 ## Balance targets
@@ -298,7 +319,8 @@ The owner reached all four worlds beyond Ceres and called it "a good start" that
 
 On Normal, a company that ignores Mars until late wins under 30%. Stockpiling without factories, or never holding: about 0%. Every game must end. For the careful player, leaving out one part of the game (the Moon, good squares, own rockets, research, a happy town) should cost about 5 to 25 points. Measured differences below 10 points are often only chance.
 
-Measured after the great crises came (Normal 100 games, Easy and Hard 40; Easy, Normal, Hard): careful 98, 94, 53. Everyday 95, 34, 0. Beginner 40 on Easy and 0 on Normal. A company that ignores Mars until late wins 38 in 100 (48 games), as before. So the everyday player on Normal (25 to 45) and the careful player on Hard (35 to 55) are inside their targets again. Still outside: the everyday player on Easy (95 instead of 90 at most), and whoever ignores Mars (38 instead of under 30). In ten late years a company that does nothing about any crisis loses more people and its good name, but all 8 out of 8 companies survived. Step 6 has to change that.
+Measured after step 6 of "Better before bigger" (Normal 100 games, Easy and Hard 40; Easy, Normal, Hard): careful 98, 94, 48. Everyday 95, 34, 0. Beginner 40 on Easy and 0 on Normal. A company that ignores Mars until late wins 15 in 100 (48 games) instead of 38, because investors leave it only $80M. So everything is inside the targets, except the everyday player on Easy, the worth of the Moon (more than 25 points), and the worth of good squares and a happy town (less than 5 or just there). How companies do after the Mars test stands in "How the long game stays tense".
+Measured after the great crises came (Normal 100 games, Easy and Hard 40; Easy, Normal, Hard): careful 98, 94, 53. Everyday 95, 34, 0. Beginner 40 on Easy and 0 on Normal. A company that ignores Mars until late wins 38 in 100 (48 games), as before. So the everyday player on Normal (25 to 45) and the careful player on Hard (35 to 55) are inside their targets again. Still outside: the everyday player on Easy (95 instead of 90 at most), and whoever ignores Mars (38 instead of under 30). In ten late years a company that does nothing about any crisis loses more people and its good name, but all 8 out of 8 companies survived.
 Measured after the rival came (Normal 100 games, Easy and Hard 40; Easy, Normal, Hard): careful 98, 97, 63. Everyday 95, 55, 5. Beginner on Normal 1. A company that ignores Mars until late wins 38 in 100 (48 games), instead of 52. The rival makes the game tenser, and a little harder for whoever is slow, but not for whoever plays well. Step 6 of "Better before bigger" still has to do that.
 Measured after the long contracts and special missions came (Easy and Hard 40 games, Normal 100; Easy, Normal, Hard): careful 98, 96, 68. Everyday 98, 63, 8. Beginner on Normal 2. The everyday player on Normal wins a little more than before (55), because signing a contract is easier than picking small jobs well. A company that ignores Mars until late wins 52 in 100 instead of 40 (the same 48 games with the old and the new rules; the 30 measured earlier were only 30 games). It should be under 30. Step 6 of "Better before bigger" has to mend both.
 Measured after prices began to fall half as fast (Normal, 100 games each): careful 94, everyday 55, beginner 2. A company that ignores Mars until late wins 30 (30 games). On Hard the careful player wins 65 instead of 53 (40 games each) and the everyday player still 0. So the everyday player on Normal and the careful player on Hard are now above their targets. The owner asked for the slower fall. If the game feels too easy, look here first.

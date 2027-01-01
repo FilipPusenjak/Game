@@ -27,6 +27,7 @@ import { scienceMonth } from './science';
 import { rulesFor } from './rules';
 import { shareGoods, withTowns } from './towns';
 import { voyagesMonth } from './voyages';
+import { wearTowns } from './wear';
 import { cents } from './money';
 import { tell } from './news';
 import type { GameData, GameState, World } from './types';
@@ -54,6 +55,7 @@ export function finishMonth(files: GameData, s: GameState): void {
   throwThings(data, s);
   shareGoods(data, s);
   projectsMonth(data, s);
+  wearTowns(data, s);
   investorsWatch(data, s);
   if (!s.outcome) checkSomebodyLeft(data, s);
   if (!s.outcome) checkBankruptcy(data, s);
