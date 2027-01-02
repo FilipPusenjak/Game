@@ -9,22 +9,37 @@ const NOISE = /* glsl */`
   float f31(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += n31(p) * a; p = p * 2.07 + 3.7; a *= 0.5; } return s; }`;
 const ADD = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } as const;
 
+let fog3: THREE.Data3DTexture | undefined;
+/** Smoke in a cube that repeats: red is coarse, green is fine. */
+function smoke3(): THREE.Data3DTexture {
+  if (fog3) return fog3;
+  const n = 48;
+  const r = dice(17);
+  const grid = (k: number) => { const g = Float32Array.from({ length: k * k * k }, () => r()); const at = (x: number, y: number, z: number) => g[((z % k) * k + (y % k)) * k + (x % k)]; return (x: number, y: number, z: number) => { const [i, j, l] = [Math.floor(x), Math.floor(y), Math.floor(z)]; const s = (t: number) => t * t * (3 - 2 * t); const [u, v, w] = [s(x - i), s(y - j), s(z - l)]; const m = (a: number, b: number, t: number) => a + (b - a) * t; return m(m(m(at(i, j, l), at(i + 1, j, l), u), m(at(i, j + 1, l), at(i + 1, j + 1, l), u), v), m(m(at(i, j, l + 1), at(i + 1, j, l + 1), u), m(at(i, j + 1, l + 1), at(i + 1, j + 1, l + 1), u), v), w); }; };
+  const [a, b, c, e] = [grid(6), grid(12), grid(24), grid(24)];
+  const d = new Uint8Array(n * n * n * 2);
+  for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = ((z * n + y) * n + x) * 2; const [u, v, w] = [x / n, y / n, z / n]; d[i] = (a(u * 6, v * 6, w * 6) * 0.53 + b(u * 12, v * 12, w * 12) * 0.28 + c(u * 24, v * 24, w * 24) * 0.19) * 255; d[i + 1] = e(u * 24, v * 24, w * 24) * 255; }
+  const t = new THREE.Data3DTexture(d, n, n, n);
+  t.format = THREE.RGFormat; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
+  return (fog3 = t);
+}
 /** The fire around a ship that falls through thin air at six kilometres a second. It lives in the space of the ship, whose dark side meets the air. */
-export function plasma(strong = 1): THREE.Mesh {
-  const g = new THREE.BoxGeometry(70, 250, 330);
-  g.translate(0, -12, 130);
+export function plasma(strong = 1): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
+  const g = new THREE.BoxGeometry(44, 211, 315).translate(0, -31.5, 137.5);
   const m = new THREE.ShaderMaterial({
-    ...ADD, side: THREE.BackSide, depthTest: false, uniforms: { uTime: U.uTime, uStrong: { value: strong } },
+    ...ADD, side: THREE.BackSide, depthTest: false, uniforms: { uTime: U.uTime, uSteps: U.uSteps, uStrong: { value: strong }, uSmoke: { value: smoke3() } },
     vertexShader: 'varying vec3 vP; varying vec3 vEye; void main(){ vP = position; vEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */`
-      varying vec3 vP; varying vec3 vEye; uniform float uTime; uniform float uStrong; ${NOISE}
+      precision highp sampler3D;
+      varying vec3 vP; varying vec3 vEye; uniform float uTime; uniform float uStrong; uniform float uSteps; uniform sampler3D uSmoke;
       float broad(float y) { float k = clamp((y - 33.0) / 24.0, 0.0, 1.0); return 6.1 * sqrt(max(0.0, 1.0 - k * k)) * smoothstep(5.0, 6.4, y); }
       void main(){
         vec3 d = normalize(vP - vEye); vec3 lo = vec3(-22.0, -137.0, -20.0), hi = vec3(22.0, 74.0, 295.0);
         vec3 a = (lo - vEye) / d, b = (hi - vEye) / d; vec3 n = min(a, b), f = max(a, b); float t0 = max(0.0, max(n.x, max(n.y, n.z))), t1 = min(f.x, min(f.y, f.z));
         vec3 flow = normalize(vec3(0.0, -0.34, 0.94)); vec3 e2 = normalize(cross(flow, vec3(1.0, 0.0, 0.0))); if (e2.y < 0.0) e2 = -e2;
-        float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); float l = max(0.0, t1 - t0) / 84.0; vec3 sum = vec3(0.0); float clear = 1.0;
-        for (int i = 0; i < 84; i++) {
+        float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy + mod(uTime * 60.0, 64.0) * 5.588, vec2(0.06711056, 0.00583715)))); float l = max(0.0, t1 - t0) / uSteps; vec3 sum = vec3(0.0); float clear = 1.0;
+        int count = int(uSteps);
+        for (int i = 0; i < count; i++) {
           vec3 p = vEye + d * (t0 + (float(i) + jit) * l); float r = length(p.xz); float R = broad(p.y);
           if (r < R - 0.35 && p.y > 6.0 && p.y < 56.5) break;
           // Where the air is pressed together in front of the belly
@@ -34,14 +49,14 @@ export function plasma(strong = 1): THREE.Mesh {
           // and the long tail behind it
           float t = dot(p - vec3(0.0, 31.0, 0.0), flow); float q = dot(p - vec3(0.0, 31.0, 0.0), e2) ; float y2 = 31.0 + q / max(0.2, e2.y) * 0.94;
           float wide = broad(clamp(y2, 6.5, 55.0)) * (1.0 + t * 0.0035); float over = max(0.0, abs(y2 - 31.0) - 24.5 - t * 0.02); float sd = length(vec2(max(0.0, abs(p.x) - wide * 0.8), over * 0.8));
-          float streak = f31(vec3(p.x * 0.62, q * 0.62, t * 0.021 - uTime * 2.0)); float fine = n31(vec3(p.x * 2.6, q * 2.6, t * 0.04));
+          float streak = texture(uSmoke, vec3(p.x * 0.62, q * 0.62, t * 0.021 - uTime * 2.0) / 6.0).r; float fine = texture(uSmoke, vec3(p.x * 2.6, q * 2.6, t * 0.04 - uTime * 1.5) / 24.0).g;
           float edge = exp(-abs(abs(p.x) - wide * (0.88 + 0.2 * streak)) * (0.95 - min(0.6, t * 0.006))) * step(over, 0.01) + exp(-abs(over - 0.4) * 0.6) * 0.6 * step(abs(p.x), wide);
-          float tail = step(0.0, t) * (edge * 0.8 + 0.3 * exp(-sd * 0.5)) * exp(-max(t, 0.0) / 58.0) * smoothstep(0.27, 0.68, streak * 0.75 + fine * 0.28) * smoothstep(0.0, 9.0, t + 4.0);
+          float tail = step(0.0, t) * (edge * 0.8 + 0.3 * exp(-sd * 0.5)) * exp(-max(t, 0.0) / 58.0) * smoothstep(0.3, 0.72, streak * 0.8 + fine * 0.28) * smoothstep(0.0, 9.0, t + 4.0);
           vec3 hot = mix(vec3(1.0, 0.42, 0.13), vec3(1.0, 0.8, 0.55), front * front) * front * 0.3;
           vec3 cool = mix(vec3(1.0, 0.34, 0.11), vec3(0.55, 0.17, 0.2), smoothstep(10.0, 110.0, t)) * tail * 0.15;
           sum += (hot + cool) * l * clear; clear *= exp(-(front * 0.05 + tail * 0.012) * l);
         }
-        gl_FragColor = vec4(sum * uStrong * 1.25, (1.0 - clear) * 0.35 * uStrong);
+        gl_FragColor = vec4(sum * uStrong * 1.25, (1.0 - clear) * 0.35 * min(1.0, uStrong));
       }`,
   });
   const x = new THREE.Mesh(g, m);
@@ -50,9 +65,16 @@ export function plasma(strong = 1): THREE.Mesh {
   return x;
 }
 
+/** A lump of hull that glows where the air hits it. It flies towards -z of its parent. */
+export const lump = (hot = 1) => new THREE.ShaderMaterial({
+  uniforms: { ...U, uHot: { value: hot } },
+  vertexShader: 'varying vec3 vW; varying vec3 vGo; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vGo = normalize(mat3(modelMatrix) * position); gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `varying vec3 vW; varying vec3 vGo; uniform float uHot; ${AIR} void main(){ vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); float r = fract(sin(dot(floor(n * 9.0), vec3(12.9, 78.2, 37.7))) * 43758.5); gl_FragColor = vec4(through(vec3(0.05, 0.042, 0.04) * (uSkyCol + uSunCol * 7.0 * max(0.0, dot(n, uSunDir)) * step(0.5, uHot)) + vec3(1.0, 0.25, 0.05) * (0.15 + 3.2 * r * r) * uHot, vW, cameraPosition), 1.0); }`,
+});
 /** A burning piece with its tail. Points along +z. */
 export function trail(long: number, wide: number, hot = 1): THREE.Mesh {
-  const g = new THREE.CylinderGeometry(wide * 2.1, wide * 0.55, long, 28, 40, true).rotateX(Math.PI / 2).translate(0, 0, long / 2);
+  // Round in front like a drop, and wider and wider behind
+  const g = new THREE.LatheGeometry(Array.from({ length: 41 }, (_, i) => { const t = (i / 40) ** 1.8; return new THREE.Vector2(wide * (0.6 + 1.5 * t) * Math.sqrt(Math.min(1, t / 0.045)) + 0.001, t * long); }), 28).rotateX(Math.PI / 2);
   const m = new THREE.ShaderMaterial({
     ...ADD, side: THREE.DoubleSide, uniforms: { ...U, uHot: { value: hot }, uLong: { value: long } },
     vertexShader: 'varying vec3 vP; varying vec3 vN; varying vec3 vV; varying vec3 vAt; void main(){ vP = position; vN = normalize(normalMatrix * normal); vec4 v = modelViewMatrix * vec4(position, 1.0); vV = -v.xyz; vAt = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * v; }',
@@ -60,7 +82,7 @@ export function trail(long: number, wide: number, hot = 1): THREE.Mesh {
       varying vec3 vP; varying vec3 vN; varying vec3 vV; varying vec3 vAt; uniform float uHot; uniform float uLong; ${AIR} ${NOISE}
       void main(){
         float t = vP.z / uLong; float f = pow(abs(dot(normalize(vN), normalize(vV))), 2.2); float s = f31(vec3(vP.xy * 1.4, vP.z * 0.05 + uHot * 30.0));
-        float k = f * pow(1.0 - t, 2.2) * smoothstep(0.2, 0.7, s + 0.45 * (1.0 - t)) * smoothstep(0.0, 0.01, t);
+        float k = f * pow(1.0 - t, 2.2) * smoothstep(0.2, 0.7, s + 0.45 * (1.0 - t)) * smoothstep(0.0, 0.05, t);
         vec3 c = mix(vec3(1.0, 0.72, 0.42) * 5.0, mix(vec3(1.0, 0.32, 0.09) * 1.5, vec3(0.5, 0.2, 0.2) * 0.3, smoothstep(0.1, 0.8, t)), smoothstep(0.0, 0.14, t)) * k * uHot;
         gl_FragColor = vec4(c * hazeTo(cameraPosition, vAt, 1.0), k * 0.25);
       }`,
@@ -71,15 +93,15 @@ export function trail(long: number, wide: number, hot = 1): THREE.Mesh {
 }
 
 /** The flame of an engine in thin air: bright at the bell, and then broad and pale. Points down. */
-export function flame(long = 60, wide = 1.1): THREE.Mesh {
+export function flame(long = 60, wide = 1.1): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
   const pts = Array.from({ length: 40 }, (_, i) => { const t = i / 39; return new THREE.Vector2(wide * (1 + 2.6 * Math.pow(t, 0.7)) * (1 - 0.25 * t), -t * long); });
   const m = new THREE.ShaderMaterial({
-    ...ADD, side: THREE.DoubleSide, uniforms: { ...U, uLong: { value: long } },
+    ...ADD, side: THREE.DoubleSide, uniforms: { ...U, uLong: { value: long }, uForce: { value: 1 } },
     vertexShader: 'varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vAt; uniform float uLong; void main(){ vT = -position.y / uLong; vN = normalize(normalMatrix * normal); vec4 v = modelViewMatrix * vec4(position, 1.0); vV = -v.xyz; vAt = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * v; }',
     fragmentShader: /* glsl */`
-      varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vAt; ${AIR} ${NOISE}
+      varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vAt; uniform float uForce; ${AIR} ${NOISE}
       void main(){
-        float f = pow(abs(dot(normalize(vN), normalize(vV))), 1.7); float ring = 1.0 + 0.55 * sin(vT * 60.0) * exp(-vT * 7.0);
+        float f = pow(abs(dot(normalize(vN), normalize(vV))), 1.7) * uForce; float ring = 1.0 + 0.55 * sin(vT * 60.0) * exp(-vT * 7.0);
         float k = f * exp(-vT * 3.6) * (1.0 - vT) * ring * (0.75 + 0.5 * n31(vAt * 0.8 + uTime));
         gl_FragColor = vec4(mix(vec3(1.0, 0.86, 0.72) * 7.0, vec3(0.85, 0.5, 0.62) * 1.6, smoothstep(0.0, 0.3, vT)) * k * hazeTo(cameraPosition, vAt, 1.0), k * 0.3);
       }`,
@@ -91,7 +113,7 @@ export function flame(long = 60, wide = 1.1): THREE.Mesh {
 
 let puffTexture: THREE.DataTexture | undefined;
 /** Four clouds in one picture: the slope of their skin, and how thick they are. */
-function clouds(): THREE.DataTexture {
+export function clouds(): THREE.DataTexture {
   if (puffTexture) return puffTexture;
   const n = 256;
   const d = new Uint8Array(n * n * 4);
@@ -157,7 +179,7 @@ export function dust(list: Puff[], o: { color?: [number, number, number]; lamps?
 }
 
 /** The light of a lamp in dusty air. Starts at the lamp and looks along -y. */
-export function beam(long: number, angle: number, color: [number, number, number], strong: number): THREE.Mesh {
+export function beam(long: number, angle: number, color: [number, number, number], strong: number): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
   const g = new THREE.ConeGeometry(Math.tan(angle) * long, long, 48, 1, true).translate(0, -long / 2, 0);
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,

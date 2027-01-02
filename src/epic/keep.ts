@@ -1,0 +1,35 @@
+// What the browser remembers between two evenings.
+export interface Kept {
+  v: 1;
+  /** how the ship came down. Without it nobody can play the night */
+  down?: { x: number; z: number; hull: number; hard: boolean; touch: number };
+  /** how the night ended */
+  night?: { dead: string[]; park: boolean; warm: number };
+  sound: number;
+  /** how finely the picture is painted, or -1 for what the game finds best */
+  fine: number;
+  mouse: number;
+  numbers: boolean;
+}
+const KEY = 'missed-window-fleet';
+const fresh = (): Kept => ({ v: 1, sound: 0.8, fine: -1, mouse: 1, numbers: false });
+const num = (x: unknown, lo: number, hi: number) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
+/** A broken game is thrown away, and the wishes stay. */
+export function check(x: unknown): Kept {
+  const k = fresh();
+  if (!x || typeof x !== 'object') return k;
+  const o = x as Record<string, unknown>;
+  if (num(o.sound, 0, 1)) k.sound = o.sound as number;
+  if (num(o.fine, -1, 3)) k.fine = Math.round(o.fine as number);
+  if (num(o.mouse, 0.1, 4)) k.mouse = o.mouse as number;
+  if (typeof o.numbers === 'boolean') k.numbers = o.numbers;
+  const d = o.down as Record<string, unknown> | undefined;
+  if (d && num(d.x, -18000, 18000) && num(d.z, -18000, 18000) && num(d.hull, 0, 1) && typeof d.hard === 'boolean' && num(d.touch, 0, 30)) k.down = { x: d.x as number, z: d.z as number, hull: d.hull as number, hard: d.hard, touch: d.touch as number };
+  const n = o.night as Record<string, unknown> | undefined;
+  if (k.down && n && Array.isArray(n.dead) && n.dead.every(q => typeof q === 'string') && typeof n.park === 'boolean' && num(n.warm, 0, 2000)) k.night = { dead: n.dead as string[], park: n.park, warm: n.warm as number };
+  return k;
+}
+export const KEEP = {
+  read(): Kept { try { return check(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return fresh(); } },
+  write(k: Kept) { try { localStorage.setItem(KEY, JSON.stringify(k)); } catch { /* then it is only for today */ } },
+};

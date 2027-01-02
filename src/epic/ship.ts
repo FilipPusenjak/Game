@@ -107,7 +107,18 @@ export class Ship {
   /** how hot the dark side is, 0 to 1 */
   heat = { value: new THREE.Vector4(1, 0, 0, 0) };
   lights: THREE.Object3D[] = [];
-  constructor(number = '01', name = 'PERSEVERE', o: { legs?: boolean; lamps?: boolean; dust?: number; part?: [number, number] } = {}) {
+  /** how many decks still have light, from the top down */
+  decks = { value: 5 };
+  /** the hoist, and the closed door that is there without it */
+  private hoist?: THREE.Object3D;
+  private door?: THREE.Object3D;
+  /** opens the great door and swings the hoist out */
+  open(on: boolean) { if (this.hoist && this.door) { this.hoist.visible = on; this.door.visible = !on; } }
+  /** legs that can fold, if somebody asked for them */
+  private legs: THREE.Group[] = [];
+  /** 0 is folded against the hull, 1 stands */
+  stand(t: number) { for (const g of this.legs) { g.visible = t > 0.01; (g.children[0] as THREE.Group).rotation.x = -(1 - t) * 2.3; } }
+  constructor(number = '01', name = 'PERSEVERE', o: { legs?: boolean | 'fold'; lamps?: boolean; dust?: number; part?: [number, number] } = {}) {
     const legs = o.legs ?? true;
     const [from, to] = o.part ?? [-99, 99];
     const torn = { value: new THREE.Vector2(from, to) };
@@ -136,6 +147,17 @@ export class Ship {
     const window_ = worn({ color: '#0a0d10', rough: 0.06, metal: 0.4, dust: 0.1, deep: 0.01, glow: '#ffb870', glowing: o.lamps === false ? 0.03 : 0.85 });
     const lamp = worn({ color: '#fff', rough: 0.3, dust: 0, glow: '#ffe2b8', glowing: 16 });
 
+    for (const m of [window_, lamp, room]) {
+      const before = m.onBeforeCompile;
+      m.onBeforeCompile = (s, r) => {
+        before.call(m, s, r);
+        s.uniforms.uDecks = this.decks;
+        s.fragmentShader = swap(s.fragmentShader, 'void main() {', 'uniform float uDecks;\nvoid main() {');
+        s.fragmentShader = swap(s.fragmentShader, '#include <emissivemap_fragment>', 'float deck = vOwn.y < 21.0 ? 0.0 : vOwn.y < 28.0 ? 1.0 : vOwn.y < 36.0 ? 2.0 : vOwn.y < 40.0 ? 3.0 : 4.0; totalEmissiveRadiance *= step(5.0 - uDecks, deck + 0.01);');
+      };
+      const key = m.customProgramCacheKey();
+      m.customProgramCacheKey = () => `${key} decks`;
+    }
     // The hull itself
     const pts: THREE.Vector2[] = [];
     for (let y = 6.2; y < 56.8; y += y < 34 ? 0.9 : 0.28) pts.push(new THREE.Vector2(radius(y), y));
@@ -158,8 +180,12 @@ export class Ship {
       k.rod(steel, V(p.x, 6.4, p.z), V(p.x * 0.72, 7.2, p.z * 0.72 + 0.5), 0.07);
     }
     // Six legs that fold out
+    const main = k;
     for (let i = 0; i < 6 && legs; i++) {
-      const a = (i / 6) * TAU + TAU / 12;
+      const fold = legs === 'fold';
+      const k = fold ? new Kit() : main;
+      const turn = (i / 6) * TAU + TAU / 12;
+      const a = fold ? 0 : turn;
       const [side, out] = [V(Math.cos(a), 0, -Math.sin(a)), V(Math.sin(a), 0, Math.cos(a))];
       const at = (o1: number, y: number, s: number) => out.clone().multiplyScalar(o1).addScaledVector(side, s).setY(y);
       const foot = at(11.6, 0.62, 0);
@@ -169,13 +195,15 @@ export class Ship {
         k.rod(steel, at(7.6, 5.4, s * 0.75), at(7.9, 5.0, -s * 0.72), 0.06);
       }
       k.rod(paint, at(5.95, 14.6, 0), at(8.1, 8.4, 0), 0.34, 0.34, 22).rod(steel, at(8.0, 8.7, 0), at(10.9, 1.35, 0), 0.2, 0.2, 18).rod(orange, at(7.9, 9.0, 0), at(8.18, 8.2, 0), 0.4, 0.4, 22);
-      k.add(dark, slab(1.5, 1.9, 0.7, 0.12), at(6.1, 14.6, 0).x, 14.6, at(6.1, 14.6, 0).z, 0, a);
-      k.add(dark, slab(3.0, 1.5, 0.7, 0.14), at(5.95, 7.7, 0).x, 7.7, at(5.95, 7.7, 0).z, 0, a);
+      const fix = (y: number, o1: number) => { const p = round(turn, o1, y); return [p.x, y, p.z, 0, turn] as const; };
+      main.add(dark, slab(1.5, 1.9, 0.7, 0.12), ...fix(14.6, 6.1));
+      main.add(dark, slab(3.0, 1.5, 0.7, 0.14), ...fix(7.7, 5.95));
       // The long door that covered the leg on the way
-      const cover = new THREE.Matrix4().compose(at(6.28, 11.0, 0).setY(10.9), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, 0)), V(1, 1, 1));
-      k.put(i === 3 || i === 2 ? tile : white, slab(2.0, 5.2, 0.34, 0.1), cover);
+      const cover = new THREE.Matrix4().compose(round(turn, 6.28, 10.9), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn, 0)), V(1, 1, 1));
+      main.put(i === 3 || i === 2 ? tile : white, slab(2.0, 5.2, 0.34, 0.1), cover);
       k.rod(dark, V(foot.x, 0.95, foot.z), V(foot.x, 0.35, foot.z), 0.34, 0.55, 20).add(steel, new THREE.CylinderGeometry(1.15, 1.45, 0.3, 32), foot.x, 0.24, foot.z).add(dark, new THREE.CylinderGeometry(1.45, 1.4, 0.16, 32), foot.x, 0.05, foot.z);
       k.hose(dark, [[at(6.2, 9.4, 0.5).x, 9.4, at(6.2, 9.4, 0.5).z], [at(7.6, 7.4, 0.62).x, 7.2, at(7.6, 7.4, 0.62).z], [at(9.3, 4.6, 0.4).x, 4.5, at(9.3, 4.6, 0.4).z], [foot.x * 0.97, 1.2, foot.z * 0.97]], 0.05, 30);
+      if (fold) { const g = new THREE.Group(); const hinge = new THREE.Group(); const body = k.build(); body.position.set(0, -7.6, -5.9); hinge.position.set(0, 7.6, 5.9); hinge.add(body); g.add(hinge); g.rotation.y = turn; this.legs.push(g); this.group.add(g); }
     }
     // Two fins that steer in thin air, on the edge between white and black
     for (const s of [-1, 1]) {
@@ -206,6 +234,8 @@ export class Ship {
     // The crew's windows: a row of narrow ones, and the bridge above
     for (let i = -5; i <= 5; i++) for (const [y, w, h, every] of [[38.4, 0.52, 0.82, 0.19], [41.7, 0.52, 0.82, 0.2]] as const) { if (y > 40 && Math.abs(i) > 4) continue; const a = i * every; const p = round(a, radius(y) + 0.02, y); const lean = -Math.atan((radius(y - 0.5) - radius(y + 0.5)) / 1); k.add(dark, slab(w + 0.26, h + 0.26, 0.16, 0.05), p.x, p.y, p.z, lean, a); const q = round(a, radius(y) + 0.08, y); k.add((i * 7 + Math.round(y)) % 4 ? window_ : dark, slab(w, h, 0.08, 0.03), q.x, q.y, q.z, lean, a); }
     for (let i = -2; i <= 2; i++) { const y = 46.2; const a = i * 0.27; const p = round(a, radius(y) + 0.02, y); const lean = -Math.atan(radius(y - 0.5) - radius(y + 0.5)); k.add(dark, slab(1.34, 1.5, 0.2, 0.08), p.x, p.y, p.z, lean, a); const q = round(a, radius(y) + 0.12, y); k.add(window_, slab(1.08, 1.2, 0.08, 0.04), q.x, q.y, q.z, lean, a); }
+    // More decks lower down, to both sides of the name
+    for (const y of [24.5, 31.5]) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = s * (0.86 + i * 0.13); if (Math.abs(a - 1.12) < 0.06) continue; const p = round(a, radius(y) + 0.02, y); k.add(dark, slab(0.62, 0.92, 0.16, 0.05), p.x, p.y, p.z, 0, a); const q = round(a, radius(y) + 0.1, y); k.add(window_, slab(0.42, 0.72, 0.08, 0.03), q.x, q.y, q.z, 0, a); }
     // The great door, with the hoist that lets everything down
     for (const s of [-1, 1]) k.add(dark, slab(0.42, 5.9, 0.9, 0.08), s * 2.4, 12.4, 5.62).add(orange, slab(0.14, 5.4, 0.12, 0.03), s * 2.4, 12.4, 6.1);
     for (const s of [-1, 1]) k.add(dark, slab(5.2, 0.44, 1.0, 0.08), 0, 12.4 + s * 2.7, 5.62);
@@ -213,11 +243,15 @@ export class Ship {
     for (const s of [-1, 1]) { k.add(room, slab(0.1, 5, 6, 0.02), s * 2.25, 12.4, 2.8); for (let z = 0.6; z < 5.6; z += 1.2) k.add(dark, slab(0.12, 5, 0.16, 0.02), s * 2.16, 12.4, z); }
     for (const z of [1.2, 3.2]) if (o.lamps !== false) k.add(lamp, slab(2.6, 0.05, 0.1, 0.01), 0, 14.82, z);
     k.add(paint, slab(1.5, 1.5, 1.6, 0.06), -1.2, 10.75, 1.6).add(orange, slab(1.4, 1.1, 1.3, 0.06), 1.3, 10.55, 1.3).add(dark, slab(1.2, 1.2, 1.2, 0.06), 1.3, 11.72, 1.2);
-    for (const s of [-1, 1]) { k.rod(paint, V(s * 2.5, 15.7, 5.6), V(s * 2.5, 15.7, 10.2), 0.16, 0.16).rod(paint, V(s * 2.5, 17.3, 5.8), V(s * 2.5, 15.8, 9.9), 0.08); for (const x of [-0.05, 0.05]) k.rod(steel, V(s * 2.3 + x, 15.6, 9.4), V(s * 2.3 + x, 2.35, 9.4), 0.022, 0.022, 6); }
-    k.rod(paint, V(-2.7, 15.7, 9.4), V(2.7, 15.7, 9.4), 0.14).add(orange, slab(1.1, 0.7, 0.8, 0.08), 0, 15.9, 9.4);
-    k.add(dark, slab(5.0, 0.22, 3.0, 0.05), 0, 2.2, 9.4).add(steel, slab(4.9, 0.05, 2.9, 0.02), 0, 2.34, 9.4);
-    for (const [x, z] of [[-2.45, 8], [2.45, 8], [-2.45, 10.85], [2.45, 10.85]]) k.rod(orange, V(x, 2.3, z), V(x, 3.4, z), 0.045);
-    for (const z of [8, 10.85]) k.rod(orange, V(-2.45, 3.4, z), V(2.45, 3.4, z), 0.035);
+    const h = legs === 'fold' ? new Kit() : k;
+    const shut = legs === 'fold' ? new Kit() : k;
+    if (legs !== true) { shut.add(paint, slab(4.5, 5.0, 0.24, 0.06), 0, 12.4, 5.86); for (let i = 0; i < 5; i++) shut.add(dark, slab(4.3, 0.07, 0.1, 0.02), 0, 10.6 + i * 0.9, 5.97); for (const s of [-1, 1]) shut.add(orange, slab(0.1, 4.6, 0.08, 0.02), s * 2.0, 12.4, 5.98); }
+    if (legs) for (const s of [-1, 1]) { h.rod(paint, V(s * 2.5, 15.7, 5.6), V(s * 2.5, 15.7, 10.2), 0.16, 0.16).rod(paint, V(s * 2.5, 17.3, 5.8), V(s * 2.5, 15.8, 9.9), 0.08); for (const x of [-0.05, 0.05]) h.rod(steel, V(s * 2.3 + x, 15.6, 9.4), V(s * 2.3 + x, 2.35, 9.4), 0.022, 0.022, 6); }
+    if (legs) h.rod(paint, V(-2.7, 15.7, 9.4), V(2.7, 15.7, 9.4), 0.14).add(orange, slab(1.1, 0.7, 0.8, 0.08), 0, 15.9, 9.4);
+    if (legs) h.add(dark, slab(5.0, 0.22, 3.0, 0.05), 0, 2.2, 9.4).add(steel, slab(4.9, 0.05, 2.9, 0.02), 0, 2.34, 9.4);
+    if (legs) for (const [x, z] of [[-2.45, 8], [2.45, 8], [-2.45, 10.85], [2.45, 10.85]]) h.rod(orange, V(x, 2.3, z), V(x, 3.4, z), 0.045);
+    if (legs) for (const z of [8, 10.85]) h.rod(orange, V(-2.45, 3.4, z), V(2.45, 3.4, z), 0.035);
+    if (legs === 'fold') { this.hoist = h.build(); this.door = shut.build(); this.group.add(this.hoist, this.door); this.open(false); }
     // Lamps
     if (o.lamps !== false) {
       for (const [x, y, z] of [[-3.1, 15.9, 6.2], [3.1, 15.9, 6.2]]) { k.add(dark, slab(0.7, 0.4, 0.5, 0.06), x, y, z, 0.5).add(lamp, slab(0.56, 0.26, 0.06, 0.02), x, y - 0.12, z + 0.24, 0.5); }

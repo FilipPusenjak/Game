@@ -20,10 +20,11 @@ function make() {
 }
 export const stuff = () => (set ??= make());
 
-/** A house on six wheels for two people and their dust. It looks along +z. */
-export function rover(): THREE.Group {
+/** A house on six wheels for two people and their dust. It looks along +z. The wheels are things of their own: left front, left middle, left back, and the same on the right. */
+export function rover(): THREE.Group & { wheels: THREE.Group[] } {
   const m = stuff();
   const k = new Kit();
+  const wheels: THREE.Group[] = [];
   // The cabin: a round-edged box with a slanted nose
   const side = new THREE.Shape([[-2.9, 0.0], [-3.05, 0.5], [-3.0, 1.55], [-2.6, 1.95], [1.5, 1.95], [2.1, 1.75], [2.95, 0.72], [2.9, 0.15], [2.6, 0]].map(p => new THREE.Vector2(...(p as [number, number]))));
   const hull = new THREE.ExtrudeGeometry(side, { depth: 2.1, bevelEnabled: true, bevelSize: 0.13, bevelThickness: 0.24, bevelSegments: 3 }).translate(0, 0, -1.05).rotateY(-Math.PI / 2);
@@ -43,9 +44,11 @@ export function rover(): THREE.Group {
       const at = V(s * 1.62, 0.62, z);
       k.rod(m.grey, V(s * 0.8, 1.05, z + 0.35), at, 0.08).rod(m.grey, V(s * 0.8, 1.05, z - 0.35), at, 0.08).rod(m.steel, V(s * 0.95, 1.5, z), V(s * 1.45, 0.72, z), 0.05);
       const tyre = new THREE.LatheGeometry([[0.36, -0.24], [0.54, -0.25], [0.61, -0.16], [0.625, 0], [0.61, 0.16], [0.54, 0.25], [0.36, 0.24]].map(p => new THREE.Vector2(...(p as [number, number]))), 48).rotateZ(Math.PI / 2);
-      k.add(m.tyre, tyre, at.x + s * 0.12, 0.62, z).add(m.grey, new THREE.CylinderGeometry(0.37, 0.37, 0.3, 30).rotateZ(Math.PI / 2), at.x + s * 0.12, 0.62, z).add(m.steel, new THREE.CylinderGeometry(0.13, 0.16, 0.42, 16).rotateZ(Math.PI / 2), at.x + s * 0.14, 0.62, z);
-      for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283; k.add(m.tyre, slab(0.44, 0.045, 0.05, 0.01), at.x + s * 0.12, 0.62 + Math.cos(a) * 0.625, z + Math.sin(a) * 0.625, a); }
-      for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; k.add(m.dark, new THREE.CylinderGeometry(0.07, 0.07, 0.33, 10).rotateZ(Math.PI / 2), at.x + s * 0.12, 0.62 + Math.cos(a) * 0.24, z + Math.sin(a) * 0.24); }
+      const w = new Kit();
+      w.add(m.tyre, tyre, 0, 0, 0).add(m.grey, new THREE.CylinderGeometry(0.37, 0.37, 0.3, 30).rotateZ(Math.PI / 2), 0, 0, 0).add(m.steel, new THREE.CylinderGeometry(0.13, 0.16, 0.42, 16).rotateZ(Math.PI / 2), s * 0.02, 0, 0);
+      for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283; w.add(m.tyre, slab(0.44, 0.045, 0.05, 0.01), 0, Math.cos(a) * 0.625, Math.sin(a) * 0.625, a); }
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; w.add(m.dark, new THREE.CylinderGeometry(0.07, 0.07, 0.33, 10).rotateZ(Math.PI / 2), 0, Math.cos(a) * 0.24, Math.sin(a) * 0.24); }
+      const g = w.build(); g.position.set(at.x + s * 0.12, 0.62, z); g.rotation.order = 'YXZ'; wheels.push(g);
       k.add(m.paint, slab(0.56, 0.07, 1.25, 0.03), at.x + s * 0.12, 1.42, z);
     }
     k.add(m.dark, slab(0.34, 0.22, 0.16, 0.03), s * 0.92, 1.72, 2.94).add(m.lamp, slab(0.26, 0.14, 0.04, 0.01), s * 0.92, 1.72, 3.03);
@@ -57,7 +60,9 @@ export function rover(): THREE.Group {
   for (const x of [-0.75, -0.25, 0.25, 0.75]) k.add(m.lamp, slab(0.3, 0.1, 0.03, 0.01), x, 3.28, 1.62);
   k.add(m.paint, new THREE.SphereGeometry(0.5, 24, 8, 0, 6.283, 0, 0.8).rotateX(2.2), 0.7, 3.75, -2.5).rod(m.steel, V(0.7, 3.2, -2.5), V(0.7, 3.7, -2.5), 0.03).rod(m.steel, V(-0.9, 3.2, -2.7), V(-0.95, 5.2, -2.85), 0.012, 0.005, 6);
   k.add(m.grey, slab(1.9, 1.2, 0.4, 0.08), 0, 2.05, -3.15).add(m.dark, slab(1.1, 1.0, 0.2, 0.04), 0, 2.1, -3.38);
-  return k.build();
+  const all = k.build();
+  all.add(...wheels);
+  return Object.assign(all, { wheels });
 }
 
 /** Forty kilowatts in a barrel: what stands between people and the cold. */

@@ -1,0 +1,508 @@
+{
+ "names": {
+  "okafor": "Ines Okafor, first officer",
+  "weir": "Jonas Weir, reactor engineer",
+  "lindqvist": "Mara Lindqvist, doctor",
+  "raman": "Priya Raman, power",
+  "strand": "Eli Strand, technician",
+  "hale": "Marcus Hale, aboard the Amity",
+  "park": "Yuna Park, Amity"
+ },
+ "text": {
+  "now": "Now",
+  "skip": "skip",
+  "land": "Bring the Resolute down to the beacon",
+  "fire": "Stay inside the rings",
+  "pieces": "Stay inside the rings. Steer around the wreckage",
+  "late": "Turn late, and burn to a stop",
+  "stop": "Be slower than 5 metres a second when you touch the ground",
+  "toRover": "Get to the rover",
+  "toTail": "Drive to the Amity's tail and find the reactor",
+  "two": "The reactor, or Yuna Park first. You drive",
+  "toPark": "Get Yuna Park into the rover",
+  "parkRides": "Yuna Park is in the rover. Now the reactor",
+  "bands": "Open the three bands that hold the reactor",
+  "rope": "Take the rope from the back of the rover",
+  "hook": "Hook it to the reactor",
+  "home": "Pull the reactor home, to the ring beside the ship",
+  "homeTwo": "Pull the reactor home. Yuna Park is still out there",
+  "slipped": "The rope has come off. Hook it up again",
+  "plug": "Take the cable from the foot of the ship",
+  "connect": "Plug it into the reactor",
+  "start": "Start the reactor. Keep the needle in the green",
+  "warm": "Warm again",
+  "back": "Get back into the rover",
+  "in": "Get in",
+  "out": "Get out",
+  "band": "Hold to open the band",
+  "takeRope": "Take the rope",
+  "doHook": "Hook up the reactor",
+  "far": "The rope is too short. Bring the rover closer",
+  "help": "Help Yuna up",
+  "takeCable": "Take the cable",
+  "doPlug": "Plug it in",
+  "slowly": "Gently, or the rope comes off",
+  "stuck": "Back to the last safe place. It costs 20 seconds",
+  "walk": "walk",
+  "runs": "run",
+  "jumps": "jump",
+  "looks": "look around",
+  "drives": "drive",
+  "brakes": "brake",
+  "stuckKey": "stuck? Back to the last safe place",
+  "rods": "rods out, rods in",
+  "autoOn": "take over from the computer",
+  "autoOff": "let the computer play",
+  "parkStill": "Yuna Park still has air. Drive to the Amity's nose",
+  "reactor": "Reactor",
+  "parkMark": "Yuna Park",
+  "homeMark": "Resolute",
+  "roverMark": "Rover",
+  "cableMark": "Cable",
+  "warmth": "Warmth left",
+  "frost": "No warmth",
+  "airLeft": "Yuna's air",
+  "ropeBar": "Rope",
+  "power": "Reactor power"
+ },
+ "lines": {
+  "space": [
+   {
+    "who": "okafor",
+    "text": "Two hundred and eleven days. I was starting to like the quiet."
+   },
+   {
+    "who": "hale",
+    "text": "Resolute, this is Amity. Marcus here. You look good from where I sit."
+   },
+   {
+    "who": "okafor",
+    "text": "So do you, Amity. Twelve aboard here, twelve aboard there. Next ships in twenty-six months.",
+    "rest": 0.5
+   },
+   {
+    "who": "hale",
+    "text": "Then nobody had better forget anything. See you on the ground, Commander. First one down makes the coffee."
+   },
+   {
+    "who": "okafor",
+    "text": "One minute to the air. Everybody is strapped in. The stick is yours."
+   }
+  ],
+  "fire1": [
+   {
+    "who": "okafor",
+    "text": "Here it comes. The rings are the way in. Outside them, the air burns through."
+   }
+  ],
+  "fire2": [
+   {
+    "who": "weir",
+    "text": "Tiles at fourteen hundred degrees. That is normal. I keep telling myself that is normal."
+   }
+  ],
+  "fire3": [
+   {
+    "who": "hale",
+    "text": "Resolute, we have a warm spot on our left side. Row nine. We are watching it."
+   }
+  ],
+  "fire4": [
+   {
+    "who": "hale",
+    "text": "Row nine is gone. It is inside the wall. Everybody forward, into the nose. Now."
+   }
+  ],
+  "break": [
+   {
+    "who": "okafor",
+    "text": "Amity? Amity, answer me.",
+    "rest": 0.3
+   },
+   {
+    "who": "okafor",
+    "text": "Pieces ahead of us. Steer, Commander!"
+   }
+  ],
+  "through": [
+   {
+    "who": "okafor",
+    "text": "That was the last of it. We are through."
+   }
+  ],
+  "hot": [
+   {
+    "who": "weir",
+    "text": "We are outside the rings. She is getting hot. Get us back in!"
+   }
+  ],
+  "hit": [
+   {
+    "who": "weir",
+    "text": "We are hit! Hull is holding. I think."
+   }
+  ],
+  "sky": [
+   {
+    "who": "okafor",
+    "text": "The beacon is on the plain, past the canyon. Lean her towards it."
+   },
+   {
+    "who": "raman",
+    "text": "I have two signals from the Amity, on the ground, east of us. Only signals. No voices.",
+    "rest": 0.5
+   }
+  ],
+  "late": [
+   {
+    "who": "okafor",
+    "text": "We fall flat for as long as we can. Then you turn her and light the engines. Late, but not too late."
+   }
+  ],
+  "turn": [
+   {
+    "who": "okafor",
+    "text": "Turning. Three engines. Legs are coming out."
+   }
+  ],
+  "low": [
+   {
+    "who": "okafor",
+    "text": "Dust. I cannot see the ground. Trust the numbers."
+   }
+  ],
+  "fuel": [
+   {
+    "who": "weir",
+    "text": "Fuel for five seconds!"
+   }
+  ],
+  "soft": [
+   {
+    "who": "okafor",
+    "text": "Contact. Engines off.",
+    "rest": 1.6
+   },
+   {
+    "who": "lindqvist",
+    "text": "Everybody is breathing. I counted twice.",
+    "rest": 0.8
+   },
+   {
+    "who": "okafor",
+    "text": "There were twelve people on that ship, Commander."
+   },
+   {
+    "who": "weir",
+    "text": "And the reactor. Ours was going to come down next to us. On her."
+   }
+  ],
+  "hard": [
+   {
+    "who": "okafor",
+    "text": "Contact! Engines off. Something broke down there.",
+    "rest": 1.4
+   },
+   {
+    "who": "raman",
+    "text": "We have lost a battery. The rest are holding.",
+    "rest": 0.8
+   },
+   {
+    "who": "okafor",
+    "text": "There were twelve people on that ship, Commander."
+   },
+   {
+    "who": "weir",
+    "text": "And the reactor. Ours was going to come down next to us. On her."
+   }
+  ],
+  "night": [
+   {
+    "who": "raman",
+    "text": "It is minus sixty outside, and the sun has just gone. The batteries keep us warm for {time} minutes."
+   },
+   {
+    "who": "weir",
+    "text": "The heat was going to come from the reactor, and the reactor was on the Amity."
+   },
+   {
+    "who": "weir",
+    "text": "Her tail still sends a signal, two kilometres east. If the reactor is whole, we can pull it home."
+   },
+   {
+    "who": "okafor",
+    "text": "Take the rover, Commander. We will lay out the cable."
+   }
+  ],
+  "voice": [
+   {
+    "who": "park",
+    "text": "Anybody. This is Yuna Park. I am sitting against the Amity's nose, at the edge of the canyon.",
+    "rest": 0.3
+   },
+   {
+    "who": "okafor",
+    "text": "Yuna, we hear you. Who is with you?"
+   },
+   {
+    "who": "park",
+    "text": "Nobody is with me.",
+    "rest": 0.8
+   },
+   {
+    "who": "park",
+    "text": "I have air for {air} minutes. My leg will not carry me far."
+   },
+   {
+    "who": "okafor",
+    "text": "Commander, the nose is not on the way to the reactor. You have the wheel."
+   }
+  ],
+  "deck4": [
+   {
+    "who": "raman",
+    "text": "I am shutting down the lowest deck. Everybody up one floor."
+   }
+  ],
+  "deck3": [
+   {
+    "who": "raman",
+    "text": "Second deck is dark. Eli has found the blankets."
+   }
+  ],
+  "deck2": [
+   {
+    "who": "raman",
+    "text": "Third deck is dark. We are all on the two upper ones now."
+   }
+  ],
+  "deck1": [
+   {
+    "who": "raman",
+    "text": "Only the bridge is left, and there are eleven of us in it. Hurry, please."
+   }
+  ],
+  "deck0": [
+   {
+    "who": "raman",
+    "text": "That was the last of the heat.",
+    "rest": 0.8
+   },
+   {
+    "who": "lindqvist",
+    "text": "Sit close together. Nobody goes to sleep. Nobody."
+   }
+  ],
+  "tail": [
+   {
+    "who": "weir",
+    "text": "The crash has thrown the reactor clear. Three bands hold it to the floor plate. Open them."
+   },
+   {
+    "who": "okafor",
+    "text": "Do not look inside the hull, Commander. There is nobody in there whom we can help."
+   }
+  ],
+  "free": [
+   {
+    "who": "weir",
+    "text": "It is free. Now the rope. Drive gently. One hard pull, and it comes off."
+   }
+  ],
+  "pulls": [
+   {
+    "who": "raman",
+    "text": "Weather. Wind from the canyon, and it brings the desert along. Soon you will not see your own wheels."
+   },
+   {
+    "who": "okafor",
+    "text": "Our lights are on for as long as we have any. Come towards them."
+   }
+  ],
+  "found": [
+   {
+    "who": "park",
+    "text": "You are real. I was not sure."
+   }
+  ],
+  "aboard": [
+   {
+    "who": "park",
+    "text": "Marcus pushed me out through the hatch. Then he went back for Anton.",
+    "rest": 0.9
+   },
+   {
+    "who": "park",
+    "text": "The reactor is behind the tail, where it is torn. I saw it come off. Drive."
+   }
+  ],
+  "aboardLate": [
+   {
+    "who": "park",
+    "text": "Marcus pushed me out through the hatch. Then he went back for Anton.",
+    "rest": 0.9
+   },
+   {
+    "who": "park",
+    "text": "Is that the reactor? Good. Then it was not all for nothing. Drive."
+   }
+  ],
+  "air2": [
+   {
+    "who": "park",
+    "text": "Two minutes of air, by the way. I do not want to be a nuisance."
+   }
+  ],
+  "parkGone": [
+   {
+    "who": "park",
+    "text": "I can see your lights from here. They are moving the right way.",
+    "rest": 0.4
+   },
+   {
+    "who": "park",
+    "text": "Get them warm.",
+    "rest": 2
+   },
+   {
+    "who": "okafor",
+    "text": "Yuna? ... She has switched off her radio. She did it herself."
+   }
+  ],
+  "near": [
+   {
+    "who": "weir",
+    "text": "I can see you! Bring it to the lamps, beside the ship."
+   }
+  ],
+  "there": [
+   {
+    "who": "weir",
+    "text": "Close enough. The cable is at the foot of the ship. Plug it in."
+   }
+  ],
+  "plugged": [
+   {
+    "who": "weir",
+    "text": "Now pull the rods out, slowly. Too little, and it sleeps. Too much, and it shuts itself down. Keep it in the green."
+   }
+  ],
+  "trip": [
+   {
+    "who": "weir",
+    "text": "It has shut itself down. Wait for it. And then again, with less hurry."
+   }
+  ],
+  "on": [
+   {
+    "who": "weir",
+    "text": "It runs. It runs!",
+    "rest": 0.4
+   },
+   {
+    "who": "raman",
+    "text": "Power on the bridge. Fourth deck. Third deck. Keep going, keep going.",
+    "rest": 0.6
+   },
+   {
+    "who": "lindqvist",
+    "text": "The floor is getting warm."
+   },
+   {
+    "who": "okafor",
+    "text": "It is done, Commander. Come in."
+   }
+  ],
+  "dies": [
+   {
+    "who": "lindqvist",
+    "text": "{name} is dead.",
+    "rest": 0.5
+   }
+  ],
+  "allHere": [
+   {
+    "who": "okafor",
+    "text": "All eleven of us are still here, Commander."
+   }
+  ],
+  "allHereAndPark": [
+   {
+    "who": "okafor",
+    "text": "All eleven of us are still here, Commander. And one more.",
+    "rest": 0.4
+   },
+   {
+    "who": "park",
+    "text": "Somebody said there would be coffee."
+   }
+  ],
+  "someGone": [
+   {
+    "who": "okafor",
+    "text": "We are {n} in here, Commander. We were eleven."
+   }
+  ],
+  "allGone": [
+   {
+    "who": "okafor",
+    "text": "Commander... you can stop driving.",
+    "rest": 1
+   },
+   {
+    "who": "okafor",
+    "text": "It is very quiet here."
+   }
+  ],
+  "morning": [
+   {
+    "who": "okafor",
+    "text": "The sun is coming up. Next ships in twenty-six months."
+   }
+  ],
+  "dies2": [
+   {
+    "who": "okafor",
+    "text": "{name} is dead.",
+    "rest": 0.5
+   }
+  ],
+  "short": [
+   {
+    "who": "weir",
+    "text": "The rope does not reach that far. Bring the rover closer."
+   }
+  ],
+  "parkStill": [
+   {
+    "who": "okafor",
+    "text": "Yuna still has air for {air}. The rover is right there, Commander."
+   }
+  ],
+  "someGoneAndPark": [
+   {
+    "who": "okafor",
+    "text": "We are {n} in here, Commander, and Yuna. We were eleven."
+   }
+  ],
+  "oneLeft": [
+   {
+    "who": "okafor",
+    "text": "There is only me, Commander.",
+    "rest": 1
+   }
+  ],
+  "parkHome": [
+   {
+    "who": "park",
+    "text": "Is that the Resolute? With lights on?",
+    "rest": 0.5
+   },
+   {
+    "who": "okafor",
+    "text": "All of them, Yuna. Come in."
+   }
+  ]
+ }
+}

@@ -1,5 +1,6 @@
 // A person in a space suit, as tall and as broad as people are. The cloth is one skin over moving bones, and everything hard is fixed to them.
 import * as THREE from 'three';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Kit, worn } from './hardware';
 import { clamp, mix, noise3, smooth } from './noise';
 import { ball, both, box, can, cut, join, limb, skin, type P, type Shape } from './solid';
@@ -75,6 +76,8 @@ const gloves: Shape = (x, y, z) => {
   const ribs = Math.sin(cuff.along(a, y, z) * 40) * 0.0016;
   return join(d, c + ribs, 0.02) + noise3(x * 30, y * 30, z * 30) * 0.0016;
 };
+/** Hands for somebody who is far away. */
+const mittens: Shape = (x, y, z) => { const a = Math.abs(x); return join(join(palm.far(a, y, z), ball(along(J.wrist, J.tips, 0.5), [0.03, 0.09, 0.055])(a, y, z), 0.03), Math.max(cuff.far(a, y, z), cuff.along(a, y, z) - 1.0, -cuff.along(a, y, z)), 0.02); };
 const boots: Shape = (x0, y, z) => {
   const x = Math.abs(x0) - 0.13;
   // Seen from above a boot is a long drop: narrow heel, broad ball, round toe.
@@ -189,24 +192,32 @@ function lines(g: THREE.BufferGeometry) {
 const ring = (r: number, t: number, high: number) => new THREE.LatheGeometry([[r - t, -high], [r, -high], [r + t * 0.6, -high * 0.6], [r + t * 0.6, high * 0.6], [r, high], [r - t, high]].map(p => new THREE.Vector2(...(p as [number, number]))), 40);
 
 interface Parts { geometry: THREE.BufferGeometry; kind: string }
-let ready: Parts[] | undefined;
+const ready: Parts[][] = [];
+/** How much coarser a suit may be: for a portrait, for the player, for people near by, and for people far away. */
+export const FINE = [1, 1.45, 2.5, 4.4];
+/** Suits that were worked out before, when the page was built. */
+export const wardrobe: { geometry?: (detail: number, n: number) => THREE.BufferGeometry | undefined; made?: (detail: number, n: number, g: THREE.BufferGeometry) => void } = {};
 /** Everything that all suits share. It is worked out once. */
-function parts(): Parts[] {
-  if (ready) return ready;
-  const fine = 0.0085;
+export function parts(detail = 0): Parts[] {
+  if (ready[detail]) return ready[detail];
+  const c = FINE[detail];
+  const fine = 0.0085 * c;
+  let count = 0;
+  const made = (make: () => THREE.BufferGeometry, only?: Bone) => { const n = count++; const old = wardrobe.geometry?.(detail, n); if (old) return old; const g = bind(make(), only); wardrobe.made?.(detail, n, g); return g; };
+  const keep = (kind: string, make: () => THREE.BufferGeometry, only?: Bone) => list.push({ kind, geometry: made(make, only) });
   const list: Parts[] = [];
   const put = (kind: string, geometry: THREE.BufferGeometry, only?: Bone) => list.push({ kind, geometry: bind(geometry, only) });
-  put('cloth', lines(skin(body, [-0.6, 0.1, -0.2], [0.6, 1.64, 0.2], fine)));
-  put('glove', skin(gloves, [-0.62, 0.76, -0.1], [0.62, 1.1, 0.16], 0.005));
-  put('boot', skin(boots, [-0.24, -0.01, -0.13], [0.24, 0.32, 0.23], 0.006));
-  put('pad', skin((x, y, z) => Math.min(knees(x, y, z), elbows(x, y, z)), [-0.46, 0.4, -0.14], [0.46, 1.34, 0.18], 0.0065));
-  put('strap', skin(straps, [-0.3, 0.74, -0.2], [0.3, 1.62, 0.22], 0.0065));
-  put('strap', skin(pouches, [-0.27, 0.68, -0.09], [0.27, 1.12, 0.19], 0.0065));
-  put('shell', skin(shell, [-0.22, 1.56, -0.24], [0.22, 1.98, 0.24], 0.0034), 'head');
-  put('shell', skin(pack, [-0.25, 0.98, -0.38], [0.25, 1.7, -0.04], 0.0065), 'chest');
-  put('tank', skin(tanks, [-0.22, 0.96, -0.33], [0.22, 1.14, -0.16], 0.0065), 'chest');
-  put('dark', skin(control, [-0.13, 1.27, 0.1], [0.13, 1.47, 0.25], 0.005), 'chest');
-  const visor = new THREE.SphereGeometry(1, 64, 48);
+  keep('cloth', () => lines(skin(body, [-0.6, 0.1, -0.2], [0.6, 1.64, 0.2], fine)));
+  keep('glove', () => skin(detail < 3 ? gloves : mittens, [-0.62, 0.76, -0.1], [0.62, 1.1, 0.16], 0.005 * c));
+  keep('boot', () => skin(boots, [-0.24, -0.01, -0.13], [0.24, 0.32, 0.23], 0.006 * c));
+  keep('pad', () => skin((x, y, z) => Math.min(knees(x, y, z), elbows(x, y, z)), [-0.46, 0.4, -0.14], [0.46, 1.34, 0.18], 0.0065 * c));
+  keep('strap', () => skin(straps, [-0.3, 0.74, -0.2], [0.3, 1.62, 0.22], 0.0065 * c));
+  keep('strap', () => skin(pouches, [-0.27, 0.68, -0.09], [0.27, 1.12, 0.19], 0.0065 * c));
+  keep('shell', () => skin(shell, [-0.22, 1.56, -0.24], [0.22, 1.98, 0.24], [0.0034, 0.0085, 0.0125, 0.02][detail]), 'head');
+  keep('shell', () => skin(pack, [-0.25, 0.98, -0.38], [0.25, 1.7, -0.04], 0.0065 * c), 'chest');
+  keep('tank', () => skin(tanks, [-0.22, 0.96, -0.33], [0.22, 1.14, -0.16], 0.0065 * c), 'chest');
+  keep('dark', () => skin(control, [-0.13, 1.27, 0.1], [0.13, 1.47, 0.25], 0.005 * c), 'chest');
+  const visor = new THREE.SphereGeometry(1, detail ? 32 : 64, detail ? 24 : 48);
   visor.scale(0.152, 0.16, 0.168).translate(...(HEAD as V));
   put('visor', visor, 'head');
   const kit = (kind: string, only: Bone, f: (k: Kit, m: THREE.Material) => void) => { const k = new Kit(); f(k, new THREE.MeshBasicMaterial()); put(kind, k.geometries()[0][1], only); };
@@ -233,7 +244,9 @@ function parts(): Parts[] {
     for (let i = 0; i < 5; i++) put2(0.016 + i * 0.0062, 0.004 + [0.004, 0.007, 0.006, 0.009, 0.008][i] / 2, 0.004, [0.012, 0.018, 0.016, 0.022, 0.02][i]);
   });
   kit('hose', 'chest', (x, y) => x.rod(y, new THREE.Vector3(0.14, 1.64, -0.25), new THREE.Vector3(0.15, 1.96, -0.27), 0.004, 0.0025, 6));
-  return (ready = list);
+  // One thing for each kind of stuff, so that a person is drawn in few strokes.
+  const kinds = [...new Set(list.map(p => p.kind))];
+  return (ready[detail] = kinds.map(kind => { const same = list.filter(p => p.kind === kind).map(p => p.geometry.index ? p.geometry : mergeVertices(p.geometry, 1e-5)); for (const g of same) g.deleteAttribute('uv'); return { kind, geometry: same.length > 1 ? mergeGeometries(same) : same[0] }; }));
 }
 
 export interface Pose {
@@ -246,11 +259,13 @@ export interface Pose {
 const [THIGH, SHIN] = [Math.hypot(J.knee[1] - J.thigh[1], J.knee[2] - J.thigh[2], J.knee[0] - J.thigh[0]), Math.hypot(J.ankle[1] - J.knee[1], J.ankle[2] - J.knee[2], J.ankle[0] - J.knee[0])];
 const Q = Array.from({ length: 4 }, () => new THREE.Quaternion());
 const W = Array.from({ length: 5 }, () => new THREE.Vector3());
+const UNSEEN = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 export class Person {
   group = new THREE.Group();
   bones = {} as Record<Bone, THREE.Bone>;
   visor: THREE.MeshStandardMaterial;
-  constructor(stripe: THREE.ColorRepresentation = '#b5431c', dust = 0.5, lamps = 5) {
+  constructor(stripe: THREE.ColorRepresentation = '#b5431c', dust = 0.5, lamps = 5, detail = 0, plain = false) {
+    const reach = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.5);
     for (const b of BONES) { const x = (this.bones[b] = new THREE.Bone()); const p = PARENT[b]; const [a, o] = [jointOf(b), p ? jointOf(p) : [0, 0, 0]]; x.position.set(a[0] - o[0], a[1] - o[1], a[2] - o[2]); x.rotation.order = 'YXZ'; if (p) this.bones[p].add(x); }
     this.group.add(this.bones.hips);
     this.group.updateMatrixWorld(true);
@@ -271,11 +286,22 @@ export class Person {
       screen: worn({ color: '#05080a', rough: 0.2, dust: 0, glow: '#7fd0e0', glowing: 1.1 }),
       visor: this.visor,
     };
-    for (const { geometry, kind } of parts()) {
+    for (const { geometry, kind } of parts(detail)) {
+      if (detail > 2 && (kind === 'screen' || kind === 'hose' || kind === 'ring')) continue;
       const x = new THREE.SkinnedMesh(geometry, m[kind]);
       x.bind(skeleton, new THREE.Matrix4());
-      x.castShadow = x.receiveShadow = true;
-      x.frustumCulled = false;
+      x.castShadow = !plain;
+      x.receiveShadow = true;
+      x.boundingSphere = reach;
+      this.group.add(x);
+    }
+    // A much simpler figure throws the shadow: nobody sees the difference, and it costs a tenth.
+    if (plain) for (const { geometry, kind } of parts(3)) {
+      if (kind !== 'cloth' && kind !== 'shell' && kind !== 'boot' && kind !== 'glove' && kind !== 'tank') continue;
+      const x = new THREE.SkinnedMesh(geometry, UNSEEN);
+      x.bind(skeleton, new THREE.Matrix4());
+      x.castShadow = true;
+      x.boundingSphere = reach;
       this.group.add(x);
     }
   }

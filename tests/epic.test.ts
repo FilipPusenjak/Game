@@ -1,0 +1,171 @@
+// The new Mars chapter: the fall, the first night, its words, and its saved game.
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import crew from '../src/epic/data/crew.json';
+import words from '../src/epic/data/words.json';
+import { check } from '../src/epic/keep';
+import { above, descend, DOWN, newDescent, steerDown, type Descent } from '../src/epic/rules/descent';
+import { act, helper, LATE, newErrand, over, REST, type Errand, type Event, type Moves, type Place } from '../src/epic/rules/errand';
+import { burn, FIRE, newFire, steerFire, STILL, way, type Fire } from '../src/epic/rules/fire';
+import { newFoot, steps, walk } from '../src/epic/rules/foot';
+import { outOf, type Land } from '../src/epic/rules/land';
+import { COLD, decks, GREEN, newNight, newStart, night, startUp, steady } from '../src/epic/rules/night';
+import { camp, CORE, PAD, PARK, WRECKS } from '../src/epic/rules/place';
+import { ROPE } from '../src/epic/rules/tow';
+
+const dt = 1 / 60;
+const all = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? all(`${dir}/${f.name}`) : f.name.endsWith('.ts') ? [`${dir}/${f.name}`] : []));
+const hill = (x: number, z: number) => Math.sin(x / 130) * 5 + Math.cos(z / 170) * 6;
+/** Soft hills without stones, with the ship and the wrecks on them. */
+const place = (ship = PAD): Place => { const c = camp(ship); return { land: { at: hill, stones: () => [], solids: [...c.solids, ...WRECKS] }, camp: c }; };
+/** Plays until "until" is true. */
+function play(e: Errand, p: Place, hand: (e: Errand, t: number) => Moves, until: (e: Errand) => boolean, most = 900) {
+  const list: [number, Event][] = [];
+  let t = 0;
+  while (t < most && !until(e)) { const [n, ev] = act(e, hand(e, t), p, dt); e = n; t += dt; for (const x of ev) list.push([t, x]); }
+  return { e, t, list, count: (x: Event) => list.filter(l => l[1] === x).length };
+}
+
+describe('The fall', () => {
+  const fly = (seed: number, hand: (f: Fire) => typeof STILL) => { let f = newFire(seed); while (f.t < FIRE.long && f.hull > 0) f = burn(f, hand(f), dt); return f; };
+  it('a good pilot comes through the fire, and nobody at the stick does not', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      expect(fly(seed, f => steerFire(f)).hull).toBeGreaterThan(0.7);
+      expect(fly(seed, () => STILL).hull).toBe(0);
+    }
+  });
+  it('inside the way it never gets too hot', () => {
+    let f = { ...newFire(1), pieces: [] as Fire['pieces'] };
+    while (f.t < FIRE.long) { const [u, v] = way(f.t + dt); f = { ...burn({ ...f, u, v, du: 0, dv: 0 }, STILL, dt) }; expect(f.heat).toBeLessThan(0.6); }
+    expect(f.hull).toBe(1);
+  });
+  const flat = () => 0;
+  const down = (hand: (s: Descent) => typeof STILL, high = flat as (x: number, z: number) => number) => { let s = newDescent(PAD); while (!s.done && s.t < 300) s = descend(s, hand(s), high, dt); return s; };
+  it('the computer lands softly in the middle, also with slower hands', () => {
+    for (const slow of [0, 80, 160]) { const s = down(q => steerDown(q, PAD, flat, slow)); expect(s.done).toBe('soft'); expect(Math.hypot(s.x - PAD.x, s.z - PAD.z)).toBeLessThan(60); }
+  });
+  it('whoever never burns, or lands in the canyon, loses the ship', () => {
+    const s = down(() => STILL);
+    expect([s.done, s.why]).toEqual(['crash', 'fast']);
+    expect(down(q => steerDown(q, PAD, () => -900), () => -900).why).toBe('canyon');
+  });
+  it('the ship stands itself up when it gets too low', () => {
+    let s = newDescent(PAD);
+    while (!s.flips && !s.done) s = descend(s, STILL, flat, dt);
+    expect(above(s, flat)).toBeGreaterThan(DOWN.must - 10);
+  });
+});
+
+describe('The first night', () => {
+  it('the computer brings the reactor home from several landing places, alone or with Yuna Park', () => {
+    for (const ship of [PAD, { x: 60, z: -690 }, { x: 430, z: -260 }]) for (const park of [false, true]) {
+      const p = place(ship);
+      const r = play(newErrand(p), p, (e, t) => helper(e, p, t, park), e => e.n.start.on);
+      expect(r.e.n.start.on).toBe(true);
+      expect(r.e.n.dead).toEqual([]);
+      expect(r.count('slipped')).toBe(0);
+      expect(r.t).toBeLessThan(COLD.warm - 60);
+      expect(r.e.n.park).toBe(park ? 'aboard' : 'waits');
+    }
+  });
+  it('whoever starts the reactor first can still fetch Yuna Park while there is air', () => {
+    const p = place();
+    const r = play(newErrand(p), p, (e, t) => helper(e, p, t, false), over);
+    expect(r.e.n.park).toBe('aboard');
+    expect(r.t).toBeLessThan(COLD.air);
+  });
+  it('without a reactor one after the other dies, everybody once, and then it is over', () => {
+    const p = place();
+    const r = play(newErrand(p), p, () => REST, e => e.n.dead.length >= 11, 1200);
+    expect(r.e.n.dead).toEqual(crew.cold);
+    expect(r.count('dead')).toBe(11);
+    expect(r.count('lost')).toBe(1);
+    expect(r.count('parkGone')).toBe(1);
+    const first = r.list.find(l => l[1] === 'dead')![0];
+    expect(first).toBeGreaterThan(COLD.warm);
+  });
+  it('a broken hull and a hard landing make the night shorter, and decks go dark from below', () => {
+    expect(newNight(0.5).warm).toBeLessThan(newNight(1).warm);
+    expect(newNight(1, true).warm).toBeLessThan(newNight(1).warm);
+    let n = newNight();
+    let was = decks(n);
+    expect(was).toBe(5);
+    while (n.warm > 0) { n = night(n, 0.5); expect(decks(n)).toBeLessThanOrEqual(was); was = decks(n); }
+    expect(was).toBe(0);
+  });
+  it('nothing can be skipped: no rope without bands, and no reactor far from its ring', () => {
+    const p = place();
+    const e = newErrand(p);
+    const beside = { ...e, foot: newFoot(CORE.x + 2.2, CORE.z, 0, p.land), carry: 'rope' as const };
+    const [n] = act(beside, { ...REST, press: true }, p, dt);
+    expect(n.rope.on).toBe(false);
+    const [m] = act({ ...e, foot: newFoot(p.camp.plug.x, p.camp.plug.z, 0, p.land) }, { ...REST, press: true }, p, dt);
+    expect(m.carry).toBeUndefined();
+  });
+  it('the rules never change what they were given', () => {
+    const p = place();
+    const freeze = <T,>(x: T): T => { if (x && typeof x === 'object' && !Object.isFrozen(x)) { Object.freeze(x); for (const v of Object.values(x)) freeze(v); } return x; };
+    let e = newErrand(p);
+    for (let t = 0; t < 60; t += dt) { freeze(e); [e] = act(e, helper(e, p, t, true), p, dt); }
+    expect(e.mode).toBe('car');
+  });
+  it('whoever is stuck gets back to a safe place, and it costs time', () => {
+    const p = place();
+    let { e } = play(newErrand(p), p, (x, t) => helper(x, p, t, true), x => Math.hypot(x.car.x - PAD.x, x.car.z - PAD.z) > 400);
+    const was = e.n.t;
+    let ev: Event[];
+    [e, ev] = act(e, { ...REST, rescue: true }, p, dt);
+    expect(ev).toContain('rescued');
+    expect(e.n.t - was).toBeGreaterThan(LATE - 1);
+    expect(Math.abs(e.car.speed)).toBeLessThan(0.5);
+  });
+  it('the needle of the reactor: a steady hand starts it, full power shuts it down', () => {
+    let s = newStart();
+    for (let t = 0; t < 40 && !s.on; t += dt) s = startUp(s, steady(s), dt);
+    expect(s.on).toBe(true);
+    expect(s.trips).toBe(0);
+    s = newStart();
+    for (let t = 0; t < 12 && !s.trips; t += dt) s = startUp(s, 1, dt);
+    expect(s.trips).toBe(1);
+    expect(s.on).toBe(false);
+    expect(GREEN.trip).toBeGreaterThan(GREEN.to);
+  });
+  it('one finds the way round whatever stands in it, and never walks through it', () => {
+    const p = place();
+    const l: Land = p.land;
+    for (const [from, to] of [[{ x: PAD.x - 20, z: PAD.z - 12 }, { x: PAD.x + 22, z: PAD.z + 14 }], [{ x: PARK.x + 30, z: PARK.z - 24 }, PARK]]) {
+      let f = newFoot(from.x, from.z, 0, l);
+      let t = 0;
+      while (t < 60 && Math.hypot(f.x - to.x, f.z - to.z) > 2) { f = walk(f, steps(f, to, l), l, dt); t += dt; for (const s of l.solids) expect(outOf(s, f.x, f.z)[2]).toBeGreaterThan(-0.05); }
+      expect(t).toBeLessThan(40);
+    }
+  });
+  it('the rope is shorter than the way to somebody who stands too far off', () => { expect(ROPE.long).toBeLessThan(ROPE.reach); });
+});
+
+describe('Words and saved games', () => {
+  const code = all('src/epic').map(f => readFileSync(f, 'utf8')).join('\n');
+  const { lines, text, names } = words as { lines: Record<string, { who: string; text: string }[]>; text: Record<string, string>; names: Record<string, string> };
+  it('everybody who speaks has a name, and nobody speaks longer than two lines', () => {
+    for (const [k, list] of Object.entries(lines)) { expect(list.length, k).toBeGreaterThan(0); for (const l of list) { expect(names[l.who], `${k}: ${l.who}`).toBeTruthy(); expect(l.text.length, `${k}: ${l.text}`).toBeLessThan(135); } }
+  });
+  it('whatever the code says has words', () => {
+    for (const m of code.matchAll(/radio\.say\('(\w+)'/g)) expect(lines[m[1]], m[1]).toBeTruthy();
+    for (const m of code.matchAll(/\btext\('(\w+)'\)/g)) expect(text[m[1]], m[1]).toBeTruthy();
+    for (let d = 0; d < 5; d++) expect(lines[`deck${d}`], `deck${d}`).toBeTruthy();
+    for (const k of ['allHere', 'allHereAndPark', 'someGone', 'someGoneAndPark', 'oneLeft', 'dies', 'dies2']) expect(lines[k], k).toBeTruthy();
+  });
+  it('everybody on the list of the cold is on board, and nobody twice', () => {
+    expect([...crew.cold].sort()).toEqual(crew.resolute.map(p => p.id).sort());
+    expect(crew.resolute.length + 1).toBe(12);
+    expect(crew.amity.length).toBe(12);
+  });
+  it('a good saved game opens, and a broken one is refused', () => {
+    const good = { v: 1, sound: 0.4, fine: 1, mouse: 1, numbers: true, down: { x: 200, z: -490, hull: 0.8, hard: false, touch: 3 }, night: { dead: ['ito'], park: true, warm: 20 } };
+    expect(check(JSON.parse(JSON.stringify(good)))).toEqual(good);
+    for (const bad of [null, 7, 'x', [], { down: { x: 'far' } }, { down: { x: 1, z: 2, hull: 4, hard: false, touch: 1 } }, { night: { dead: [], park: true, warm: 3 } }]) { const k = check(bad); expect(k.down).toBeUndefined(); expect(k.night).toBeUndefined(); expect(k.v).toBe(1); }
+  });
+  it('the rules know nothing of pictures, the browser, the clock or chance', () => {
+    for (const f of all('src/epic/rules')) { const s = readFileSync(f, 'utf8'); expect(s, f).not.toMatch(/from 'three'|Math\.random|Date\.now|performance\.|document\.|window\.|localStorage/); }
+  });
+});

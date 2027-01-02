@@ -2,8 +2,8 @@
 // It is worked out once, rained on for a few million years, and then only asked.
 import { clamp, dice, fbm, mix, noise, ridges, smooth } from './noise';
 
-const N = 1024;
-const SIZE = 36000;
+export const N = 1024;
+export const SIZE = 36000;
 const CELL = SIZE / N;
 
 /** How deep one stands after so many metres beyond the edge: first a cliff, then loose stones, then the floor. */
@@ -174,7 +174,19 @@ export class Relief {
     return out;
   }
   /** Ready-made, so that one need not wait for the rain again. */
-  static from(map: Float32Array, silt: Float32Array) { const r = Object.create(Relief.prototype) as Relief; Object.assign(r, { map, silt, pads: [], lit: new Float32Array(N * N).fill(1), open: new Float32Array(N * N).fill(1) }); r.sky(); return r; }
+  static from(map: Float32Array, silt: Float32Array, half?: Uint8Array) {
+    const r = Object.create(Relief.prototype) as Relief;
+    Object.assign(r, { map, silt, pads: [], lit: new Float32Array(N * N).fill(1), open: new Float32Array(N * N).fill(1) });
+    if (half) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) r.open[j * N + i] = half[(j >> 1) * (N / 2) + (i >> 1)] / 255;
+    else r.sky();
+    return r;
+  }
+  /** Only the shape, for somebody who works out heights and never looks at a picture. */
+  static bare(map: Float32Array) { const r = Object.create(Relief.prototype) as Relief; Object.assign(r, { map, pads: [] }); return r; }
+  skyOf(i: number, j: number) { return this.open[j * N + i]; }
+  litAll() { return this.lit; }
+  /** Which places the sun reaches, from the file. */
+  setLit(d: Uint8Array) { for (let i = 0; i < d.length; i++) this.lit[i] = d[i] / 255; }
   raw() { return [this.map, this.silt]; }
 
   /** Which parts of the great land lie in the shadow of other parts. */

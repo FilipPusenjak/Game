@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --config vite.3d.config.ts",
+    "build": "tsc --noEmit && vite build && vite build --config vite.3d.config.ts && vite build --config vite.epic.config.ts && tsx scripts/bake.ts dist/epic/world.bin",
     "test": "vitest run",
     "check-data": "tsx scripts/check-data.ts",
     "bots": "tsx scripts/bots.ts",

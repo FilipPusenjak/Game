@@ -1,0 +1,30 @@
+{
+  "resolute": [
+    { "id": "okafor", "name": "Ines Okafor", "job": "first officer" },
+    { "id": "weir", "name": "Jonas Weir", "job": "reactor engineer" },
+    { "id": "lindqvist", "name": "Mara Lindqvist", "job": "doctor" },
+    { "id": "raman", "name": "Priya Raman", "job": "power and life support" },
+    { "id": "bielak", "name": "Tomasz Bielak", "job": "geologist" },
+    { "id": "tuilagi", "name": "Sefa Tuilagi", "job": "rigger" },
+    { "id": "haddad", "name": "Noor Haddad", "job": "botanist" },
+    { "id": "arrieta", "name": "Luis Arrieta", "job": "machinist" },
+    { "id": "ito", "name": "Hana Ito", "job": "chemist" },
+    { "id": "mbeki", "name": "Grace Mbeki", "job": "builder" },
+    { "id": "strand", "name": "Eli Strand", "job": "technician, the youngest" }
+  ],
+  "cold": ["arrieta", "mbeki", "strand", "ito", "haddad", "bielak", "tuilagi", "lindqvist", "raman", "weir", "okafor"],
+  "amity": [
+    { "id": "hale", "name": "Marcus Hale", "job": "commander of the Amity" },
+    { "id": "park", "name": "Yuna Park", "job": "flight engineer" },
+    { "id": "reyes", "name": "Anton Reyes", "job": "pilot" },
+    { "id": "achieng", "name": "Ruth Achieng", "job": "surgeon" },
+    { "id": "novak", "name": "Petr Novak", "job": "welder" },
+    { "id": "silva", "name": "Clara Silva", "job": "biologist" },
+    { "id": "osei", "name": "Kwame Osei", "job": "electrician" },
+    { "id": "larsen", "name": "Dag Larsen", "job": "driver" },
+    { "id": "wren", "name": "Alice Wren", "job": "cook and medic" },
+    { "id": "mori", "name": "Ken Mori", "job": "software" },
+    { "id": "duval", "name": "Lea Duval", "job": "geologist" },
+    { "id": "shah", "name": "Imran Shah", "job": "builder" }
+  ]
+}

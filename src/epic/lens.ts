@@ -91,7 +91,7 @@ const LAST = /* glsl */`
     vec2 q = vUv - 0.5; c *= uLight * (1.0 - 0.42 * smoothstep(0.1, 1.0, dot(q, q) * 2.0));
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
     c = max(vec3(0.0), mix(vec3(l), c, uRich)) * mix(uTint, vec3(1.0), smoothstep(0.0, 0.35, l));
-    c = mix(film(c * 1.25), vec3(1.0, 0.95, 0.9), uFlash) * (1.0 - uBlack);
+    c = min(vec3(1.0), film(c * 1.25) + vec3(1.0, 0.72, 0.45) * uFlash) * (1.0 - uBlack);
     c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0031308)), vec3(0.41667)) - 0.055, step(0.0031308, c));
     vec3 m = fract(vec3(gl_FragCoord.xyx + mod(floor(uTime * 24.0), 61.0) * vec3(5.0, 11.0, 5.0)) * vec3(0.1031, 0.1030, 0.0973)); m += dot(m, m.yzx + 33.33);
     c += (fract((m.x + m.y) * m.z) - 0.5) * 0.026;
@@ -142,6 +142,8 @@ export class Lens {
     this.quad.frustumCulled = false;
     this.pUp.transparent = true;
   }
+  /** How often every point at an edge is looked at. */
+  samples(n: number) { if (this.main.samples === n) return; this.main.samples = n; this.main.dispose(); }
   size(w: number, h: number) {
     this.main.setSize(w, h);
     const [a, b] = [Math.ceil(w / 2), Math.ceil(h / 2)];

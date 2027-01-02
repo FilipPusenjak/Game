@@ -65,8 +65,34 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - **Between missions** the player builds the base and decides what the next ships bring. It grows from a dozen people to a city.
 - **What goes:** toy people, suppers, wishes, most of the small talk. **What stays:** landing, driving, towing, the cave, storms, and that every world has its own job.
 - The chapter that is online now stays there until the new one is better. Its saved game cannot go on in the new chapter. The owner knows.
-- **Steps:** 1. a look test: pictures of a suit, a ship and the land. The owner says yes or no before more is built. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time.
-- **The look test** is in `src/epic`, with a page of its own (`look/index.html`, `vite.look.config.ts`). `npm run build` leaves it out, so nobody meets it in the game. `scripts/look.cjs` takes its five pictures. Nothing in it is a photograph or a painting: the land (36 km wide, worn down by rain that the computer lets fall), the ship, the suit, the fire and the light are all worked out by the code. Not known yet: how fast it runs on a laptop while somebody plays. The land takes about 15 seconds to make, which is too long for a game.
+- **Steps:** 1. a look test: pictures of a suit, a ship and the land. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time. Step 1 is done, and the owner said "I think this is the look". Step 2 is built and waits for the owner, who plays it before anything more is built.
+- **The look test** is in `src/epic`, with a page of its own (`look/index.html`, `vite.look.config.ts`). `npm run build` leaves it out, so nobody meets it in the game. `scripts/look.cjs` takes its five pictures. Nothing in it is a photograph or a painting: the land (36 km wide, worn down by rain that the computer lets fall), the ship, the suit, the fire and the light are all worked out by the code. Its land took 15 seconds to make. In the game it is made once, when the page is built (see below).
+
+**The fall and the first night (step 2).** At `/epic`, about twenty minutes. It is called *The First Fleet*. Two ships, the Resolute and the Amity, with twelve people in each. The player commands the Resolute.
+- **The fall.** Three parts: the last quiet minute in space (Enter skips it), the fire (64 seconds), and the landing. In the fire the player keeps the ship inside rings with W A S D. Outside them the skin gets too hot and the hull burns away. After 25 seconds the Amity breaks apart, and its pieces cross the way. Then the ship falls flat like a leaf. Space turns it upright and burns. A line on the screen shows from where on one must burn. Below 430 m the computer turns the ship by itself.
+- **How it touches down** decides the night. Slower than 5.5 m/s is a good landing. Up to 9.5 is a hard one, and costs a battery. Faster, sideways or on a slope breaks the ship, and one tries again at once. A hull with holes loses its warmth sooner.
+- **The first night.** The ship has warmth for ten minutes at most, and its decks go dark one after the other. The reactor was on the Amity, and lies 1.7 km away, beside the tail of the wreck. One drives there, opens three bands on foot, and tows it home on a rope that slips off when it is pulled too hard. Meanwhile a dust storm comes. Then one plugs it in and starts it by hand: pull the rods, keep the needle in the green for three seconds.
+- **The voice.** Yuna Park of the Amity sits alive against its nose, with air for seven minutes. She is not on the way. Whoever fetches her has less time for the ship.
+- **People really die.** When the warmth is gone, the first of the eleven dies after 12 seconds, and then one more every 26. The morning shows who is alive, with names. One can live with it, or play the night again.
+- **The computer can play it** (T), and it always gets home with everybody. Measured from four different landing places: 230 to 302 seconds straight home, 274 to 358 with Yuna Park. So somebody with hands has about twice the time that the computer needs.
+- **Not known yet:** how fast it runs on a real laptop, how it sounds, and how it feels in the hands. It was built on a computer without a graphics card, and nobody has played it. The picture becomes simpler by itself when the computer is too slow. Settings has four levels, and can show the number of pictures a second.
+
+**How its code is organised** (`src/epic`, with its page in `epic/index.html` and its own `vite.epic.config.ts`)
+
+| Part | What is in it |
+|---|---|
+| `rules` | The fire, the landing, walking, driving, the rope, the cold, the reactor, where everything lies, and the computer that plays. No pictures, no browser, no clock, no chance |
+| `missions` | `fall.ts` and `night.ts` show the rules and tell the story, `camp.ts` is everything that stands around on the first night |
+| `data` | `crew.json` (the 24 people, and in which order the cold takes them), `words.json` (every word that is spoken or shown) |
+| `engine.ts`, `air.ts`, `ground.ts`, `pebbles.ts`, `lens.ts` | The picture: camera and lamps, sun and dust, the land around the camera, the stones, and the last touches. `FINES` in `engine.ts` holds the four levels |
+| `ship.ts`, `suit.ts`, `things.ts`, `fx.ts`, `smoke.ts`, `space.ts` | What one sees: ships, people, rover and reactor, fire, dust, Mars from outside |
+| `game.ts`, `script.ts`, `hud.ts`, `menu.ts`, `keys.ts`, `keep.ts`, `sound.ts` | What all missions share: the clock, the story as a list of steps, the display, the pages, the keys, the saved game and the sound |
+| `bake.ts`, `pack.ts`, `scripts/bake.ts` | The land, the patterns and the suits take half a minute to work out. So they are made when the page is built, and lie beside it as one file of 6 MB (`world.bin`). If nothing that they depend on has changed, the file is taken from `node_modules/.cache/epic` |
+
+- The saved game is under `missed-window-fleet` in the browser: how the ship came down, how the night ended, and the wishes.
+- With `#test` at the end of the address, the page does not run by itself. `window.tick(ms, times)` moves it, `window.go` opens a mission, `window.game` is everything.
+- People are drawn with a middle number of corners, and a much simpler figure throws their shadow. Before that, the camp on the first night had nearly 4 million triangles in every picture. Now it has about one million.
+- `tests/epic.test.ts` checks the rules, the words and the saved game, and plays both missions with the computer.
 
 **How the first day works (step 1).** About ten minutes, in one go or as three parts from the first page, with up to three stars each.
 - **Landing.** The ship falls, Space burns, W A S D lean it as seen from the camera. A landing slower than 5 in the middle of the ring is a good one, 9.5 breaks the ship. A crash was "only a rehearsal", and one tries again at once. Near the ground the ship stands itself up, because in the measurements 22 of 60 slow-handed computer pilots tipped over. Now none of them does.
@@ -107,7 +133,7 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - **Rules of taste:** every sad line has a dry one right behind it. Nobody ever says what a scene means. Nothing may look like a list of errands. From the open hatch to the last curtain at most five minutes.
 - **For Europa:** in the cave there is a warm lake and a flat stone like a laid table, and no life. Nothing there may look as if somebody lived there, or Europa loses its big moment.
 
-**How its code is organised** (`src/game3d`, with its page in `3d/index.html` and its own `vite.3d.config.ts`; `npm run build` makes both games)
+**How its code is organised** (`src/game3d`, with its page in `3d/index.html` and its own `vite.3d.config.ts`; `npm run build` makes all three pages)
 
 | Folder | What is in it |
 |---|---|
