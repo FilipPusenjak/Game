@@ -25,7 +25,7 @@
   "stop": "Be slower than 5 metres a second when you touch the ground",
   "toRover": "Get to the rover",
   "toTail": "Drive to the Amity's tail and find the reactor",
-  "two": "The reactor, or Yuna Park first. You drive",
+  "two": "The reactor or Yuna Park first? Your call",
   "toPark": "Get Yuna Park into the rover",
   "parkRides": "Yuna Park is in the rover. Now the reactor",
   "bands": "Open the three bands that hold the reactor",
@@ -80,11 +80,11 @@
   "waterGas": "Gas! Pull the drill up",
   "waterPump": "The tanks are filling. Be away before the sun is on the wall",
   "waterThaw": "The hose is frozen. Warm the joint",
-  "waterWait": "Wait until both of you are in",
+  "waterWait": "Wait until you are both in",
   "waterRun": "Get into the rover",
   "waterRace": "Back to the rope, in front of the falling wall",
   "waterBack": "Back to the rope",
-  "waterUp": "Up to the edge. Rest on a ledge, and the bolts are made firm",
+  "waterUp": "Up to the edge. Resting on a ledge makes the bolts firm again",
   "drillHere": "Drill here",
   "tooDeep": "Too deep to drill here",
   "warmIt": "Hold to warm the joint",
@@ -162,8 +162,8 @@
   "shipBar": "To the ship",
   "chargeBar": "Charge in the suit",
   "warmBar": "Warmth in the suit",
-  "airLost": "Air of {name}",
-  "airHurt": "Air of {name}",
+  "airLost": "{name}'s air",
+  "airHurt": "{name}'s air",
   "finsBar": "Clean fins",
   "handDown": "One hand on the ground!",
   "offLine": "You have lost the lamps",
@@ -185,7 +185,7 @@
   "swRadio": "Radio to Earth",
   "swBeds": "Warm beds",
   "swLamps": "Lamps outside",
-  "noAir": "Never off",
+  "noAir": "Always on",
   "noSick": "{name} dies on the first day without it",
   "noWater": "The tank splits in {n}",
   "noGarden": "The plants die in {n}",
@@ -198,16 +198,16 @@
   "hasWater": "Keeps {l} litres from freezing",
   "hasGarden": "Fresh food, and some of the air",
   "hasBeds": "People sleep, and their suits get warm",
-  "hasLamps": "One finds the way outside",
+  "hasLamps": "You can find your way outside",
   "aDay": "1 day",
   "someDays": "{n} days",
   "makes": "Reactor",
   "uses": "In use",
   "stores": "Batteries",
   "daySmall": "Day {d} of the storm",
-  "fuseOn": "On day {d} the batteries are empty, and the fuse goes: one day without anything but air.",
-  "lossOn": "Until day {d} you lose: {what}.",
-  "enough": "Enough until day {d}. Then {p}% is left in the batteries.",
+  "fuseOn": "On day {d} the batteries run out and the fuse goes: a day with nothing but air.",
+  "lossOn": "By day {d} you lose: {what}.",
+  "enough": "Enough until day {d}, with {p}% left in the batteries.",
   "full": "Enough until day {d}, and the batteries stay full.",
   "heatBar": "Heat of the reactor",
   "freeBar": "free",
@@ -231,112 +231,112 @@
   "space": [
    {
     "who": "okafor",
-    "text": "Two hundred and eleven days. I was starting to like the quiet."
+    "text": "Two hundred and eleven days. I was just starting to like the quiet."
    },
    {
     "who": "hale",
-    "text": "Resolute, this is Amity. Marcus here. You look good from where I sit."
+    "text": "Resolute, this is Amity. Marcus here. You look good from over here."
    },
    {
     "who": "okafor",
-    "text": "So do you, Amity. Twelve aboard here, twelve aboard there. Next ships in twenty-six months.",
+    "text": "So do you, Amity. Next ships are twenty-six months out, so let's not break anything.",
     "rest": 0.5
    },
    {
     "who": "hale",
-    "text": "Then nobody had better forget anything. See you on the ground, Commander. First one down makes the coffee."
+    "text": "Copy that. See you on the ground. First one down makes the coffee."
    },
    {
     "who": "okafor",
-    "text": "One minute to the air. Everybody is strapped in. The stick is yours."
+    "text": "One minute to the air. Everyone's strapped in. She's all yours, Commander."
    }
   ],
   "fire1": [
    {
     "who": "okafor",
-    "text": "Here it comes. The rings are the way in. Outside them, the air burns through."
+    "text": "Here it comes. Keep her inside the rings. Outside them, we burn."
    }
   ],
   "fire2": [
    {
     "who": "weir",
-    "text": "Tiles at fourteen hundred degrees. That is normal. I keep telling myself that is normal."
+    "text": "Tiles at fourteen hundred degrees. That's normal. I keep telling myself that's normal."
    }
   ],
   "fire3": [
    {
     "who": "hale",
-    "text": "Resolute, we have a warm spot on our left side. Row nine. We are watching it."
+    "text": "Resolute, we've got a hot spot on our left side. Row nine. We're watching it."
    }
   ],
   "fire4": [
    {
     "who": "hale",
-    "text": "Row nine is gone. It is inside the wall. Everybody forward, into the nose. Now."
+    "text": "Row nine's gone. It's inside the wall. Everyone forward, into the nose! Now!"
    }
   ],
   "break": [
    {
     "who": "okafor",
-    "text": "Amity? Amity, answer me.",
+    "text": "Amity? Amity, come in.",
     "rest": 0.3
    },
    {
     "who": "okafor",
-    "text": "Pieces ahead of us. Steer, Commander!"
+    "text": "Debris ahead! Steer, Commander!"
    }
   ],
   "through": [
    {
     "who": "okafor",
-    "text": "That was the last of it. We are through."
+    "text": "That was the last of it. We're through."
    }
   ],
   "hot": [
    {
     "who": "weir",
-    "text": "We are outside the rings. She is getting hot. Get us back in!"
+    "text": "We're outside the rings, she's getting hot! Get us back in!"
    }
   ],
   "hit": [
    {
     "who": "weir",
-    "text": "We are hit! Hull is holding. I think."
+    "text": "We're hit! Hull's holding. I think."
    }
   ],
   "sky": [
    {
     "who": "okafor",
-    "text": "The beacon is on the plain, past the canyon. Lean her towards it."
+    "text": "The beacon's on the plain, past the canyon. Lean her towards it."
    },
    {
     "who": "raman",
-    "text": "I have two signals from the Amity, on the ground, east of us. Only signals. No voices.",
+    "text": "I've got two signals from the Amity, on the ground, east of us. Just beacons. No voices.",
     "rest": 0.5
    }
   ],
   "late": [
    {
     "who": "okafor",
-    "text": "We fall flat for as long as we can. Then you turn her and light the engines. Late, but not too late."
+    "text": "We fall flat as long as we can. Then you flip her and light the engines. Late, but not too late."
    }
   ],
   "turn": [
    {
     "who": "okafor",
-    "text": "Turning. Three engines. Legs are coming out."
+    "text": "Flipping. Three engines lit. Legs coming out."
    }
   ],
   "low": [
    {
     "who": "okafor",
-    "text": "Dust. I cannot see the ground. Trust the numbers."
+    "text": "Dust! I can't see the ground. Trust the numbers."
    }
   ],
   "fuel": [
    {
     "who": "weir",
-    "text": "Fuel for five seconds!"
+    "text": "Five seconds of fuel!"
    }
   ],
   "soft": [
@@ -347,16 +347,16 @@
    },
    {
     "who": "lindqvist",
-    "text": "Everybody is breathing. I counted twice.",
+    "text": "Everyone's okay down here. Bruises, mostly.",
     "rest": 0.8
    },
    {
     "who": "okafor",
-    "text": "There were twelve people on that ship, Commander."
+    "text": "Nobody's answering on the Amity's channel."
    },
    {
     "who": "weir",
-    "text": "And the reactor. Ours was going to come down next to us. On her."
+    "text": "They had the reactor. Without it we've got no heat."
    }
   ],
   "hard": [
@@ -367,243 +367,243 @@
    },
    {
     "who": "raman",
-    "text": "We have lost a battery. The rest are holding.",
+    "text": "We've lost a battery. The others are holding.",
     "rest": 0.8
    },
    {
     "who": "okafor",
-    "text": "There were twelve people on that ship, Commander."
+    "text": "Nobody's answering on the Amity's channel."
    },
    {
     "who": "weir",
-    "text": "And the reactor. Ours was going to come down next to us. On her."
+    "text": "They had the reactor. Without it we've got no heat."
    }
   ],
   "night": [
    {
     "who": "raman",
-    "text": "It is minus sixty outside, and the sun has just gone. The batteries keep us warm for {time} minutes."
+    "text": "It's minus sixty out there and the sun's gone. The batteries give us {time} minutes of heat."
    },
    {
     "who": "weir",
-    "text": "The heat was going to come from the reactor, and the reactor was on the Amity."
+    "text": "After that we need the reactor. And the reactor was on the Amity."
    },
    {
     "who": "weir",
-    "text": "Her tail still sends a signal, two kilometres east. If the reactor is whole, we can pull it home."
+    "text": "Her tail's still sending, two kilometres east. If the reactor's in one piece, we can tow it home."
    },
    {
     "who": "okafor",
-    "text": "Take the rover, Commander. We will lay out the cable."
+    "text": "Take the rover. We'll get the cable ready."
    }
   ],
   "voice": [
    {
     "who": "park",
-    "text": "Anybody. This is Yuna Park. I am sitting against the Amity's nose, at the edge of the canyon.",
+    "text": "Anybody? This is Yuna Park. I'm up against the Amity's nose, by the edge of the canyon.",
     "rest": 0.3
    },
    {
     "who": "okafor",
-    "text": "Yuna, we hear you. Who is with you?"
+    "text": "Yuna, we hear you. Who's with you?"
    },
    {
     "who": "park",
-    "text": "Nobody is with me.",
+    "text": "Nobody. It's just me.",
     "rest": 0.8
    },
    {
     "who": "park",
-    "text": "I have air for {air} minutes. My leg will not carry me far."
+    "text": "I've got {air} minutes of air. And I can't walk far on this leg."
    },
    {
     "who": "okafor",
-    "text": "Commander, the nose is not on the way to the reactor. You have the wheel."
+    "text": "The nose isn't on the way to the reactor, Commander. It's your call."
    }
   ],
   "deck4": [
    {
     "who": "raman",
-    "text": "I am shutting down the lowest deck. Everybody up one floor."
+    "text": "I'm shutting down the bottom deck. Everyone up one floor."
    }
   ],
   "deck3": [
    {
     "who": "raman",
-    "text": "Second deck is dark. Eli has found the blankets."
+    "text": "Second deck's dark. Eli found the blankets."
    }
   ],
   "deck2": [
    {
     "who": "raman",
-    "text": "Third deck is dark. We are all on the two upper ones now."
+    "text": "Third deck's dark. We're all squeezed in at the top now."
    }
   ],
   "deck1": [
    {
     "who": "raman",
-    "text": "Only the bridge is left, and there are eleven of us in it. Hurry, please."
+    "text": "We're down to the bridge. It's getting crowded, and it's getting cold. Please hurry."
    }
   ],
   "deck0": [
    {
     "who": "raman",
-    "text": "That was the last of the heat.",
+    "text": "That's it. That was the last of the heat.",
     "rest": 0.8
    },
    {
     "who": "lindqvist",
-    "text": "Sit close together. Nobody goes to sleep. Nobody."
+    "text": "Sit close. Keep talking. Nobody falls asleep."
    }
   ],
   "tail": [
    {
     "who": "weir",
-    "text": "The crash has thrown the reactor clear. Three bands hold it to the floor plate. Open them."
+    "text": "There it is. The crash threw it clear. It's still strapped down, three bands. Open them."
    },
    {
     "who": "okafor",
-    "text": "Do not look inside the hull, Commander. There is nobody in there whom we can help."
+    "text": "Don't look inside the hull. There's no one in there we can help."
    }
   ],
   "free": [
    {
     "who": "weir",
-    "text": "It is free. Now the rope. It weighs more than your rover, so turn wide and brake early."
+    "text": "It's loose. Now get a rope on it. It's heavier than your rover, so turn wide and brake early."
    }
   ],
   "pulls": [
    {
     "who": "raman",
-    "text": "Weather. Wind from the canyon, and it brings the desert along. Soon you will not see your own wheels."
+    "text": "Wind's coming up out of the canyon, and it's bringing the desert with it. You won't see much in a minute."
    },
    {
     "who": "okafor",
-    "text": "Our lights are on for as long as we have any. Come towards them."
+    "text": "We'll keep the lights on as long as we can. Just head for them."
    }
   ],
   "found": [
    {
     "who": "park",
-    "text": "You are real. I was not sure."
+    "text": "You're real. I wasn't sure."
    }
   ],
   "aboard": [
    {
     "who": "park",
-    "text": "Marcus pushed me out through the hatch. Then he went back for Anton.",
+    "text": "Marcus pushed me out the hatch. Then he went back for Anton.",
     "rest": 0.9
    },
    {
     "who": "park",
-    "text": "The reactor is behind the tail, where it is torn. I saw it come off. Drive."
+    "text": "The reactor's behind the tail, where it tore open. I saw it come off. Go."
    }
   ],
   "aboardLate": [
    {
     "who": "park",
-    "text": "Marcus pushed me out through the hatch. Then he went back for Anton.",
+    "text": "Marcus pushed me out the hatch. Then he went back for Anton.",
     "rest": 0.9
    },
    {
     "who": "park",
-    "text": "Is that the reactor? Good. Then it was not all for nothing. Drive."
+    "text": "Is that the reactor? Okay. Good. Drive."
    }
   ],
   "air2": [
    {
     "who": "park",
-    "text": "Two minutes of air, by the way. I do not want to be a nuisance."
+    "text": "Two minutes of air, by the way. No pressure."
    }
   ],
   "parkGone": [
    {
     "who": "park",
-    "text": "I can see your lights from here. They are moving the right way.",
+    "text": "I can see your lights from here. You're going the right way.",
     "rest": 0.4
    },
    {
     "who": "park",
-    "text": "Get them warm.",
+    "text": "Go get them warm.",
     "rest": 2
    },
    {
     "who": "okafor",
-    "text": "Yuna? ... She has switched off her radio. She did it herself."
+    "text": "Yuna? ... She switched off her radio."
    }
   ],
   "near": [
    {
     "who": "weir",
-    "text": "I can see you! Bring it to the lamps, beside the ship."
+    "text": "I see you! Bring it in by the lamps, next to the ship."
    }
   ],
   "there": [
    {
     "who": "weir",
-    "text": "Close enough. The cable is at the foot of the ship. Plug it in."
+    "text": "That's close enough. Cable's at the foot of the ship. Plug it in."
    }
   ],
   "plugged": [
    {
     "who": "weir",
-    "text": "Now pull the rods out, slowly. Too little, and it sleeps. Too much, and it shuts itself down. Keep it in the green."
+    "text": "Okay, pull the rods out, slowly. Too little and nothing happens, too much and it shuts down. Stay in the green."
    }
   ],
   "trip": [
    {
     "who": "weir",
-    "text": "It has shut itself down. Wait for it. And then again, with less hurry."
+    "text": "It shut itself down. Give it a second. Then again, but slower."
    }
   ],
   "on": [
    {
     "who": "weir",
-    "text": "It runs. It runs!",
+    "text": "It's running. It's running!",
     "rest": 0.4
    },
    {
     "who": "raman",
-    "text": "Power on the bridge. Fourth deck. Third deck. Keep going, keep going.",
+    "text": "Bridge has power. Fourth deck. Third deck. Come on, come on.",
     "rest": 0.6
    },
    {
     "who": "lindqvist",
-    "text": "The floor is getting warm."
+    "text": "The floor's getting warm."
    },
    {
     "who": "okafor",
-    "text": "It is done, Commander. Come in."
+    "text": "You did it. Come inside."
    }
   ],
   "dies": [
    {
     "who": "lindqvist",
-    "text": "{name} is dead.",
+    "text": "We lost {name}.",
     "rest": 0.5
    }
   ],
   "allHere": [
    {
     "who": "okafor",
-    "text": "All eleven of us are still here, Commander."
+    "text": "Everyone's still here, Commander."
    }
   ],
   "allHereAndPark": [
    {
     "who": "okafor",
-    "text": "All eleven of us are still here, Commander. And one more.",
+    "text": "Everyone's still here. Plus one.",
     "rest": 0.4
    },
    {
     "who": "park",
-    "text": "Somebody said there would be coffee."
+    "text": "Somebody promised me coffee."
    }
   ],
   "someGone": [
    {
     "who": "okafor",
-    "text": "We are {n} in here, Commander. We were eleven."
+    "text": "Not all of us made it, Commander."
    }
   ],
   "allGone": [
@@ -614,283 +614,283 @@
    },
    {
     "who": "okafor",
-    "text": "It is very quiet here."
+    "text": "It's very quiet in here."
    }
   ],
   "morning": [
    {
     "who": "okafor",
-    "text": "The sun is coming up. Next ships in twenty-six months."
+    "text": "Sun's coming up. Next ships in twenty-six months."
    }
   ],
   "dies2": [
    {
     "who": "okafor",
-    "text": "{name} is dead.",
+    "text": "We lost {name}.",
     "rest": 0.5
    }
   ],
   "short": [
    {
     "who": "weir",
-    "text": "The rope does not reach that far. Bring the rover closer."
+    "text": "The rope won't reach. Bring the rover closer."
    }
   ],
   "parkStill": [
    {
     "who": "okafor",
-    "text": "Yuna still has air for {air}. The rover is right there, Commander."
+    "text": "Yuna still has {air} of air. And the rover's right there."
    }
   ],
   "someGoneAndPark": [
    {
     "who": "okafor",
-    "text": "We are {n} in here, Commander, and Yuna. We were eleven."
+    "text": "Not all of us made it, Commander. Yuna did."
    }
   ],
   "oneLeft": [
    {
     "who": "okafor",
-    "text": "There is only me, Commander.",
+    "text": "It's just me in here, Commander.",
     "rest": 1
    }
   ],
   "parkHome": [
    {
     "who": "park",
-    "text": "Is that the Resolute? With lights on?",
+    "text": "Is that the Resolute? With the lights on?",
     "rest": 0.5
    },
    {
     "who": "okafor",
-    "text": "All of them, Yuna. Come in."
+    "text": "All of them, Yuna. Come on in."
    }
   ],
   "water": [
    {
     "who": "okafor",
-    "text": "Day six. We have water for nine more days. The machine that makes more was on the Amity."
+    "text": "Day six. We've got nine days of water left. The machine that makes more was on the Amity."
    },
    {
     "who": "guide",
-    "text": "There is ice at the foot of this wall. The radar saw it from orbit. It is two kilometres straight down."
+    "text": "There's ice at the bottom of this wall. We saw it from orbit. Two kilometres, straight down."
    },
    {
     "who": "rig",
-    "text": "The rope is from the wreck. Four kilometres of it, as thin as a finger. I have checked every metre. Twice."
+    "text": "Rope's from the wreck. Four kilometres, thin as your finger. It'll hold. It's the bolts I'd worry about."
    },
    {
     "who": "okafor",
-    "text": "Frost holds the wall together down there. When the morning sun reaches it, the wall comes down. Be gone by then."
+    "text": "That wall's only held together by frost. When the sun hits it in the morning, it comes down. Be gone by then."
    }
   ],
   "rope": [
    {
     "who": "rig",
-    "text": "The winch is yours, Commander. Let the rope run, and stop before every ledge."
+    "text": "Winch is yours. Let the rope run, and slow down before the ledges."
    }
   ],
   "ledge": [
    {
     "who": "guide",
-    "text": "A ledge is coming. Slow down, or it takes the wheels off."
+    "text": "Ledge coming up. Slow down, I'd like to keep the wheels."
    }
   ],
   "shower": [
    {
     "who": "rig",
-    "text": "Rock! Above you!"
+    "text": "Rocks! Above you!"
    }
   ],
   "shower2": [
    {
     "who": "rig",
-    "text": "More rocks. Move to the side!"
+    "text": "More rocks! Get to the side!"
    }
   ],
   "swing": [
    {
     "who": "guide",
-    "text": "Kick off the wall if you are in a hurry. I will close my eyes."
+    "text": "You can kick off the wall if you're in a hurry. I'll just close my eyes."
    }
   ],
   "shelf": [
    {
     "who": "guide",
-    "text": "The foot of the wall. That was the steep part. Now comes the long part."
+    "text": "That's the bottom of the wall. That was the steep part. Now for the long part."
    },
    {
     "who": "rig",
-    "text": "The rope runs out behind you. Do not turn round, and you will not drive over it."
+    "text": "I'll feed the rope out behind you. Just keep going, and you won't drive over it."
    }
   ],
   "gully": [
    {
     "who": "guide",
-    "text": "Loose stones all the way down. Brakes bite late here. Brake before the rocks, not at them."
+    "text": "It's loose stones all the way down. Brake before the rocks, not at them."
    }
   ],
   "bend": [
    {
     "who": "guide",
-    "text": "This valley is as long as a continent. We are in one of its smallest cracks."
+    "text": "This canyon's as long as a continent. We're in one of the little cracks."
    }
   ],
   "fog": [
    {
     "who": "guide",
-    "text": "Now the fog. It is ice, every grain of it, and too thin to drink."
+    "text": "And there's the fog. It's ice, all of it, and it's way too thin to drink."
    },
    {
     "who": "okafor",
-    "text": "We cannot see you any more. We only hear you."
+    "text": "We've lost sight of you. Keep talking."
    }
   ],
   "floor": [
    {
     "who": "guide",
-    "text": "The floor. Nobody has ever stood here. Well, we are sitting."
+    "text": "We're down. First people ever to stand here. Well. Sit here."
    },
    {
     "who": "okafor",
-    "text": "The sun is on the upper wall. You have less than six minutes before it is down where you are."
+    "text": "Sun's on the top of the wall. You've got less than six minutes before it gets down to you."
    }
   ],
   "radar": [
    {
     "who": "guide",
-    "text": "We leave the rope here. It is our way home. Drive west along the wall, and watch the radar."
+    "text": "We leave the rope here, it's our way home. Head west along the wall, and keep an eye on the radar."
    }
   ],
   "nearIce": [
    {
     "who": "guide",
-    "text": "Somewhere here. The line on the radar is the ice. Find the place where it comes up."
+    "text": "It's around here. That line on the radar is the ice. Find where it comes up."
    }
   ],
   "deepIce": [
    {
     "who": "guide",
-    "text": "Too deep. The drill reaches twelve metres."
+    "text": "Too deep. The drill only goes twelve metres."
    }
   ],
   "drills": [
    {
     "who": "guide",
-    "text": "Good place. Push while the bit is cool. When it gets hot, let it turn."
+    "text": "Good spot. Push while the bit's cool. If it gets hot, let it spin."
    }
   ],
   "jam": [
    {
     "who": "guide",
-    "text": "It is stuck. It got so hot that it has frozen in. Pull."
+    "text": "It's stuck. Melted its way in and froze. Pull!"
    }
   ],
   "gas": [
    {
     "who": "guide",
-    "text": "Gas! Lift it. Lift it!"
+    "text": "Gas! Pull it up! Up!"
    }
   ],
   "vented": [
    {
     "who": "guide",
-    "text": "Old air. It has waited a long time to do that."
+    "text": "That was some very old air. It's been waiting a while to do that."
    }
   ],
   "blown": [
    {
     "who": "guide",
-    "text": "That was the gas. The mast still stands. Most of it."
+    "text": "That was the gas. The mast's still standing. Most of it."
    }
   ],
   "ice": [
    {
     "who": "guide",
-    "text": "White dust. Look at that. White.",
+    "text": "White dust. Look at that. It's white!",
     "rest": 0.6
    },
    {
     "who": "guide",
-    "text": "That is ice. Go deeper, as far as it lets you."
+    "text": "That's ice. Keep going, as deep as it'll let you."
    }
   ],
   "pumps": [
    {
     "who": "guide",
-    "text": "Here it comes. Water, Commander. Keep the hose warm, it freezes while you look at it."
+    "text": "Here it comes. That's water! Keep the hose warm, it freezes while you look at it."
    }
   ],
   "pumpsAlone": [
    {
     "who": "okafor",
-    "text": "It is coming up. Keep the hose warm. It freezes while you look at it."
+    "text": "It's coming up. Keep the hose warm, it freezes while you look at it."
    }
   ],
   "froze": [
    {
     "who": "guide",
-    "text": "The hose has frozen. Warm the joint."
+    "text": "Hose is frozen. Warm up the joint."
    }
   ],
   "talk1": [
    {
     "who": "okafor",
-    "text": "What does it look like down there?"
+    "text": "What's it look like down there?"
    },
    {
     "who": "guide",
-    "text": "Brown. Then white for a moment. Then brown."
+    "text": "Brown. There was some white for a minute. Now it's brown again."
    }
   ],
   "talk2": [
    {
     "who": "guide",
-    "text": "This ice is older than the first forest. And we are in a hurry."
+    "text": "This ice is older than the first tree. And here we are, in a rush."
    }
   ],
   "one": [
    {
     "who": "guide",
-    "text": "One tank is full. That is {days} days."
+    "text": "First tank's full. That's {days} days."
    },
    {
     "who": "okafor",
-    "text": "It is your choice how long you stay, Commander. Nobody up here will say a word."
+    "text": "You can stay for the second one, or get out now. Up to you."
    }
   ],
   "full": [
    {
     "who": "guide",
-    "text": "Both are full. Let us go."
+    "text": "Both full. Let's get out of here."
    }
   ],
   "stones": [
    {
     "who": "okafor",
-    "text": "One minute. The light is nearly on you."
+    "text": "One minute. The light's nearly on you."
    },
    {
     "who": "guide",
-    "text": "Small stones are coming down. That is how it begins."
+    "text": "I've got pebbles coming down. That's how it starts."
    }
   ],
   "wait": [
    {
     "who": "guide",
-    "text": "Wait! I am not in yet!"
+    "text": "Wait! I'm not in yet!"
    }
   ],
   "aboardWater": [
    {
     "who": "guide",
-    "text": "I am in. Drive!"
+    "text": "I'm in! Go!"
    }
   ],
   "slide": [
    {
     "who": "okafor",
-    "text": "It is coming down. All of it. Drive!"
+    "text": "It's coming down. The whole wall. Drive!"
    }
   ],
   "close": [
@@ -902,34 +902,34 @@
   "leftBehind": [
    {
     "who": "okafor",
-    "text": "{name}? {name}, answer.",
+    "text": "{name}? {name}, come in.",
     "rest": 1.2
    },
    {
     "who": "okafor",
-    "text": "Keep driving, Commander. Keep driving."
+    "text": "Keep driving. Don't look back, just drive."
    }
   ],
   "atRope": [
    {
     "who": "guide",
-    "text": "The rope. We have the rope."
+    "text": "There's the rope!"
    },
    {
     "who": "rig",
-    "text": "I have you. Hold on to something."
+    "text": "Got you. Hang on to something."
    }
   ],
   "atRopeAlone": [
    {
     "who": "rig",
-    "text": "I have you, Commander. Hold on to something."
+    "text": "Got you. Hang on to something."
    }
   ],
   "upHeavy": [
    {
     "who": "rig",
-    "text": "You are heavy. That is good, and the bolts hate it. Go slowly, and rest on the ledges."
+    "text": "You're heavy. Great for us, bad for the bolts. Take it slow, and rest on the ledges."
    },
    {
     "who": "rig",
@@ -939,30 +939,30 @@
   "upLight": [
    {
     "who": "rig",
-    "text": "Nice and light. Come up. Mind the rocks."
+    "text": "Nice and light. Come on up. Watch for rocks."
    }
   ],
   "bolt1": [
    {
     "who": "rig",
-    "text": "A bolt has come out! Rest on a ledge, and I will drive in a new one."
+    "text": "We lost a bolt! Get to a ledge and I'll put in a new one."
    }
   ],
   "bolt2": [
    {
     "who": "rig",
-    "text": "The second one is out. There is one left. Drop a tank, Commander!"
+    "text": "That's the second one gone! Drop a tank, now!"
    }
   ],
   "torn": [
    {
     "who": "rig",
-    "text": "It is going. It is go",
+    "text": "It's going. It's go",
     "rest": 1.6
    },
    {
     "who": "okafor",
-    "text": "The second anchor holds. {name} was tied to the first one.",
+    "text": "The second anchor's holding. {name} was tied to the first one.",
     "rest": 1.4
    },
    {
@@ -973,7 +973,7 @@
   "dropped": [
    {
     "who": "okafor",
-    "text": "Four hundred litres.",
+    "text": "There goes four hundred litres.",
     "rest": 0.5
    },
    {
@@ -984,115 +984,115 @@
   "topFull": [
    {
     "who": "okafor",
-    "text": "Eight hundred litres. That is {days} days for everybody."
+    "text": "Eight hundred litres. That's {days} days for everyone."
    },
    {
     "who": "okafor",
-    "text": "We have all had a glass. It tastes of nails. Nobody has complained."
+    "text": "We've all had a glass. Tastes like nails. Nobody's complaining."
    }
   ],
   "topHalf": [
    {
     "who": "okafor",
-    "text": "{litres} litres. That is {days} days. We know the way now."
+    "text": "{litres} litres. That's {days} days. And now we know the way."
    },
    {
     "who": "okafor",
-    "text": "We have all had half a glass. It tastes of nails. Nobody has complained."
+    "text": "We've all had half a glass. Tastes like nails. Nobody's complaining."
    }
   ],
   "topLittle": [
    {
     "who": "okafor",
-    "text": "{litres} litres. That is {days} days.",
+    "text": "{litres} litres. That's {days} days.",
     "rest": 0.8
    },
    {
     "who": "okafor",
-    "text": "We will have to go again. Not today."
+    "text": "We'll have to go again. Not today."
    }
   ],
   "topLost": [
    {
     "who": "okafor",
-    "text": "We have put the name on the list. {name}. The list is beside the door, where one sees it."
+    "text": "{name}'s jacket is still hanging by the door. I don't think anybody's going to move it."
    }
   ],
   "brown": [
    {
     "who": "eyes",
-    "text": "Commander. There is a brown line in the west. This morning I thought it was hills.",
+    "text": "Commander, there's a brown line in the west. This morning I thought it was hills.",
     "rest": 0.8
    },
    {
     "who": "eyes",
-    "text": "Hills do not come closer."
+    "text": "Hills don't get closer."
    }
   ],
   "dark": [
    {
     "who": "okafor",
-    "text": "It was a line yesterday. Now it is a wall, and it is five kilometres away.",
+    "text": "Yesterday it was a line. Now it's a wall, and it's five kilometres out.",
     "rest": 0.2
    },
    {
     "who": "watt",
-    "text": "Nobody knows how long these last. Two weeks. Eight. In there the sails see no sun, and they make nothing.",
+    "text": "These can last two weeks. Or eight. There's no sun in there, so the sails won't make a thing.",
     "rest": 0.3
    },
    {
     "who": "mate",
-    "text": "Then we take what they have saved up. Ten batteries, one under each sail. Two minutes, commander."
+    "text": "So we grab what they've saved up. Ten batteries, one under each sail. We've got two minutes."
    }
   ],
   "sails": [
    {
     "who": "mate",
-    "text": "I start at the far end. The box under the sail, unhook it, and back to the rover."
+    "text": "I'll start at the far end. Unhook the box under the sail, and get it to the rover."
    }
   ],
   "warned": [
    {
     "who": "okafor",
-    "text": "One minute. I can see the top of it from here, and I am standing under a ship."
+    "text": "One minute! It's taller than the ship. It's a lot taller than the ship."
    },
    {
     "who": "hurt",
-    "text": "One more on my side. I have it, I have it."
+    "text": "One more on my side. I've got it, I've got it."
    }
   ],
   "tears": [
    {
     "who": "mate",
-    "text": "Sail is gone! {hurt} is under it!"
+    "text": "Sail's down! {hurt}'s under it!"
    },
    {
     "who": "hurt",
-    "text": "I am fine. No. No, I am not. Something is hissing."
+    "text": "I'm fine. No. No, I'm not. Something's hissing."
    }
   ],
   "tearsAlone": [
    {
     "who": "okafor",
-    "text": "A sail has come down on {hurt}. Commander, you are the closest."
+    "text": "A sail just came down on {hurt}. You're the closest."
    }
   ],
   "cutFree": [
    {
     "who": "hurt",
-    "text": "My leg. I think the mast was in a hurry, too."
+    "text": "My leg. I think it's broken. Sorry. Sorry about this."
    }
   ],
   "hurtIn": [
    {
     "who": "doc",
-    "text": "Patch over the hole, and press on it. The patch is not good. That suit has about {air} minutes left."
+    "text": "Get a patch on that hole and press down. It won't hold for long. You've got about {air} minutes."
    }
   ],
   "calls": [
    {
     "who": "mate",
-    "text": "Everybody in. Leave the rest."
+    "text": "Everybody in! Leave the rest!"
    }
   ],
   "calledAlone": [
@@ -1110,7 +1110,7 @@
   "drives": [
    {
     "who": "okafor",
-    "text": "Follow the lamps. When you cannot see the next one, stop looking for the ship, and look for the next one."
+    "text": "Follow the lamps. Don't look for the ship, you won't see it. Just look for the next lamp."
    }
   ],
   "swallowed": [
@@ -1122,199 +1122,199 @@
   "swallowedAlone": [
    {
     "who": "okafor",
-    "text": "I have lost you. I am still here. Follow the lamps."
+    "text": "I can't see you any more. I'm still here. Follow the lamps."
    }
   ],
   "dusty": [
    {
     "who": "watt",
-    "text": "The motors are breathing dust. Do not stop now, or they will not start again."
+    "text": "The motors are choking on dust. Don't stop now, they won't start again."
    }
   ],
   "lights": [
    {
     "who": "okafor",
-    "text": "I see your lamps. I see them. Slowly, there is a ship here."
+    "text": "I see your lamps! Okay, slow down. There's a ship here, and I'm fond of it."
    }
   ],
   "hurtDies": [
    {
     "who": "doc",
-    "text": "{name} has stopped breathing. I am sorry. Nobody could have been quicker."
+    "text": "{name} stopped breathing. I'm sorry. You couldn't have been any faster."
    }
   ],
   "box": [
    {
     "who": "watt",
-    "text": "This is all of it, commander. Seven switches. The reactor makes {kw} kilowatts, and every day a little less.",
+    "text": "So this is everything we've got. Seven switches. The reactor makes {kw} kilowatts, a bit less every day.",
     "rest": 0.2
    },
    {
     "who": "watt",
-    "text": "The batteries can fill the gap for a while. If you ask for more than there is, the fuse goes, and then it is dark."
+    "text": "The batteries cover the rest for a while. Ask for too much and the fuse goes, and then it's dark."
    }
   ],
   "boxHurt": [
    {
     "who": "doc",
-    "text": "{name} lies in the sick bay, on a machine that breathes. I will not say twice which switch that is."
+    "text": "{name}'s in the sick bay, on a breathing machine. It runs off that switch there. Please leave it alone."
    }
   ],
   "fused": [
    {
     "who": "watt",
-    "text": "That was the fuse. We asked for more than there is, and for a day there was only air."
+    "text": "That was the fuse. We asked for too much. It took me a whole day to get it back."
    }
   ],
   "lineOut": [
    {
     "who": "watt",
-    "text": "The reactor is choking. It cools itself with four fins, and there is a hand of dust on each of them.",
+    "text": "The reactor's choking. There's dust all over the cooling fins, and it's getting hotter.",
     "rest": 0.2
    },
    {
     "who": "okafor",
-    "text": "It is a hundred and seventy metres, along the rope. Walk. Whoever runs in this gets charged up like a battery."
+    "text": "It's a hundred and seventy metres, along the rope. Don't run. If you run in this stuff, your suit charges up."
    },
    {
     "who": "okafor",
-    "text": "One hand on the ground lets it out again."
+    "text": "If it does, put a hand on the ground. That lets it out."
    }
   ],
   "blue": [
    {
     "who": "watt",
-    "text": "The posts are glowing blue. That is a flash on its way. Down, commander, one hand on the ground!"
+    "text": "The posts are glowing blue, there's lightning coming! Get down, hand on the ground!"
    }
   ],
   "hitYou": [
    {
     "who": "doc",
-    "text": "That one went through the heater of your suit. You will be cold sooner now."
+    "text": "That fried the heater in your suit. You'll get cold faster now."
    }
   ],
   "fin": [
    {
     "who": "watt",
-    "text": "Temperature is falling. That is good. That is the first good number today."
+    "text": "Temperature's dropping. Good. First good number all day."
    }
   ],
   "fins": [
    {
     "who": "watt",
-    "text": "Listen to it. It breathes again. Now come home before you stop."
+    "text": "Hear that? It's breathing again. Now get back here before you freeze."
    }
   ],
   "coldHands": [
    {
     "who": "doc",
-    "text": "Your fingers are at minus four, commander. They are needed here."
+    "text": "Your fingers are at minus four. Come in. I'd like you to keep them."
    }
   ],
   "boxTwo": [
    {
     "who": "okafor",
-    "text": "Day ten is the day when Earth looks at us. If the radio has power on that day, we will hear them. If it has not, we will not."
+    "text": "Earth gets a line to us on day ten. If the radio has power, we'll hear them. If it doesn't, we won't."
    }
   ],
   "earth": [
    {
     "who": "earth",
-    "text": "Resolute, this is Earth. We cannot see you. We do not know if anybody hears this.",
+    "text": "Resolute, this is Earth. We can't see you. We don't know if anyone's hearing this.",
     "rest": 0.2
    },
    {
     "who": "earth",
-    "text": "Four ships are on their way to you. They cannot turn round. Please be there.",
+    "text": "Four ships are on their way to you. They can't turn round. Please be there.",
     "rest": 0.4
    }
   ],
   "unheard": [
    {
     "who": "okafor",
-    "text": "Day ten. That was the hour of Earth. Nobody will ever tell us what they said."
+    "text": "Day ten. Earth was calling today. I guess we'll never know what they said."
    }
   ],
   "gone": [
    {
     "who": "okafor",
-    "text": "{name} went out to mend the line, and the line has torn. That was nine minutes ago.",
+    "text": "{name} went out to fix the line, and the line's torn. That was nine minutes ago.",
     "rest": 0.2
    },
    {
     "who": "lost",
-    "text": "I let go of it for one second. I have been walking back to it ever since."
+    "text": "I let go for one second. I've been trying to find it ever since."
    },
    {
     "who": "okafor",
-    "text": "Tie yourself to the last post. Go out as far as the rope lets you, and then walk a circle. It will catch on whoever lies there."
+    "text": "Tie yourself to the last post and go out as far as the rope lets you. Then walk a circle. It'll catch."
    }
   ],
   "goneTalk": [
    {
     "who": "lost",
-    "text": "I am going to sit down for a bit. It is warmer when one sits."
+    "text": "I'm just going to sit down for a bit. It's warmer if I sit."
    },
    {
     "who": "doc",
-    "text": "It is not. Stand up. Stand up, and tell me the names of everybody you went to school with."
+    "text": "It isn't. Get up. Get up and talk to me. Who did you sit next to in school?"
    }
   ],
   "goneTalk2": [
    {
     "who": "lost",
-    "text": "There was a Peter. There were two Peters."
+    "text": "Peter. He ate glue."
    }
   ],
   "feels": [
    {
     "who": "okafor",
-    "text": "Your rope has caught on something. Follow it."
+    "text": "Your rope's caught on something. Follow it."
    }
   ],
   "finds": [
    {
     "who": "lost",
-    "text": "Is that a lamp? I have made up quite a few of those."
+    "text": "Is that a lamp? I've imagined a few of those."
    }
   ],
   "brings": [
    {
     "who": "doc",
-    "text": "Alive, very cold, and very sorry. Both of you, inside."
+    "text": "Alive, freezing, and very sorry. Get inside, both of you."
    }
   ],
   "lostAir": [
    {
     "who": "doc",
-    "text": "There is no more air in that suit. Come in, commander. You have to come in."
+    "text": "That suit's out of air. Come in. You have to come in now."
    }
   ],
   "leaveLost": [
    {
     "who": "okafor",
-    "text": "Nobody could have stayed out longer. I want you to know that I said so."
+    "text": "You stayed out as long as anyone could have. I mean that."
    }
   ],
   "boxThree": [
    {
     "who": "watt",
-    "text": "Two more days, and then somebody sweeps again. There is {left} in the batteries."
+    "text": "Two more days, then the fins need cleaning again. Batteries are at {left}."
    }
   ],
   "out": [
    {
     "who": "watt",
-    "text": "It has hit the line. The reactor has switched itself off. Everything is off.",
+    "text": "Lightning hit the line. The reactor's shut itself off. Everything's off.",
     "rest": 0.1
    },
    {
     "who": "okafor",
-    "text": "No fans. What we have in here is what we are breathing."
+    "text": "The fans have stopped. Whatever air's in here, that's what we've got."
    },
    {
     "who": "watt",
-    "text": "I bring it back by hand. Space pushes it. Push too hard, and it gets too hot and stops."
+    "text": "You can bring it back by hand. Space pushes it. Push too hard and it overheats and stops."
    },
    {
     "who": "watt",
@@ -1324,43 +1324,43 @@
   "tripped": [
    {
     "who": "watt",
-    "text": "Too hot! It has stopped. Five seconds, and we begin again."
+    "text": "Too hot! It's stopped. Give it five seconds, then go again."
    }
   ],
   "airOn": [
    {
     "who": "doc",
-    "text": "The fans are turning. I can hear {n} people being very quiet."
+    "text": "Fans are back. Ugliest sound on Mars. I could listen to it all day."
    }
   ],
   "airOnFew": [
    {
     "who": "doc",
-    "text": "The fans are turning. Somebody is crying, and that needs air, so that is good."
+    "text": "Fans are back. Breathe. Just breathe, everyone."
    }
   ],
   "firstDies": [
    {
     "who": "okafor",
-    "text": "{name}. {name}! Commander, we need air, now."
+    "text": "{name}. {name}! We need air in here, now!"
    }
   ],
   "moreDies": [
    {
     "who": "okafor",
-    "text": "We have lost {name}."
+    "text": "We've lost {name}."
    }
   ],
   "sickDies": [
    {
     "who": "doc",
-    "text": "The machine has stopped, and {name} with it. I did it by hand as long as I could."
+    "text": "The machine stopped, and we lost {name}. I kept going by hand as long as I could."
    }
   ],
   "holds": [
    {
     "who": "watt",
-    "text": "It holds. Everything that is left is on, and it holds. I am going to sit down on the floor now."
+    "text": "It's holding. Everything's on, and it's holding. I'm going to go lie on the floor."
    }
   ],
   "light": [
@@ -1371,12 +1371,12 @@
    },
    {
     "who": "mate",
-    "text": "Look at the ground. I have got a shadow.",
+    "text": "Look down. I've got a shadow.",
     "rest": 0.6
    },
    {
     "who": "lost",
-    "text": "Mine is thinner than it was.",
+    "text": "Mine's got thinner.",
     "rest": 0.8
    }
   ],
@@ -1388,67 +1388,67 @@
    },
    {
     "who": "watt",
-    "text": "I have got a shadow again. I never thanked it for anything.",
+    "text": "I've got a shadow again. Didn't think I'd miss it.",
     "rest": 0.8
    }
   ],
   "count": [
    {
     "who": "doc",
-    "text": "{n} went into the storm. I have counted {m} today. I counted twice.",
+    "text": "It's quiet on the lower deck now. Nobody wants to clear out the bunks.",
     "rest": 0.8
    }
   ],
   "countAll": [
    {
     "who": "doc",
-    "text": "{n} went into the storm, and I have counted {m} today. I counted twice, because I liked it so much.",
+    "text": "Everyone who went into this came out of it. I had a whole drawer of bandages ready. I'm almost annoyed.",
     "rest": 0.8
    }
   ],
   "gardenLost": [
    {
     "who": "haddad",
-    "text": "The garden is gone. It is all still standing there, and when one touches it, it falls.",
+    "text": "The garden's gone. It all looks fine until you touch it, and then it falls apart.",
     "rest": 0.6
    }
   ],
   "tankLost": [
    {
     "who": "watt",
-    "text": "The tank has frozen and split. Half of what you fetched is a very pretty sculpture now.",
+    "text": "The water tank froze and split. Half of what you brought up is a very pretty ice sculpture.",
     "rest": 0.6
    }
   ],
   "ships": [
    {
     "who": "okafor",
-    "text": "Earth said four ships. Nobody has told them that we have one place to land.",
+    "text": "Earth said four ships. Has anyone told them we've only got one place to land?",
     "rest": 0.8
    }
   ],
   "surprise": [
    {
     "who": "watt",
-    "text": "Commander, there are four new stars up there, and they are moving.",
+    "text": "Hey, there are four new stars up there. And they're moving.",
     "rest": 0.6
    },
    {
     "who": "okafor",
-    "text": "Those are ships. So that is what Earth wanted to say.",
+    "text": "Those are ships. So that's what Earth was trying to tell us.",
     "rest": 0.8
    }
   ],
   "gardenNow": [
    {
     "who": "watt",
-    "text": "The garden has frozen. Noor is standing in there with a lamp, and nobody is going to tell them to come out."
+    "text": "The garden froze. Noor's in there with a lamp. Maybe give them a while."
    }
   ],
   "tankNow": [
    {
     "who": "watt",
-    "text": "Did you hear that? That was the tank. It sounded like a bell, and half of the water is ice now."
+    "text": "Did you hear that? That was the water tank. Half of it's ice now."
    }
   ]
  }
