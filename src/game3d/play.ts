@@ -1,6 +1,6 @@
 // The director. It holds the world, the way of playing that is on now, whoever speaks, the curtain and the camera.
 // What happens when is told in "story", how things fly, drive and stand is decided in "rules".
-import { play as sound } from '../ui/sound/player';
+import { ding as sound } from './music';
 import { Talk, Teller, type Choice, type Line, type Scene, type Wait } from './flow';
 import { Hands } from './keys';
 import { hum } from './sound';

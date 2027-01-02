@@ -70,6 +70,24 @@ describe('the town one sees', () => {
     play(town, 4, 1);
     expect(town.lit(0)).toBeGreaterThan(0.95);
   });
+  it('gives back the space of a house that is moved again and again', () => {
+    const town = new TownView(land, dust);
+    const [stays, moves] = homes([['home', 0, 1], ['canteen', 1, 1]]);
+    town.add(stays, null);
+    expect(() => {
+      for (let k = 0; k < 150; k++) {
+        const s = { ...moves, i: k % 3 };
+        town.add(s, null);
+        town.remove(s);
+      }
+    }).not.toThrow();
+  });
+  it('has room for the largest town that the squares allow', () => {
+    const town = new TownView(land, dust);
+    const all: Stands[] = town.free.map((s, n) => ({ ...s, id: KIND_NAMES[n % KIND_NAMES.length], n, red: true }));
+    expect(all.length).toBeGreaterThan(40);
+    expect(() => { all.forEach(s => town.add(s, null)); play(town, 1); }).not.toThrow();
+  });
   it('is drawn in very few goes, however large it is', () => {
     const town = new TownView(land, dust);
     const big = townFrom(BIG_TOWN);

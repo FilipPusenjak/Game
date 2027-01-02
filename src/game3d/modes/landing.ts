@@ -1,6 +1,6 @@
 // Bringing a ship down by hand.
 import * as THREE from 'three';
-import { play as sound } from '../../ui/sound/player';
+import { ding as sound } from '../music';
 import { autopilot, fly, heightOver, landingStars, newFlight, type Flight, type Hands, type Pad } from '../rules/flight';
 import { PAD } from '../rules/land';
 import { clamp, mix, smooth } from '../rules/noise';

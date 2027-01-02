@@ -1,7 +1,7 @@
 // Everything that stands, drives, walks and blows on this piece of Mars, and how it moves from picture to picture.
 // It knows nothing of the story and nothing of keys. Whoever plays tells it where things are.
 import * as THREE from 'three';
-import { play as sound } from '../ui/sound/player';
+import { ding as sound } from './music';
 import { AHEAD, inStorm, newRover, type Rover } from './rules/drive';
 import { newFlight, type Flight } from './rules/flight';
 import { makeLand, PAD, type Land } from './rules/land';

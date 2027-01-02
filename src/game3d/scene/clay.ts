@@ -217,7 +217,6 @@ export class Pile {
   private bits = 0;
   /** where each shape begins in the long list, and how much of it throws a shadow */
   private big = new Map<number, number>();
-  private end = { points: 0, corners: 0 };
   private room: { points: number; corners: number };
   constructor(private paint: THREE.Material, private names: string[], points: number) {
     this.room = { points, corners: points * 3 };
@@ -262,24 +261,20 @@ export class Pile {
   }
   get own() { return this.paint === clay; }
   private measure() {
-    this.end = { points: 0, corners: 0 };
     this.big.clear();
     for (const [g, { id }] of this.shapes) {
-      const r = this.mesh.getGeometryRangeAt(id) as unknown as { vertexStart: number; reservedVertexCount: number; indexStart: number; reservedIndexCount: number };
-      this.end.points = Math.max(this.end.points, r.vertexStart + r.reservedVertexCount);
-      this.end.corners = Math.max(this.end.corners, r.indexStart + r.reservedIndexCount);
+      const r = this.mesh.getGeometryRangeAt(id) as unknown as { indexStart: number };
       this.big.set(r.indexStart * 4, (g.userData.big as number | undefined) ?? Infinity);
     }
   }
   /** First the gaps that old houses left are closed, and only then the pile becomes larger. */
   private makeRoom(points: number, corners: number) {
-    const fits = () => this.end.points + points <= this.room.points && this.end.corners + corners <= this.room.corners;
-    this.measure();
+    const fits = () => points <= this.mesh.unusedVertexCount && corners <= this.mesh.unusedIndexCount;
     if (fits()) return;
     this.mesh.optimize();
     this.measure();
     if (fits()) return;
-    this.room = { points: Math.ceil((this.end.points + points) * 1.5), corners: Math.ceil((this.end.corners + corners) * 1.5) };
+    this.room = { points: Math.ceil((this.room.points + points) * 1.5), corners: Math.ceil((this.room.corners + corners) * 1.5) };
     this.mesh.setGeometrySize(this.room.points, this.room.corners);
   }
 }

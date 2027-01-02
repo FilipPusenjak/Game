@@ -21,3 +21,4 @@ const from = (day: number) => function* (p: Play): Scene {
   yield* stay(p);
 };
 export const tryouts = Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`day${i + 1}`, from(i + 1)]));
+if (typeof window !== 'undefined') (window as unknown as { chapterAt: typeof gameOn }).chapterAt = gameOn;

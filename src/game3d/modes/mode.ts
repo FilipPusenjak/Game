@@ -1,6 +1,7 @@
 // One way of playing: flying a ship, building, driving, walking. Each has its own keys, its own camera and its own card.
 import type * as THREE from 'three';
 import type { Play } from '../play';
+import type { Hum } from '../sound';
 import type { Card, Mark } from '../view';
 
 /** Where the camera would like to be. It glides there, faster with a higher speed. */
@@ -17,7 +18,7 @@ export interface Shot {
   light?: THREE.Vector3;
 }
 /** What one hears all the time, each from 0 to 1. */
-export interface Noise { fire?: number; motor?: number; turns?: number; wind?: number }
+export type Noise = Hum;
 
 export abstract class Mode<R = void> {
   /** seconds since it began */

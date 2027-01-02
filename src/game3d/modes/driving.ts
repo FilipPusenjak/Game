@@ -1,5 +1,5 @@
 // Sitting in the rover, with or without something heavy on a rope behind it.
-import { play as sound } from '../../ui/sound/player';
+import { ding as sound } from '../music';
 import words from '../data/rope.json';
 import { inStorm, newRover, openLand, steer, stormAt, type Feet, type Rover } from '../rules/drive';
 import { inCanyon, LIMIT } from '../rules/land';

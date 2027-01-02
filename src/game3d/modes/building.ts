@@ -1,7 +1,7 @@
 // Placing buildings. On the first day there is a tray of crates, and later there is Uma's bench with four boxes in front of it.
 // Everything is decided in rules/game.ts. This file holds a game, shows it, and turns clicks into changes of it.
 import type * as THREE from 'three';
-import { play as sound } from '../../ui/sound/player';
+import { ding as sound } from '../music';
 import {
   benchToday, canGoBack, enough, giveBack, golden, householdOf, lift, mayTake, newGame, openBench, peopleOf, peopleSoon, place, take, takeUp, whyNot,
   type Box, type Game,

@@ -5,7 +5,6 @@ import { Film } from '../modes/mode';
 import type { Play } from '../play';
 import { newRover } from '../rules/drive';
 import { PLACES } from '../rules/land';
-import { makeStatue } from '../scene/places';
 import { makeCrystal } from '../scene/models';
 import { V } from '../world';
 import { afternoon } from './first';
@@ -13,17 +12,18 @@ import { afternoon } from './first';
 /** Where the camera stands, what it looks at, where the rover has stopped and which way it points, and the hour. */
 interface View { eye: [number, number, number]; aim: [number, number, number]; rover?: [number, number, number]; who?: [number, number, number]; hour?: number; wide?: number }
 const VIEWS: Record<string, View> = {
-  landIron: { eye: [-188, 7, -200], aim: [-252, 2, -254], rover: [-206, -214, -2.4], who: [-212, -208, 3.9], hour: 15 },
-  landIce: { eye: [14, 5, -372], aim: [50, 15, -446], rover: [30, -396, 2.9], who: [38, -398, 3.1], hour: 14 },
-  landMirror: { eye: [-116, 5, 276], aim: [-170, 0, 352], rover: [-124, 292, -0.6], who: [-131, 289, -0.6], hour: 15.5 },
-  landAunt: { eye: [322, 3.4, 237], aim: [331, 2, 251], who: [326, 246, 0.9], hour: 15.5 },
-  landBench: { eye: [131, 5, 119], aim: [-20, -8, 40], who: [118, 108, -2.3], hour: 17.1 },
+  landIron: { eye: [-196, 8, -198], aim: [-254, 0, -256], rover: [-212, -222, -2.3], who: [-219, -215, 3.9], hour: 15 },
+  landIce: { eye: [34, 4.2, -385], aim: [50, 13, -446], rover: [46, -412, 2.9], who: [55, -415, 3.1], hour: 14 },
+  landMirror: { eye: [-116, 4.5, 276], aim: [-170, 1, 352], rover: [-124, 292, -0.6], who: [-131, 289, -0.6], hour: 16.3 },
+  landAunt: { eye: [321.5, 2.6, 239], aim: [331, 1.7, 251], who: [325, 246.5, 0.95], hour: 16 },
+  landBench: { eye: [120, 3.6, 127], aim: [40, -2, 50], who: [107.5, 116, -2.2], hour: 17 },
+  landBenchWest: { eye: [117, 3, 122], aim: [-120, -6, 260], who: [108.8, 124.5, -0.9], hour: 17.2 },
   landCamp: { eye: [350, 7, -146], aim: [378, 2, -163], hour: 11 },
   landArch: { eye: [205, 6, 128], aim: [244, 8, 174], rover: [216, 143, 0.72], hour: 15 },
   landTables: { eye: [64, 9, 236], aim: [136, 14, 352], rover: [73, 262, 0.6], hour: 15.5 },
   landDunes: { eye: [-226, 8, -40], aim: [-330, 0, 30], rover: [-246, -18, -1], hour: 16.4 },
   landRiver: { eye: [-80, 9, -352], aim: [-200, -2, -340], rover: [-112, -338, -1.5], hour: 15 },
-  landPresent: { eye: [-402, 4, 46], aim: [-420, 3, 60], who: [-414, 52, -0.9], hour: 16 },
+  landPresent: { eye: [-410, 2.6, 52.5], aim: [-420, 2.8, 60], who: [-414.8, 54, -0.7], hour: 16 },
   landAbove: { eye: [30, 560, 620], aim: [0, 0, 40], hour: 15 },
 };
 
@@ -34,12 +34,7 @@ function* look(p: Play, v: View): Scene {
   const on = ([x, y, z]: [number, number, number]) => w.ground(x, z, y);
   if (v.rover) { w.r = newRover(...v.rover, w.land); w.rover.visible = true; }
   if (v.who) { const s = w.person('rosa'); s.put(...v.who); s.free = false; }
-  if (v === VIEWS.landPresent) {
-    const s = makeStatue();
-    s.position.copy(w.ground(PLACES.present.x, PLACES.present.z, 5.1));
-    s.rotation.set(2.9, 0.5, 0.18);
-    w.scene.add(s);
-  }
+  if (v === VIEWS.landPresent) w.places.presentLies(w.land);
   if (v === VIEWS.landIron) {
     // Only so that something lies in the middle. The real star belongs to somebody else.
     const s = makeCrystal();

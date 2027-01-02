@@ -1,5 +1,5 @@
 // On foot. The camera stays behind and above, turns gently along, and never stands in a house or in a hill.
-import { play as sound } from '../../ui/sound/player';
+import { ding as sound } from '../music';
 import mars from '../data/mars.json';
 import people from '../data/people.json';
 import type { Play } from '../play';

@@ -1,5 +1,5 @@
 // The three later landings as pieces of a story. Each of them lasts until the ship stands, however often it has to be tried.
-import { setMood } from '../../ui/sound/player';
+import { tune } from '../music';
 import words from '../data/landings.json';
 import type { Line, Scene } from '../flow';
 import type { Landed } from '../modes/landing';
@@ -35,7 +35,7 @@ export function* shipTwo(p: Play, told: TwoWords = {}): Scene<TwoDone> {
   const w = p.world;
   const says: Says = { ...words.two.during, ...told.during };
   w.hour(23.2);
-  setMood('sky');
+  tune('landing');
   const night = new Night(w, true);
   let again: { flight: Flight; thrown: Thrown } | null = null;
   p.light();
@@ -52,7 +52,7 @@ export function* shipTwo(p: Play, told: TwoWords = {}): Scene<TwoDone> {
       continue;
     }
     // Everybody runs out to look, and one's eyes get used to the dark.
-    setMood('mars');
+    tune('town');
     const side = w.shipTurn + 0.62;
     p.enter(new Film(p, (shot, t) => {
       const a = side - t * 0.02;
@@ -145,7 +145,7 @@ export function* lastLanding(p: Play, people: Guest[], told: LastWords = {}): Sc
   const w = p.world;
   const says: Says = { ...words.last.during, ...told.during };
   w.hour(17.72);
-  setMood('quiet');
+  tune('quiet');
   const evening = new Evening(w, seats(people, told.roll ?? words.last.roll));
   p.light();
   for (;;) {

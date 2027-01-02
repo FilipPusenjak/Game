@@ -61,7 +61,7 @@ export function paintSoil<M extends THREE.MeshStandardMaterial>(m: M): M {
             float on = smoothstep(0.2, 0.75, vSoil.y * 1.15 + (s1.r - 0.5) * 0.55 + (s2.r - 0.5) * 0.3) * uFallen;
             vec3 glass = mix(vec3(0.035, 0.022, 0.034), vec3(0.15, 0.085, 0.09), s2.g * 0.7 + s1.b * 0.3);
             ground = mix(ground, glass, on * 0.96);
-            soilRough = mix(soilRough, 0.42, on);
+            soilRough = 0.66;
             // Near the middle the ground has melted and burst, and there is still fire in the cracks.
             float near = length(vW.xz - uStar);
             if (near < 27.0) {
@@ -84,7 +84,7 @@ export function paintSoil<M extends THREE.MeshStandardMaterial>(m: M): M {
           if (vSoil.x > 0.01 && vW.z < 0.0) {
             float flatHere = smoothstep(0.62, 0.86, up.y);
             vec2 drift = vec2(vW.x - vW.z * 0.6, vW.y);
-            float drifts = mix(texture2D(uSpots, drift / 41.0).r * 0.75 + texture2D(uSpots, drift / 9.0).r * 0.1, s1.r * 0.6 + s2.r * 0.25, smoothstep(0.5, 0.85, up.y));
+            float drifts = mix(0.24 + texture2D(uSpots, drift / 41.0).r * 0.28 + texture2D(uSpots, drift / 9.0).r * 0.09, s1.r * 0.6 + s2.r * 0.25, smoothstep(0.5, 0.85, up.y));
             float on = smoothstep(0.28, 0.62, vSoil.x * 1.1 + drifts - 0.425);
             vec3 snow = mix(vec3(0.78, 0.87, 0.93), vec3(0.95, 0.97, 0.98), s1.g * 0.6 + s2.r * 0.4);
             float layer = texture2D(uSpots, vec2(vW.y * 0.019 + s1.r * 0.03, 0.31)).r;
@@ -108,7 +108,7 @@ export function paintSoil<M extends THREE.MeshStandardMaterial>(m: M): M {
             salt = mix(salt, vec3(0.62, 0.40, 0.33), line * 0.6 + fine * 0.12 * (1.0 - edge));
             ground = mix(ground, salt, on);
             soilTilt += c.yz * smoothstep(0.5, 0.36, e) * smoothstep(0.14, 0.28, e) * 0.9 * near * on;
-            soilFlat = on; soilRough = 0.36;
+            soilFlat = on; soilRough = 0.5;
             // Seen from low down it gives back the sky, and that is why it is called the Mirror.
             vec3 eye = normalize(cameraPosition - vW);
             soilShine = on * pow(1.0 - clamp(eye.y, 0.0, 1.0), 9.0) * 0.6 * (1.0 - edge * near * 0.6);
@@ -706,6 +706,8 @@ export function makeAunt(): Model {
 export class Places {
   group = new THREE.Group();
   aunt = makeAunt();
+  /** Vane's present, once somebody has thrown it out of a ship. */
+  statue: Model | null = null;
   private crown: THREE.InstancedMesh;
   private glitter: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>[];
   private flags: ReturnType<typeof makeFlags>;
@@ -734,6 +736,15 @@ export class Places {
   }
   /** The iron star has fallen: its crater is black, and splinters stand round it. "heat" from 1 to 0 while the ground cools down. */
   starFell(yes: boolean, heat = 0.35) { fallen.value = yes ? 1 : 0; hot.value = yes ? heat : 0; this.crown.visible = yes; }
+  /** The statue stands on its head between the dunes, up to the ears in sand. */
+  presentLies(land: Land) {
+    if (this.statue) return;
+    const { x, z } = PLACES.present;
+    this.statue = makeStatue();
+    this.statue.position.set(x, land.at(x, z) + 5.1, z);
+    this.statue.rotation.set(2.9, 0.5, 0.18);
+    this.group.add(this.statue);
+  }
   move(dt: number, time: number) {
     for (const g of this.glitter) g.material.uniforms.time.value = time;
     this.flags.move(time);

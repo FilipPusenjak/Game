@@ -28,6 +28,7 @@ kbd { font: 700 0.78rem/1 'Nunito Sans', sans-serif; background: #fff; border: 1
 .stars { display: inline-flex; gap: 2px; }
 
 .title { position: fixed; left: clamp(24px, 6vw, 96px); top: 50%; transform: translateY(-50%); max-width: 480px; color: #fff; text-shadow: 0 2px 18px rgb(40 10 10 / 0.75); }
+.title::before { content: ''; position: fixed; z-index: -1; left: -40vw; top: -60vh; width: 105vw; height: 220vh; background: radial-gradient(closest-side, rgb(38 14 30 / 0.5), rgb(38 14 30 / 0.3) 45%, transparent); pointer-events: none; }
 .title h1 { font-size: clamp(3rem, 6.4vw, 5.4rem); line-height: 0.95; letter-spacing: -0.01em; }
 .title .lead { font-size: 1.2rem; margin: 16px 0 22px; }
 .title .soft { color: #ffe9d6; margin-top: 18px; }

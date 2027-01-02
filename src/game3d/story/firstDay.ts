@@ -1,5 +1,4 @@
 // The first day: land, build, sleep, drive out, and race a storm home.
-import { play as sound, setMood } from '../../ui/sound/player';
 import story from '../data/story.json';
 import marsData from '../data/mars.json';
 import type { Line, Scene } from '../flow';
@@ -8,6 +7,7 @@ import { canyonPilot, Driving } from '../modes/driving';
 import { Landing, type Landed } from '../modes/landing';
 import { Film } from '../modes/mode';
 import { Orbit } from '../modes/orbit';
+import { ding as sound, layers, tune } from '../music';
 import type { Play } from '../play';
 import { DOOR, driveStars, newRover, stonePlaces, stormAt } from '../rules/drive';
 import { newFlight } from '../rules/flight';
@@ -38,7 +38,7 @@ export function* landing(p: Play): Scene<number> {
     w.shipTurn = Math.atan2(-PAD.x, -PAD.z);
     w.ship.visible = true;
     w.hour(9.2);
-    setMood('sky');
+    tune('landing');
     p.enter(new Film(p, (shot, t) => {
       const a = 0.9 + t * 0.06;
       shot.eye = V(w.f.x + Math.sin(a) * 34, w.f.y + 15, w.f.z + Math.cos(a) * 34);
@@ -75,7 +75,8 @@ export function* landing(p: Play): Scene<number> {
 
 function* touchdown(p: Play, r: Landed): Scene {
   const w = p.world;
-  setMood('mars');
+  tune('town');
+  layers(0);
   p.enter(new Film(p, shot => {
     const a = w.shipTurn + 0.55;
     shot.eye = V(w.f.x + Math.sin(a) * 37, w.f.y + 8, w.f.z + Math.cos(a) * 37);
@@ -124,6 +125,8 @@ export function* firstTown(p: Play): Scene<number> {
     boxes: [...marsData.crates], people: PEOPLE, goal: 'Build a town for eight people', done: 'This is our town', strict: true, plan: GOOD_TOWN,
     judge: (town, left) => {
       w.hour(10 + town.length * 0.75, 5);
+      // Every house brings one more instrument.
+      layers(town.length * 0.11);
       if (left.length) { judged = ''; return; }
       const s = sums(town);
       const missing = GOODS.find(g => s.has[g] < s.needs[g]);
@@ -148,6 +151,8 @@ export function* firstEvening(p: Play): Scene {
   const orbit = new Orbit(1.98, 0.13, 84, { x: 0, z: -4 }, 4);
   p.enter(Look.from(p, orbit));
   sound('triumph');
+  tune('night');
+  layers(0.3);
   w.everybody('cheer', 2);
   w.hour(17.52, 5);
   const near = [...w.people.values()].filter(s => s.model.visible && s.id !== 'percival');
@@ -173,7 +178,7 @@ export function* canyon(p: Play): Scene<Pick<FirstDay, 'drive' | 'stones' | 'cho
   percival.free = false;
   w.target.visible = false;
   w.hour(8.1);
-  setMood('mars');
+  tune('drive');
   w.hatch = 1;
   placePeople(p);
   for (const id of ['rosa', 'biscuit']) w.person(id).hide();
@@ -218,7 +223,7 @@ export function* canyon(p: Play): Scene<Pick<FirstDay, 'drive' | 'stones' | 'cho
   light();
 
   // Somebody is there
-  setMood('quiet');
+  tune('quiet');
   sound('bigArrival', { loud: 0.5 });
   percival.do('wave', 4);
   const at = w.ground(END.x + 3.5, END.z - 3.5, 1.6);
@@ -235,7 +240,7 @@ export function* canyon(p: Play): Scene<Pick<FirstDay, 'drive' | 'stones' | 'cho
   // The storm. Looks back over everybody's heads, to what is coming.
   w.front = stormAt(-5);
   w.feels = w.r;
-  setMood('danger');
+  tune('danger');
   sound('warning');
   let asked = false;
   p.enter(new Film(p, shot => {
@@ -272,10 +277,12 @@ export function* canyon(p: Play): Scene<Pick<FirstDay, 'drive' | 'stones' | 'cho
       else if (w.gap(r.x, r.z) < 60 && home.clock > 9) p.talk.once('close', ['biscuit', 'It is close. I can read it its rights from here.']);
     },
   });
+  tune('storm');
   p.later(0.1, () => p.talk.call(['biscuit', story.go], 4));
   const came = yield* p.play(home);
   door();
   crystals.remove();
+  tune('quiet');
   const how = came === 'rescued' ? 'rescued' : home.dusty < 1 ? 'ahead' : 'dusty';
   const stars = driveStars(stones.here, home.dusty, came === 'rescued');
   keep(p, 'drive', stars);
@@ -312,7 +319,8 @@ function* behindTheDoor(p: Play, how: FirstDay['how'], choice: Found): Scene {
   // For a while the air is pale and blue and quiet. Then it slowly becomes evening.
   w.hour(13.4);
   p.later(11, () => w.hour(17.3, 18));
-  setMood('mars');
+  tune('town');
+  layers(0.5);
   placePeople(p);
   w.person('rosa').put(33, 16, -1);
   if (choice !== 'battery') {

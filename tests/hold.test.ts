@@ -76,4 +76,4 @@ describe('the odds', () => {
 // One test for each of them, so that a busy computer does not run out of time.
 test.each(strategies.map(bot => [bot.id, bot] as const))('the %s player finishes a game, and replays it exactly', (_, bot) => {
   expect(playGame(data, bot, '7', 10)).toEqual(playGame(data, bot, '7', 10));
-}, 30000);
+});

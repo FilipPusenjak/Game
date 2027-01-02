@@ -1,10 +1,13 @@
 // The first page: the town in the evening light, and where one can begin.
-import { setMood } from '../../ui/sound/player';
+import { tune } from '../music';
 import { Film } from '../modes/mode';
 import type { Play } from '../play';
 import { PAD } from '../rules/land';
-import { GOOD_TOWN } from '../rules/town';
+import { check } from '../rules/game';
+import { GOOD_TOWN, middle } from '../rules/town';
+import { keptGame } from '../save';
 import { CREW, NO_STORM, V } from '../world';
+import { setUp } from './home';
 
 /** Nobody and nothing is here any more. */
 export function clean(p: Play) {
@@ -43,17 +46,37 @@ export function putTown(p: Play, town = GOOD_TOWN) {
 
 export function openTitle(p: Play) {
   const w = p.world;
+  p.game = check(keptGame());
+  const mine = p.game !== null && p.game.town.length > 0;
+  // Whoever has a town already sees it again, in the evening and with all lamps lit.
+  if (mine) {
+    setUp(p);
+    w.weather = 0;
+  } else {
+    clean(p);
+    // Without the two that would stand right before the camera and behind the words.
+    putTown(p, GOOD_TOWN.filter(s => s.id !== 'solarField' && s.id !== 'radioMast'));
+    w.landShip(PAD.x, PAD.z);
+    placePeople(p);
+  }
   p.title = true;
-  clean(p);
-  putTown(p);
-  w.landShip(PAD.x, PAD.z);
-  placePeople(p);
-  w.hour(17.2);
-  setMood('mars');
+  w.hour(mine ? 17.95 : 17.2);
+  tune('title');
   p.light();
+  const places = w.stands.map(s => middle(s));
+  const x = places.reduce((a, q) => a + q.x, 0) / places.length;
+  const z = places.reduce((a, q) => a + q.z, 0) / places.length;
+  const wide = Math.max(...places.map(q => Math.hypot(q.x - x, q.z - z)));
   p.enter(new Film(p, shot => {
     // Towards the evening sun, with the ship under it.
     const a = 2.24 + Math.sin(w.time * 0.05) * 0.2;
+    if (mine) {
+      // The town stands on the right, because the words stand on the left.
+      const left = wide * 0.55 + 8;
+      shot.eye = V(x + Math.sin(a) * (wide + 34), 14 + wide * 0.34, z + Math.cos(a) * (wide + 34));
+      shot.aim = V(x - Math.cos(a) * left, 4, z + Math.sin(a) * left);
+      return;
+    }
     shot.eye = V(Math.sin(a) * 62 - 10, 12.5, Math.cos(a) * 62);
     shot.aim = V(-14, 8, -2);
   }));

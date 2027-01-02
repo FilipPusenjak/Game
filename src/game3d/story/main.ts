@@ -49,6 +49,7 @@ export function frontPage(p: Play) {
 /** A new game: the first day, and then the whole chapter. */
 export function* begin(p: Play, from: 'landing' | 'build' | 'drive'): Scene {
   p.keeps = true;
+  p.game = null;
   const got = yield* firstDay(p, from);
   const rows = [
     ...(got.land ? [{ name: 'Landing', stars: got.land }] : []),
@@ -110,6 +111,7 @@ export function* stay(p: Play): Scene {
 export function* again(p: Play, id: string): Scene {
   p.keeps = false;
   if (id === 'landing' || id === 'build' || id === 'drive') {
+    p.game = null;
     const got = yield* firstDay(p, id, true);
     yield* p.show({ title: AGAIN.find(a => a.id === id)!.name, rows: [{ name: 'This time', stars: got.land ?? got.town ?? got.drive }], buttons: [{ id: 'on', label: 'Good' }] });
     return yield* toTitle(p);
@@ -128,7 +130,6 @@ export function* again(p: Play, id: string): Scene {
 }
 function* toTitle(p: Play): Scene {
   p.keeps = true;
-  p.game = kept();
   yield* p.cut(() => openTitle(p));
 }
 export { bestStars, ding, forgetGame, keepBest, lightsOn, table };

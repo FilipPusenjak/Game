@@ -249,7 +249,9 @@ const TABLES: Table[] = [
 ];
 /** Seas of sand, with long waves that the wind has made. */
 const SANDS = [{ x: -345, z: 20, rx: 170, rz: 190 }, { x: 232, z: -350, rx: 105, rz: 84 }, { x: 400, z: 300, rx: 95, rz: 120 }];
-const sands = (x: number, z: number) => { let k = 0; for (const s of SANDS) k = Math.max(k, 1 - smooth(0.66, 1, length((x - s.x) / s.rx, (z - s.z) / s.rz))); return k; };
+const sands = (x: number, z: number) => { let k = 0; for (const s of SANDS) k = Math.max(k, 1 - smooth(0.66, 1, length((x - s.x) / s.rx, (z - s.z) / s.rz))); return k && k * smooth(205, 262, length(x, z)); };
+/** How far out a place is, counted with bays and capes. The mountains begin at 505. */
+const outwards = (x: number, z: number, seed: number) => length(x, z) + (noise(x / 150 + 8, z / 150, seed + 71) - 0.5) * 84 + (noise(x / 47, z / 47, seed + 72) - 0.5) * 34;
 /** The wall of ice: how far north it stands at every x. Its ends come forward like arms. */
 export const iceWall = (x: number) => -450 + 27 * smooth(8, 96, Math.abs(x - 44)) + 3 * Math.sin(x * 0.09);
 /** A cave in the wall, deep enough for a rover. */
@@ -275,7 +277,9 @@ function wild(x: number, z: number, seed: number): number {
   const toPresent = length(x - present.x, z - present.z);
   const mirror = offMirror(x, z);
   // Long swells, the same as in the town, and on them smaller ones, except where it should be quiet.
-  const sea = sands(x, z);
+  const river = r > 270 ? onRiver(x, z) : null;
+  // No sand lies in the bed of the river.
+  const sea = sands(x, z) * (river ? smooth(17, 42, river.off) : 1);
   const long = (hills(x / 74, z / 74, seed, 2) - 0.5) * 10.4;
   const calm = Math.max(onWay, 1 - smooth(60, 140, toIron), 1 - smooth(50, 110, toAunt), 1 - smooth(1.1, 1.6, mirror));
   let h = 3 + long * mix(0.85, 0.62, calm) + (sea < 1 ? (hills(x / 18 + 5, z / 18, seed + 34, 2) - 0.5) * 3.2 * (1 - calm * 0.9) * (1 - sea) : 0);
@@ -303,7 +307,7 @@ function wild(x: number, z: number, seed: number): number {
   // Mountains all around. First gentle, then a wall in steps that nobody climbs: low in the west, where the sand goes on,
   // and behind the Mirror, high in the east. Far behind it stand single massifs, with sky between them.
   const room = r < 360 ? 0 : 46 * (1 - smooth(1.3, 2.1, mirror));
-  const e = r < 360 ? 0 : r + (noise(x / 150 + 8, z / 150, seed + 71) - 0.5) * 84 + (noise(x / 47, z / 47, seed + 72) - 0.5) * 34 - room;
+  const e = r < 360 ? 0 : outwards(x, z, seed) - room;
   if (e > 430) {
     const low = Math.max(smooth(0.62, 0.9, -x / r), 0.85 * smooth(0.55, 0.85, z / r));
     const high = mix(30 + 40 * noise(x / 130 + 2, z / 130, seed + 73), 22, low);
@@ -334,14 +338,11 @@ function wild(x: number, z: number, seed: number): number {
   // Where many come along the ground is smooth and never steep.
   if (onWay > 0) h = mix(h, 3 + long * 0.62 + (h - 3 - long * 0.62) * 0.25 * sea, onWay);
 
-  if (r > 320) {
-    const river = onRiver(x, z);
-    if (river.off < 30) {
-      const wide = 8 + 5 * noise(river.way * 31, 2, seed + 91);
-      const ends = smooth(0, 0.04, river.way);
-      const bed = (1 - smooth(wide, wide + 12, river.off)) * ends;
-      h = mix(h, Math.min(h, mix(3 + long * 0.5, MIRROR.y, smooth(0.9, 1, river.way))) - 4.6 * (1 - 0.72 * onWay) * (1 - smooth(0.94, 1, river.way)), bed);
-    }
+  if (river && river.off < 30) {
+    const wide = 8 + 5 * noise(river.way * 31, 2, seed + 91);
+    const ends = smooth(0, 0.04, river.way);
+    const bed = (1 - smooth(wide, wide + 15, river.off)) * ends;
+    h = mix(h, Math.min(h, mix(3 + long * 0.5, MIRROR.y, smooth(0.9, 1, river.way))) - 4.6 * (1 - 0.72 * onWay) * (1 - smooth(0.94, 1, river.way)), bed);
   }
 
   // The hill of the great-aunt.
@@ -359,13 +360,13 @@ function wild(x: number, z: number, seed: number): number {
     h += d < wide ? -deep + (deep + edge) * (Math.max(0, d - 7) / (wide - 7)) ** mix(1.9, 1.4, home) : edge * (wide / d) ** 3.4;
   }
   // The Mirror. Its shore is ragged, but inside it is flat to the millimetre.
-  if (mirror < 2.1) h = mix(MIRROR.y, h, smooth(1.09, 1.62, mirror));
+  if (mirror < 2.1) h = mix(MIRROR.y, h, smooth(1.14, 1.64, mirror));
   // The way up to the bench, along the inside of the rim. Towards the town it falls away steeply.
   if (x > 20 && z > 60 && r < 290) {
     const b = onBalcony(x, z);
     if (b.off < 30) {
       const over = smooth(-1, 4, (PLACES.bench.x - x) * 0.737 + (PLACES.bench.z - z) * 0.676) * (1 - smooth(16, 26, length(x - PLACES.bench.x, z - PLACES.bench.z)));
-      h = mix(h, b.high, 1 - smooth(6.8, mix(9 + b.high * 0.72, 12.5, over), b.off));
+      h = mix(h, b.high, 1 - smooth(mix(6.8, 9.2, over), mix(9 + b.high * 0.72, 14, over), b.off));
     }
   }
   // The wall of ice, and its mountain.
@@ -402,7 +403,7 @@ function rays(x: number, z: number): number {
   const long = 34 + 116 * smooth(0.42, 0.78, spoke);
   return Math.max(1 - smooth(26, 42, d), smooth(0.38, 0.52, spoke) * (1 - smooth(long * 0.35, long, d)));
 }
-function soil(x: number, z: number): Soil {
+function soil(x: number, z: number, seed: number): Soil {
   const s = { salt: 0, dark: 0, frost: 0, dune: sands(x, z) * (1 - keeps(x, z)), bed: 0 };
   if (x < -40 && x > -310 && z > 260) s.salt = 1 - smooth(1.05, 1.22, offMirror(x, z));
   if (x < -90 && z < -90) s.dark = rays(x, z);
@@ -411,8 +412,9 @@ function soil(x: number, z: number): Soil {
     const side = Math.abs(x - 44);
     s.frost = Math.max(smooth(-36, -5, behind) * (1 - smooth(80, 125, side)), smooth(20, 90, behind) * (1 - smooth(110, 250, side)));
   }
-  if (x * x + z * z > 320 * 320) {
+  if (x * x + z * z > 270 * 270) {
     const river = onRiver(x, z);
+    s.dune *= smooth(14, 30, river.off) * (1 - smooth(470, 496, outwards(x, z, seed)));
     if (river.off < 24) s.bed = (1 - smooth(7, 17, river.off)) * smooth(0, 0.04, river.way);
   }
   return s;
@@ -449,7 +451,7 @@ function rocks(seed: number, up: Land['up']): Boulder[] {
 
 /** Blocks with something small or steep in them: the town, the canyon, table mountains, dunes that one drives through. */
 function fineBlocks(): boolean[] {
-  const round = [...TABLES.map(t => [t.x, t.z, t.r * (t.long ?? 1) + 8]), [PLACES.iron.x, PLACES.iron.z, 46], [PLACES.ice.x, PLACES.ice.z - 24, 84], [END.x, END.z, 48], [0, 0, 199], [-320, 40, 92], [-262, -40, 40], ...CANYON.map(([x, z]) => [x, z, 50])];
+  const round = [...TABLES.map(t => [t.x, t.z, t.r * (t.long ?? 1) + 8]), [PLACES.iron.x, PLACES.iron.z, 46], [PLACES.ice.x, PLACES.ice.z - 24, 84], [END.x, END.z, 48], [0, 0, 199], [-320, 40, 92], [-262, -40, 40], [232, -350, 62], [400, 290, 62], ...bends(RIVER, 4).map(([x, z]) => [x, z, 32]), ...CANYON.map(([x, z]) => [x, z, 50])];
   return Array.from({ length: BLOCKS * BLOCKS }, (_, k) => {
     const x = (k % BLOCKS) * BLOCK - HALF;
     const z = Math.floor(k / BLOCKS) * BLOCK - HALF;
@@ -494,14 +496,18 @@ export function makeLand(seed = 2044): Land {
       }
     });
   }
-  // The coarse blocks once, in steps of two.
-  const old = heights.slice();
-  blocks(false, (i0, j0) => {
-    for (let j = Math.max(2, j0); j < Math.min(N, j0 + part); j += 2) for (let i = Math.max(2, i0); i < Math.min(N, i0 + part); i += 2) {
-      const k = j * across + i;
-      heights[k] = old[k] * 0.4 + (old[k - 2] + old[k + 2] + old[k - 2 * across] + old[k + 2 * across]) * 0.15;
-    }
-  });
+  // The coarse blocks too, in steps of two.
+  for (let pass = 0; pass < 2; pass++) {
+    const old = heights.slice();
+    blocks(false, (i0, j0) => {
+      for (let j = Math.max(2, j0); j < Math.min(N, j0 + part); j += 2) for (let i = Math.max(2, i0); i < Math.min(N, i0 + part); i += 2) {
+        const k = j * across + i;
+        // The last cliff has to stay steep.
+        if (pass && (i * STEP - HALF) ** 2 + (j * STEP - HALF) ** 2 > 480 * 480) continue;
+        heights[k] = old[k] * 0.4 + (old[k - 2] + old[k + 2] + old[k - 2 * across] + old[k + 2 * across]) * 0.15;
+      }
+    });
+  }
   blocks(false, between);
   // At the very edge the mountains far away go on, which are measured every 20 m.
   const coarse = 20 / STEP;
@@ -528,5 +534,5 @@ export function makeLand(seed = 2044): Land {
     const l = Math.sqrt(dx * dx + dz * dz + 1);
     return [-dx / l, 1 / l, -dz / l];
   };
-  return { at, up, heights, across, fine, boulders: rocks(seed, up), far: (x, z) => shape(x, z, seed), soil };
+  return { at, up, heights, across, fine, boulders: rocks(seed, up), far: (x, z) => shape(x, z, seed), soil: (x, z) => soil(x, z, seed) };
 }

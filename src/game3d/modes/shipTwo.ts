@@ -1,7 +1,7 @@
 // Ship two comes by night. One flies it from a small screen on the ground, steers by the windows of one's own town,
 // and has three seconds to decide what to throw out.
 import * as THREE from 'three';
-import { play as sound } from '../../ui/sound/player';
+import { ding as sound } from '../music';
 import words from '../data/landings.json';
 import type { Choice } from '../flow';
 import type { Play } from '../play';
