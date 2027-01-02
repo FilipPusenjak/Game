@@ -66,7 +66,7 @@ describe('the odds', () => {
     expect(said).toBeGreaterThan(0.05);
     expect(said).toBeLessThan(0.95);
     expect(Math.abs(said - won / 300)).toBeLessThan(0.13);
-  }, 20000);
+  });
   test('count a bankrupt company as a failure', () => {
     const odds = rehearseHold(data, { ...ready(), cash: 20 }, 'mars', 20);
     expect(odds).toMatchObject({ won: 0, bankrupt: 20 });

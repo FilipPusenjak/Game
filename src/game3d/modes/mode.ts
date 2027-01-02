@@ -1,7 +1,7 @@
 // One way of playing: flying a ship, building, driving, walking. Each has its own keys, its own camera and its own card.
 import type * as THREE from 'three';
 import type { Play } from '../play';
-import type { Card } from '../view';
+import type { Card, Mark } from '../view';
 
 /** Where the camera would like to be. It glides there, faster with a higher speed. */
 export interface Shot {
@@ -26,6 +26,8 @@ export abstract class Mode<R = void> {
   answer: R | null = null;
   /** somebody else does it */
   pilot = false;
+  /** how fast time passes in the world: 1 is as usual, less is slow motion */
+  pace = 1;
   constructor(protected p: Play) {}
   protected get w() { return this.p.world; }
   protected get hands() { return this.p.hands; }
@@ -37,6 +39,10 @@ export abstract class Mode<R = void> {
   card(): Card | null { return null; }
   /** One short line at the top of the screen. */
   goal(): string | null { return null; }
+  /** Lamps that show where something is to be done. */
+  lamps(): Mark[] { return []; }
+  /** What the E key would do now. */
+  hint(): string | null { return null; }
   press(_code: string): void {}
   click(_x: number, _y: number): void {}
   drag(_dx: number, _dy: number): void {}

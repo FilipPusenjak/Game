@@ -1,14 +1,17 @@
 // The cards on top of the picture. There are as few as possible, and only for what happens right now.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Play } from '../play';
+import { words } from '../story/words';
 import { tryout } from '../tryouts';
 import type { View } from '../view';
 import { BuildCard } from './build';
 import { DriveCard, LookCard } from './drive';
 import { Stars } from './faces';
 import { FlightCard } from './flight';
+import { Marks } from './marks';
 import { Bubble, Choices, PageCard, Pause } from './pages';
 import { Loud } from './parts';
+import { WalkCard } from './walk';
 
 export function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -50,33 +53,47 @@ function Screen({ play }: { play: Play }) {
   const c = v.card;
   return (
     <>
+      <Marks play={play} />
       {v.title ? <Title v={v} play={play} /> : <Corner v={v} play={play} />}
       {v.goal && !(c?.kind === 'drive' && c.behind !== null) && <div className="goal">{v.goal}</div>}
       {c?.kind === 'flight' && !talking && <FlightCard v={c} play={play} />}
       {c?.kind === 'build' && <BuildCard v={c} talking={talking} play={play} />}
       {c?.kind === 'drive' && !talking && <DriveCard v={c} goal={v.goal} play={play} />}
       {c?.kind === 'look' && !talking && <LookCard play={play} />}
+      {c?.kind === 'walk' && !talking && <WalkCard v={c} hint={v.hint} play={play} />}
       {v.say && !v.title && <Bubble v={v.say} raised={c?.kind === 'build'} low={c?.kind === 'drive' || c?.kind === 'flight'} next={play.next} />}
       {v.choices && <Choices v={v.choices} play={play} />}
       {v.page && <PageCard v={v.page} play={play} />}
+      {v.caption && <div className="caption" role="status"><b>{v.caption.big}</b>{v.caption.small && <span>{v.caption.small}</span>}</div>}
+      {v.leave && v.goal && <button type="button" className="btn small quiet leave" onClick={play.goAway}>{v.leave}</button>}
+      {v.skip && !v.choices && <button type="button" className="btn small quiet skip" onClick={play.skip}>Skip</button>}
       {v.paused && <Pause v={v} play={play} />}
     </>
   );
 }
 
 function Title({ v, play }: { v: View; play: Play }) {
-  const parts = [['landing', 'Land the ship', v.best.land], ['build', 'Build the town', v.best.town], ['drive', 'Race the storm', v.best.drive]] as const;
+  const { kept, open } = v.front!;
+  const [sure, setSure] = useState(false);
+  const [more, setMore] = useState(false);
+  const t = words.title;
   return (
-    <div className="title">
+    <div className={`title${more ? ' wide' : ''}`}>
       <h1>Missed Window</h1>
-      <p className="lead">A first day on Mars, in 3D. About ten minutes, and the controls are yours.</p>
-      <button type="button" className="btn huge" onClick={() => play.start('landing')}>Start</button>
-      <div className="parts">
-        {parts.map(([id, name, n]) => (
-          <button type="button" key={id} className="part" onClick={() => play.start(id)}><b>{name}</b><Stars n={n ?? 0} size={20} /></button>
-        ))}
-      </div>
-      <p className="soft">Best on a computer with a mouse. Put the sound on. <a href="/">The first game is still here</a>, with your save.</p>
+      {!more && <>
+        <p className="lead">{kept ?? t.lead}</p>
+        <div className="row">
+          {kept && <button type="button" className="btn huge" onClick={play.goOn}>{t.goOn}</button>}
+          {!kept && <button type="button" className="btn huge" onClick={() => play.start('landing')}>{t.start}</button>}
+          {kept && !sure && <button type="button" className="btn quiet" onClick={() => setSure(true)}>{t.again}</button>}
+          {sure && <button type="button" className="btn quiet" onClick={() => play.start('landing')}>Yes, and forget this town</button>}
+        </div>
+      </>}
+      {more && <div className="parts">
+        {open.map(m => <button type="button" key={m.id} className="part" onClick={() => play.again(m.id)}><b>{m.name}</b>{m.stars !== null && <Stars n={m.stars} size={18} />}</button>)}
+      </div>}
+      {open.length > 0 && <button type="button" className="link" onClick={() => setMore(!more)}>{more ? 'Back' : t.parts}</button>}
+      <p className="soft">{t.sound} <a href="/">The first game is still here</a>, with your save.</p>
     </div>
   );
 }

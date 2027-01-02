@@ -1,0 +1,80 @@
+{
+  "two": {
+    "goal": "Bring ship two down in the ring",
+    "during": {
+      "start": ["jun", "Ship two, this is the town. You fly, we breathe."],
+      "list": ["uma", "On board: twelve people, a piano, five hens, and a present from Vane."],
+      "windows": ["rosa", "You see our windows? The ring is beside them."],
+      "tooHeavy": ["uma", "Too heavy! One thing has to go. Quick!"],
+      "catch": ["rosa", "It is lighter now, so it jumps. Catch it."],
+      "piano": ["uma", "The piano is out. The quartet is now a choir."],
+      "pianoDown": ["jun", "The piano is down. I heard one chord. C minor, I think."],
+      "hens": ["ben", "Not that one! They can't fly! ... Can they?"],
+      "hensDown": ["jun", "The hens are down. They are walking about and complaining."],
+      "present": ["uma", "Vane's present is out. It said 'do not drop'. In gold."],
+      "presentDown": ["jun", "The present is down. On its head, whatever it is."],
+      "wind": ["rosa", "The wind comes out of the canyon like a river. You have to cross it."],
+      "nearly": ["uma", "That sounds good. I'm not looking."],
+      "fuel": ["uma", "The tank is nearly empty. Down is a good direction now."],
+      "again": ["jun", "That was only the rehearsal. Nobody was on board. Here comes the real one."],
+      "far": ["rosa", "That is not the ring. It is a very nice place, though. We'll walk."]
+    },
+    "choices": [
+      { "id": "piano", "title": "The piano", "note": "The quartet will be very brave about it." },
+      { "id": "hens", "title": "The hens", "note": "They think that they can fly." },
+      { "id": "present", "title": "The present from Vane", "note": "It says: do not drop." }
+    ]
+  },
+  "simulator": {
+    "title": "Jun's simulator",
+    "text": "Nobody falls down for real. The grey ship beside you is you, on your best day.",
+    "goal": "Land, and be quicker than you were",
+    "kinds": {
+      "calm": { "name": "By day", "note": "Whoever brakes last is down first." },
+      "wind": { "name": "In the wind", "note": "The sand flies a second before the wind does." },
+      "night": { "name": "By night", "note": "With little in the tank. The windows are your friends." }
+    },
+    "during": {
+      "calm": ["jun", "High up, and falling fast. Whoever brakes last is down first. Or is a hole."],
+      "wind": ["jun", "Look at the sand. It flies a second before the wind does."],
+      "night": ["jun", "I have turned off the sun, and poured out most of the fuel."],
+      "ghost": ["jun", "You're ahead of yourself."],
+      "behind": ["jun", "You were quicker then. I can say that, I have both of you here."]
+    },
+    "end": {
+      "first": ["jun", "Written down. Next time there will be two of you."],
+      "better": ["jun", "You have beaten yourself. I don't know which of you to comfort."],
+      "worse": ["jun", "You've lost against yourself. So you have also won."],
+      "broken": ["jun", "The simulator says that you are a hole. It says it politely."]
+    },
+    "best": "your best so far", "again": "Again", "other": "Something else", "quit": "That's enough"
+  },
+  "last": {
+    "goal": "Bring them down softly, in the middle of the ring",
+    "roll": ["rosa", "uma", "ben", "ada", "tom", "noor", "jun", "olga"],
+    "during": {
+      "dark": ["rosa", "We can't see you. But we can hear you."],
+      "rosa": ["rosa", "Rosa, here. Everybody, lamps up."],
+      "uma": ["uma", "Uma, here. That makes two."],
+      "ben": ["ben", "Ben, here. Mind the beans."],
+      "ada": ["ada", "Ada, here. Wide awake."],
+      "tom": ["tom", "Tom, here. Soup is on."],
+      "noor": ["noor", "Noor, here. In theory."],
+      "jun": ["jun", "Jun, here. I'm the one waving."],
+      "olga": ["olga", "Here."],
+      "many": ["jun", "There are quite a lot of us now."],
+      "gap": ["uma", "There is a gap in the ring. That is Percival's place."],
+      "gapAnswer": null,
+      "wind": ["jun", "Wind. Don't worry about that one. It lives here."],
+      "fast": ["rosa", "Slowly. Nobody here is in a hurry."],
+      "faces": ["rosa", "We have you."],
+      "left": ["ada", "A little to your left."],
+      "right": ["ada", "A little to your right."],
+      "on": ["noor", "Further. You are not over us yet."],
+      "back": ["ben", "You are past us. Come back a little."],
+      "fuel": ["uma", "Your tank is nearly empty. That's all right. So is the way."],
+      "again": ["rosa", "No. That was only what everybody was afraid of. Again."],
+      "far": ["rosa", "Stay where you are. We'll come to you."]
+    }
+  }
+}

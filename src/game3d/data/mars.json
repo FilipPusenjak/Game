@@ -1,11 +1,52 @@
 {
   "people": 8,
   "buildings": [
-    { "id": "home", "name": "Home", "note": "Four beds and a window. People like to have something green next door, and no noise.", "beds": 4, "uses": 1 },
-    { "id": "iceWorks", "name": "Ice works", "note": "Melts ice into water and air. Twice as much on the blue ground. It is loud.", "air": 5, "uses": 2, "on": { "ground": "ice", "air": 5, "says": "ice below" } },
-    { "id": "greenhouse", "name": "Greenhouse", "note": "Food. It grows more beside an ice works, where the water is.", "food": 6, "uses": 2, "beside": { "id": "iceWorks", "food": 3, "says": "water from next door" } },
-    { "id": "solarField", "name": "Solar field", "note": "Power. On the high ground there is less dust and more sun.", "power": 5, "uses": 0, "on": { "ground": "high", "power": 4, "says": "more sun up here" } },
-    { "id": "radioMast", "name": "Radio mast", "note": "Listens to Earth, and to whoever else is out there.", "uses": 1 }
+    { "id": "home", "name": "Home", "note": "Four beds and a window. People like to have something green next door, and no noise.", "later": "Four beds. People want quiet, something green and a yard.", "wrap": "#e4572e", "beds": 4, "uses": 1 },
+    { "id": "iceWorks", "name": "Ice works", "note": "Melts ice into water and air. Twice as much on the blue ground. It is loud.", "later": "Air and water. Twice as much on ice. It is loud.", "wrap": "#8fd0e2", "air": 5, "uses": 2, "loud": true, "on": { "ground": "ice", "air": 5, "says": "ice below" }, "bench": { "from": 1 } },
+    { "id": "greenhouse", "name": "Greenhouse", "note": "Food. It grows more beside an ice works, where the water is.", "later": "Food, and something green. More beside an ice works.", "wrap": "#4f9a3f", "food": 6, "uses": 2, "helps": ["green"], "on": { "ground": "warm", "food": 4, "says": "warm feet" }, "beside": { "id": "iceWorks", "food": 3, "says": "water from next door" }, "bench": { "from": 1 } },
+    { "id": "solarField", "name": "Solar field", "note": "Power. On the high ground there is less dust and more sun.", "later": "Power. There is more of it on high ground.", "wrap": "#1f4583", "power": 5, "uses": 0, "on": { "ground": "high", "power": 4, "says": "more sun up here" }, "bench": { "from": 1 } },
+    { "id": "radioMast", "name": "Radio mast", "note": "Listens to Earth, and to whoever else is out there.", "wrap": "#ffb52e", "uses": 1 },
+    { "id": "canteen", "name": "The Golden Nose", "note": "Tom cooks here, in the nose of Vane's ship. With a greenhouse next door there is more in the soup.", "later": "Tom cooks here. A greenhouse next door helps the soup.", "wrap": "#ffc54a", "food": 3, "uses": 1, "beside": { "id": "greenhouse", "food": 3, "says": "picked five minutes ago" } },
+    { "id": "kiln", "name": "Kiln", "note": "Olga bakes red sand into red walls. Her hammer is loud, and so are her songs.", "later": "Olga bakes red walls. Her hammer is loud, and so are her songs.", "wrap": "#b5402a", "uses": 1, "loud": true },
+    { "id": "school", "name": "School", "note": "Noor teaches here, mostly about stones. Homes next door have their yard: all of it is playground.", "later": "Noor teaches here. All of it is a yard for homes next door.", "wrap": "#a3265f", "uses": 1, "helps": ["yard"], "bench": { "from": 3, "most": 2 } },
+    { "id": "clinic", "name": "Clinic", "note": "Ada gives out earplugs here. Homes next door have their quiet, whatever is on the other side.", "later": "Ada gives out earplugs. Homes next door sleep, whatever is loud.", "wrap": "#fffaf4", "uses": 1, "helps": ["quiet"], "bench": { "from": 1, "most": 2 } },
+    { "id": "bathHouse", "name": "Bath house", "note": "Hot water and ferns, on warm ground only. Homes next door have their green and their yard.", "later": "Warm ground only. Green and a yard for homes next door.", "wrap": "#1f8a9c", "uses": 1, "helps": ["green", "yard"], "needs": "warm", "bench": { "from": 4, "most": 2 } },
+    { "id": "powerBank", "name": "Power bank", "note": "Keeps sunlight for the night. It fills up faster with solar fields around it.", "later": "Keeps sunlight for the night. Put solar fields around it.", "wrap": "#ffb52e", "power": 3, "uses": 0, "each": { "id": "solarField", "power": 2, "says": "solar fields next door" }, "bench": { "from": 2, "most": 3 } },
+    { "id": "henHouse", "name": "Hen house", "note": "Eggs, and not a spark of power needed. But hens get up at four and tell everybody.", "later": "Eggs, and no power needed. Hens get up at four, loudly.", "wrap": "#f2d16b", "food": 5, "uses": 0, "loud": true, "bench": { "from": 6, "most": 2 } },
+    { "id": "bellTower", "name": "The bell", "note": "It rings for supper. Nobody has ever called that loud.", "wrap": "#3a2b38", "uses": 0 },
+    { "id": "shipHouse", "name": "Your house", "note": "It used to be a ship. Two beds. One of them is yours.", "wrap": "#fbf0e2", "beds": 2, "uses": 0 },
+    { "id": "iceGround", "name": "Ice", "note": "Lay it on an empty square, or slide it under an ice works.", "later": "Lay it on an empty square, or under an ice works.", "wrap": "#cfeefa", "uses": 0, "lays": "ice" },
+    { "id": "warmGround", "name": "Warm water", "note": "Lead it under a greenhouse, or keep the square for a bath house.", "later": "For a greenhouse or a bath house to stand on.", "wrap": "#ff9d5c", "uses": 0, "lays": "warm" }
+  ],
+  "yards": {
+    "orchard": { "name": "An orchard", "the": "The orchard" },
+    "table": { "name": "The long table", "the": "The long table" },
+    "playground": { "name": "A playground", "the": "The playground" },
+    "rink": { "name": "An ice rink", "the": "The ice rink" },
+    "washing": { "name": "A washing yard", "the": "The washing yard" }
+  },
+  "households": [
+    { "id": "rosa", "name": "Rosa's house", "ship": 1 },
+    { "id": "uma", "name": "Uma's house", "ship": 1 },
+    { "id": "haddads", "name": "the Haddads", "ship": 2 },
+    { "id": "quartet", "name": "the quartet", "ship": 2 },
+    { "id": "lindqvists", "name": "the Lindqvists", "ship": 2 },
+    { "id": "football", "name": "the football club", "ship": 3 },
+    { "id": "bees", "name": "the beekeepers", "ship": 3 },
+    { "id": "night", "name": "the night shift", "ship": 3 },
+    { "id": "engineers", "name": "the retired engineers", "ship": 3 }
+  ],
+  "months": [0, 5, 10, 15, 20, 26, 31, 36, 41, 46, 52, 65, 78, 83, 90, 97, 104],
+  "ships": [0, 5, 10],
+  "bench": { "days": [1, 2, 3, 4, 6, 7, 8, 9, 11, 12], "boxes": 4, "take": 2, "open": 11 },
+  "wishes": [
+    { "id": "aunt", "day": 3 },
+    { "id": "ice", "day": 3 },
+    { "id": "hens", "day": 5 },
+    { "id": "simulator", "day": 5 },
+    { "id": "thrown", "day": 6 },
+    { "id": "soup", "day": 7 },
+    { "id": "rim", "day": 1 }
   ],
   "crates": ["home", "home", "iceWorks", "greenhouse", "solarField", "radioMast"],
   "crew": {

@@ -1,14 +1,14 @@
 // Bringing a ship down by hand.
 import * as THREE from 'three';
 import { play as sound } from '../../ui/sound/player';
-import { autopilot, fly, heightOver, landingStars, newFlight, type Flight, type Pad } from '../rules/flight';
+import { autopilot, fly, heightOver, landingStars, newFlight, type Flight, type Hands, type Pad } from '../rules/flight';
 import { PAD } from '../rules/land';
 import { clamp, mix, smooth } from '../rules/noise';
 import type { Line } from '../flow';
 import type { Play } from '../play';
-import type { Card } from '../view';
+import type { CardOf } from '../view';
 import { V } from '../world';
-import { Mode, type Shot } from './mode';
+import { Mode, type Noise, type Shot } from './mode';
 
 export interface Trip {
   pad?: Pad;
@@ -19,14 +19,15 @@ export interface Trip {
   /** the ship that flies, if it is not the first one */
   more?: (f: Flight, dt: number) => void;
 }
-export interface Landed { how: 'down' | 'far' | 'broken'; stars: number; speed: number; off: number }
+export interface Landed { how: 'down' | 'far' | 'broken'; stars: number; speed: number; off: number; /** seconds in the air */ time: number }
 
 export class Landing extends Mode<Landed> {
-  private pad: Pad;
-  private shadow = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.3, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.85, depthWrite: false }));
-  private thread = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 1, 0)]), new THREE.LineBasicMaterial({ color: '#fff', transparent: true, opacity: 0.35 }));
-  private from: Flight;
-  constructor(p: Play, private trip: Trip = {}) {
+  protected pad: Pad;
+  /** the white ring under the ship, and the thread up to it */
+  protected shadow = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.3, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.85, depthWrite: false }));
+  protected thread = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 1, 0)]), new THREE.LineBasicMaterial({ color: '#fff', transparent: true, opacity: 0.35 }));
+  protected from: Flight;
+  constructor(p: Play, protected trip: Trip = {}) {
     super(p);
     this.pad = trip.pad ?? PAD;
     this.from = { ...newFlight(this.pad), ...trip.from };
@@ -46,20 +47,32 @@ export class Landing extends Mode<Landed> {
   end() {
     this.w.scene.remove(this.shadow, this.thread);
   }
-  private heading() {
+  /** The camera always looks along the way from where the ship began to the ring, so the keys never change their direction. */
+  protected heading() {
     const [dx, dz] = [this.pad.x - this.from.x, this.pad.z - this.from.z];
     const d = Math.hypot(dx, dz) || 1;
     return { fx: dx / d, fz: dz / d };
   }
+  protected auto(f: Flight): Hands { return autopilot(f, this.w.land, this.pad); }
+  /** A push of the wind as one sees it on the screen: to the right and upwards. */
+  protected onScreen(x: number, z: number) {
+    const { fx, fz } = this.heading();
+    return { x: -x * fz + z * fx, y: x * fx + z * fz };
+  }
 
-  move(dt: number) {
+  /** After every small step of the flight. */
+  protected every(_f: Flight): void {}
+
+  move(dt: number): Noise {
     const w = this.w;
     const h = this.hands;
     const { fx, fz } = this.heading();
-    const n = Math.max(1, Math.ceil(dt / 0.0167));
+    const real = dt * this.pace;
+    const n = Math.max(1, Math.ceil(real / 0.0167));
     if (!this.answer) for (let i = 0; i < n && w.f.how === 'flying'; i++) {
       const own = { engine: h.is('Space') || h.held ? 1 : 0, x: fx * h.ahead - fz * h.right, z: fz * h.ahead + fx * h.right };
-      w.f = fly(w.f, this.pilot ? autopilot(w.f, w.land, this.pad) : own, w.land, dt / n, this.pad);
+      w.f = fly(w.f, this.pilot ? this.auto(w.f) : own, w.land, real / n, this.pad);
+      this.every(w.f);
     }
     const f = w.f;
     const high = heightOver(f, w.land);
@@ -85,7 +98,8 @@ export class Landing extends Mode<Landed> {
     return { fire: f.burn, wind: clamp(Math.abs(f.vy) / 50) * 0.5 };
   }
 
-  private down() {
+  protected stars(hit: NonNullable<Flight['hit']>, _time: number) { return landingStars(hit); }
+  protected down() {
     const w = this.w;
     const f = w.f;
     const hit = f.hit!;
@@ -103,10 +117,10 @@ export class Landing extends Mode<Landed> {
       w.shipTurn = Math.atan2(-f.x, -f.z);
     }
     const how = f.how as Landed['how'];
-    this.answer = { how, stars: how === 'broken' ? 0 : how === 'far' ? 1 : landingStars(hit), speed: hit.speed, off: hit.off };
+    this.answer = { how, stars: how === 'broken' ? 0 : how === 'far' ? 1 : this.stars(hit, f.time), speed: hit.speed, off: hit.off, time: f.time };
   }
 
-  private marks() {
+  protected marks() {
     const w = this.w;
     const f = w.f;
     this.shadow.visible = this.thread.visible = f.how === 'flying';
@@ -121,7 +135,7 @@ export class Landing extends Mode<Landed> {
     p.needsUpdate = true;
   }
 
-  shoot(shot: Shot) {
+  shoot(shot: Shot, _dt = 0) {
     const f = this.w.f;
     const high = heightOver(f, this.w.land);
     const { fx, fz } = this.heading();
@@ -138,7 +152,7 @@ export class Landing extends Mode<Landed> {
   }
 
   goal() { return this.trip.goal ?? 'Land softly inside the ring'; }
-  card(): Card {
+  card(): CardOf<'flight'> {
     const f = this.w.f;
     const high = heightOver(f, this.w.land);
     const falls = Math.max(0, -f.vy);

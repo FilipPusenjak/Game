@@ -3,6 +3,11 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { luck } from '../rules/noise';
+import { alone, Heap } from './clay';
+import { makePerson } from './doll';
+import { box as soft, ring as ringOf } from './shapes';
+
+export { makeBiscuit, makePercival, makePerson } from './doll';
 
 export const COLOURS = { cream: '#fbf0e2', white: '#ffffff', orange: '#e4572e', amber: '#ffb52e', teal: '#1f8a9c', dark: '#3a2b38', steel: '#a9a5a8', stone: '#d9bfa8', violet: '#7b3fc4', gold: '#ffc54a', green: '#4f9a3f', glass: '#bfe6f2' };
 
@@ -42,256 +47,40 @@ const can = (a: number, b: number, h: number, n = 28) => new THREE.CylinderGeome
 const ball = (r: number, n = 24) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7));
 const dome = (r: number, n = 32) => new THREE.SphereGeometry(r, n, 14, 0, Math.PI * 2, 0, Math.PI / 2);
 const ring = (r: number, t: number, n = 36) => new THREE.TorusGeometry(r, t, 10, n);
-const pill = (r: number, l: number) => new THREE.CapsuleGeometry(r, l, 6, 16);
 
 /** A building with its moving parts. */
 export interface Model extends THREE.Group { userData: { move?: (time: number, dt: number) => void; hatch?: THREE.Object3D; [k: string]: unknown } }
 const group = () => new THREE.Group() as Model;
 
-function floor(g: THREE.Group, w = 11.4, d = 11.4) {
-  put(g, box(w, 0.5, d, 0.22), paint(COLOURS.stone, { rough: 0.9 }), { y: 0.16 });
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(g, can(0.16, 0.16, 0.5, 10), paint(COLOURS.amber, { glow: 0.25 }), { x: (x * (w - 1)) / 2, z: (z * (d - 1)) / 2, y: 0.55 });
-}
-
-function home(seed: number): Model {
-  const g = group();
-  floor(g);
-  const trim = paint([COLOURS.orange, COLOURS.teal, COLOURS.amber][seed % 3]);
-  const cream = paint(COLOURS.cream);
-  put(g, can(4.05, 4.25, 1.9, 40), cream, { x: -0.7, y: 1.3, z: -0.5 });
-  put(g, dome(4.05, 40), cream, { x: -0.7, y: 2.25, z: -0.5, s: [1, 0.82, 1] });
-  put(g, ring(4.1, 0.24, 48), trim, { x: -0.7, y: 2.25, z: -0.5, rx: Math.PI / 2 });
-  put(g, ring(1.15, 0.2), trim, { x: -0.7, y: 5.45, z: -0.5, rx: Math.PI / 2 });
-  put(g, dome(1.1, 20), windowPaint, { x: -0.7, y: 5.4, z: -0.5, s: [1, 0.6, 1] });
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + 0.35;
-    if (Math.abs(a - 0.35 - 0.7) < 0.3) continue;
-    const [sx, sz] = [Math.sin(a), Math.cos(a)];
-    const w = put(g, can(0.62, 0.62, 0.3, 20), windowPaint, { x: -0.7 + sx * 4.12, y: 1.5, z: -0.5 + sz * 4.12 });
-    w.lookAt(w.position.x + sx, 1.5, w.position.z + sz);
-    w.rotateX(Math.PI / 2);
-    const f = put(g, ring(0.66, 0.13, 20), trim, { x: -0.7 + sx * 4.22, y: 1.5, z: -0.5 + sz * 4.22 });
-    f.lookAt(f.position.x + sx, 1.5, f.position.z + sz);
-  }
-  // The porch, with a door towards the middle of the town.
-  const porch = new THREE.Group();
-  porch.position.set(3.1, 0.35, 3.1);
-  porch.rotation.y = Math.PI / 4;
-  put(porch, can(1.45, 1.45, 3, 28), cream, { y: 1.25, z: -0.4, rx: Math.PI / 2 });
-  put(porch, ring(1.42, 0.2), trim, { y: 1.25, z: 1.1 });
-  put(porch, can(1.25, 1.25, 0.16, 24), paint(COLOURS.dark), { y: 1.25, z: 1.1, rx: Math.PI / 2 });
-  put(porch, can(0.5, 0.5, 0.2, 18), windowPaint, { y: 1.5, z: 1.14, rx: Math.PI / 2 });
-  g.add(porch);
-  put(g, can(0.07, 0.07, 2.6, 8), paint(COLOURS.steel, { metal: 0.6 }), { x: -2.7, y: 6, z: -2 });
-  put(g, ball(0.2, 12), paint(COLOURS.orange, { glow: 0.9 }), { x: -2.7, y: 7.3, z: -2 });
-  put(g, box(1.7, 1, 1.1), paint(COLOURS.steel, { metal: 0.3 }), { x: 4, y: 0.9, z: -3.7 });
-  return g;
-}
-
-function iceWorks(): Model {
-  const g = group();
-  floor(g);
-  const steel = paint(COLOURS.steel, { metal: 0.55, rough: 0.35 });
-  const blue = paint('#8fd0e2', { rough: 0.35 });
-  for (const [x, z, h] of [[-3.2, -3, 4.2], [-3.2, 1.2, 3.4]] as const) {
-    put(g, can(1.75, 1.75, h, 32), blue, { x, z, y: 0.5 + h / 2 });
-    put(g, dome(1.75, 28), paint(COLOURS.cream), { x, z, y: 0.5 + h, s: [1, 0.5, 1] });
-    put(g, ring(1.78, 0.13, 32), paint(COLOURS.cream), { x, z, y: 0.5 + h * 0.5, rx: Math.PI / 2 });
-    put(g, ball(0.25, 10), paint(COLOURS.orange, { glow: 0.4 }), { x, z, y: 1.5 + h });
-  }
-  // The drill, in a small tower.
-  const tower = new THREE.Group();
-  tower.position.set(2.2, 0.4, -1);
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const leg = put(tower, can(0.15, 0.2, 8.4, 10), paint(COLOURS.orange), { x: x * 1.2, z: z * 1.2, y: 4.1 });
-    leg.rotation.set(-z * 0.09, 0, x * 0.09);
-  }
-  for (const y of [2, 4.2, 6.2]) put(tower, ring(1.52 - y * 0.08, 0.11, 4), paint(COLOURS.orange), { y, rx: Math.PI / 2, ry: 0, rz: Math.PI / 4 });
-  put(tower, box(1.9, 0.7, 1.9), paint(COLOURS.cream), { y: 8.4 });
-  const bit = new THREE.Group();
-  put(bit, can(0.24, 0.24, 6, 12), steel, { y: 0 });
-  for (let i = 0; i < 7; i++) put(bit, ring(0.42, 0.09, 14), steel, { y: -2.8 + i * 0.5, rx: Math.PI / 2 + 0.25 });
-  put(bit, box(1, 1, 1), paint(COLOURS.amber), { y: 2.9 });
-  bit.position.y = 4;
-  tower.add(bit);
-  g.add(tower);
-  put(g, can(1.3, 1.5, 0.7, 24), paint(COLOURS.dark), { x: 2.2, y: 0.6, z: -1 });
-  put(g, box(3.6, 1.8, 2.3, 0.4), paint(COLOURS.cream), { x: 2.3, y: 1.2, z: 3.4 });
-  put(g, box(1.2, 0.7, 0.1), windowPaint, { x: 1.6, y: 1.4, z: 4.56 });
-  put(g, box(0.8, 1.2, 0.1), paint(COLOURS.teal), { x: 3.2, y: 1, z: 4.56 });
-  for (const z of [-3, 1.2]) put(g, can(0.24, 0.24, 4.2, 12), steel, { x: -0.6, y: 1.4, z, rz: Math.PI / 2 });
-  g.userData.move = t => {
-    bit.position.y = 3.6 + Math.abs(Math.sin(t * 1.9)) * 1.9;
-    bit.rotation.y = t * 7;
-  };
-  g.userData.moving = [bit];
-  g.userData.puff = new THREE.Vector3(-3.2, 5.6, -3);
-  return g;
-}
-
-const leafPaints = ['#4f9a3f', '#6fb04a', '#3f8a46', '#8cbf4f'].map(c => paint(c, { rough: 0.8 }));
-function greenhouse(seed: number): Model {
-  const g = group();
-  floor(g);
-  const cream = paint(COLOURS.cream);
-  const long = 9.8;
-  put(g, box(8.6, 1, long + 0.3, 0.2), cream, { y: 0.8 });
-  const shell = new THREE.CylinderGeometry(4, 4, long, 40, 1, true, -Math.PI / 2, Math.PI);
-  const glass = put(g, shell, glassPaint, { y: 1.2, rx: -Math.PI / 2, ry: 0 });
-  glass.renderOrder = 3;
-  for (let i = 0; i <= 5; i++) put(g, new THREE.TorusGeometry(4.02, 0.11, 8, 30, Math.PI), cream, { y: 1.2, z: -long / 2 + (i * long) / 5 });
-  put(g, can(0.11, 0.11, long, 8), cream, { y: 5.2, rx: Math.PI / 2 });
-  for (const s of [-1, 1]) put(g, can(0.09, 0.09, long, 8), cream, { x: s * 2.85, y: 4.03, rx: Math.PI / 2 });
-  for (const z of [-long / 2, long / 2]) {
-    const end = put(g, new THREE.CircleGeometry(4, 32, 0, Math.PI), glassPaint, { y: 1.2, z });
-    end.renderOrder = 3;
-  }
-  put(g, box(1.9, 2.7, 0.5, 0.3), paint(COLOURS.green), { y: 1.8, z: long / 2 + 0.1 });
-  put(g, can(0.42, 0.42, 0.14, 16), windowPaint, { y: 2.2, z: long / 2 + 0.4, rx: Math.PI / 2 });
-  // Rows of plants, each of them a little different.
-  const roll = luck(seed * 31 + 5);
-  const leaves = new THREE.IcosahedronGeometry(0.52, 1);
-  for (let row = 0; row < 3; row++) {
-    put(g, box(1.7, 0.5, long - 1, 0.15), paint('#6b3a28', { rough: 1 }), { x: -2.35 + row * 2.35, y: 1.4 });
-    for (let i = 0; i < 9; i++) {
-      const s = 0.75 + roll() * 0.55;
-      const x = -2.35 + row * 2.35 + (roll() - 0.5) * 0.4;
-      const z = -long / 2 + 1 + i * 0.98;
-      put(g, leaves, leafPaints[(row + Math.floor(roll() * 2)) % 4], { x, y: 1.75 + s * 0.35, z, s: [s, s * (row === 1 ? 1.5 : 1), s], ry: roll() * 6 });
-      if (row !== 1 && roll() < 0.55) put(g, ball(0.17, 10), paint(row ? COLOURS.orange : COLOURS.amber), { x: x + 0.4, y: 2 + s * 0.45, z: z + 0.25 });
-    }
-  }
-  for (const x of [-1.2, 1.2]) put(g, box(0.28, 0.16, long - 1.4, 0.06), growPaint, { x, y: 4.1 });
-  return g;
-}
-
-function solarField(): Model {
-  const g = group();
-  floor(g);
-  const cell = panelPaint();
-  const tilts: THREE.Object3D[] = [];
-  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
-    const x = -2.75 + i * 5.5;
-    const z = -2.7 + j * 5.4;
-    put(g, can(0.2, 0.3, 2.3, 12), paint(COLOURS.steel, { metal: 0.5 }), { x, z, y: 1.4 });
-    const tilt = new THREE.Group();
-    tilt.position.set(x, 2.7, z);
-    put(tilt, box(4.9, 0.18, 4.2, 0.08), paint(COLOURS.cream), {});
-    put(tilt, box(4.6, 0.1, 3.9, 0.04), cell, { y: 0.1 });
-    g.add(tilt);
-    tilts.push(tilt);
-  }
-  g.userData.moving = tilts;
-  put(g, box(1.4, 1.5, 1.4), paint(COLOURS.amber), { y: 1 });
-  g.userData.move = () => {
-    for (const t of tilts) t.rotation.set(g.userData.sunX as number ?? 0.4, 0, g.userData.sunZ as number ?? 0);
-  };
-  return g;
-}
-let cells: THREE.MeshStandardMaterial | null = null;
-function panelPaint(): THREE.MeshStandardMaterial {
-  if (cells) return cells;
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const x = c.getContext('2d')!;
-  x.fillStyle = '#16305c';
-  x.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-    x.fillStyle = (i + j) % 2 ? '#1f4583' : '#1b3c74';
-    x.fillRect(i * 32 + 2, j * 32 + 2, 28, 28);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  cells = new THREE.MeshStandardMaterial({ map: t, roughness: 0.16, metalness: 0.35 });
-  return cells;
-}
-
-function radioMast(): Model {
-  const g = group();
-  floor(g, 9.4, 9.4);
-  const orange = paint(COLOURS.orange);
-  const cream = paint(COLOURS.cream);
-  put(g, box(4.4, 2.2, 3.6, 0.5), cream, { x: -1.4, y: 1.4, z: -1.6 });
-  put(g, box(1.5, 0.8, 0.12), windowPaint, { x: -2, y: 1.7, z: 0.24 });
-  // A tower of four slim legs that lean together, with rings that hold them.
-  const wide = (y: number) => 1.25 - y * 0.066;
-  for (let i = 0; i < 7; i++) {
-    const [y0, y1] = [0.4 + i * 2.1, 2.5 + i * 2.1];
-    const m = i % 2 ? cream : orange;
-    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      const [a, b] = [new THREE.Vector3(2 + sx * wide(y0), y0, 1.6 + sz * wide(y0)), new THREE.Vector3(2 + sx * wide(y1), y1, 1.6 + sz * wide(y1))];
-      const leg = put(g, can(0.1, 0.1, a.distanceTo(b) + 0.05, 8), m);
-      leg.position.copy(a).add(b).multiplyScalar(0.5);
-      leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-      const c = new THREE.Vector3(2 + (sx === sz ? -sx : sx) * wide(y1), y1, 1.6 + (sx === sz ? sz : -sz) * wide(y1));
-      const cross = put(g, can(0.05, 0.05, a.distanceTo(c), 6), m);
-      cross.position.copy(a).add(c).multiplyScalar(0.5);
-      cross.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.clone().sub(a).normalize());
-    }
-  }
-  put(g, can(0.1, 0.1, 4, 8), cream, { x: 2, z: 1.6, y: 16.6 });
-  const lamp = put(g, ball(0.32, 14), new THREE.MeshStandardMaterial({ color: '#ff4a2e', emissive: '#ff3a1e', emissiveIntensity: 1 }), { x: 2, z: 1.6, y: 18.7 });
-  const dish = new THREE.Group();
-  dish.position.set(-1.4, 2.6, -1.6);
-  put(dish, can(0.2, 0.3, 1.4, 12), paint(COLOURS.steel, { metal: 0.5 }), { y: 0.5 });
-  const plate = new THREE.Group();
-  plate.position.y = 1.9;
-  plate.rotation.x = -0.75;
-  const bowl = new THREE.Mesh(new THREE.SphereGeometry(2.5, 30, 10, 0, Math.PI * 2, 0, 0.85), new THREE.MeshStandardMaterial({ color: COLOURS.cream, side: THREE.DoubleSide, roughness: 0.5 }));
-  bowl.rotation.x = Math.PI;
-  bowl.position.y = 2.5;
-  bowl.castShadow = true;
-  plate.add(bowl);
-  put(plate, can(0.06, 0.06, 2, 8), orange, { y: 1 });
-  put(plate, ball(0.2, 10), orange, { y: 2 });
-  dish.add(plate);
-  g.add(dish);
-  g.userData.moving = [dish, lamp];
-  g.userData.move = t => {
-    dish.rotation.y = Math.sin(t * 0.23) * 1.2;
-    (lamp.material as THREE.MeshStandardMaterial).emissiveIntensity = Math.sin(t * 2.6) > 0.2 ? 4 : 0.3;
-  };
-  return g;
-}
-
-export function makeBuilding(id: string, seed = 0): Model {
-  const kinds: Record<string, () => Model> = { home: () => home(seed), iceWorks, greenhouse: () => greenhouse(seed), solarField, radioMast };
-  const g = (kinds[id] ?? kinds.home)();
-  glue(g, (g.userData.moving as THREE.Object3D[]) ?? []);
-  return g;
-}
-
-/** A tunnel between two buildings that stand side by side. */
-export function makeTunnel(): THREE.Group {
-  const g = new THREE.Group();
-  put(g, new THREE.CylinderGeometry(1, 1, 5, 24), paint(COLOURS.cream), { y: 1.25, rz: Math.PI / 2 });
-  for (const x of [-1.5, 0, 1.5]) put(g, ring(1.03, 0.12, 24), paint(COLOURS.stone), { x, y: 1.25, ry: Math.PI / 2 });
-  return g;
-}
-
+/** A crate from Earth. The colour of its straps says what is inside. */
 export function makeCrate(color: string): THREE.Group {
   const g = new THREE.Group();
-  put(g, box(3, 3, 3, 0.3), paint(COLOURS.cream), { y: 1.5 });
-  for (const s of [-1, 1]) {
-    put(g, box(0.45, 3.1, 3.1, 0.15), paint(color), { x: s * 0.95, y: 1.5 });
-  }
-  put(g, box(1, 1, 3.14, 0.1), paint(color), { y: 1.6 });
+  const h = new Heap();
+  h.put(soft(2.8, 2.8, 2.8, 0.14), '#c98f56', { y: 1.5, of: 'wood', uv: [1.8, 1] });
+  for (const x of [-1, 1]) for (const z of [-1, 1]) h.put(soft(0.36, 3, 0.36, 0.08), COLOURS.cream, { x: x * 1.32, z: z * 1.32, y: 1.5 });
+  for (const y of [0.18, 2.82]) for (let i = 0; i < 4; i++) h.put(soft(2.9, 0.36, 0.36, 0.08), COLOURS.cream, { y, x: Math.sin((i * Math.PI) / 2) * 1.32, z: Math.cos((i * Math.PI) / 2) * 1.32, ry: (i * Math.PI) / 2 });
+  for (const s of [-1, 1]) h.put(soft(0.42, 3.02, 3.02, 0.08), color, { x: s * 0.62, y: 1.52 });
+  h.put(ringOf(0.3, 0.07, 14), COLOURS.steel, { y: 3.2, metal: 0.4 });
+  g.add(h.mesh());
   return g;
 }
 
 /** Four small propellers that carry a crate. */
 export function makeDrone(): Model {
   const g = group();
-  put(g, box(2, 0.5, 2, 0.24), paint(COLOURS.dark), {});
-  put(g, ball(0.3, 14), paint(COLOURS.amber, { glow: 1.4 }), { y: -0.1, z: 1.05 });
-  const blades: THREE.Mesh[] = [];
+  const h = new Heap();
+  h.put(soft(2, 0.55, 2, 0.24), COLOURS.cream, {}).put(soft(1.3, 0.3, 1.3, 0.14), COLOURS.orange, { y: 0.34 });
+  h.put(ball(0.3, 12), '#ffb52e', { y: -0.05, z: 1.02, of: 'steady', glow: 1.6 }).put(ball(0.1, 8), COLOURS.dark, { y: -0.05, z: 1.3 });
+  const b = new Heap();
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    put(g, can(0.1, 0.1, 2.1, 8), paint(COLOURS.steel), { x: x * 1, z: z * 1, rz: Math.PI / 2, ry: x * z * 0.785 });
-    put(g, ring(0.95, 0.09, 24), paint(COLOURS.orange), { x: x * 1.9, z: z * 1.9, y: 0.2, rx: Math.PI / 2 });
-    blades.push(put(g, box(1.7, 0.04, 0.2, 0.02), paint(COLOURS.cream), { x: x * 1.9, z: z * 1.9, y: 0.2 }));
+    h.put(can(0.1, 0.1, 2.1, 8), COLOURS.dark, { x, z, rz: Math.PI / 2, ry: x * z * 0.785 });
+    h.put(ringOf(0.95, 0.1, 22), COLOURS.orange, { x: x * 1.9, z: z * 1.9, y: 0.2, rx: Math.PI / 2 });
   }
-  g.userData.move = t => blades.forEach((b, i) => { b.rotation.y = t * (34 + i); });
+  b.put(soft(1.7, 0.05, 0.22, 0.02), COLOURS.cream, {});
+  const one = b.done();
+  const blades = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => { const m = alone(one); m.position.set(x * 1.9, 0.2, z * 1.9); m.castShadow = false; return m; });
+  g.userData.move = t => blades.forEach((m, i) => { m.rotation.y = t * (34 + i); });
+  g.add(h.mesh(), ...blades);
   return g;
 }
 
@@ -376,12 +165,14 @@ export function makeShip(body = COLOURS.cream, trim = COLOURS.orange): Model {
 
 /** Glues all parts of a model that never move into one piece for each colour. The picture stays the same and is drawn much faster. */
 export function glue(root: THREE.Object3D, moving: THREE.Object3D[] = []) {
+  if (root.userData.doll) return;
   root.updateMatrixWorld(true);
   const back = root.matrixWorld.clone().invert();
   const piles = new Map<THREE.Material, { g: THREE.BufferGeometry[]; cast: boolean; order: number }>();
   const gone: THREE.Mesh[] = [];
   const walk = (o: THREE.Object3D) => {
-    if (moving.includes(o)) return;
+    // Figures are made of many copies of a few shapes and are quick already.
+    if (moving.includes(o) || o.userData.doll) return;
     if (o instanceof THREE.Mesh && !Array.isArray(o.material) && o.material instanceof THREE.MeshStandardMaterial) {
       const g = (o.geometry as THREE.BufferGeometry).index ? (o.geometry as THREE.BufferGeometry).toNonIndexed() : (o.geometry as THREE.BufferGeometry).clone();
       for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
@@ -404,140 +195,6 @@ export function glue(root: THREE.Object3D, moving: THREE.Object3D[] = []) {
   }
 }
 
-/** Somebody in a space suit, 2.3 m tall with the helmet. */
-export function makePerson(suit: string, big = 1): Model {
-  const g = group();
-  const s = paint(suit, { rough: 0.75 });
-  const cream = paint(COLOURS.cream, { rough: 0.5 });
-  const dark = paint(COLOURS.dark);
-  const body = new THREE.Group();
-  body.position.y = 0.72;
-  put(body, pill(0.4, 0.42), s, { y: 0.36, s: [1, 1, 0.86] });
-  put(body, box(0.66, 0.78, 0.36, 0.14), cream, { y: 0.45, z: -0.42 });
-  put(body, box(0.34, 0.2, 0.08, 0.04), paint(COLOURS.amber, { glow: 0.3 }), { y: 0.48, z: 0.36 });
-  const head = new THREE.Group();
-  head.position.y = 1.18;
-  put(head, ball(0.52, 26), cream, { s: [1, 0.96, 1] });
-  put(head, ball(0.43, 24), visorPaint, { z: 0.17, y: 0.01, s: [1, 0.78, 0.92] });
-  put(head, ring(0.42, 0.06, 26), s, { z: 0.26, s: [1.02, 0.8, 1] });
-  body.add(head);
-  const limb = (x: number, y: number, r: number, l: number, m: THREE.Material, end: THREE.Material) => {
-    const j = new THREE.Group();
-    j.position.set(x, y, 0);
-    put(j, pill(r, l), m, { y: -l / 2 - r * 0.4 });
-    put(j, ball(r * 1.22, 12), end, { y: -l - r * 0.9, z: 0.04, s: [1, 0.8, 1.25] });
-    body.add(j);
-    return j;
-  };
-  const arms = [limb(-0.5, 0.68, 0.135, 0.4, s, cream), limb(0.5, 0.68, 0.135, 0.4, s, cream)];
-  const legs = [limb(-0.2, 0, 0.165, 0.36, s, dark), limb(0.2, 0, 0.165, 0.36, s, dark)];
-  g.add(body);
-  g.scale.setScalar(big * 1.12);
-  const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.8, 8), new THREE.MeshBasicMaterial({ visible: false }));
-  hit.position.y = 1.3;
-  g.add(hit);
-  g.userData.hit = hit;
-  g.userData.head = head;
-  g.userData.pose = (step: number, walks: number, what: string, time: number) => {
-    const sw = Math.sin(step) * 0.75 * walks;
-    legs[0].rotation.x = sw;
-    legs[1].rotation.x = -sw;
-    arms[0].rotation.set(-sw * 0.8, 0, -0.16);
-    arms[1].rotation.set(sw * 0.8, 0, 0.16);
-    body.position.y = 0.72 + Math.abs(Math.cos(step)) * 0.07 * walks + Math.sin(time * 2) * 0.012;
-    body.rotation.set(0.1 * walks, 0, 0);
-    head.rotation.set(0, Math.sin(time * 0.7) * 0.25 * (1 - walks), 0);
-    if (what === 'wave') arms[1].rotation.set(0, 0, 2.65 + Math.sin(time * 9) * 0.35);
-    if (what === 'cheer') {
-      arms[0].rotation.set(0, 0, -2.7 + Math.sin(time * 11) * 0.25);
-      arms[1].rotation.set(0, 0, 2.7 - Math.sin(time * 11) * 0.25);
-      body.position.y += Math.abs(Math.sin(time * 6.5)) * 0.32;
-    }
-    if (what === 'work') {
-      arms[1].rotation.set(-1.5 + Math.sin(time * 10) * 0.65, 0, 0);
-      arms[0].rotation.set(-0.9, 0, 0);
-      body.rotation.x = 0.25;
-    }
-    if (what === 'look') head.rotation.set(-0.45, Math.sin(time * 0.5) * 0.3, 0);
-    if (what === 'sit') {
-      legs[0].rotation.x = legs[1].rotation.x = -1.45;
-      arms[0].rotation.set(-1, 0, -0.1);
-      arms[1].rotation.set(-1, 0, 0.1);
-      body.position.y = 0.4;
-    }
-  };
-  (g.userData.pose as (...a: unknown[]) => void)(0, 0, 'stand', 0);
-  return g;
-}
-
-/** Biscuit, a tin on two tracks with one eye. */
-export function makeBiscuit(): Model {
-  const g = group();
-  put(g, box(1.15, 0.95, 0.95, 0.24), paint(COLOURS.amber), { y: 0.95 });
-  put(g, box(1.2, 0.2, 1, 0.08), paint(COLOURS.cream), { y: 0.72 });
-  for (const x of [-0.58, 0.58]) put(g, box(0.34, 0.55, 1.3, 0.26), paint(COLOURS.dark), { x, y: 0.3 });
-  const head = new THREE.Group();
-  head.position.y = 1.72;
-  put(head, can(0.1, 0.1, 0.4, 10), paint(COLOURS.steel), { y: -0.25 });
-  put(head, pill(0.34, 0.32), paint(COLOURS.cream), { rz: Math.PI / 2 });
-  put(head, can(0.27, 0.27, 0.16, 22), paint(COLOURS.dark), { z: 0.32, rx: Math.PI / 2 });
-  const eye = put(head, can(0.15, 0.15, 0.1, 18), new THREE.MeshStandardMaterial({ color: '#7fe9ff', emissive: '#4fd8ff', emissiveIntensity: 2.2 }), { z: 0.39, rx: Math.PI / 2 });
-  put(head, can(0.025, 0.025, 0.55, 6), paint(COLOURS.steel), { x: 0.3, y: 0.5 });
-  put(head, ball(0.085, 10), paint(COLOURS.orange, { glow: 1.5 }), { x: 0.3, y: 0.8 });
-  g.add(head);
-  const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.4, 8), new THREE.MeshBasicMaterial({ visible: false }));
-  hit.position.y = 1.2;
-  g.add(hit);
-  g.userData.hit = hit;
-  g.userData.pose = (_s: number, walks: number, what: string, time: number) => {
-    head.rotation.y = Math.sin(time * 1.1) * 0.5;
-    head.position.y = 1.72 + Math.sin(time * 3) * 0.03;
-    eye.scale.z = Math.sin(time * 0.9) > 0.985 ? 0.1 : 1;
-    g.userData.tip = walks * 0.08;
-    if (what === 'cheer' || what === 'wave') head.position.y += Math.abs(Math.sin(time * 8)) * 0.25;
-  };
-  return g;
-}
-
-/** Percival, who belongs to the other company: tall, violet, and very polite. */
-export function makePercival(): Model {
-  const g = group();
-  const violet = paint(COLOURS.violet, { rough: 0.35 });
-  const gold = paint(COLOURS.gold, { rough: 0.3, metal: 0.5 });
-  put(g, can(0.62, 0.78, 0.35, 24), gold, { y: 0.25 });
-  put(g, can(0.34, 0.5, 1.3, 24), violet, { y: 1.05 });
-  put(g, ring(0.38, 0.06, 24), gold, { y: 1.68, rx: Math.PI / 2 });
-  const head = new THREE.Group();
-  head.position.y = 2.1;
-  put(head, ball(0.42, 24), violet, { s: [1, 0.9, 1] });
-  put(head, ring(0.19, 0.04, 20), gold, { x: 0.16, z: 0.37 });
-  const eyes = new THREE.MeshStandardMaterial({ color: '#ffe9a8', emissive: '#ffd25e', emissiveIntensity: 2 });
-  put(head, ball(0.1, 12), eyes, { x: 0.16, z: 0.36 });
-  put(head, ball(0.1, 12), eyes, { x: -0.16, z: 0.36 });
-  put(head, can(0.46, 0.46, 0.07, 24), paint(COLOURS.dark), { y: 0.36 });
-  put(head, can(0.29, 0.29, 0.5, 24), paint(COLOURS.dark), { y: 0.62 });
-  put(head, can(0.3, 0.3, 0.1, 24), gold, { y: 0.45 });
-  g.add(head);
-  const arms = [-1, 1].map(s => {
-    const j = new THREE.Group();
-    j.position.set(s * 0.42, 1.5, 0);
-    put(j, pill(0.085, 0.6), gold, { y: -0.35 });
-    put(j, ball(0.15, 12), violet, { y: -0.75 });
-    j.rotation.z = s * 0.35;
-    g.add(j);
-    return j;
-  });
-  const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 3, 8), new THREE.MeshBasicMaterial({ visible: false }));
-  hit.position.y = 1.4;
-  g.add(hit);
-  g.userData.hit = hit;
-  g.userData.pose = (_s: number, _w: number, what: string, time: number) => {
-    head.rotation.set(0, Math.sin(time * 0.8) * 0.35, Math.sin(time * 0.6) * 0.08);
-    arms[1].rotation.z = what === 'wave' || what === 'cheer' ? 2.5 + Math.sin(time * 7) * 0.3 : 0.35;
-  };
-  return g;
-}
-
 /** The rover. Its nose points to +z. */
 export function makeRover(): Model {
   const g = group();
@@ -552,7 +209,7 @@ export function makeRover(): Model {
   bubble.renderOrder = 3;
   put(body, ring(1.2, 0.1, 30), red, { y: 1.7, z: 0.35, rx: Math.PI / 2, s: [1, 1.1, 1] });
   put(body, box(0.9, 0.7, 0.3, 0.12), dark, { y: 1.9, z: -0.35 });
-  const driver = makePerson(COLOURS.orange, 0.82);
+  const driver = makePerson(COLOURS.cream, 0.82, { thing: 'scarf' });
   driver.position.set(0, 1.05, 0.2);
   (driver.userData.pose as (...a: unknown[]) => void)(0, 0, 'sit', 0);
   body.add(driver);

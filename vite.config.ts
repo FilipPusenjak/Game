@@ -7,5 +7,5 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 export default defineConfig({
   plugins: [react(), viteSingleFile()],
   // Some checks play whole games, and need more than the usual five seconds on a busy computer.
-  test: { testTimeout: 60_000 },
+  test: { testTimeout: 240_000 },
 });

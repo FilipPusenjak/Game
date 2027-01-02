@@ -14,6 +14,10 @@ const SPRITE = {
       vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
       gl_Position = projectionMatrix * mvPosition;
       gl_PointSize = min(size * high / max(0.1, -mvPosition.z), 900.0);
+      // It lies a little nearer than its middle, or the ground would cut it off with a straight line.
+      float far = -mvPosition.z;
+      vec4 front = projectionMatrix * vec4(mvPosition.xyz * (1.0 - min(size * 0.55, far * 0.5) / max(0.1, far)), 1.0);
+      gl_Position.z = front.z / front.w * gl_Position.w;
       vTint.a *= smoothstep(1.5, 16.0, -mvPosition.z);
       #include <fog_vertex>
     }`,

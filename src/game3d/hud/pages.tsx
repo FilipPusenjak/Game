@@ -31,6 +31,10 @@ export const PageCard = ({ v, play }: { v: Page; play: Play }) => (
     <h1>{v.title}</h1>
     {v.rows && <ul className="score">{v.rows.map(r => <li key={r.name}><span>{r.name}{r.note && <> <small>{r.note}</small></>}</span>{r.stars !== undefined && <Stars n={r.stars} />}</li>)}</ul>}
     {v.text && <p>{v.text}</p>}
+    {v.input && <input
+      className="name" type="text" autoFocus maxLength={v.input.most} placeholder={v.input.empty} aria-label={v.title} spellCheck={false} autoComplete="off"
+      onChange={e => { play.typed = e.target.value; }} onKeyDown={e => { if (e.key === 'Enter') play.turn(v.buttons[0].id); }}
+    />}
     <div className="row">{v.buttons.map(b => <button type="button" key={b.id} className={`btn${b.quiet ? ' quiet' : ''}`} onClick={() => play.turn(b.id)}>{b.label}</button>)}</div>
   </section></div>
 );

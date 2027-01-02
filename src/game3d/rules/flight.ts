@@ -1,7 +1,7 @@
 // Landing a ship by hand. It falls, the engine holds it up, and whoever leans it flies sideways.
 import type { Land } from './land';
 import { PAD } from './land';
-import { clamp, hills } from './noise';
+import { clamp, hills, mix, smooth } from './noise';
 
 export interface Flight {
   x: number; y: number; z: number;
@@ -25,6 +25,12 @@ export interface Pad {
   wind?: number;
   /** a heavy ship falls faster than its engine likes */
   heavy?: number;
+  /** seconds that the engine can burn with full power, if the tank is not the usual one */
+  tank?: number;
+  /** what else the air does: how hard it pushes towards x and towards z */
+  air?: (f: Flight) => [number, number];
+  /** Far from the ring the small jets sleep, and the ship glides. From the first distance on they wake, below the second they are awake. */
+  glide?: [far: number, near: number];
 }
 export interface Hands { /** 0 to 1 */ engine: number; /** -1 to 1, in the directions of the land */ x: number; z: number }
 
@@ -46,7 +52,7 @@ export function fly(f: Flight, hands: Hands, land: Land, dt: number, pad: Pad = 
   const n = { ...f, time: f.time + dt };
   const wish = f.fuel > 0 ? clamp(hands.engine) : 0;
   n.burn += (wish - f.burn) * Math.min(1, dt * 7);
-  n.fuel = Math.max(0, f.fuel - (n.burn * dt) / TANK);
+  n.fuel = Math.max(0, f.fuel - (n.burn * dt) / (pad.tank ?? TANK));
   n.leanX += (clamp(hands.x, -1, 1) * LEANS - f.leanX) * Math.min(1, dt * 3.4);
   n.leanZ += (clamp(hands.z, -1, 1) * LEANS - f.leanZ) * Math.min(1, dt * 3.4);
   const push = (n.burn * PUSH) / (pad.heavy ?? 1);
@@ -56,10 +62,12 @@ export function fly(f: Flight, hands: Hands, land: Land, dt: number, pad: Pad = 
   n.leanZ *= 1 - 0.5 * low * Math.min(1, dt * 8);
   // Wind comes in slow waves, and small jets hold against it.
   const wind = (hills(f.time * 0.22, 7.7, 5, 2) - 0.5) * 2.2 * (pad.wind ?? 1);
-  const calm = Math.abs(hands.x) + Math.abs(hands.z) < 0.05 ? 0.75 : 0.2 + 0.4 * low;
+  const [airX, airZ] = pad.air?.(f) ?? [0, 0];
+  const awake = pad.glide ? mix(0.02, 1, smooth(pad.glide[0], pad.glide[1], Math.sqrt((f.x - pad.x) * (f.x - pad.x) + (f.z - pad.z) * (f.z - pad.z)))) : 1;
+  const calm = (Math.abs(hands.x) + Math.abs(hands.z) < 0.05 ? 0.75 : 0.2 + 0.4 * low) * awake;
   const level = 1 / Math.sqrt(1 + n.leanX * n.leanX + n.leanZ * n.leanZ);
-  n.vx += (push * n.leanX * level + wind - f.vx * calm) * dt;
-  n.vz += (push * n.leanZ * level - wind * 0.6 - f.vz * calm) * dt;
+  n.vx += (push * n.leanX * level + wind + airX - f.vx * calm) * dt;
+  n.vz += (push * n.leanZ * level - wind * 0.6 + airZ - f.vz * calm) * dt;
   n.vy += (push * level - FALLS) * dt;
   n.x += n.vx * dt;
   n.y += n.vy * dt;

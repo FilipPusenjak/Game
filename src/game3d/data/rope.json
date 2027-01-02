@@ -1,0 +1,17 @@
+{
+  "names": { "nose": "the golden nose", "iron": "the iron", "ice": "the ice", "piano": "the piano", "hens": "the hens", "statue": "the present" },
+  "hooked": {
+    "nose": "Hooked. It is a good nose. We must not scratch it more than it is.",
+    "iron": "Hooked. It weighs twice as much as we do. I have told it who is driving.",
+    "ice": "Hooked. It slides very well. That is not always good news.",
+    "piano": "Hooked. Please drive as if somebody were playing it.",
+    "hens": "Hooked. They have all begun to talk at once.",
+    "statue": "Hooked. She is looking at the sky. She always did."
+  },
+  "over": ["That was the load. It has overtaken us.", "It says it knows a short cut.", "We are being towed. I did not know that was possible.", "It is in front again. Shall I wave?"],
+  "winch": "Too steep for the wheels. The winch is doing it. Keep your foot down.",
+  "slipped": "The hook has let go. It had had enough. Try it from the other side.",
+  "jump": ["{s} seconds in the air. I counted.", "{s} seconds. My wheels are still up there.", "{s} seconds. Somebody should tell the suspension."],
+  "edge": "This is the end of my map. After it I have only drawn dragons.",
+  "air": 1.5
+}

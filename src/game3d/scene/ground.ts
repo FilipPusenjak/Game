@@ -1,84 +1,91 @@
 // The ground as you see it: sand, layered rock, ice, loose stones, and mountains far away.
 import * as THREE from 'three';
-import { HALF, STEP, type Land } from '../rules/land';
+import { BLOCK, BLOCKS, HALF, STEP, type Land, type Soil } from '../rules/land';
 import { luck, noise } from '../rules/noise';
-import { groundPaint } from './sand';
 
-const PART = 50;
-
-export function makeGround(land: Land, sunDir: THREE.Vector3): THREE.Group {
-  const all = new THREE.Group();
-  const paint = groundPaint(sunDir, land);
-  const parts = (land.across - 1) / PART;
-  for (let pj = 0; pj < parts; pj++) for (let pi = 0; pi < parts; pi++) {
-    const n = PART + 1;
-    const pos = new Float32Array(n * n * 3);
-    const up = new Float32Array(n * n * 3);
-    const index = new Uint16Array(PART * PART * 6);
-    let k = 0;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++, k += 3) {
-      const a = pi * PART + i;
-      const b = pj * PART + j;
-      const x = a * STEP - HALF;
-      const z = b * STEP - HALF;
-      pos[k] = x;
-      pos[k + 1] = land.heights[b * land.across + a];
-      pos[k + 2] = z;
-      const c = Math.min(land.across - 1, a + 1);
-      const d = Math.max(0, a - 1);
-      const e = Math.min(land.across - 1, b + 1);
-      const f = Math.max(0, b - 1);
-      const dx = (land.heights[b * land.across + c] - land.heights[b * land.across + d]) / ((c - d) * STEP);
-      const dz = (land.heights[e * land.across + a] - land.heights[f * land.across + a]) / ((e - f) * STEP);
-      const l = Math.hypot(dx, 1, dz);
-      up[k] = -dx / l;
-      up[k + 1] = 1 / l;
-      up[k + 2] = -dz / l;
-    }
-    let q = 0;
-    for (let j = 0; j < PART; j++) for (let i = 0; i < PART; i++) {
-      const a = j * n + i;
-      // The same two triangles that land.at() measures.
-      index[q++] = a; index[q++] = a + n; index[q++] = a + 1;
-      index[q++] = a + 1; index[q++] = a + n; index[q++] = a + n + 1;
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(up, 3));
-    g.setIndex(new THREE.BufferAttribute(index, 1));
-    const mesh = new THREE.Mesh(g, paint);
-    mesh.receiveShadow = true;
-    mesh.castShadow = true;
-    all.add(mesh);
+/** Salt lies in the south and frost in the north, so both fit into one number. */
+const asBytes = (s: Soil) => [(s.salt + s.frost) * 255, s.dark * 255, s.dune * 255, s.bed * 255];
+/** One piece of land, n squares in each direction and "by" steps from point to point. */
+function piece(land: Land, i0: number, j0: number, n: number, by: number, index: THREE.BufferAttribute): THREE.BufferGeometry {
+  const { heights, across } = land;
+  const m = n + 1;
+  const pos = new Float32Array(m * m * 3);
+  const up = new Float32Array(m * m * 3);
+  const soil = new Uint8Array(m * m * 4);
+  const last = across - 1;
+  for (let j = 0, k = 0, q = 0; j < m; j++) for (let i = 0; i < m; i++, k += 3, q += 4) {
+    const a = i0 + i * by;
+    const b = j0 + j * by;
+    const x = a * STEP - HALF;
+    const z = b * STEP - HALF;
+    pos[k] = x;
+    pos[k + 1] = heights[b * across + a];
+    pos[k + 2] = z;
+    const [c, d, e, f] = [Math.min(last, a + by), Math.max(0, a - by), Math.min(last, b + by), Math.max(0, b - by)];
+    const dx = (heights[b * across + c] - heights[b * across + d]) / ((c - d) * STEP);
+    const dz = (heights[e * across + a] - heights[f * across + a]) / ((e - f) * STEP);
+    const l = Math.sqrt(dx * dx + 1 + dz * dz);
+    up[k] = -dx / l;
+    up[k + 1] = 1 / l;
+    up[k + 2] = -dz / l;
+    soil.set(asBytes(land.soil(x, z)), q);
+ }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(up, 3));
+  g.setAttribute('soil', new THREE.BufferAttribute(soil, 4, true));
+  g.setIndex(index);
+  return g;
+}
+/** The same two triangles for every square that land.at() measures. */
+function triangles(n: number): THREE.BufferAttribute {
+  const index = new Uint16Array(n * n * 6);
+  for (let j = 0, q = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const a = j * (n + 1) + i;
+    index.set([a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2], q);
+    q += 6;
   }
-  all.add(farAway(land, paint));
+  return new THREE.BufferAttribute(index, 1);
+}
+
+/** The land in blocks, so that only what one sees is drawn. Blocks with something small in them are fine, four others are drawn as one. */
+export function makeGround(land: Land, paint: THREE.Material): THREE.Group {
+  const all = new THREE.Group();
+  const part = BLOCK / STEP;
+  const [large, small] = [triangles(part), triangles(part / 2)];
+  const add = (g: THREE.BufferGeometry) => {
+    const mesh = new THREE.Mesh(g, paint);
+    mesh.castShadow = mesh.receiveShadow = true;
+    all.add(mesh);
+  };
+  for (let bj = 0; bj < BLOCKS; bj += 2) for (let bi = 0; bi < BLOCKS; bi += 2) {
+    const four = [0, 1, 2, 3].map(k => ({ i: bi + (k % 2), j: bj + (k >> 1) }));
+    if (four.every(b => !land.fine[b.j * BLOCKS + b.i])) { add(piece(land, bi * part, bj * part, part, 2, large)); continue; }
+    for (const b of four) add(land.fine[b.j * BLOCKS + b.i] ? piece(land, b.i * part, b.j * part, part, 1, large) : piece(land, b.i * part, b.j * part, part / 2, 2, small));
+  }
+  farAway(land, paint).forEach(m => all.add(m));
   return all;
 }
 
-/** Everything beyond the edge, measured roughly. */
-function farAway(land: Land, paint: THREE.Material): THREE.Mesh {
-  const step = 30;
+/** Mountains beyond the edge, measured every 20 m, in four pieces round the land. They begin exactly where the land ends. */
+function farAway(land: Land, paint: THREE.Material): THREE.Mesh[] {
+  const by = 20;
   const reach = 1500;
-  const n = (reach * 2) / step + 1;
-  const g = new THREE.PlaneGeometry(reach * 2, reach * 2, n - 1, n - 1).rotateX(-Math.PI / 2);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    const in_ = Math.max(Math.abs(x), Math.abs(z)) < HALF - 1;
-    p.setY(i, in_ ? land.at(x, z) - 14 : land.far(x, z));
-  }
-  const old = g.index!;
-  const keep: number[] = [];
-  for (let i = 0; i < old.count; i += 3) {
-    const t = [old.getX(i), old.getX(i + 1), old.getX(i + 2)];
-    if (t.some(v => Math.max(Math.abs(p.getX(v)), Math.abs(p.getZ(v))) > HALF - step * 1.5)) keep.push(...t);
-  }
-  g.setIndex(keep);
-  g.computeVertexNormals();
-  const m = new THREE.Mesh(g, paint);
-  m.receiveShadow = false;
-  return m;
+  return [[-reach, -reach, reach, -HALF], [-reach, HALF, reach, reach], [-reach, -HALF, -HALF, HALF], [HALF, -HALF, reach, HALF]].map(([x0, z0, x1, z1]) => {
+    const [n, m] = [(x1 - x0) / by, (z1 - z0) / by];
+    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, n, m).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    const p = g.attributes.position as THREE.BufferAttribute;
+    const soil = new Uint8Array(p.count * 4);
+    for (let i = 0; i < p.count; i++) {
+      const [x, z] = [p.getX(i), p.getZ(i)];
+      p.setY(i, land.far(x, z));
+      soil.set(asBytes(land.soil(x, z)), i * 4);
+    }
+    g.deleteAttribute('uv');
+    g.setAttribute('soil', new THREE.BufferAttribute(soil, 4, true));
+    g.computeVertexNormals();
+    return new THREE.Mesh(g, paint);
+  });
 }
 
 function rockShape(seed: number, detail: number): THREE.BufferGeometry {
@@ -102,7 +109,7 @@ export function makeStones(land: Land): THREE.Group {
   const c = new THREE.Color();
   const roll = luck(77);
   for (let kind = 0; kind < 3; kind++) {
-    const mine = land.boulders.filter((_, i) => i % 3 === kind);
+    const mine = land.boulders.filter((b, i) => !b.kind && i % 3 === kind);
     const mesh = new THREE.InstancedMesh(rockShape(kind * 7 + 2, 1), paint, mine.length);
     mine.forEach((b, i) => {
       e.set((roll() - 0.5) * 0.5, b.turn, (roll() - 0.5) * 0.5);
@@ -114,25 +121,31 @@ export function makeStones(land: Land): THREE.Group {
     mesh.computeBoundingSphere();
     all.add(mesh);
   }
-  const small = new THREE.InstancedMesh(rockShape(4, 0), paint, 2600);
-  let k = 0;
-  for (let i = 0; i < 9000 && k < 2600; i++) {
-    const r = 20 + roll() * 400;
+  // Small stones everywhere, in squares of 200 m, so that only those are drawn which one sees.
+  const piles = new Map<number, { m: THREE.Matrix4; c: THREE.Color }[]>();
+  for (let i = 0, k = 0; i < 12000 && k < 4200; i++) {
+    const r = 20 + roll() ** 0.72 * 500;
     const a = roll() * 6.283;
     const x = Math.cos(a) * r;
     const z = Math.sin(a) * r;
-    const inTown = Math.hypot(x, z) < 70;
-    if ((inTown && roll() < 0.85) || land.up(x, z)[1] < 0.8) continue;
+    const inTown = r < 70;
     const s = (0.12 + roll() * roll() * 0.55) * (inTown ? 0.6 : 1);
+    const ground = land.soil(x, z);
+    if ((inTown && roll() < 0.5) || land.up(x, z)[1] < 0.8 || ground.salt > 0.1 || ground.frost > 0.2) continue;
     e.set(roll() * 3, roll() * 6, roll() * 3);
     m.compose(new THREE.Vector3(x, land.at(x, z) + s * 0.2, z), q.setFromEuler(e), new THREE.Vector3(s, s, s));
-    small.setMatrixAt(k, m);
-    small.setColorAt(k++, c.setHSL(0.035 + roll() * 0.025, 0.5, 0.22 + roll() * 0.2));
+    const key = Math.floor(x / 200) * 10 + Math.floor(z / 200);
+    if (!piles.has(key)) piles.set(key, []);
+    piles.get(key)!.push({ m: m.clone(), c: new THREE.Color().setHSL(0.035 + roll() * 0.025, 0.5, 0.22 + roll() * 0.2) });
+    k++;
   }
-  small.count = k;
-  small.receiveShadow = true;
-  small.castShadow = true;
-  small.frustumCulled = false;
-  all.add(small);
+  const stone = rockShape(4, 0);
+  for (const pile of piles.values()) {
+    const mesh = new THREE.InstancedMesh(stone, paint, pile.length);
+    pile.forEach((p, i) => { mesh.setMatrixAt(i, p.m); mesh.setColorAt(i, p.c); });
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.computeBoundingSphere();
+    all.add(mesh);
+  }
   return all;
 }

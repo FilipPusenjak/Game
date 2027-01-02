@@ -1,7 +1,7 @@
 // Driving the rover, and the storm that comes after it.
 import type { Land } from './land';
-import { CANYON, END, alongCanyon, inCanyon } from './land';
-import { clamp, hills } from './noise';
+import { CANYON, END, LIMIT, alongCanyon, inCanyon } from './land';
+import { clamp, hills, mix, smooth } from './noise';
 
 export interface Rover {
   x: number; y: number; z: number;
@@ -13,6 +13,8 @@ export interface Rover {
   vy: number;
   /** false while it flies over a bump */
   ground: boolean;
+  /** seconds in the air so far */
+  air?: number;
   /** 1 is full */
   power: number;
   /** how hard it just hit something or came down, 0 if it did not */
@@ -28,6 +30,8 @@ export const DOOR = { x: CANYON[0][0], z: CANYON[0][1], r: 11 };
 const TOP = 25;
 const PULL = 13;
 const FALLS = 9;
+/** Over open land one flies further, because that is more fun. */
+const FLOATS = 5.6;
 /** Seconds of driving with a full battery. */
 const LASTS = 260;
 const SIZE = 2.2;
@@ -43,28 +47,57 @@ export const stormAt = (seconds: number) => FAR + STORM.from - seconds * STORM.s
 /** How deep inside the storm a place is: 0 outside, 1 in the thick of it. */
 export const inStorm = (x: number, z: number, front: number) => clamp((-(x * AHEAD.x + z * AHEAD.z) - front + 14) / 46);
 
-export interface Load { /** how much of its usual speed it has */ quick?: number }
+/** 0 in the canyon and close to it, 1 over open land. In the canyon a storm is behind, and everything stays measured. */
+export const openLand = (x: number, z: number) => smooth(26, 38, alongCanyon(x, z).off);
 
-export function drive(r: Rover, feet: Feet, land: Land, dt: number, storm = 0, time = 0, { quick = 1 }: Load = {}): Rover {
+export interface Extra {
+  /** how much of its usual speed it has */
+  quick?: number;
+  /** a lower gear is as strong, but not as fast */
+  gear?: number;
+  /** what a rope at its back does to it, in metres a second each second */
+  pull?: { x: number; y: number; z: number };
+}
+/** From its back to its middle. */
+export const BACK = 2.75;
+
+export function drive(r: Rover, feet: Feet, land: Land, dt: number, storm = 0, time = 0, { quick = 1, gear = 1, pull }: Extra = {}): Rover {
   const n = { ...r, bump: 0 };
   const alive = r.power > 0;
   const gas = alive ? clamp(feet.gas, -1, 1) : 0;
+  const wild = openLand(r.x, r.z);
   const sx = Math.sin(r.turn);
   const sz = Math.cos(r.turn);
+  if (pull) {
+    n.speed += (pull.x * sx + pull.z * sz) * dt;
+    const side = -pull.x * sz + pull.z * sx;
+    // Wheels that stand hold on to the ground, and give way only to a strong pull.
+    const gives = Math.sign(side) * Math.max(0, Math.abs(side) - (r.ground ? 2.5 : 0));
+    n.slide += gives * 0.45 * dt;
+    n.turn += clamp(gives * 0.13, -1.1, 1.1) * dt;
+  }
   if (r.ground) {
     const slope = (land.at(r.x + sx * 1.5, r.z + sz * 1.5) - land.at(r.x - sx * 1.5, r.z - sz * 1.5)) / 3;
-    const top = (gas < 0 ? 9 : TOP * quick) * (1 - 0.3 * storm);
+    const top = (gas < 0 ? 9 : TOP * quick * gear) * (1 - 0.3 * storm);
     // Pulls strongly when slow and hardly at all near its top speed.
-    const pull = gas * PULL * quick * Math.max(0, 1 - (r.speed * Math.sign(gas || 1)) / top);
-    const brakes = feet.brake || (gas !== 0 && Math.sign(gas) !== Math.sign(r.speed) && Math.abs(r.speed) > 1) ? 26 : gas === 0 ? 3.5 : 0;
-    n.speed += (pull - slope * 8.5) * dt;
+    // In a low gear the motor also holds back on the way down.
+    const force = gas * PULL * quick * Math.max(gear < 1 ? -0.4 : 0, 1 - (r.speed * Math.sign(gas || 1)) / top);
+    // Brake and steer at once, and the tail comes round.
+    const thrown = feet.brake && Math.abs(feet.turn) > 0.3 && Math.abs(r.speed) > 7 ? wild : 0;
+    const brakes = feet.brake || (gas !== 0 && Math.sign(gas) !== Math.sign(r.speed) && Math.abs(r.speed) > 1) ? mix(26, 9, thrown) : gas === 0 ? 3.5 : 0;
+    n.speed += (force - slope * 8.5) * dt;
     n.speed -= Math.sign(n.speed) * Math.min(Math.abs(n.speed), brakes * dt);
-    const grip = clamp(Math.abs(r.speed) / 5) * (feet.brake ? 1.3 : 1);
+    const grip = clamp(Math.abs(r.speed) / 5) * (feet.brake ? mix(1.3, 1.75, thrown) : 1);
     const turned = clamp(feet.turn, -1, 1) * 1.75 * grip * (r.speed < 0 ? -1 : 1) * (1 - 0.35 * clamp(Math.abs(r.speed) / TOP)) * dt;
     n.turn += turned;
     // Loose sand: in a bend the rover keeps some of its old direction.
-    n.slide += turned * r.speed * 0.55;
-    n.slide -= n.slide * Math.min(1, dt * 3.6);
+    n.slide += turned * r.speed * mix(0.55, 0.85, thrown);
+    n.slide -= n.slide * Math.min(1, dt * mix(3.6, 1.8, thrown));
+  } else {
+    // In the air the nose can be turned a little, and the rover flies on as it flew.
+    const turned = clamp(feet.turn, -1, 1) * 0.55 * wild * dt;
+    n.turn += turned;
+    [n.speed, n.slide] = [n.speed - n.slide * turned, n.slide + n.speed * turned];
   }
   const dirX = Math.sin(n.turn);
   const dirZ = Math.cos(n.turn);
@@ -88,14 +121,17 @@ export function drive(r: Rover, feet: Feet, land: Land, dt: number, storm = 0, t
     if (steep(dx, dz)) dx = dz = 0;
     n.speed *= 1 - Math.min(0.9, dt * 9);
   }
-  n.x = clamp(r.x + dx, -430, 430);
-  n.z = clamp(r.z + dz, -430, 430);
+  n.x = clamp(r.x + dx, -LIMIT, LIMIT);
+  n.z = clamp(r.z + dz, -LIMIT, LIMIT);
+  if (Math.abs(r.x + dx) > LIMIT || Math.abs(r.z + dz) > LIMIT) n.speed *= Math.max(0, 1 - dt * 5);
   for (const b of land.boulders) {
     const ex = n.x - b.x;
     const ez = n.z - b.z;
     const d2 = ex * ex + ez * ez;
     const far = b.r * 0.85 + SIZE * 0.72;
     if (d2 >= far * far) continue;
+    // Whoever jumps high enough flies over it.
+    if (wild > 0 && !r.ground && r.y > land.at(b.x, b.z) + b.r) continue;
     const d = Math.sqrt(d2) || 0.01;
     n.x = b.x + (ex / d) * far;
     n.z = b.z + (ez / d) * far;
@@ -105,22 +141,38 @@ export function drive(r: Rover, feet: Feet, land: Land, dt: number, storm = 0, t
       n.speed *= -0.25;
     }
   }
-  const h = land.at(n.x, n.z);
-  const climbs = (h - land.at(r.x, r.z)) / dt;
+  const old = land.at(r.x, r.z);
+  let h = land.at(n.x, n.z);
+  if (!r.ground && h > r.y && h - old > 1.1 * Math.sqrt((n.x - r.x) * (n.x - r.x) + (n.z - r.z) * (n.z - r.z))) {
+    // Flew against a wall.
+    n.bump = clamp(Math.abs(n.speed) / TOP);
+    n.speed *= -0.15;
+    n.slide *= -0.15;
+    n.x = r.x;
+    n.z = r.z;
+    h = old;
+  }
+  const climbs = (h - old) / dt;
+  const falls = mix(FALLS, FLOATS, wild);
   if (r.ground) {
-    // Over the top of a bump it keeps flying for a moment.
-    n.vy = climbs;
-    if (r.vy - climbs > 3.2 && Math.abs(n.speed) > 9) {
+    // Over the top of a bump it keeps flying for a moment. Over open land it remembers longer how fast it was rising.
+    n.vy = mix(climbs, r.vy + (climbs - r.vy) * Math.min(1, dt * 9), wild);
+    n.air = 0;
+    if (r.vy - climbs > mix(3.2, 2.2, wild) && Math.abs(n.speed) > 9) {
       n.ground = false;
-      n.vy = r.vy;
+      // Nobody flies up more steeply than they drove up.
+      n.vy = Math.min(r.vy, Math.abs(n.speed) * mix(0.6, 0.42, wild), mix(99, 8.5, wild));
     }
-  } else n.vy = r.vy - FALLS * dt;
+  } else {
+    n.vy = r.vy + (-falls + (pull?.y ?? 0)) * dt;
+    n.air = (r.air ?? 0) + dt;
+  }
   n.y = n.ground ? h : r.y + n.vy * dt;
   if (!n.ground && n.y <= h) {
     n.ground = true;
-    n.bump = Math.max(n.bump, clamp((climbs - n.vy) / 16));
+    n.bump = Math.max(n.bump, clamp((climbs - n.vy) / mix(16, 22, wild)));
     n.y = h;
-    n.vy = climbs;
+    n.vy = Math.min(climbs, Math.abs(n.speed) * 0.6);
   }
   n.drove += Math.sqrt(dx * dx + dz * dz);
   n.power = Math.max(0, r.power - ((Math.abs(gas) * 0.8 + 0.2) * (1 + 2.5 * storm) * dt) / LASTS);

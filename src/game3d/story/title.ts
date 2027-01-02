@@ -14,12 +14,16 @@ export function clean(p: Play) {
   w.front = NO_STORM;
   w.weather = 0;
   w.feels = { x: 0, z: 0 };
-  for (const s of w.people.values()) { s.hide(); s.free = true; s.do(''); }
+  for (const s of w.people.values()) s.reset();
   w.rover.visible = false;
+  w.loads.clear();
+  w.rope.hide();
   w.ship.visible = true;
   w.target.visible = true;
   w.passengers.percival.visible = false;
   w.passengers.biscuit.visible = true;
+  w.pilot.visible = false;
+  w.floor = w.openLand;
 }
 /** Everybody stands about in the middle of the town. */
 export function placePeople(p: Play) {

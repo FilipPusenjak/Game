@@ -1,0 +1,128 @@
+{
+  "speakers": {
+    "amir": { "name": "Amir", "job": "Baker", "home": "haddads", "age": 38, "who": "Bakes. Listens to Nadia, and then does it differently." },
+    "salma": { "name": "Salma", "job": "Bus driver", "home": "haddads", "age": 35, "who": "Drove a bus in Cairo for twenty years. Nothing surprises her." },
+    "nadia": { "name": "Nadia", "job": "Afraid of nothing", "home": "haddads", "age": 71, "who": "Amir and Sami's mother. Would like to see the person who tells her to sit down." },
+    "sami": { "name": "Sami", "job": "Always late", "home": "haddads", "age": 33, "who": "Comes running. Whatever it was, it is just over." },
+    "ilse": { "name": "Ilse", "job": "First violin", "home": "quartet", "age": 50, "who": "Hears every wrong note, and the right ones, too." },
+    "bo": { "name": "Bo", "job": "Cello", "home": "quartet", "age": 44, "who": "Came along because the others did." },
+    "femi": { "name": "Femi", "job": "Viola", "home": "quartet", "age": 39, "who": "Knows every joke about violas." },
+    "kai": { "name": "Kai", "job": "Piano", "home": "quartet", "age": 29, "who": "Has chosen the one instrument that one cannot carry." },
+    "maja": { "name": "Maja", "job": "Plumber", "home": "lindqvists", "age": 37, "who": "Knows where every pipe goes. Swears in the walls." },
+    "sten": { "name": "Sten", "job": "Carpenter", "home": "lindqvists", "age": 40, "who": "A carpenter on a planet without a tree." },
+    "pip": { "name": "Pip", "job": "Asks", "home": "lindqvists", "age": 9, "who": "Asks everything." },
+    "lotte": { "name": "Lotte", "job": "Answers", "home": "lindqvists", "age": 6, "who": "Answers." },
+    "mo": { "name": "Mo", "job": "Captain", "home": "football", "age": 31, "who": "Believes in the team. There are four of them." },
+    "dina": { "name": "Dina", "job": "Left wing", "home": "football", "age": 27, "who": "Is fast. Has painted goals on two walls so far." },
+    "paco": { "name": "Paco", "job": "Defender and referee", "home": "football", "age": 34, "who": "Plays fair, even against Paco." },
+    "wes": { "name": "Wes", "job": "Kicks", "home": "football", "age": 25, "who": "Does not say much. Kicks." },
+    "clem": { "name": "Clem", "job": "Beekeeper", "home": "bees", "age": 58, "who": "Whispers, in case they wake up." },
+    "yara": { "name": "Yara", "job": "Beekeeper", "home": "bees", "age": 36, "who": "Knows every bee by name. It is the same name." },
+    "otis": { "name": "Otis", "job": "Beekeeper", "home": "bees", "age": 47, "who": "Hums. Cannot stop any more." },
+    "wren": { "name": "Wren", "job": "Beekeeper", "home": "bees", "age": 24, "who": "Is allergic to honey. Nobody has noticed yet." },
+    "grace": { "name": "Grace", "job": "Night nurse", "home": "night", "age": 46, "who": "Says good night in the morning." },
+    "marek": { "name": "Marek", "job": "Night nurse", "home": "night", "age": 41, "who": "Looks in at windows, in a nice way." },
+    "lupe": { "name": "Lupe", "job": "Night nurse", "home": "night", "age": 32, "who": "Can carry four cups and a sleeping person." },
+    "tess": { "name": "Tess", "job": "Night nurse", "home": "night", "age": 28, "who": "Can only sleep where it is loud." },
+    "walter": { "name": "Walter", "job": "Retired", "home": "engineers", "age": 72, "who": "Has an opinion, and a screwdriver." },
+    "irma": { "name": "Irma", "job": "Retired", "home": "engineers", "age": 75, "who": "Has another opinion, and a bigger screwdriver." },
+    "hugo": { "name": "Hugo", "job": "Retired", "home": "engineers", "age": 78, "who": "Repairs things before they break, which sometimes breaks them." },
+    "bea": { "name": "Bea", "job": "Retired", "home": "engineers", "age": 71, "who": "Is the young one." },
+    "aunt": { "name": "The great-aunt", "job": "Robot, on day ninety", "who": "Was sent here for ninety days, forty years ago." },
+    "computer": { "name": "Landing computer", "job": "Almost ready", "who": "Began to start on the first day." },
+    "young": { "name": "The new pilot", "job": "Ship five", "who": "Brings somebody to Mars, and then flies home. That is the plan." },
+    "child": { "name": "{child}", "job": "Born here", "who": "Has never been anywhere else." }
+  },
+  "households": [
+    {
+      "id": "rosa", "name": "Rosa's house", "ship": 1, "members": ["rosa", "ada", "ben", "tom"],
+      "who": "Rosa, Ada, Ben and Tom. One plans, one worries, one waters, one stirs.",
+      "first": [["tom", "Four beds and one window. I'll stand in front of it and cook."]],
+      "golden": [["rosa", "I sat down for ten minutes today. Nobody called. I didn't know what to do with my hands."]],
+      "dark": [["ben", "The beans and I were going to bed anyway."]],
+      "takesIn": [["ada", "Come in, come in. Is anybody ill? No? Well. Come in anyway."]],
+      "digging": { "who": "ben", "holds": "box", "thing": "a seedling in a soup bowl", "says": [["ben", "Shh. Close the door! ... No, leave it open. It has never seen the sun."]] },
+      "ring": ["tom", "And the house is lit as well. I left everything on. This time it was on purpose."]
+    },
+    {
+      "id": "uma", "name": "Uma's house", "ship": 1, "members": ["uma", "olga", "noor", "jun"],
+      "who": "Uma, Olga, Noor and Jun. Everything in this house has been repaired, some of it twice.",
+      "first": [["uma", "It squeaks in three places. I'll feel at home here."]],
+      "golden": [["noor", "My theory was that nobody can be comfortable on Mars. Write it down with the others."]],
+      "dark": [["jun", "Radio Mars is closing for tonight. Good night, Olga."]],
+      "takesIn": [["olga", "Boots off. No, really. I can see what you've brought with you."]],
+      "digging": { "who": "olga", "holds": "", "thing": "nothing. But Jun is standing behind the door, too", "says": [["olga", "Jun and I were mending the radio."], ["ada", "For three months?"], ["olga", "It was very broken."]] },
+      "ring": ["olga", "I made these lamps. They don't go out."]
+    },
+    {
+      "id": "haddads", "name": "The Haddads", "ship": 2, "members": ["amir", "salma", "nadia", "sami"],
+      "who": "A baker, a bus driver, a mother who fears nothing, and Sami, who is on his way.",
+      "first": [["nadia", "It's small. It's clean. Where is the oven?"], ["amir", "You're leaning on it."]],
+      "golden": [["salma", "It's quiet, it's green, and Nadia has a yard to shout in. What else is there?"]],
+      "dark": [["nadia", "Sit down, Amir. You were born in a lift, and look how well that went."]],
+      "takesIn": [["sami", "We have room! Am I in the way? I can stand."]],
+      "digging": { "who": "amir", "holds": "bowl", "thing": "a loaf of bread as big as a cushion", "says": [["amir", "It's the last of the flour. It wouldn't stop rising. We had to open the door to the bathroom."]] },
+      "ring": ["nadia", "All of us. Come down, child, it's cold up there."]
+    },
+    {
+      "id": "quartet", "name": "The quartet", "ship": 2, "members": ["ilse", "bo", "femi", "kai"],
+      "who": "Four musicians. They had been told that Mars has no music at all.",
+      "first": [["ilse", "Four walls, four of us. Who snores?"], ["bo", "In tune."]],
+      "golden": [["femi", "We played until midnight, and nobody knocked on the wall. Somebody hummed."]],
+      "dark": [["femi", "We know most of it by heart. Bo doesn't, but Bo never did."]],
+      "takesIn": [["ilse", "Come in. Anybody who can count to four may stay."]],
+      "digging": { "who": "ilse", "holds": "violin", "thing": "a new piece, for quartet and wind", "says": [["ilse", "We have written something. It is called 'Dust'. It is a little long. So was the dust."]] },
+      "ring": ["ilse", "All four. In tune, for once."]
+    },
+    {
+      "id": "lindqvists", "name": "The Lindqvists", "ship": 2, "members": ["maja", "sten", "pip", "lotte"],
+      "who": "A plumber, a carpenter, a question and an answer.",
+      "first": [["pip", "Which window is mine?"], ["lotte", "The good one is mine."]],
+      "golden": [["maja", "Pip has drawn on the wall. I wanted to be cross. It's very like us."]],
+      "dark": [["pip", "For how long will it be dark?"], ["lotte", "Until it's light."]],
+      "takesIn": [["pip", "Are you going to sleep here? Where? Is that your real hair?"]],
+      "digging": { "who": "sten", "holds": "box", "thing": "a wooden chair", "says": [["sten", "I've made a chair. Real wood."], ["maja", "We no longer have a door."]] },
+      "ring": ["lotte", "Here. All four. They can see us, Pip. Yes, I'm sure."]
+    },
+    {
+      "id": "football", "name": "The football club", "ship": 3, "members": ["mo", "dina", "paco", "wes"],
+      "who": "What is left of it. The other seven had a better offer. It was Belgium.",
+      "first": [["mo", "Four beds. Very nice. We shall need eleven."]],
+      "golden": [["dina", "There's a yard, and somebody has painted a goal on the wall. It was me."]],
+      "dark": [["mo", "All right. In the dark nobody can see the score."]],
+      "takesIn": [["paco", "There's room. Everybody on the left, move to the right. Wes, put the ball down."]],
+      "digging": { "who": "wes", "holds": "box", "thing": "a ball made of socks", "says": [["mo", "We have a new ball. It's made of socks."], ["wes", "All the socks."]] },
+      "ring": ["mo", "Ten of us. Nearly a team!"]
+    },
+    {
+      "id": "bees", "name": "The beekeepers", "ship": 3, "members": ["clem", "yara", "otis", "wren"],
+      "who": "Four people and four thousand bees, and only the people know where they are.",
+      "first": [["clem", "Lovely. Just right. Would you mind whispering?"]],
+      "golden": [["yara", "One of them woke up, looked out of the window, and went back to sleep. They hardly ever do that."]],
+      "dark": [["wren", "Nobody tell the bees."]],
+      "takesIn": [["otis", "You can sleep beside the hive. It's warm, and it hums. Don't hum back."]],
+      "digging": { "who": "wren", "holds": "bowl", "thing": "a very small jar of honey", "says": [["wren", "One spoon. They were awake for a week. They thought it was spring, and we let them."]] },
+      "ring": ["clem", "We're here. All four thousand and four."]
+    },
+    {
+      "id": "night", "name": "The night shift", "ship": 3, "members": ["grace", "marek", "lupe", "tess"],
+      "who": "Four nurses who cannot sleep when it is dark.",
+      "first": [["tess", "Curtains. Somebody has thought of curtains."]],
+      "golden": [["lupe", "I slept. At night! I don't know what happened. I'll ask the doctor."]],
+      "dark": [["grace", "We can't sleep in the dark anyway. We'll sit with Salma."]],
+      "takesIn": [["marek", "Take the beds, all of them. We don't use them at night."]],
+      "digging": { "who": "tess", "holds": "box", "thing": "a knitted blanket, top hat size", "says": [["tess", "I knitted. It's for the gentleman at the window. It has a hole for the hat."]] },
+      "ring": ["grace", "We were up anyway."]
+    },
+    {
+      "id": "engineers", "name": "The retired engineers", "ship": 3, "members": ["walter", "irma", "hugo", "bea"],
+      "who": "Average age seventy-four. They were told to rest, and looked for it in the manual.",
+      "first": [["irma", "Not bad. I'd have put the door on the other side."], ["walter", "I've put the door on the other side."]],
+      "golden": [["bea", "There's nothing to repair here. We've looked everywhere. Hugo is loosening something."]],
+      "dark": [["hugo", "In the dark we're all the same age."]],
+      "takesIn": [["bea", "Come in, come in! Do you have anything broken with you?"]],
+      "digging": { "who": "hugo", "holds": "box", "thing": "two clocks", "says": [["hugo", "We took the clock apart, to pass the time. Now there are two."]] },
+      "ring": ["walter", "A little to the left. In my opinion."]
+    }
+  ]
+}

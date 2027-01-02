@@ -325,7 +325,8 @@ function* behindTheDoor(p: Play, how: FirstDay['how'], choice: Found): Scene {
   yield* p.say(lines(story.after[choice]));
 }
 /** The whole first day, or one part of it from the first page. */
-export function* firstDay(p: Play, from: 'landing' | 'build' | 'drive'): Scene<Partial<FirstDay>> {
+/** "only": this one part and nothing after it, for whoever wants to play it again. */
+export function* firstDay(p: Play, from: 'landing' | 'build' | 'drive', only = false): Scene<Partial<FirstDay>> {
   const w = p.world;
   yield* p.dark();
   p.title = false;
@@ -334,6 +335,7 @@ export function* firstDay(p: Play, from: 'landing' | 'build' | 'drive'): Scene<P
   if (from === 'landing') {
     p.light();
     got.land = yield* landing(p);
+    if (only) return got;
   } else {
     w.landShip(PAD.x + 4, PAD.z - 3);
     placePeople(p);
@@ -342,6 +344,7 @@ export function* firstDay(p: Play, from: 'landing' | 'build' | 'drive'): Scene<P
   }
   if (from !== 'drive') {
     got.town = yield* firstTown(p);
+    if (only) return got;
     yield* firstEvening(p);
   }
   Object.assign(got, yield* canyon(p));

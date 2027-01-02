@@ -22,9 +22,22 @@ export const keepStars = (part: string, stars: number) => {
   const k = read();
   write({ ...k, [part]: Math.max(number(k[part]), stars) });
 };
+/** True only once, and never again in this browser. */
+export const firstTime = (what: string): boolean => {
+  const k = read();
+  const seen = (k.seen ?? {}) as Record<string, boolean>;
+  if (!seen[what]) write({ ...k, seen: { ...seen, [what]: true } });
+  return !seen[what];
+};
 export const keepGame = (game: unknown) => write({ ...read(), game });
 export const keptGame = (): unknown => read().game ?? null;
 export const forgetGame = () => {
   const { game: _, ...k } = read();
   write(k);
 };
+
+/** One's own best flights in the simulator, as lists of places. */
+export interface KeptFlight { trace: number[]; time: number; stars: number }
+const flights = () => (read().flights ?? {}) as Record<string, KeptFlight | undefined>;
+export const keptFlight = (kind: string): KeptFlight | null => flights()[kind] ?? null;
+export const keepFlight = (kind: string, f: KeptFlight) => write({ ...read(), flights: { ...flights(), [kind]: f } });

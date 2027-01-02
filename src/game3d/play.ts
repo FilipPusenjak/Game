@@ -6,14 +6,17 @@ import { Hands } from './keys';
 import { hum } from './sound';
 import { lampsAt } from './scene/models';
 import { Film, type Mode, type Shot } from './modes/mode';
-import { begin } from './story/main';
+import { again, begin, frontPage, goOn } from './story/main';
 import { openTitle } from './story/title';
+import { chatOf } from './story/words';
 import type { Page, View } from './view';
 import { Building } from './modes/building';
 import { bestStars } from './save';
 import type { Somebody } from './scene/people';
 import story from './data/story.json';
 import { V, World } from './world';
+import type { Game } from './rules/game';
+
 
 export class Play {
   world: World;
@@ -31,6 +34,20 @@ export class Play {
   private listeners = new Set<() => void>();
   private view!: View;
   private sinceView = 0;
+  /** the chapter that is being played, or null on the first page */
+  game: Game | null = null;
+  /** false while a moment is played again for fun: then nothing is written down */
+  keeps = true;
+  /** the words on the small button that ends what one is doing, or null if there is none */
+  leave: string | null = null;
+  /** one blue wish at a time */
+  busyWish = false;
+  /** the robot that plays the whole chapter to test it */
+  robot = false;
+  /** big words in the middle of the picture for a few seconds, such as "Five months later" */
+  caption: { big: string; small: string } | null = null;
+  /** a scene that may be skipped goes by many times as fast */
+  hurry: 'no' | 'may' | 'yes' = 'no';
   best = bestStars();
   private fade = { now: 1, to: 0, speed: 1.6 };
   private eye = V(60, 50, 60);
@@ -61,13 +78,19 @@ export class Play {
     const line = talk.line;
     this.view = {
       title: this.title,
+      front: this.title ? frontPage(this) : null,
       paused: this.paused,
       say: line ? { who: line[0], text: line[1], shown: Math.floor(talk.shown), waits: talk.queue.length > 0 } : null,
       choices: talk.choices,
       page: this.page,
       goal: talk.busy || this.page ? null : mode.goal(),
       card: this.page ? null : mode.card(),
+      marks: this.page || this.title ? [] : mode.lamps(),
+      hint: this.page || this.title ? null : mode.hint(),
       best: this.best,
+      leave: this.page || talk.busy ? null : this.leave,
+      caption: this.caption,
+      skip: this.hurry === 'may',
       simple: this.stage.finery < 2,
     };
     this.listeners.forEach(f => f());
@@ -80,6 +103,10 @@ export class Play {
     this.talk.clear();
     this.beside = [];
     this.page = null;
+    this.caption = null;
+    this.hurry = 'no';
+    this.leave = null;
+    this.busyWish = false;
     this.teller.start(scene, then);
   }
   /** Something small that happens while the story goes on. */
@@ -120,6 +147,20 @@ export class Play {
     sound('choose');
     return this.talk.picked!;
   }
+  /** Something to look at that one may skip. */
+  *may(scene: Scene): Scene {
+    this.hurry = 'may';
+    yield* scene;
+    this.hurry = 'no';
+  }
+  skip = () => { if (this.hurry === 'may') this.hurry = 'yes'; };
+  *words(big: string, small = '', seconds = 2.6): Scene {
+    this.caption = { big, small };
+    yield seconds;
+    this.caption = null;
+  }
+  /** Ends the way of playing that is on now with this answer. */
+  nudge(answer: unknown) { if (this.mode.answer === null) this.mode.answer = answer; }
   /** A page in the middle of the screen. Tells which button was pressed. */
   *show(page: Page): Scene<string> {
     this.page = page;
@@ -132,9 +173,18 @@ export class Play {
     return this.turned!;
   }
   turn = (id: string) => { this.turned = id; };
+  /** what stands in the field of a page where one can type */
+  typed = '';
+  /** A page where one types a name. If one types nothing, it gets the name that was suggested. */
+  *type(what: { title: string; text?: string; button: string; empty: string }, most: number): Scene<string> {
+    this.typed = '';
+    yield* this.show({ title: what.title, text: what.text, input: { most, empty: what.empty }, buttons: [{ id: 'ok', label: what.button }] });
+    return this.typed.replace(/\s+/g, ' ').trim().slice(0, most) || what.empty;
+  }
+  goAway = () => this.nudge('left');
   /** Somebody in the town says one of the things they say. */
   chat(who: Somebody) {
-    const all = (story.chat as Record<string, string[]>)[who.id] ?? [];
+    const all = (this.game && chatOf(this.game, who.id)) || (story.chat as Record<string, string[]>)[who.id] || [];
     const n = ((who.model.userData.n as number) ?? -1) + 1;
     who.model.userData.n = n;
     who.face(this.eye.x, this.eye.z);
@@ -160,8 +210,10 @@ export class Play {
 
   // ---------- keys, mouse and buttons ----------
 
-  /** Buttons on the first page. */
+  /** Buttons on the first page: a new game, the one that is kept, or one of the big moments again. */
   start = (from: 'landing' | 'build' | 'drive') => this.tell(begin(this, from));
+  goOn = () => this.tell(goOn(this));
+  again = (id: string) => this.tell(again(this, id));
   togglePause = () => { if (this.title || this.page) return; this.paused = !this.paused; this.hands.clear(); this.look(); };
   toTitle = () => { this.paused = false; this.tell(this.cut(() => openTitle(this))); };
   choose = (id: string) => { this.talk.choose(id); this.look(); };
@@ -170,11 +222,11 @@ export class Play {
 
   private press(code: string) {
     if (code === 'Escape' || code === 'KeyP') {
-      if (this.mode instanceof Building && this.mode.drop()) return;
+      if (this.mode instanceof Building && this.mode.escape()) return;
       this.togglePause();
       return;
     }
-    if (this.title && (code === 'Space' || code === 'Enter') && !(document.activeElement instanceof HTMLButtonElement)) { this.start('landing'); return; }
+    if (this.title && (code === 'Space' || code === 'Enter') && !(document.activeElement instanceof HTMLButtonElement)) { if (this.getView().front?.kept) this.goOn(); else this.start('landing'); return; }
     if (this.paused || this.title) return;
     if (this.page) {
       if ((code === 'Space' || code === 'Enter') && !(document.activeElement instanceof HTMLButtonElement)) this.turn(this.page.buttons[0].id);
@@ -201,6 +253,10 @@ export class Play {
     if (this.paused) { hum({}); return; }
     const n = Math.max(1, Math.ceil(dt * 60 - 0.05));
     for (let i = 0; i < n; i++) this.step(dt / n);
+    for (let i = 0; i < 11 * n && this.hurry === 'yes'; i++) {
+      this.step(dt / n);
+      if (this.talk.queue.length) { this.talk.next(); this.talk.next(); }
+    }
   }
   private step(dt: number) {
     const c = this.fade;
@@ -211,7 +267,8 @@ export class Play {
     this.teller.move(dt);
     for (const t of [...this.beside]) t.move(dt);
     this.beside = this.beside.filter(t => t.busy);
-    this.world.move(dt);
+    this.world.crowd.speaker = this.talk.line?.[0] ?? null;
+    this.world.move(dt * this.mode.pace);
     this.camera(dt);
     hum({ fire: 0, motor: 0, turns: 0, ...noise, wind: Math.max(noise.wind ?? 0.05, this.world.weather * 0.9) });
     this.sinceView += dt;
@@ -228,7 +285,7 @@ export class Play {
     const k = this.jump ? 1 : 1 - Math.exp(-shot.speed * dt);
     this.eye.lerp(shot.eye, k);
     this.aim.lerp(shot.aim, k);
-    const floor = w.land.at(this.eye.x, this.eye.z) + 1.1;
+    const floor = w.floor.at(this.eye.x, this.eye.z) + 1.1;
     if (this.eye.y < floor) this.eye.y = floor;
     this.wide += (shot.wide - this.wide) * (this.jump ? 1 : Math.min(1, dt * 3));
     this.jump = false;
@@ -239,6 +296,7 @@ export class Play {
     if (Math.abs(cam.fov - this.wide) > 0.05) { cam.fov = this.wide; cam.updateProjectionMatrix(); }
     this.stage.model += (shot.model - this.stage.model) * Math.min(1, dt * 3);
     this.stage.light(shot.light ?? this.aim, shot.shadows, w.time);
+    w.dims?.(this.stage);
     lampsAt(this.stage.lamps);
     this.stage.flash(w.flashes * 0.8);
     this.stage.black(this.fade.now * this.fade.now * (3 - 2 * this.fade.now));
