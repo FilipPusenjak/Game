@@ -53,7 +53,6 @@ export class Strand {
   hang(a: THREE.Vector3, b: THREE.Vector3, long: number, ground: (x: number, z: number) => number, wave = 0) {
     const d = a.distanceTo(b);
     const sag = d < long ? Math.sqrt(Math.max(0, (long - d) * long * 0.375)) : 0;
-    const [u, v, w] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     this.line.forEach((p, i) => {
       const t = i / LONG;
       p.lerpVectors(a, b, t);
@@ -64,10 +63,28 @@ export class Strand {
       if (y < low) { const k = Math.min(1.4, (low - y) * 0.3) * Math.sin(t * 19); p.x += k * (b.z - a.z) / (d || 1); p.z -= k * (b.x - a.x) / (d || 1); }
       p.y = Math.max(y + Math.sin(t * 9 + wave * 30) * wave * 0.05 * s, Math.min(low, Math.max(a.y, b.y)));
     });
+    this.skin();
+  }
+  /** A tight rope: it goes straight from one place to the next, and is drawn a little thicker where it is far away, so that one still sees it. */
+  taut(points: THREE.Vector3[], eye: THREE.Vector3) {
+    const far = points.map((p, i) => (i ? p.distanceTo(points[i - 1]) : 0));
+    const all = far.reduce((a, b) => a + b, 0) || 1;
+    let [k, sum] = [1, 0];
     for (let i = 0; i <= LONG; i++) {
+      // Near the end there are more points than far away.
+      const want = all * (1 - (1 - i / LONG) ** 1.6);
+      while (k < points.length - 1 && sum + far[k] < want) sum += far[k++];
+      this.line[i].lerpVectors(points[k - 1], points[k], Math.min(1, Math.max(0, (want - sum) / (far[k] || 1))));
+    }
+    this.skin(eye);
+  }
+  private skin(eye?: THREE.Vector3) {
+    const [u, v, w] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (let i = 0; i <= LONG; i++) {
+      const r = eye ? Math.max(this.r, this.line[i].distanceTo(eye) * 0.0009) : this.r;
       u.subVectors(this.line[Math.min(LONG, i + 1)], this.line[Math.max(0, i - 1)]).normalize();
       v.set(0, 1, 0).cross(u); if (v.lengthSq() < 0.001) v.set(1, 0, 0); v.normalize(); w.crossVectors(u, v);
-      for (let j = 0; j < ROUND; j++) { const k = (j / ROUND) * 6.2832; const [c, s] = [Math.cos(k), Math.sin(k)]; const [x, y, z] = [v.x * c + w.x * s, v.y * c + w.y * s, v.z * c + w.z * s]; const o = this.line[i]; this.p.setXYZ(i * ROUND + j, o.x + x * this.r, o.y + y * this.r, o.z + z * this.r); this.q.setXYZ(i * ROUND + j, x, y, z); }
+      for (let j = 0; j < ROUND; j++) { const k = (j / ROUND) * 6.2832; const [c, s] = [Math.cos(k), Math.sin(k)]; const [x, y, z] = [v.x * c + w.x * s, v.y * c + w.y * s, v.z * c + w.z * s]; const o = this.line[i]; this.p.setXYZ(i * ROUND + j, o.x + x * r, o.y + y * r, o.z + z * r); this.q.setXYZ(i * ROUND + j, x, y, z); }
     }
     this.p.needsUpdate = this.q.needsUpdate = true;
   }

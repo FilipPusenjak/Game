@@ -12,7 +12,7 @@ export interface Rover {
   slide: number;
   vy: number;
   ground: boolean;
-  /** how the body lies: nose down, and left side down */
+  /** how the body lies: nose down, and left side up */
   pitch: number; roll: number;
   /** how far the front wheels are turned, -1 to 1 */
   wheel: number;
@@ -32,7 +32,7 @@ export function newRover(x: number, z: number, turn: number, l: Land): Rover {
   const f = four(l, x, z, turn);
   return { x, y: f.y, z, turn, speed: 0, slide: 0, vy: 0, ground: true, pitch: f.pitch, roll: f.roll, wheel: 0, bump: 0, drove: 0 };
 }
-export interface Extra { pull?: { x: number; y: number; z: number }; gear?: number; storm?: number; /** something heavy hangs on it */ tows?: boolean }
+export interface Extra { pull?: { x: number; y: number; z: number }; gear?: number; storm?: number; /** something heavy hangs on it */ tows?: boolean; /** 0 is the plain, 1 a slope of loose stones: it carries the rover along, and brakes bite late */ loose?: number }
 
 function meets(n: Rover, ex: number, ez: number, dt: number) {
   const [sx, sz] = [Math.sin(n.turn), Math.cos(n.turn)];
@@ -49,7 +49,7 @@ function meets(n: Rover, ex: number, ez: number, dt: number) {
   n.turn += (side < 0 ? -1 : 1) * (0.3 + head) * 1.8 * dt;
 }
 
-export function drive(r: Rover, h: Hands, l: Land, dt: number, { pull, gear = 1, storm = 0, tows = false }: Extra = {}): Rover {
+export function drive(r: Rover, h: Hands, l: Land, dt: number, { pull, gear = 1, storm = 0, tows = false, loose: scree = 0 }: Extra = {}): Rover {
   const n: Rover = { ...r, bump: 0 };
   const gas = clamp(h.ahead, -1, 1);
   const [sx, sz] = [Math.sin(r.turn), Math.cos(r.turn)];
@@ -70,17 +70,20 @@ export function drive(r: Rover, h: Hands, l: Land, dt: number, { pull, gear = 1,
     const top = (gas < 0 ? 9 : CAR.top * gear) * (1 - 0.18 * storm);
     const against = gas !== 0 && Math.sign(gas) !== Math.sign(r.speed) && Math.abs(r.speed) > 1;
     const force = against ? 0 : gas * CAR.pull * Math.max(tows ? -0.4 : 0, 1 - (r.speed * Math.sign(gas || 1)) / top);
-    const brakes = h.burn ? (tows ? 6.5 : 13) : against ? (tows ? 7 : 15) : gas === 0 ? 2.2 : 0;
-    n.speed += (force - slope * 5.2) * dt;
+    const brakes = (h.burn ? (tows ? 6.5 : 13) : against ? (tows ? 7 : 15) : gas === 0 ? 2.2 : 0) * (1 - 0.34 * scree);
+    n.speed += (force * (1 - 0.45 * scree) - slope * (5.2 + 1.6 * scree)) * dt;
+    if (scree) n.speed -= 0.0052 * scree * n.speed * Math.abs(n.speed) * dt;
     n.speed -= Math.sign(n.speed) * Math.min(Math.abs(n.speed), brakes * dt);
     const grip = clamp(Math.abs(r.speed) / (tows ? 3.5 : 5)) * (h.burn ? 1.25 : 1);
     const turned = n.wheel * 1.3 * grip * (r.speed < 0 ? -1 : 1) * (1 - 0.46 * clamp(Math.abs(r.speed) / CAR.top)) * dt;
     n.turn += turned;
+    // On loose stones the nose falls towards the way down, so a gully leads the rover along.
+    if (scree) n.turn -= Math.sin(r.roll) * 0.9 * scree * clamp(r.speed / 8) * dt;
     // Loose sand: in a bend it keeps some of its old direction, and with the brake the tail comes round.
     const loose = h.burn ? 0.85 : 0.5;
     n.slide -= turned * r.speed * loose;
-    n.slide -= n.slide * Math.min(1, dt * (h.burn ? 1.7 : 3.2));
-    n.slide += Math.sin(r.roll) * -2.2 * dt;
+    n.slide -= n.slide * Math.min(1, dt * (h.burn ? 1.7 : 3.2) * (1 - 0.3 * scree));
+    n.slide += Math.sin(r.roll) * -(2.2 + 2.4 * scree) * dt;
   } else {
     const turned = n.wheel * 0.3 * dt;
     n.turn += turned;

@@ -151,7 +151,7 @@ export class FirstNight implements Mission {
     const ship = this.camp.ship.group.position;
     yield* g.black(1.2);
     const park = n.park === 'aboard' || n.park === 'home';
-    g.save({ night: { dead: n.dead, park, warm: Math.round(n.warm) } });
+    g.save({ night: { dead: n.dead, park, warm: Math.round(n.warm) }, water: undefined });
     this.dawn = 0;
     this.e = { ...this.e, storm: 0, mode: 'foot', rope: { ...this.e.rope, on: false } };
     g.engine.air.blend(LIGHTS.night, LIGHTS.dawn, 0.6, [g.engine.lit.night, g.engine.lit.dawn]);

@@ -1,4 +1,5 @@
 // A helper that works out how high the land is, beside the game, so that the picture never has to wait for it.
+import { Carved, type Carving } from './carve';
 import { Relief } from './relief';
 
 /** One layer of ground: so many points to each side, and one more all around for the slopes. */
@@ -7,10 +8,10 @@ let relief: Relief;
 const layers = new Map<number, Layer>();
 
 onmessage = (e: MessageEvent) => {
-  const d = e.data;
+  const d = e.data as { map: Float32Array; pads: Relief['pads']; carving?: Carving };
   if (d.map) { relief = Relief.bare(d.map); return; }
-  if (d.pads) { relief.pads = d.pads; layers.clear(); return; }
-  const { level, x, z, cell, n } = d as { level: number; x: number; z: number; cell: number; n: number };
+  if (d.pads) { relief.pads = d.pads; relief.carved = d.carving && new Carved(d.carving); layers.clear(); return; }
+  const { level, x, z, cell, n } = e.data as { level: number; x: number; z: number; cell: number; n: number };
   const M = n + 3;
   const h = new Float32Array(M * M);
   const old = layers.get(level);

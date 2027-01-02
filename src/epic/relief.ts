@@ -119,9 +119,12 @@ export class Relief {
   /** How high the land is. "fine" is the size of the smallest thing that matters here, in metres. */
   height(x: number, z: number, fine = 0): number {
     let out = this.wild(x, z, fine);
+    if (this.carved) out = this.carved.height(x, z, out, fine);
     for (const p of this.pads) { const t = smooth(p.r * 2.6, p.r, Math.hypot(x - p.x, z - p.z)); if (t > 0) out = mix(out, p.h + (fine < 2 ? this.ripples(x, z) * 0.6 : 0), t); }
     return out;
   }
+  /** gullies and walls that belong to one mission */
+  carved?: { height(x: number, z: number, h: number, fine: number): number; c: unknown };
   /** Places that somebody has made level, to land there. */
   pads: { x: number; z: number; r: number; h: number }[] = [];
   level(x: number, z: number, r: number) { const old = this.pads; this.pads = []; const h = this.wild(x, z, 2); this.pads = [...old, { x, z, r, h }]; return h; }
@@ -205,6 +208,27 @@ export class Relief {
       }
       this.lit[j * N + i] = clamp(free);
     }
+  }
+  /** How high the sun has to stand before it reaches a place, if it comes up straight on one side: 0 is 4 degrees below the edge of the land, and ten steps are one degree.
+   * So the shadow of the wall can move while one looks at it. */
+  rise(turn: number): Uint8Array {
+    const [sx, sz] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+    const out = new Uint8Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const h = this.map[j * N + i] + 6;
+      let top = -0.07;
+      for (let s = 1.6, k = 0; k < 74; k++, s *= 1.075) {
+        const [u, v] = [i + sx * s, j + sz * s];
+        if (u < 0 || v < 0 || u >= N - 1 || v >= N - 1) break;
+        const [a, b] = [u | 0, v | 0];
+        const [fx, fy] = [u - a, v - b];
+        const q = b * N + a;
+        const m = this.map;
+        top = Math.max(top, ((m[q] * (1 - fx) + m[q + 1] * fx) * (1 - fy) + (m[q + N] * (1 - fx) + m[q + N + 1] * fx) * fy - h) / (s * CELL));
+      }
+      out[j * N + i] = Math.round(clamp(Math.atan(top) * (180 / Math.PI) * 10 + 40, 0, 255));
+    }
+    return out;
   }
   /** How much of the sky one sees from every place. In a canyon it is less, and darker. */
   private sky() {

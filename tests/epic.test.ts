@@ -1,4 +1,4 @@
-// The new Mars chapter: the fall, the first night, its words, and its saved game.
+// The new Mars chapter: the fall, the first night, the water, its words, and its saved game.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import crew from '../src/epic/data/crew.json';
@@ -13,6 +13,11 @@ import { COLD, decks, GREEN, newNight, newStart, night, startUp, steady } from '
 import { camp, CORE, PAD, PARK, WRECKS } from '../src/epic/rules/place';
 import { newRover } from '../src/epic/rules/rover';
 import { haul, hookOf, newLoad, newRope, ROPE } from '../src/epic/rules/tow';
+import { carved, EDGE, freeOf, ICE, iceAt } from '../src/epic/rules/deep';
+import { bore, DRILL, driller, layers, newDrill, type Drill } from '../src/epic/rules/drill';
+import { Around } from '../src/epic/rules/field';
+import { deep, startOf, castOf, daysOf, PARTS, placeOf, type Cast, type Event as Wet, type Part, type Water } from '../src/epic/rules/water';
+import * as W from '../src/epic/rules/water';
 
 const dt = 1 / 60;
 const all = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? all(`${dir}/${f.name}`) : f.name.endsWith('.ts') ? [`${dir}/${f.name}`] : []));
@@ -190,14 +195,133 @@ describe('The first night', () => {
   it('the rope is shorter than the way to somebody who stands too far off', () => { expect(ROPE.long).toBeLessThan(ROPE.reach); });
 });
 
+describe('The water', () => {
+  // A plain canyon, in which the wall, the gully and the river bed of the game are cut.
+  const base = (x: number, z: number) => EDGE.h - Math.min(1, Math.max(0, (EDGE.z - z) / 2300)) * 2056 + Math.sin(x / 130) * 5;
+  const at = (x: number, z: number) => carved.height(x, z, base(x, z), 0.25);
+  const around = new Around((x, z) => at(x, z), freeOf);
+  const p = placeOf({ at, stones: (x, z, k) => around.near(x, z, k), solids: [] });
+  const cast = castOf([]);
+  type Hand = (w: Water, t: number) => W.Moves;
+  const goes = (w: Water, hand: Hand, until: (w: Water) => boolean, most = 900) => {
+    const list: [number, Wet][] = []; let [t, part, near] = [0, w.part as Part, 999];
+    while (t < most && !until(w)) {
+      const [n, ev] = W.act(w, hand(w, t), p, dt); w = n; t += dt; for (const x of ev) list.push([t, x]);
+      if (w.part === 'race' && w.slide.on) near = Math.min(near, w.car.x - w.slide.at);
+      if (ev.includes('wreck') || ev.includes('buried')) break;
+      if (w.part !== part) { part = w.part; if (part !== 'done') w = W.mark(w); }
+    }
+    return { w, t, near, list, count: (x: Wet) => list.filter(l => l[1] === x).length };
+  };
+  const good: Hand = (w, t) => W.helper(w, p, t);
+  const only = (more: Partial<W.Moves>): W.Moves => ({ ...W.REST, ...more });
+  /** Somebody who sees everything a good third of a second late, and has keys that are only up or down. */
+  const slow = (late = 24): Hand => {
+    const seen: Water[] = []; let [key, next] = [W.REST, 0];
+    const k = (x: number, least = 0.33) => (Math.abs(x) > least ? Math.sign(x) : 0);
+    return (w, t) => {
+      seen.push(w);
+      const o = seen[Math.max(0, seen.length - late)]; const m = W.helper(o.part === w.part ? o : w, p, t);
+      if (t >= next) {
+        next = t + 0.16;
+        let side = k(m.drive.side);
+        if (o.part === 'gully') { const b = seen[Math.max(0, seen.length - late - 12)]; const rate = Math.atan2(Math.sin(o.car.turn - b.car.turn), Math.cos(o.car.turn - b.car.turn)) / 0.2; const q = -m.drive.side / 2.4 - rate * 0.45; side = Math.abs(q) > 0.11 ? -Math.sign(q) : 0; }
+        key = { ...m, drive: { ahead: k(m.drive.ahead), side, burn: m.drive.burn }, ropes: { down: k(m.ropes.down), side: k(m.ropes.side), kick: false } };
+      }
+      return { ...key, press: m.press, use: m.use, go: m.go };
+    };
+  };
+  it('the computer comes down, finds the ice, fills both tanks, and is up again with everybody', () => {
+    const g = goes(startOf(p, cast, 'rope'), good, w => w.part === 'done', 1100);
+    expect(g.w.part).toBe('done');
+    expect(g.w.dead).toEqual([]);
+    expect(g.w.pump.litres).toBeGreaterThanOrEqual(800);
+    expect(g.near).toBeGreaterThan(15);
+    expect(g.t).toBeLessThan(900);
+  });
+  it('the computer gets out of the canyon, however the rocks fall', () => {
+    for (let n = 0; n < 12; n++) { const g = goes({ ...startOf(p, cast, 'race', 800), left: 30, n: n * 37 }, good, w => w.part !== 'race', 200); expect(g.w.part, `${n}`).toBe('up'); expect(g.near).toBeGreaterThan(8); }
+  });
+  it('somebody with slow hands does it too', () => {
+    const g = goes(startOf(p, cast, 'rope'), slow(), w => w.part === 'done', 1200);
+    expect([g.w.part, g.w.dead]).toEqual(['done', []]);
+    expect(g.w.pump.litres).toBeGreaterThan(400);
+    // The race alone, with reactions between a quarter and half a second. Most of them get away at the first try.
+    const away = [16, 20, 22, 24, 26, 28].filter(late => goes({ ...startOf(p, cast, 'race', 800), left: 30 }, slow(late), w => w.part !== 'race', 200).w.part === 'up').length;
+    expect(away).toBeGreaterThanOrEqual(4);
+  });
+  it('whoever lets the rope run without a brake breaks the rover', () => {
+    const g = goes(startOf(p, cast, 'rope'), () => only({ ropes: { down: 1, side: 0, kick: true } }), w => w.part !== 'rope', 200);
+    expect(g.w.hull < 60 || g.count('wreck') > 0).toBe(true);
+  });
+  const drills = (hand: (d: Drill, t: number) => number, most = 300) => { const l = layers(5.2, ICE.x, ICE.z); let d = newDrill(); let t = 0; while (!d.done && t < most) { [d] = bore(d, hand(d, t), l, dt); t += dt; } return { d, t }; };
+  it('the drill: whoever only pushes gets stuck, whoever lifts it in time does not', () => {
+    const [calm, wild] = [drills(driller), drills(() => 1)];
+    expect(calm.d.done).toBe(true); expect(calm.d.jams).toBe(0);
+    expect(wild.d.jams).toBeGreaterThan(1); expect(wild.t).toBeGreaterThan(calm.t * 1.3);
+    expect(DRILL.most).toBeGreaterThan(iceAt(ICE.x, ICE.z));
+  });
+  it('whoever stays at the pump when the sun is on the wall is buried', () => {
+    const w = { ...startOf(p, cast, 'pump'), left: 5 };
+    const g = goes(w, () => W.REST, x => x.part === 'done', 90);
+    expect(g.count('buried')).toBe(1);
+    expect(g.t).toBeGreaterThan(20);
+  });
+  it('whoever drives off without the guide leaves them behind, and nobody gets them back', () => {
+    const w = { ...startOf(p, cast, 'pump', 400), left: 1 }; w.guide = { ...w.guide, x: w.guide.x - 25 };
+    let sat = false;
+    const g = goes(w, (x, t) => { if (x.mode === 'car') { sat = true; return good({ ...x, with: 'rides' }, t); } return good({ ...x, left: 0 }, t); }, x => x.dead.length > 0, 60);
+    expect(sat).toBe(true);
+    expect(g.w.dead).toEqual([cast.guide]);
+    expect(W.mark(g.w).dead).toEqual([cast.guide]);
+  });
+  it('whoever hammers on E gets in, and does not fall out again', () => {
+    const w = { ...startOf(p, cast, 'pump', 400) };
+    const g = goes(w, () => only({ press: true }), () => false, 1.2);
+    expect(g.w.mode).toBe('car'); expect(g.count('in')).toBe(1); expect(g.count('out')).toBe(0);
+  });
+  it('with two full tanks the bolts at the edge do not hold for ever. With one they do, and so they do after a rest', () => {
+    const up = (litres: number) => goes(startOf(p, cast, 'up', litres), () => only({ ropes: { down: -1, side: 0, kick: false } }), x => x.part === 'done' || x.dead.length > 0, 200);
+    const [two, one] = [up(800), up(400)];
+    expect(two.w.dead).toEqual([cast.rig]); expect(two.w.pump.litres).toBeLessThan(800);
+    expect(one.w.dead).toEqual([]);
+    const rests = goes(startOf(p, cast, 'up', 800), good, x => x.part === 'done', 300);
+    expect([rests.w.part, rests.w.dead, rests.w.pump.litres]).toEqual(['done', [], 800]);
+  });
+  it('one can begin again with every part, and nobody comes back to life', () => {
+    for (const part of PARTS.slice(0, -1)) {
+      const w = startOf(p, cast, part, 400);
+      expect(w.part).toBe(part); expect(w.hull).toBe(100);
+      const g = goes(w, good, x => x.part !== part, 320);
+      expect(g.w.part, part).toBe(PARTS[PARTS.indexOf(part) + 1]);
+    }
+  });
+  it('everybody has a job, whoever is still alive', () => {
+    const list = ['bielak', 'tuilagi', 'lindqvist', 'raman', 'weir'];
+    for (let n = 0; n <= list.length; n++) { const dead = list.slice(0, n); const c: Cast = castOf(dead); for (const who of [c.guide, c.rig, c.eyes]) if (who) expect(dead).not.toContain(who); expect(c.rig).not.toBe(c.guide); expect(c.rig).toBeTruthy(); }
+    expect(castOf(crew.resolute.map(x => x.id)).guide).toBeUndefined();
+    expect(daysOf(800, 12)).toBe(83);
+  });
+  it('the rules of the water never change what they were given', () => {
+    for (const part of PARTS.slice(0, -1)) { const w = startOf(p, cast, part, 400); const was = JSON.stringify(w); W.act(w, W.helper(w, p, 1), p, dt); expect(JSON.stringify(w), part).toBe(was); }
+    expect(deep(startOf(p, cast, 'floor'))).toBeGreaterThan(1900);
+  });
+});
+
 describe('Words and saved games', () => {
   const code = all('src/epic').map(f => readFileSync(f, 'utf8')).join('\n');
   const { lines, text, names } = words as { lines: Record<string, { who: string; text: string }[]>; text: Record<string, string>; names: Record<string, string> };
   it('everybody who speaks has a name, and nobody speaks longer than two lines', () => {
-    for (const [k, list] of Object.entries(lines)) { expect(list.length, k).toBeGreaterThan(0); for (const l of list) { expect(names[l.who], `${k}: ${l.who}`).toBeTruthy(); expect(l.text.length, `${k}: ${l.text}`).toBeLessThan(135); } }
+    // In the water a line can belong to a job. Whoever is alive and does it says it.
+    for (const c of Object.values(castOf([]))) expect(names[c], c).toBeTruthy();
+    for (const [k, list] of Object.entries(lines)) { expect(list.length, k).toBeGreaterThan(0); for (const l of list) { expect(names[l.who] ?? ['guide', 'rig', 'eyes'].includes(l.who), `${k}: ${l.who}`).toBeTruthy(); expect(l.text.length, `${k}: ${l.text}`).toBeLessThan(135); } }
   });
   it('whatever the code says has words', () => {
     for (const m of code.matchAll(/radio\.say\('(\w+)'/g)) expect(lines[m[1]], m[1]).toBeTruthy();
+    const wet = readFileSync('src/epic/missions/water.ts', 'utf8');
+    for (const m of wet.matchAll(/(?:radio\.say|\bonce)\('(\w+)'/g)) if (!text[m[1]]) expect(lines[m[1]], m[1]).toBeTruthy();
+    for (const k of ['topFull', 'topHalf', 'topLittle', 'topLost', 'atRopeAlone', 'upLight', 'bolt1', 'bolt2', 'torn', 'leftBehind']) expect(lines[k], k).toBeTruthy();
+    for (const k of ['bolts0', 'bolts1', 'bolts2', 'sand', 'gravel', 'rock', 'frost2', 'gas', 'ice']) expect(text[k], k).toBeTruthy();
     for (const m of code.matchAll(/\btext\('(\w+)'\)/g)) expect(text[m[1]], m[1]).toBeTruthy();
     for (let d = 0; d < 5; d++) expect(lines[`deck${d}`], `deck${d}`).toBeTruthy();
     for (const k of ['allHere', 'allHereAndPark', 'someGone', 'someGoneAndPark', 'oneLeft', 'dies', 'dies2']) expect(lines[k], k).toBeTruthy();
@@ -210,6 +334,10 @@ describe('Words and saved games', () => {
   it('a good saved game opens, and a broken one is refused', () => {
     const good = { v: 1, sound: 0.4, fine: 1, mouse: 1, numbers: true, down: { x: 200, z: -490, hull: 0.8, hard: false, touch: 3 }, night: { dead: ['ito'], park: true, warm: 20 } };
     expect(check(JSON.parse(JSON.stringify(good)))).toEqual(good);
+    const wet = { ...good, water: { litres: 800, dead: ['tuilagi'] } };
+    expect(check(JSON.parse(JSON.stringify(wet)))).toEqual(wet);
+    expect(check({ ...wet, water: { litres: 'much', dead: [] } }).water).toBeUndefined();
+    expect(check({ ...wet, night: undefined }).water).toBeUndefined();
     for (const bad of [null, 7, 'x', [], { down: { x: 'far' } }, { down: { x: 1, z: 2, hull: 4, hard: false, touch: 1 } }, { night: { dead: [], park: true, warm: 3 } }]) { const k = check(bad); expect(k.down).toBeUndefined(); expect(k.night).toBeUndefined(); expect(k.v).toBe(1); }
   });
   it('the rules know nothing of pictures, the browser, the clock or chance', () => {

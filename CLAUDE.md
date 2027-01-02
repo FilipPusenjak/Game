@@ -65,7 +65,7 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - **Between missions** the player builds the base and decides what the next ships bring. It grows from a dozen people to a city.
 - **What goes:** toy people, suppers, wishes, most of the small talk. **What stays:** landing, driving, towing, the cave, storms, and that every world has its own job.
 - The chapter that is online now stays there until the new one is better. Its saved game cannot go on in the new chapter. The owner knows.
-- **Steps:** 1. a look test: pictures of a suit, a ship and the land. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time. Step 1 is done, and the owner said "I think this is the look". Step 2 is done. The owner played it: "It ran smoothly, it feels like the space epic", but "the driving with the reactor was kinda weirdly hard" (mended, see below). Next is step 3, beginning with the water.
+- **Steps:** 1. a look test: pictures of a suit, a ship and the land. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time. Step 1 is done, and the owner said "I think this is the look". Step 2 is done. The owner played it: "It ran smoothly, it feels like the space epic", but "the driving with the reactor was kinda weirdly hard" (mended, see below). Step 3 has begun: the water is done, and the owner has not played it yet. Next is the dark (the storm).
 - **Mars is the first chapter of this epic, not the whole of it.** The owner asked, and the answer is yes: the plan of chapters in the table further up still stands, one world after the other up to the long silence, every world with its own job, and all of them in this style.
 - **The look test** is in `src/epic`, with a page of its own (`look/index.html`, `vite.look.config.ts`). `npm run build` leaves it out, so nobody meets it in the game. `scripts/look.cjs` takes its five pictures. Nothing in it is a photograph or a painting: the land (36 km wide, worn down by rain that the computer lets fall), the ship, the suit, the fire and the light are all worked out by the code. Its land took 15 seconds to make. In the game it is made once, when the page is built (see below).
 
@@ -80,22 +80,43 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - **Measure with clumsy hands.** Whatever is played by hand is also tried with a pretend player who has only keys that are up or down, sees everything a third to half a second late, and brakes late. Home from the wreck that player needs about 145 to 155 seconds now, and needed about 180 before.
 - **Known from the owner:** it runs smoothly on a real computer. **Not known yet:** how it sounds. The picture becomes simpler by itself when the computer is too slow. Settings has four levels, and can show the number of pictures a second.
 
+**The water (step 3, first mission).** Day six. The ship has water for nine more days. Ice was seen from orbit, two kilometres down in a canyon. About thirteen minutes, and it opens when the first night is over.
+
+| Part | What one does | What is dangerous |
+|---|---|---|
+| The rope | Let the rover down a wall on a winch, more than 500 m, and stop before every ledge | A rope that runs too fast, and stones from above |
+| The gully | Drive three kilometres down through loose stones, into the fog | Speed. Brakes bite late |
+| The floor | Find the ice with a radar that shows how deep it lies | The clock: 350 seconds until the sun reaches the wall |
+| The drill | Push and lift, through sand, gravel, rock and a pocket of gas | Whoever only pushes gets stuck |
+| The pump | On foot: thaw the joints of the hose when they freeze | Staying too long |
+| The race | The frost that held the wall is gone, and the wall comes down. Two kilometres along the river bed | The wall behind, and rocks that roll across the way |
+| The way up | On the rope again, with the water. Rest on the ledges | The bolts at the edge, which two full tanks pull out |
+
+- **The real choice is one tank or two.** One full tank is safe. Two take longer at the pump and are nearly too heavy for the bolts: whoever pulls without a rest tears them out, and the person who stands at the winch dies. One can also drop a tank on the way. 400 litres last twelve people for 41 days, and 800 for 83.
+- **Who comes along** depends on who is still alive (`castOf` in `rules/water.ts`): a guide, somebody at the winch, and somebody who watches from above. In `words.json` such lines belong to `guide`, `rig` and `eyes`, and whoever does that job speaks them. Whoever drives off without the guide leaves them behind, and they stay dead.
+- **Beginning again:** every part is a place to begin again. The rover starts it with at least 60%, and nobody comes back to life except by playing the mission from the beginning.
+- **The land has a canyon cut into it** (`rules/deep.ts`, with its numbers in `data/deep.json`): the wall with its ledges, the gully, the river bed and the shelf of ice. The rules, the picture and the computer that plays all ask the same function for the height.
+- **The wall falls close behind, not far away.** At first it began so far back that nobody saw it. Now it begins 190 m behind the rover, comes nearer to whoever is slow, and waits a few seconds for whoever is stuck (`RUN`).
+- **Measured.** The computer needs about twelve and a half minutes, and got out of the race in 80 of 80 tries with other falls of rock. A pretend player with slow hands (a quarter to half a second late) managed it at the first try in 15 of 18. In the real page that player came home too.
+- **Found while building this:** whoever hammered on E in a panic got in and fell out of the rover again. Now one sits for a second and a half before E means "out". The glow of the sun stood in the fog like a white pillar, because looking down showed the sky above it.
+- **For the next mission:** at the end there is a brown line in the west. That is the storm.
+
 **How its code is organised** (`src/epic`, with its page in `epic/index.html` and its own `vite.epic.config.ts`)
 
 | Part | What is in it |
 |---|---|
-| `rules` | The fire, the landing, walking, driving, the rope, the cold, the reactor, where everything lies, and the computer that plays. No pictures, no browser, no clock, no chance |
-| `missions` | `fall.ts` and `night.ts` show the rules and tell the story, `camp.ts` is everything that stands around on the first night |
-| `data` | `crew.json` (the 24 people, and in which order the cold takes them), `words.json` (every word that is spoken or shown) |
-| `engine.ts`, `air.ts`, `ground.ts`, `pebbles.ts`, `lens.ts` | The picture: camera and lamps, sun and dust, the land around the camera, the stones, and the last touches. `FINES` in `engine.ts` holds the four levels |
+| `rules` | The fire, the landing, walking, driving, the rope, the cold, the reactor, where everything lies, and the computer that plays. For the water: `deep.ts` (the canyon), `hang.ts` (the rover on the winch), `drill.ts` (drill and pump) and `water.ts` (the whole mission). No pictures, no browser, no clock, no chance |
+| `missions` | `fall.ts`, `night.ts` and `water.ts` show the rules and tell the story. `camp.ts` is everything that stands around on the first night, `below.ts` everything in the canyon |
+| `data` | `crew.json` (the 24 people, and in which order the cold takes them), `words.json` (every word that is spoken or shown), `deep.json` (the shape of the canyon) |
+| `engine.ts`, `air.ts`, `ground.ts`, `carve.ts`, `pebbles.ts`, `lens.ts`, `chase.ts` | The picture: camera and lamps, sun, dust and fog, the land around the camera, the canyon that is cut into it, the stones, the last touches, and the camera that follows the rover in the canyon. `FINES` in `engine.ts` holds the four levels |
 | `ship.ts`, `suit.ts`, `things.ts`, `fx.ts`, `smoke.ts`, `space.ts` | What one sees: ships, people, rover and reactor, fire, dust, Mars from outside |
 | `game.ts`, `script.ts`, `hud.ts`, `menu.ts`, `keys.ts`, `keep.ts`, `sound.ts` | What all missions share: the clock, the story as a list of steps, the display, the pages, the keys, the saved game and the sound |
 | `bake.ts`, `pack.ts`, `scripts/bake.ts` | The land, the patterns and the suits take half a minute to work out. So they are made when the page is built, and lie beside it as one file of 6 MB (`world.bin`). If nothing that they depend on has changed, the file is taken from `node_modules/.cache/epic` |
 
-- The saved game is under `missed-window-fleet` in the browser: how the ship came down, how the night ended, and the wishes.
-- With `#test` at the end of the address, the page does not run by itself. `window.tick(ms, times)` moves it, `window.go` opens a mission, `window.game` is everything.
+- The saved game is under `missed-window-fleet` in the browser: how the ship came down, how the night ended, how much water came home and who did not, and the wishes. Whoever plays an earlier mission again has to play the later ones again too.
+- With `#test` at the end of the address, the page does not run by itself. `window.tick(ms, times)` moves it, `window.go` opens a mission, `window.from('race', 800)` begins the water at any part, `window.game` is everything.
 - People are drawn with a middle number of corners, and a much simpler figure throws their shadow. Before that, the camp on the first night had nearly 4 million triangles in every picture. Now it has about one million.
-- `tests/epic.test.ts` checks the rules, the words and the saved game, and plays both missions with the computer.
+- `tests/epic.test.ts` checks the rules, the words and the saved game, and plays all three missions with the computer, and the water with slow hands too.
 
 **How the first day works (step 1).** About ten minutes, in one go or as three parts from the first page, with up to three stars each.
 - **Landing.** The ship falls, Space burns, W A S D lean it as seen from the camera. A landing slower than 5 in the middle of the ring is a good one, 9.5 breaks the ship. A crash was "only a rehearsal", and one tries again at once. Near the ground the ship stands itself up, because in the measurements 22 of 60 slow-handed computer pilots tipped over. Now none of them does.

@@ -28,6 +28,7 @@ export class Engine {
   stones!: Pebbles;
   relief!: Relief;
   lit!: Ready['lit'];
+  rise!: Uint8Array;
   lamps: Lamp[] = [];
   /** the lamps of a rover or a helmet: one that throws shadows, and one that does not */
   spot = new THREE.SpotLight('#ffffff', 0, 130, 0.5, 0.6, 1.6);
@@ -66,6 +67,7 @@ export class Engine {
     const w = unpack(file);
     this.relief = w.relief;
     this.lit = w.lit;
+    this.rise = w.rise;
     this.air = new Air(this.relief, this.scene, this.renderer);
     this.build();
     addEventListener('resize', () => this.size());

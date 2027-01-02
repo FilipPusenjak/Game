@@ -28,6 +28,8 @@ export class Radio {
   said = new Set<string>();
   /** these people will never say anything again */
   silent = new Set<string>();
+  /** who plays a part today: a line can belong to "guide", and that is whoever is still alive to do it */
+  cast: Record<string, string | undefined> = {};
   constructor(private sound: Sound) {}
   /** Says a whole talk. "now" throws away everything that was waiting. */
   say(key: string, how: { now?: boolean; once?: boolean; names?: Record<string, string> } = {}): () => boolean {
@@ -35,13 +37,13 @@ export class Radio {
     this.said.add(key);
     const all = WORDS.lines[key];
     if (!all) throw new Error(`Nobody has any words for "${key}"`);
-    const list = all.filter(l => !this.silent.has(l.who));
+    const list = all.map(l => (l.who in this.cast ? { ...l, who: this.cast[l.who] ?? '' } : l)).filter(l => l.who && !this.silent.has(l.who));
     if (how.now) { this.queue = []; this.now = undefined; }
     this.queue.push(...list.map(l => ({ ...l, text: l.text.replace(/\{(\w+)\}/g, (_, n) => how.names?.[n] ?? n), key })));
     return () => this.now?.key !== key && !this.queue.some(l => l.key === key);
   }
   get quiet() { return !this.now && !this.queue.length; }
-  clear() { this.queue = []; this.now = undefined; this.said.clear(); this.silent.clear(); }
+  clear() { this.queue = []; this.now = undefined; this.said.clear(); this.silent.clear(); this.cast = {}; }
   /** The player has read it. */
   next() { if (this.now) this.now.left = 0; }
   step(dt: number) {

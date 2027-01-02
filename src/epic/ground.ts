@@ -2,6 +2,7 @@
 // and every layer melts into the next one at its edge, so that nobody sees where one ends.
 import * as THREE from 'three';
 import { swap, weather } from './air';
+import { Carved, type Carving } from './carve';
 import { clamp } from './noise';
 import { mist, rock, sand } from './paints';
 import type { Relief } from './relief';
@@ -11,7 +12,7 @@ const FIRST = 0.22;
 const LAYERS = 13;
 
 const PAINT = /* glsl */`
-  uniform sampler2D uSand; uniform sampler2D uRock; uniform sampler2D uMist; uniform float uFine;
+  uniform sampler2D uSand; uniform sampler2D uRock; uniform sampler2D uMist; uniform float uFine; uniform float uFrost;
   vec3 gN; float gHole;
   mat2 turn2(float a) { return mat2(cos(a), -sin(a), sin(a), cos(a)); }
   float band1(float h) { return clamp((texture2D(uMist, vec2(h / 64.0, 0.37)).a - 0.5) * 2.1 + 0.5, 0.0, 1.0); }
@@ -59,7 +60,14 @@ const PAINT = /* glsl */`
     }
     gN = normalize(n + mix(sandN, rockN, bare));
     gHole = mix(1.0 - 0.25 * near * (1.0 - s1.b), 1.0 - 0.5 * clamp(gaps, 0.0, 1.0), bare) * mix(0.42, 1.0, land.g);
-    return mix(loose, stone, bare);
+    vec3 all = mix(loose, stone, bare);
+    if (uFrost > 0.0) {
+      // Where the sun has not been yet, frost lies on everything that is flat enough.
+      float cold = uFrost * smoothstep(-900.0, -1750.0, p.y) * (1.0 - land.r) * smoothstep(0.5, 0.8, n.y + (fine - 0.5) * 0.2);
+      float lies = smoothstep(0.47, 0.62, patchy * 0.45 + fine * 0.35 + (s2.b - 0.5) * 0.35 * mid + 0.1 + bare * 0.06);
+      all = mix(all, vec3(0.5, 0.52, 0.56) * (0.8 + 0.4 * mix(0.5, s1.b, near)), cold * lies * 0.72);
+    }
+    return all;
   }`;
 
 const SHAPE = /* glsl */`
@@ -182,14 +190,16 @@ export class Ground {
     const p = pieces(n);
     for (let l = 0; l < LAYERS; l++) { const x = new Layer(l, n, p, paint); this.layers.push(x); this.group.add(x.group); }
     this.worker.postMessage({ map: relief.raw()[0] });
+    // Whatever has been levelled or carved already, when the picture gets simpler in the middle of a mission.
+    this.worker.postMessage({ pads: relief.pads, carving: relief.carved?.c });
     this.worker.onmessage = e => {
       this.out--;
       this.done.push(e.data);
     };
   }
   close() { this.worker.terminate(); for (const l of this.layers) l.tex.dispose(); }
-  /** Somebody has made a place level. */
-  pads() { this.worker.postMessage({ pads: this.relief.pads }); for (const l of this.layers) l.x = NaN; }
+  /** Somebody has made a place level, or carved something into the land. */
+  pads(carving?: Carving) { this.relief.carved = carving && new Carved(carving); this.worker.postMessage({ pads: this.relief.pads, carving }); for (const l of this.layers) l.x = NaN; }
   /** true as soon as there is ground everywhere around the camera */
   get ready() { return this.first >= 0 && this.layers.slice(this.first).every(l => l.ready && !Number.isNaN(l.x)); }
   private first = -1;

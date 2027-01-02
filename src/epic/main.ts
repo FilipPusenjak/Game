@@ -4,7 +4,9 @@ import { Game, type Mission } from './game';
 import { menu, type Goes } from './menu';
 import { Fall, type Phase } from './missions/fall';
 import { FirstNight } from './missions/night';
+import { Water } from './missions/water';
 import { mix } from './noise';
+import { startOf, type Part } from './rules/water';
 import { Ship } from './ship';
 import * as THREE from 'three';
 
@@ -76,6 +78,13 @@ async function begin() {
       g.begin(() => { const m = new Fall(g, from); m.onDone = () => { g.hud.show(false); menu.landed(g, go); }; m.onLost = (why, at) => { g.hud.show(false); menu.lost(g, go, why, at); }; return m; });
       canvas.focus();
     },
+    water(from) {
+      g.sound.wake();
+      again = () => go.water(from);
+      g.begin(() => { const m = new Water(g, from); m.onDone = () => { g.keys.free(); g.hud.show(false); menu.drunk(g, go); }; m.onLost = (why, state) => { g.keys.free(); g.hud.show(false); menu.fallen(g, go, why, state); }; return m; });
+      canvas.focus();
+      g.keys.grab();
+    },
     night() {
       g.sound.wake();
       again = () => go.night();
@@ -117,7 +126,9 @@ async function begin() {
   go.title();
   wait.style.opacity = '0';
   setTimeout(() => wait.remove(), 1000);
-  if (testing) Object.assign(window, { game: g, go, tick: async (ms = 50, times = 1) => { for (let i = 0; i < times; i++) { g.step(ms); if (!g.engine.ready) { await new Promise(r => setTimeout(r, 4)); } } } });
+  /** A test can begin in the middle. */
+  const from = (part: Part, litres = 0) => { go.water(); const m = g.mission as Water; go.water(startOf(m.p, m.e.cast, part, litres)); };
+  if (testing) Object.assign(window, { game: g, go, from, tick: async (ms = 50, times = 1) => { for (let i = 0; i < times; i++) { g.step(ms); if (!g.engine.ready) { await new Promise(r => setTimeout(r, 4)); } } } });
   else requestAnimationFrame(loop);
 }
 begin().catch(e => { console.error(e); wait.textContent = 'Mars could not be loaded. Please open the page again.'; });

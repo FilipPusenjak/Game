@@ -113,3 +113,70 @@ export function rope(a: THREE.Vector3, b: THREE.Vector3, sag = 0.05, r = 0.014):
   const mid = a.clone().add(b).multiplyScalar(0.5); mid.y -= sag;
   return new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 20, r, 6), stuff().orange);
 }
+
+// ------------------------------------------------ for the water
+/** The drill on the back of the rover. It lies on the roof while one drives. "mast" turns round its foot, "slide" runs along it, "head" is the motor, and "pipe" turns. */
+export function drillRig() {
+  const m = stuff();
+  const foot = new Kit();
+  for (const s of [-1, 1]) foot.rod(m.grey, V(s * 0.34, -1.9, 0.5), V(s * 0.3, 0, 0), 0.06).rod(m.grey, V(s * 0.34, -2.6, 0.5), V(s * 0.3, -0.1, 0), 0.05).add(m.dark, new THREE.CylinderGeometry(0.13, 0.13, 0.12, 20).rotateZ(Math.PI / 2), s * 0.32, 0, 0);
+  const group = foot.build();
+  const mast = new THREE.Group();
+  const slide = new THREE.Group();
+  const k = new Kit();
+  const long = 6.3;
+  for (const s of [-1, 1]) for (const d of [-0.11, 0.11]) k.rod(m.orange, V(s * 0.17, 0, d), V(s * 0.17, long, d), 0.026);
+  for (let i = 0; i < 15; i++) { const y = (i / 14) * long; const z = i % 2 ? 0.11 : -0.11; for (const s of [-1, 1]) k.rod(m.orange, V(s * 0.17, y, z), V(s * 0.17, Math.min(long, y + long / 14), -z), 0.014, 0.014, 6); k.rod(m.orange, V(-0.17, y, 0.11), V(0.17, y, 0.11), 0.014, 0.014, 6); }
+  k.add(m.dark, slab(0.52, 0.2, 0.4, 0.04), 0, long, 0).add(m.dark, slab(0.56, 0.12, 0.44, 0.03), 0, 0.02, 0).add(m.red, slab(0.1, 0.06, 0.06, 0.01), 0, long + 0.13, 0);
+  slide.add(k.build());
+  const h = new Kit();
+  h.add(m.grey, slab(0.3, 0.55, 0.32, 0.05), 0, 0.2, -0.3).add(m.dark, new THREE.CylinderGeometry(0.1, 0.13, 0.3, 20), 0, -0.2, -0.3).add(m.steel, slab(0.36, 0.14, 0.2, 0.02), 0, 0.2, -0.12).hose(m.dark, [[0.1, 0.45, -0.3], [0.45, 0.9, -0.2], [0.5, 0.2, 0.1], [0.34, -0.6, 0.3]], 0.03);
+  const head = h.build();
+  const q = new Kit();
+  // The pipe: one sees that it turns, because of its screw.
+  q.add(m.steel, new THREE.CylinderGeometry(0.05, 0.05, 5.6, 16), 0, -2.8, 0);
+  for (let i = 0; i < 46; i++) q.add(m.steel, slab(0.2, 0.02, 0.07, 0.008), Math.cos(i * 0.7) * 0.06, -0.5 - i * 0.11, Math.sin(i * 0.7) * 0.06, 0, -i * 0.7, 0.25);
+  const pipe = q.build();
+  pipe.position.set(0, -0.3, -0.3);
+  head.add(pipe); slide.add(head); mast.add(slide); group.add(mast);
+  return { group, mast, slide, head, pipe, long };
+}
+/** One of the two tanks, each for four hundred litres. */
+export function tank(): THREE.Group {
+  const m = stuff();
+  const k = new Kit();
+  k.add(m.paint, new THREE.CylinderGeometry(0.36, 0.36, 1.7, 36).rotateX(Math.PI / 2), 0, 0, 0);
+  for (const s of [-1, 1]) k.add(m.paint, new THREE.SphereGeometry(0.36, 30, 10, 0, 6.2832, 0, Math.PI / 2).scale(1, 0.5, 1).rotateX(s * Math.PI / 2), 0, 0, s * 0.85).add(m.orange, new THREE.CylinderGeometry(0.372, 0.372, 0.09, 36).rotateX(Math.PI / 2), 0, 0, s * 0.5).add(m.dark, slab(0.5, 0.2, 0.1, 0.03), 0, -0.34, s * 0.5);
+  k.add(m.steel, new THREE.CylinderGeometry(0.06, 0.06, 0.12, 16), 0, 0.4, -0.3).add(m.dark, slab(0.1, 0.1, 0.5, 0.02), 0.2, 0.3, 0.1);
+  return k.build();
+}
+/** What stands at the edge. The frame holds a wheel, and the rope runs over it at (0, 2.4, 0), with the canyon towards -z. The winch stands behind it, and three bolts hold the winch. */
+export function winch() {
+  const m = stuff();
+  const k = new Kit();
+  for (const s of [-1, 1]) k.rod(m.orange, V(s * 1.5, 0, -0.2), V(s * 0.16, 2.5, 0), 0.07).rod(m.orange, V(s * 1.5, 0.4, 2.8), V(s * 0.16, 2.5, 0), 0.06).add(m.dark, slab(0.6, 0.07, 0.6, 0.02), s * 1.5, 0.03, -0.2).add(m.dark, slab(0.6, 0.07, 0.6, 0.02), s * 1.5, 0.43, 2.8).rod(m.steel, V(s * 1.42, 0.15, -0.2), V(s * 1.42, 0.55, 2.8), 0.035);
+  k.rod(m.steel, V(-1, 1, -0.1), V(1, 1, -0.1), 0.03).add(m.dark, slab(0.5, 0.2, 0.3, 0.04), 0, 2.55, 0);
+  const frame = k.build();
+  const w = new Kit();
+  for (const s of [-1, 1]) w.add(m.orange, new THREE.CylinderGeometry(0.85, 0.85, 0.08, 40).rotateZ(Math.PI / 2), s * 0.8, 0.95, 0).add(m.grey, slab(0.14, 1.0, 1.5, 0.04), s * 0.95, 0.5, 0);
+  w.add(m.grey, slab(2.6, 0.16, 2.4, 0.05), 0, 0.1, 0).add(m.paint, slab(0.7, 0.9, 1.2, 0.07), 1.5, 0.62, 0).add(m.dark, slab(0.5, 0.06, 0.4, 0.02), 1.5, 1.1, -0.2, 0.3).add(m.red, slab(0.07, 0.05, 0.05, 0.01), 1.4, 1.14, -0.34);
+  const engine = w.build();
+  const wheel = new Kit();
+  wheel.add(m.steel, new THREE.TorusGeometry(0.3, 0.06, 10, 40).rotateY(Math.PI / 2), 0, 0, 0).add(m.grey, new THREE.CylinderGeometry(0.28, 0.28, 0.05, 30).rotateZ(Math.PI / 2), 0, 0, 0);
+  for (let i = 0; i < 5; i++) wheel.add(m.dark, new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10).rotateZ(Math.PI / 2), 0, Math.cos(i * 1.257) * 0.17, Math.sin(i * 1.257) * 0.17);
+  const drum = new Kit();
+  drum.add(m.orange, new THREE.CylinderGeometry(0.62, 0.62, 1.5, 40).rotateZ(Math.PI / 2), 0, 0, 0);
+  for (let i = 0; i < 20; i++) drum.add(m.dark, new THREE.TorusGeometry(0.625, 0.018, 6, 40).rotateY(Math.PI / 2), -0.72 + i * 0.076, 0, 0);
+  const [a, b] = [wheel.build(), drum.build()];
+  a.position.set(0, 2.1, 0); b.position.set(0, 0.95, 0);
+  frame.add(a); engine.add(b);
+  const bolts = [0, 1, 2].map(() => new Kit().add(m.steel, new THREE.CylinderGeometry(0.06, 0.06, 0.5, 14), 0, 0.2, 0).add(m.steel, new THREE.CylinderGeometry(0.12, 0.12, 0.08, 6), 0, 0.42, 0).add(m.dark, slab(0.42, 0.06, 0.42, 0.02), 0, 0.08, 0).build());
+  return { frame, engine, wheel: a, drum: b, bolts };
+}
+/** A joint of the hose with its heater. */
+export function joint(): THREE.Group {
+  const m = stuff();
+  const k = new Kit();
+  k.add(m.grey, slab(0.44, 0.3, 0.34, 0.05), 0, 0.2, 0).add(m.orange, slab(0.46, 0.06, 0.1, 0.01), 0, 0.3, 0).add(m.steel, new THREE.CylinderGeometry(0.08, 0.08, 0.66, 16).rotateZ(Math.PI / 2), 0, 0.2, 0);
+  return k.build();
+}

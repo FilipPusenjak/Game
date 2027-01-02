@@ -6,6 +6,7 @@ const CSS = `
 .hud, .hud * { box-sizing: border-box; }
 .hud { position: fixed; inset: 0; pointer-events: none; color: #efe9df; font: 400 15px/1.45 "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.75); user-select: none; -webkit-font-smoothing: antialiased; transition: opacity .5s; }
 .hud.off { opacity: 0; }
+.hud::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 470px 560px at 100% 0, rgba(10,6,4,.66), rgba(10,6,4,.4) 45%, rgba(10,6,4,0)), radial-gradient(ellipse 520px 250px at 0 0, rgba(10,6,4,.42), rgba(10,6,4,0)), radial-gradient(ellipse 460px 260px at 0 100%, rgba(10,6,4,.4), rgba(10,6,4,0)); }
 .hud small, .label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .72; }
 .radio { position: absolute; left: 50%; bottom: 7.5vh; transform: translateX(-50%); width: min(700px, 56vw); text-align: center; font-size: clamp(15px, 1.55vw, 21px); line-height: 1.4; }
 .radio span, .radio { text-shadow: 0 1px 3px rgba(0,0,0,.8), 0 0 14px rgba(0,0,0,.65); }
@@ -14,13 +15,15 @@ const CSS = `
 .task { position: absolute; left: 30px; top: 26px; max-width: 330px; }
 .task p { margin: 3px 0 0; font-size: 17px; line-height: 1.35; }
 .ask { position: absolute; left: 50%; bottom: 23vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 9px; font-size: 16px; white-space: nowrap; }
+.ask:has(.aside) { left: 73%; }
+.ask > div:first-child { padding: 7px 14px 7px 8px; border-radius: 7px; background: rgba(10,7,5,.46); }
 .ask kbd, .keys kbd { font-family: inherit; font-weight: 600; font-size: 12.5px; line-height: 1; display: inline-block; min-width: 26px; text-align: center; padding: 6px 8px; margin: 0 4px 0 0; border: 1px solid rgba(239,233,223,.65); border-radius: 4px; background: rgba(10,9,8,.45); }
 .bar { width: 190px; height: 3px; background: rgba(239,233,223,.22); } .bar i { display: block; height: 100%; background: #efe9df; }
 .keys { position: absolute; left: 30px; bottom: 30px; font-size: 13.5px; display: flex; flex-direction: column; gap: 7px; line-height: 1.25; opacity: .86; transition: opacity .8s; }
 .keys.off { opacity: 0; }
 .side { position: absolute; right: 30px; top: 26px; text-align: right; min-width: 170px; }
 .side div { margin-bottom: 14px; } .side span { display: block; font-size: 27px; line-height: 1.15; font-weight: 300; font-variant-numeric: tabular-nums; }
-.side .warn, .warn { color: #ff8a4f; } .side .bad, .bad { color: #ff4a30; }
+.side .warn, .warn { color: #ff8a4f; } .side .bad, .bad { color: #ff5b40; }
 .side .bar { margin: 6px 0 0 auto; width: 150px; }
 .cap { position: absolute; left: 0; right: 0; top: 40vh; text-align: center; letter-spacing: .34em; text-transform: uppercase; font-weight: 300; font-size: clamp(20px, 2.7vw, 38px); opacity: 0; transition: opacity 1.2s; }
 .cap em { display: block; font-style: normal; font-size: 13px; letter-spacing: .26em; margin-top: 12px; opacity: .78; } .cap.on { opacity: 1; }
@@ -65,7 +68,8 @@ export class Hud {
   /** Writes something down, but only if it has changed. */
   put(k: string, html: string) { if (this.was.get(k) === html) return; this.was.set(k, html); this.parts.get(k)!.innerHTML = html; }
   task(text?: string) { this.put('task', text ? `<small>${WORDS.text.now}</small><p>${text}</p>` : ''); }
-  ask(key?: string, text?: string, part?: number) { this.put('ask', key ? `<div><kbd>${key}</kbd>${text}</div>${part === undefined ? '' : `<div class="bar"><i style="width:${Math.round(part * 100)}%"></i></div>`}` : ''); }
+  /** What a key does here. "aside" leaves the middle of the picture free. */
+  ask(key?: string, text?: string, part?: number, aside = false) { this.put('ask', key ? `<div class="${aside ? 'aside' : ''}"><kbd>${key}</kbd>${text}</div>${part === undefined ? '' : `<div class="bar"><i style="width:${Math.round(part * 100)}%"></i></div>`}` : ''); }
   keys(list?: [string, string][]) { this.parts.get('keys')!.classList.toggle('off', !list); if (list) this.put('keys', list.map(([k, t]) => `<div>${k.split(' ').map(x => `<kbd>${x}</kbd>`).join('')} ${t}</div>`).join('')); }
   radio(l?: Line) { this.put('radio', l ? `<b class="${l.who === 'none' ? 'mute' : ''}">${l.who === 'none' ? '' : WORDS.names[l.who] ?? l.who}</b>${l.text}` : ''); }
   alarm(text?: string) { this.put('alarm', text ?? ''); }

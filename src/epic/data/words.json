@@ -6,7 +6,9 @@
   "raman": "Priya Raman, power",
   "strand": "Eli Strand, technician",
   "hale": "Marcus Hale, aboard the Amity",
-  "park": "Yuna Park, Amity"
+  "park": "Yuna Park, Amity",
+  "bielak": "Tomasz Bielak, geologist",
+  "tuilagi": "Sefa Tuilagi, rigger"
  },
  "text": {
   "now": "Now",
@@ -63,7 +65,66 @@
   "frost": "No warmth",
   "airLeft": "Yuna's air",
   "ropeBar": "Rope",
-  "power": "Reactor power"
+  "power": "Reactor power",
+  "waterDown": "Go down the wall on the rope. Stop before the ledges",
+  "waterGully": "Follow the gully down to the floor of the canyon",
+  "waterFloor": "Drive west to the ice",
+  "waterSearch": "Find a place where the ice is less than 12 metres deep",
+  "waterDrill": "Drill into the ice. Let the bit cool before it is red",
+  "waterStuck": "The bit is frozen in. Pull it up",
+  "waterGas": "Gas! Pull the drill up",
+  "waterPump": "The tanks are filling. Be away before the sun is on the wall",
+  "waterThaw": "The hose is frozen. Warm the joint",
+  "waterWait": "Wait until both of you are in",
+  "waterRun": "Get into the rover",
+  "waterRace": "Back to the rope, in front of the falling wall",
+  "waterBack": "Back to the rope",
+  "waterUp": "Up to the edge. Rest on a ledge, and the bolts are made firm",
+  "drillHere": "Drill here",
+  "tooDeep": "Too deep to drill here",
+  "warmIt": "Hold to warm the joint",
+  "dropIt": "Hold to drop a tank",
+  "getGo": "Get in and go",
+  "down": "let the rope run, pull it in",
+  "sideways": "to the side",
+  "kick": "kick off the wall",
+  "pushes": "push, lift",
+  "upDown": "up, down",
+  "depth": "Below the edge",
+  "toFloor": "To the floor",
+  "toEdge": "To the edge",
+  "rover": "Rover",
+  "sunClock": "Sun on the wall in",
+  "tankA": "Left tank",
+  "tankB": "Right tank",
+  "slideBar": "The wall, behind you",
+  "boltBar": "Bolts",
+  "bolts0": "hold",
+  "bolts1": "one is out",
+  "bolts2": "two are out",
+  "waterBar": "Water",
+  "loadBar": "Pull on the bolts",
+  "iceMark": "Ice, seen from orbit",
+  "ropeMark": "Rope",
+  "jointMark": "Frozen",
+  "rockMark": "Rock",
+  "roverShort": "Rover",
+  "ledgeIn": "Ledge in {m} m",
+  "brakeNow": "Ledge! Slow down",
+  "hotBit": "Too hot",
+  "faster": "Faster",
+  "overload": "Too much pull",
+  "sitsOut": "Somebody is still outside",
+  "heat": "Heat",
+  "iceWord": "Ice",
+  "sand": "sand",
+  "gravel": "gravel",
+  "rock": "rock",
+  "frost2": "frozen ground",
+  "gas": "gas",
+  "ice": "ice",
+  "radar": "Radar",
+  "skipKey": "skip"
  },
  "lines": {
   "space": [
@@ -502,6 +563,369 @@
    {
     "who": "okafor",
     "text": "All of them, Yuna. Come in."
+   }
+  ],
+  "water": [
+   {
+    "who": "okafor",
+    "text": "Day six. We have water for nine more days. The machine that makes more was on the Amity."
+   },
+   {
+    "who": "guide",
+    "text": "There is ice at the foot of this wall. The radar saw it from orbit. It is two kilometres straight down."
+   },
+   {
+    "who": "rig",
+    "text": "The rope is from the wreck. Four kilometres of it, as thin as a finger. I have checked every metre. Twice."
+   },
+   {
+    "who": "okafor",
+    "text": "Frost holds the wall together down there. When the morning sun reaches it, the wall comes down. Be gone by then."
+   }
+  ],
+  "rope": [
+   {
+    "who": "rig",
+    "text": "The winch is yours, Commander. Let the rope run, and stop before every ledge."
+   }
+  ],
+  "ledge": [
+   {
+    "who": "guide",
+    "text": "A ledge is coming. Slow down, or it takes the wheels off."
+   }
+  ],
+  "shower": [
+   {
+    "who": "rig",
+    "text": "Rock! Above you!"
+   }
+  ],
+  "shower2": [
+   {
+    "who": "rig",
+    "text": "More rocks. Move to the side!"
+   }
+  ],
+  "swing": [
+   {
+    "who": "guide",
+    "text": "Kick off the wall if you are in a hurry. I will close my eyes."
+   }
+  ],
+  "shelf": [
+   {
+    "who": "guide",
+    "text": "The foot of the wall. That was the steep part. Now comes the long part."
+   },
+   {
+    "who": "rig",
+    "text": "The rope runs out behind you. Do not turn round, and you will not drive over it."
+   }
+  ],
+  "gully": [
+   {
+    "who": "guide",
+    "text": "Loose stones all the way down. Brakes bite late here. Brake before the rocks, not at them."
+   }
+  ],
+  "bend": [
+   {
+    "who": "guide",
+    "text": "This valley is as long as a continent. We are in one of its smallest cracks."
+   }
+  ],
+  "fog": [
+   {
+    "who": "guide",
+    "text": "Now the fog. It is ice, every grain of it, and too thin to drink."
+   },
+   {
+    "who": "okafor",
+    "text": "We cannot see you any more. We only hear you."
+   }
+  ],
+  "floor": [
+   {
+    "who": "guide",
+    "text": "The floor. Nobody has ever stood here. Well, we are sitting."
+   },
+   {
+    "who": "okafor",
+    "text": "The sun is on the upper wall. You have less than six minutes before it is down where you are."
+   }
+  ],
+  "radar": [
+   {
+    "who": "guide",
+    "text": "We leave the rope here. It is our way home. Drive west along the wall, and watch the radar."
+   }
+  ],
+  "nearIce": [
+   {
+    "who": "guide",
+    "text": "Somewhere here. The line on the radar is the ice. Find the place where it comes up."
+   }
+  ],
+  "deepIce": [
+   {
+    "who": "guide",
+    "text": "Too deep. The drill reaches twelve metres."
+   }
+  ],
+  "drills": [
+   {
+    "who": "guide",
+    "text": "Good place. Push while the bit is cool. When it gets hot, let it turn."
+   }
+  ],
+  "jam": [
+   {
+    "who": "guide",
+    "text": "It is stuck. It got so hot that it has frozen in. Pull."
+   }
+  ],
+  "gas": [
+   {
+    "who": "guide",
+    "text": "Gas! Lift it. Lift it!"
+   }
+  ],
+  "vented": [
+   {
+    "who": "guide",
+    "text": "Old air. It has waited a long time to do that."
+   }
+  ],
+  "blown": [
+   {
+    "who": "guide",
+    "text": "That was the gas. The mast still stands. Most of it."
+   }
+  ],
+  "ice": [
+   {
+    "who": "guide",
+    "text": "White dust. Look at that. White.",
+    "rest": 0.6
+   },
+   {
+    "who": "guide",
+    "text": "That is ice. Go deeper, as far as it lets you."
+   }
+  ],
+  "pumps": [
+   {
+    "who": "guide",
+    "text": "Here it comes. Water, Commander. Keep the hose warm, it freezes while you look at it."
+   }
+  ],
+  "pumpsAlone": [
+   {
+    "who": "okafor",
+    "text": "It is coming up. Keep the hose warm. It freezes while you look at it."
+   }
+  ],
+  "froze": [
+   {
+    "who": "guide",
+    "text": "The hose has frozen. Warm the joint."
+   }
+  ],
+  "talk1": [
+   {
+    "who": "okafor",
+    "text": "What does it look like down there?"
+   },
+   {
+    "who": "guide",
+    "text": "Brown. Then white for a moment. Then brown."
+   }
+  ],
+  "talk2": [
+   {
+    "who": "guide",
+    "text": "This ice is older than the first forest. And we are in a hurry."
+   }
+  ],
+  "one": [
+   {
+    "who": "guide",
+    "text": "One tank is full. That is {days} days."
+   },
+   {
+    "who": "okafor",
+    "text": "It is your choice how long you stay, Commander. Nobody up here will say a word."
+   }
+  ],
+  "full": [
+   {
+    "who": "guide",
+    "text": "Both are full. Let us go."
+   }
+  ],
+  "stones": [
+   {
+    "who": "okafor",
+    "text": "One minute. The light is nearly on you."
+   },
+   {
+    "who": "guide",
+    "text": "Small stones are coming down. That is how it begins."
+   }
+  ],
+  "wait": [
+   {
+    "who": "guide",
+    "text": "Wait! I am not in yet!"
+   }
+  ],
+  "aboardWater": [
+   {
+    "who": "guide",
+    "text": "I am in. Drive!"
+   }
+  ],
+  "slide": [
+   {
+    "who": "okafor",
+    "text": "It is coming down. All of it. Drive!"
+   }
+  ],
+  "close": [
+   {
+    "who": "guide",
+    "text": "Faster. Please."
+   }
+  ],
+  "leftBehind": [
+   {
+    "who": "okafor",
+    "text": "{name}? {name}, answer.",
+    "rest": 1.2
+   },
+   {
+    "who": "okafor",
+    "text": "Keep driving, Commander. Keep driving."
+   }
+  ],
+  "atRope": [
+   {
+    "who": "guide",
+    "text": "The rope. We have the rope."
+   },
+   {
+    "who": "rig",
+    "text": "I have you. Hold on to something."
+   }
+  ],
+  "atRopeAlone": [
+   {
+    "who": "rig",
+    "text": "I have you, Commander. Hold on to something."
+   }
+  ],
+  "upHeavy": [
+   {
+    "who": "rig",
+    "text": "You are heavy. That is good, and the bolts hate it. Go slowly, and rest on the ledges."
+   },
+   {
+    "who": "rig",
+    "text": "If it gets bad, drop a tank. I mean it."
+   }
+  ],
+  "upLight": [
+   {
+    "who": "rig",
+    "text": "Nice and light. Come up. Mind the rocks."
+   }
+  ],
+  "bolt1": [
+   {
+    "who": "rig",
+    "text": "A bolt has come out! Rest on a ledge, and I will drive in a new one."
+   }
+  ],
+  "bolt2": [
+   {
+    "who": "rig",
+    "text": "The second one is out. There is one left. Drop a tank, Commander!"
+   }
+  ],
+  "torn": [
+   {
+    "who": "rig",
+    "text": "It is going. It is go",
+    "rest": 1.6
+   },
+   {
+    "who": "okafor",
+    "text": "The second anchor holds. {name} was tied to the first one.",
+    "rest": 1.4
+   },
+   {
+    "who": "okafor",
+    "text": "Come up. Slowly."
+   }
+  ],
+  "dropped": [
+   {
+    "who": "okafor",
+    "text": "Four hundred litres.",
+    "rest": 0.5
+   },
+   {
+    "who": "okafor",
+    "text": "Better the water than you."
+   }
+  ],
+  "topFull": [
+   {
+    "who": "okafor",
+    "text": "Eight hundred litres. That is {days} days for everybody."
+   },
+   {
+    "who": "okafor",
+    "text": "We have all had a glass. It tastes of nails. Nobody has complained."
+   }
+  ],
+  "topHalf": [
+   {
+    "who": "okafor",
+    "text": "{litres} litres. That is {days} days. We know the way now."
+   },
+   {
+    "who": "okafor",
+    "text": "We have all had half a glass. It tastes of nails. Nobody has complained."
+   }
+  ],
+  "topLittle": [
+   {
+    "who": "okafor",
+    "text": "{litres} litres. That is {days} days.",
+    "rest": 0.8
+   },
+   {
+    "who": "okafor",
+    "text": "We will have to go again. Not today."
+   }
+  ],
+  "topLost": [
+   {
+    "who": "okafor",
+    "text": "We have put the name on the list. {name}. The list is beside the door, where one sees it."
+   }
+  ],
+  "brown": [
+   {
+    "who": "eyes",
+    "text": "Commander. There is a brown line in the west. This morning I thought it was hills.",
+    "rest": 0.8
+   },
+   {
+    "who": "eyes",
+    "text": "Hills do not come closer."
    }
   ]
  }

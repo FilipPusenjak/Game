@@ -5,6 +5,8 @@ export interface Kept {
   down?: { x: number; z: number; hull: number; hard: boolean; touch: number };
   /** how the night ended */
   night?: { dead: string[]; park: boolean; warm: number };
+  /** how the way to the water ended: how much there is, and who did not come back */
+  water?: { litres: number; dead: string[] };
   sound: number;
   /** how finely the picture is painted, or -1 for what the game finds best */
   fine: number;
@@ -27,6 +29,8 @@ export function check(x: unknown): Kept {
   if (d && num(d.x, -18000, 18000) && num(d.z, -18000, 18000) && num(d.hull, 0, 1) && typeof d.hard === 'boolean' && num(d.touch, 0, 30)) k.down = { x: d.x as number, z: d.z as number, hull: d.hull as number, hard: d.hard, touch: d.touch as number };
   const n = o.night as Record<string, unknown> | undefined;
   if (k.down && n && Array.isArray(n.dead) && n.dead.every(q => typeof q === 'string') && typeof n.park === 'boolean' && num(n.warm, 0, 2000)) k.night = { dead: n.dead as string[], park: n.park, warm: n.warm as number };
+  const w = o.water as Record<string, unknown> | undefined;
+  if (k.night && w && num(w.litres, 0, 5000) && Array.isArray(w.dead) && w.dead.every(q => typeof q === 'string')) k.water = { litres: w.litres as number, dead: w.dead as string[] };
   return k;
 }
 export const KEEP = {

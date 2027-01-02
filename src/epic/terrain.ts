@@ -184,14 +184,19 @@ const ROCKY = /* glsl */`
     vec3 c = mix(vec3(0.105, 0.068, 0.054), vec3(0.235, 0.14, 0.096), b.b) * (0.55 + 0.9 * r.b);
     return mix(c, vec3(0.38, 0.212, 0.12), smoothstep(0.45, 0.95, gN.y + (r.b - 0.5) * 0.6) * 0.62);
   }`;
-export function stoneMaterial() {
+/** "own" is for stones that roll and fall: their pattern turns with them. */
+export function stoneMaterial(own = false) {
   const u = { uRock: { value: rock() } };
   return weather(new THREE.MeshStandardMaterial({ roughness: 0.93, metalness: 0 }), s => {
     Object.assign(s.uniforms, u);
-    s.fragmentShader = swap(s.fragmentShader, 'void main() {', `${ROCKY}\nvoid main() {`);
-    s.fragmentShader = swap(s.fragmentShader, '#include <map_fragment>', 'diffuseColor.rgb = stoneColour(vAt, normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz));');
-    s.fragmentShader = swap(s.fragmentShader, '#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);');
-  }, 'stone');
+    s.fragmentShader = swap(s.fragmentShader, 'void main() {', `${ROCKY}\n${own ? 'varying vec3 vOwnS; varying mat3 vSpin;' : ''}\nvoid main() {`);
+    if (own) {
+      s.vertexShader = swap(s.vertexShader, 'void main() {', 'varying vec3 vOwnS; varying mat3 vSpin;\nvoid main() {');
+      s.vertexShader = swap(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\n float big = length(instanceMatrix[0].xyz); vOwnS = position * big + big * 31.0; vSpin = mat3(instanceMatrix) / big;');
+    }
+    s.fragmentShader = swap(s.fragmentShader, '#include <map_fragment>', `vec3 nW = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); diffuseColor.rgb = ${own ? 'stoneColour(vOwnS, normalize(nW * vSpin))' : 'stoneColour(vAt, nW)'};`);
+    s.fragmentShader = swap(s.fragmentShader, '#include <normal_fragment_maps>', `normal = normalize((viewMatrix * vec4(${own ? 'vSpin * gN' : 'gN'}, 0.0)).xyz);`);
+  }, own ? 'rolling' : 'stone');
 }
 
 /** Stones that lie around: many small ones near by, and a few big ones farther away. "free" says where none may lie. */

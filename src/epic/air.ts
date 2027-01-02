@@ -43,6 +43,24 @@ export const LIGHTS: Record<string, Light> = {
     high: 24, turn: 120, sun: [0.55, 0.7, 1], power: 1.1, zenith: [0.005, 0.007, 0.014], horizon: [0.024, 0.029, 0.043], glow: [0.01, 0.015, 0.025],
     sky: [0.16, 0.22, 0.38], ground: [0.05, 0.04, 0.05], fill: 0.85, clear: 9000, haze: 1800, light: 1.5, stars: 1,
   },
+  // A morning in the canyon, in four steps. The sun always stands on the same side, and only climbs.
+  // First only the highest rocks have light.
+  break: {
+    high: 1.6, turn: -50, sun: [1, 0.72, 0.5], power: 7, zenith: [0.1, 0.085, 0.09], horizon: [0.4, 0.27, 0.215], glow: [0.62, 0.6, 0.66],
+    sky: [0.3, 0.3, 0.37], ground: [0.15, 0.1, 0.08], fill: 0.62, clear: 17000, haze: 2000, light: 1.2, stars: 0.12,
+  },
+  early: {
+    high: 5, turn: -50, sun: [1, 0.77, 0.56], power: 11, zenith: [0.17, 0.14, 0.13], horizon: [0.54, 0.38, 0.28], glow: [0.8, 0.66, 0.56],
+    sky: [0.37, 0.35, 0.4], ground: [0.24, 0.15, 0.11], fill: 0.72, clear: 19000, haze: 2100, light: 1.1, stars: 0,
+  },
+  morning: {
+    high: 11, turn: -50, sun: [1, 0.82, 0.63], power: 14.5, zenith: [0.27, 0.22, 0.19], horizon: [0.68, 0.5, 0.36], glow: [0.95, 0.76, 0.56],
+    sky: [0.43, 0.4, 0.42], ground: [0.38, 0.22, 0.15], fill: 0.88, clear: 23000, haze: 2300, light: 1.0, stars: 0,
+  },
+  day: {
+    high: 21, turn: -50, sun: [1, 0.87, 0.72], power: 11.5, zenith: [0.32, 0.255, 0.21], horizon: [0.8, 0.59, 0.42], glow: [0.9, 0.74, 0.56],
+    sky: [0.52, 0.46, 0.44], ground: [0.42, 0.24, 0.15], fill: 0.95, clear: 24000, haze: 2400, light: 0.94, stars: 0,
+  },
   // The same evening from so high that the sky is nearly black.
   above: {
     high: 12, turn: 200, sun: [1, 0.84, 0.68], power: 8.5, zenith: [0.005, 0.005, 0.008], horizon: [0.27, 0.185, 0.13], glow: [0.4, 0.29, 0.2],
@@ -65,10 +83,14 @@ const V3 = () => ({ value: new THREE.Vector3() });
 export const U = {
   uSunDir: V3(), uSunCol: V3(), uZenith: V3(), uHorizon: V3(), uGlow: V3(), uHaze: { value: new THREE.Vector4(1 / 15000, 1 / 2300, 0, 0) }, uStars: { value: 0 },
   uLand: { value: null as THREE.Texture | null }, uTime: { value: 0 }, uSkyCol: V3(), uMirror: { value: 0 }, uHigh: { value: 0 }, uLate: { value: 0 }, uSteps: { value: 44 },
+  /** how high the sun stands on the scale of "rise", and 1 if that counts */
+  uRise: { value: new THREE.Vector2() },
+  /** a layer of fog in the canyon: from which height to which, how thick, and how softly it ends */
+  uFog: { value: new THREE.Vector4(-1950, -1650, 0, 22) }, uFrost: { value: 0 }, uSunPow: { value: 1 },
 };
 
 export const AIR = /* glsl */`
-  uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uGlow; uniform vec3 uSkyCol; uniform vec4 uHaze; uniform float uStars; uniform float uTime; uniform sampler2D uLand; uniform float uHigh; uniform float uLate;
+  uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uGlow; uniform vec3 uSkyCol; uniform vec4 uHaze; uniform float uStars; uniform float uTime; uniform sampler2D uLand; uniform float uHigh; uniform float uLate; uniform vec2 uRise; uniform vec4 uFog; uniform float uSunPow;
   float hg(float c, float g) { float k = 1.0 + g * g - 2.0 * g * c; return (1.0 - g * g) / (k * sqrt(k)) * 0.0796; }
   vec3 skyAt(vec3 d) {
     float y = max(d.y, 0.0); float c = dot(d, uSunDir);
@@ -84,16 +106,47 @@ export const AIR = /* glsl */`
     float mean = abs(k) < 0.001 ? exp(-a) : (exp(-a) - exp(-b)) / k;
     return exp(-l * uHaze.x * mean * extra);
   }
+  /** red: does the sun reach this place of the great land? green: how much sky it sees. blue: loose sand */
+  vec4 landAt(vec3 p) { vec4 l = texture2D(uLand, p.xz / 36000.0 + 0.5); l.r = uRise.y > 0.5 ? smoothstep(-7.0, 7.0, uRise.x - l.a * 255.0) : mix(l.r, l.a, step(0.5, uLate)); return l; }
+  float fogSum(float y) { float a = (y - uFog.x) / uFog.w, b = (y - uFog.y) / uFog.w; return uFog.w * ((a > 30.0 ? a : log(1.0 + exp(a))) - (b > 30.0 ? b : log(1.0 + exp(b)))); }
+  float fogHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float fogHill(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fogHash(i), fogHash(i + vec2(1, 0)), f.x), mix(fogHash(i + vec2(0, 1)), fogHash(i + vec2(1, 1)), f.x), f.y); }
+  /** How much light comes down through the fog to this height. */
+  float fogOver(float y) { return uFog.z > 0.0 ? exp(-uFog.z * max(0.0, fogSum(uFog.y + 300.0) - fogSum(y)) * 1.6) : 1.0; }
+  /** How bright the haze is where the eye stands: under the fog there is little light. */
+  float fogDim(vec3 eye) { return uFog.z > 0.0 ? mix(0.26, 1.0, exp(-uFog.z * max(0.0, fogSum(uFog.y + 300.0) - fogSum(eye.y)) * 0.55)) : 1.0; }
+  /** Fog between the eye and something: the light that it gives, and in "a" how much still comes through. "into" is how far away it begins. */
+  vec4 fogTo(vec3 eye, vec3 at, out float into) {
+    vec3 d = at - eye; float l = length(d); d /= max(l, 0.001);
+    into = eye.y > uFog.y ? (d.y < -0.0005 ? (uFog.y - eye.y) / d.y : 1e6) : eye.y < uFog.x ? (d.y > 0.0005 ? (uFog.x - eye.y) / d.y : 1e6) : 0.0;
+    if (into > l + 60.0) return vec4(0.0, 0.0, 0.0, 1.0);
+    vec3 e = eye + d * min(into, l);
+    // Its upper side is a sea with waves that hardly move.
+    float far = smoothstep(150.0, 900.0, into); float over = smoothstep(uFog.y - 90.0, uFog.y + 60.0, eye.y);
+    vec2 q = e.xz; float hill = (fogHill(q / 420.0 + uTime * 0.004) - 0.5) * 84.0 + (fogHill(q / 137.0 - uTime * 0.006) - 0.5) * 38.0 * far + (fogHill(q / 51.0) - 0.5) * 14.0 * far;
+    float slant = clamp(0.5 + hill / 90.0, 0.0, 1.0); hill *= over;
+    float y0 = eye.y - hill, y1 = at.y - hill;
+    float sum = abs(y1 - y0) < 0.5 ? l * (fogSum(y0 + 0.5) - fogSum(y0 - 0.5)) : l * (fogSum(y1) - fogSum(y0)) / (y1 - y0);
+    float t = exp(-uFog.z * max(sum, 0.0));
+    float c = dot(d, uSunDir); float deep = exp(-max(0.0, uFog.y - e.y) * uFog.z * 0.55);
+    vec3 glow = uSkyCol * (0.34 + 0.5 * deep) * (0.72 + 0.4 * slant) + uSunCol * (0.05 + hg(c, 0.55) * 0.85) * uSunPow * mix(0.35, landAt(e).r, over) * deep * (0.55 + 0.75 * slant);
+    return vec4(glow * (1.0 - t), t);
+  }
+  /** From which part of the sky the haze has its light. Down in the canyon the glow of the sun does not reach below one's feet. */
+  vec3 hazeWay(vec3 d) { return normalize(vec3(d.x, max(d.y, uFog.z > 0.0 ? -d.y : 0.0) * 0.6 + 0.02, d.z)); }
   vec3 through(vec3 c, vec3 at, vec3 eye) {
     vec3 d = at - eye; float l = length(d); d /= max(l, 0.001);
     vec3 t = vec3(hazeTo(eye, at, 0.9), hazeTo(eye, at, 1.0), hazeTo(eye, at, 1.16));
-    vec3 s = normalize(vec3(d.x, max(d.y, 0.0) * 0.6 + 0.02, d.z));
-    vec3 inside = skyAt(s) * 0.94;
-    // Haze that lies in the shadow of a wall shines less.
+    vec3 s = hazeWay(d);
+    vec3 inside = skyAt(s) * 0.94 * fogDim(eye);
+    if (uFog.z > 0.0) {
+      // The fog hides what is behind it, the haze there too. In front of it there is only as much haze as fits.
+      float into; vec4 f = fogTo(eye, at, into);
+      float t2 = hazeTo(eye, eye + d * min(l, into + 120.0), 1.0);
+      return (c * t + inside * (1.0 - t)) * f.a + f.rgb * t2 + inside * (1.0 - t2) * (1.0 - f.a);
+    }
     return c * t + inside * (1.0 - t);
   }
-  /** red: does the sun reach this place of the great land? green: how much sky it sees. blue: loose sand */
-  vec4 landAt(vec3 p) { vec4 l = texture2D(uLand, p.xz / 36000.0 + 0.5); l.r = mix(l.r, l.a, step(0.5, uLate)); return l; }
 `;
 
 type Shader = THREE.WebGLProgramParametersWithUniforms;
@@ -112,7 +165,7 @@ export function weather<T extends THREE.Material>(m: T, more?: (s: Shader) => vo
     s.fragmentShader = swap(s.fragmentShader, '#include <common>', `#include <common>\nvarying vec3 vAt;\n${AIR}`);
     if (s.fragmentShader.includes('#include <lights_fragment_begin>')) {
       const chunk = THREE.ShaderChunk.lights_fragment_begin;
-      s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', `vec4 land = landAt(vAt);\n${swap(chunk, 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= smoothstep(0.0, 1.0, max(land.r, max(uHigh, smoothstep(900.0, 1700.0, vAt.y))));')}`);
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', `vec4 land = landAt(vAt);\n${swap(chunk, 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= smoothstep(0.0, 1.0, max(land.r, max(uHigh, smoothstep(900.0, 1700.0, vAt.y)))) * fogOver(vAt.y);')}`);
     }
     s.fragmentShader = swap(s.fragmentShader, '#include <fog_fragment>', 'gl_FragColor.rgb = through(gl_FragColor.rgb, vAt, cameraPosition);');
     more?.(s);
@@ -143,10 +196,11 @@ const SKY_F = /* glsl */`
         c += uStars * smoothstep(0.0, 0.25, d.y) * (s * mix(vec3(1.0, 0.85, 0.7), vec3(0.75, 0.86, 1.0), h3(i + 3.0)) + way * vec3(0.012, 0.013, 0.02) * (0.4 + 1.3 * cloud(d.xy * 7.0 + d.z * 5.0)));
       }
     }
+    if (uFog.z > 0.0 && uMirror == 0.0) { float into; vec4 f = fogTo(cameraPosition, cameraPosition + d * 9000.0, into); float t2 = hazeTo(cameraPosition, cameraPosition + d * min(into + 120.0, 9000.0), 1.0); c = c * f.a + f.rgb * t2 + skyAt(hazeWay(d)) * 0.94 * fogDim(cameraPosition) * (1.0 - t2) * (1.0 - f.a); }
     float a = acos(clamp(dot(d, uSunDir), -1.0, 1.0));
     // What mirrors see: no sun, because its light is counted already, and the lit ground below.
     if (uMirror > 0.0) { c = min(c, vec3(4.0)); float dn = smoothstep(0.015, -0.03, d.y); vec3 land = vec3(0.36, 0.2, 0.115) * (uSunCol * uMirror * max(uSunDir.y, 0.0) * 0.318 + uSkyCol); c = mix(c, mix(skyAt(normalize(vec3(d.x, 0.0, d.z))) * 0.8, land, smoothstep(0.0, 0.16, -d.y)), dn); }
-    else c += uSunCol * smoothstep(0.0062, 0.0046, a) * 60.0 * step(0.0, d.y) * (1.0 - step(0.9, uStars));
+    else c += uSunCol * smoothstep(0.0062, 0.0046, a) * 60.0 * step(0.0, d.y) * (1.0 - step(0.9, uStars)) * fogOver(cameraPosition.y) * (uRise.y > 0.5 ? landAt(cameraPosition).r : 1.0);
     gl_FragColor = vec4(c, 1.0);
   }`;
 
@@ -190,6 +244,8 @@ export class Air {
     U.uStars.value = l.stars;
     this.sun.color.setRGB(...l.sun);
     this.sun.intensity = l.power;
+    U.uSunPow.value = l.power * 0.16;
+    if (U.uRise.value.y) U.uRise.value.x = l.high * 10 + 40;
   }
   private was = '';
   /** One light turns into another, 0 to 1. The sun of the first one fades, and then the moons take over. "lit" says which places each of them reaches. */
@@ -210,6 +266,16 @@ export class Air {
     }
     const step = `${Math.round(a.high)} ${Math.round(b.high)} ${Math.round(t * 24)}`;
     if (step !== this.was) { this.was = step; this.reflect(); }
+  }
+  /** From now on the light follows the height of the sun, place by place. Without a map it is as before. */
+  rises(map?: Uint8Array) {
+    U.uRise.value.set(0, map ? 1 : 0);
+    U.uLate.value = 0;
+    if (!map) return;
+    const d = this.land.image.data as Uint8Array;
+    d.set(this.relief.paint());
+    for (let i = 0; i < map.length; i++) d[i * 4 + 3] = map[i];
+    this.land.needsUpdate = true;
   }
   /** Two lights of the same sun: only the air between them changes. */
   fade(a: Light, b: Light, t: number) {

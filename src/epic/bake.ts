@@ -30,6 +30,8 @@ export function bake(say: (s: string) => void = () => {}): Record<string, Thing>
   out.open = { data: half, wide: N / 2 };
   // What the game stands on is the land from the file, so the shadows must fit that one.
   for (const s of SUNS) { r.sun(sunOf(LIGHTS[s])); out[`lit_${s}`] = { data: bytes(r.litAll()), wide: N }; }
+  // In the canyon the sun comes up straight, and its light creeps down the wall.
+  out.rise = { data: r.rise(LIGHTS.break.turn), wide: N };
   say('the land');
   shelf.put = (name, h, last) => { const s = squeeze(h); const w = Math.sqrt(h.length); out[`p_${name}`] = { data: s.d, wide: w }; out[`p_${name}_range`] = { data: s.range }; const l = new Uint8Array(h.length); for (let i = 0; i < l.length; i++) l[i] = clamp(last(i)) * 255; if (name !== 'rock') out[`p_${name}_last`] = { data: l, wide: w }; };
   sand(); rock(); metal(); cloth();
@@ -55,7 +57,7 @@ export function bake(say: (s: string) => void = () => {}): Record<string, Thing>
   return out;
 }
 
-export interface Ready { relief: Relief; lit: Record<string, Uint8Array> }
+export interface Ready { relief: Relief; lit: Record<string, Uint8Array>; rise: Uint8Array }
 /** Opens the file. Patterns and suits find their things by themselves afterwards. */
 export function unpack(file: ArrayBuffer): Ready {
   const o = open(file) as Record<string, never>;
@@ -82,5 +84,5 @@ export function unpack(file: ArrayBuffer): Ready {
     g.setIndex(new THREE.BufferAttribute(o[`${key}i`] as Uint32Array, 1));
     return g;
   };
-  return { relief, lit: Object.fromEntries(SUNS.map(s => [s, o[`lit_${s}`] as Uint8Array])) };
+  return { relief, rise: o.rise as Uint8Array, lit: Object.fromEntries(SUNS.map(s => [s, o[`lit_${s}`] as Uint8Array])) };
 }
