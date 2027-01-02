@@ -40,7 +40,7 @@ const PAINT = /* glsl */`
     float stony = smoothstep(0.42, 0.66, patchy + (wide - 0.5) * 0.7);
     vec3 loose = mix(dust, grit, stony * 0.62);
     loose *= 0.82 + 0.34 * mix(0.5, s1.b, near) + 0.2 * (s2.b - 0.5) * mid;
-    loose = mix(loose, vec3(0.13, 0.088, 0.07) * (0.5 + 1.3 * s1.a), step(0.02, s1.a) * near * (0.35 + 0.65 * stony));
+    loose = mix(loose, vec3(0.13, 0.088, 0.07) * (0.5 + 1.3 * s1.a), mix(0.45, step(0.02, s1.a), smoothstep(26.0, 7.0, far)) * near * (0.35 + 0.65 * stony));
     // Rock: every layer has its own colour, and runs through the whole land at the same height.
     float h = p.y + (soft5(p.xz / 420.0) - 0.5) * 60.0;
     float band = soft2(vec2(h / 23.0, 1.5)); float band2 = soft2(vec2(h / 6.1, 7.5)); float thin = soft2(vec2(h / 1.3, 3.5));

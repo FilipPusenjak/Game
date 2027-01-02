@@ -1,4 +1,5 @@
-// A reactor on a sledge, behind a rover, on a rope. It is heavy, it slides, and the rope does not forgive everything.
+// A reactor on a sledge, behind a rover, on a rope. It is heavy, and it follows like a trailer: its runners glide forwards and hardly
+// sideways, and as soon as the rope hangs loose its brake bites, so that it never runs into the rover or whips it round.
 import { clamp } from '../noise';
 import type { Hands } from './fire';
 import { outOf, slopeAt, type Land } from './land';
@@ -11,16 +12,17 @@ export interface Load {
   ground: boolean;
   bump: number;
 }
-export const SLED = { r: 1.35, mass: 1.45, grip: 0.24, falls: 3.71, hook: 1.75 };
-export const ROPE = { long: 9.5, spring: 20, damp: 4, slips: 2.3, reach: 11.2 };
-export interface Rope { on: boolean; /** 0 hangs, 1 pulls, above 2.4 it complains */ tight: number; stretch: number; /** seconds since it slipped off */ off: number }
+/** "grip" is how much it rubs while it is pulled, "brake" when the rope hangs loose, and "runs" how quickly the runners stop it from sliding sideways */
+export const SLED = { r: 1.35, mass: 1.45, grip: 0.24, brake: 1.35, runs: 3.4, over: 0.75, falls: 3.71, hook: 1.75 };
+export const ROPE = { long: 7.2, spring: 20, damp: 4, slips: 3.2, reach: 11.2 };
+export interface Rope { on: boolean; /** 0 hangs, 1 pulls */ tight: number; stretch: number; /** seconds since it slipped off */ off: number }
 export const newRope = (): Rope => ({ on: false, tight: 0, stretch: 0, off: 99 });
 export const newLoad = (x: number, z: number, turn: number, l: Land): Load => ({ x, y: l.at(x, z), z, vx: 0, vy: 0, vz: 0, turn, ground: true, bump: 0 });
 export const hookOf = (r: Rover) => ({ x: r.x - Math.sin(r.turn) * CAR.back, z: r.z - Math.cos(r.turn) * CAR.back });
 /** May one fix the rope from here? */
 export function inReach(r: Rover, c: Load) { const h = hookOf(r); return Math.hypot(c.x - h.x, c.z - h.z) < ROPE.reach && Math.abs(r.speed) < 2; }
 
-function slide(c: Load, l: Land, dt: number, fx: number, fy: number, fz: number): Load {
+function slide(c: Load, l: Land, dt: number, fx: number, fy: number, fz: number, loose: boolean): Load {
   const n: Load = { ...c, bump: 0 };
   n.vx += (fx / SLED.mass) * dt;
   n.vy += (fy / SLED.mass - SLED.falls) * dt;
@@ -31,10 +33,15 @@ function slide(c: Load, l: Land, dt: number, fx: number, fy: number, fz: number)
     const out = Math.min(room, 0.25);
     n.x += ex * out; n.z += ez * out;
     const into = -(n.vx * ex + n.vz * ez);
-    if (into > 0) { n.vx += ex * into * 1.15; n.vz += ez * into * 1.15; if (into > 1) n.bump = clamp(into / 10); }
+    if (into <= 0) return;
+    n.vx += ex * into * 1.1; n.vz += ez * into * 1.1;
+    // It glides along whatever it meets, and loses only a little: nobody can see what it is about to hit.
+    const side = n.vx * -ez + n.vz * ex < 0 ? -1 : 1;
+    n.vx += -ez * side * into * 0.6; n.vz += ex * side * into * 0.6;
+    if (into > 1) n.bump = clamp(into / 14);
   };
   for (const b of l.stones(n.x, n.z, 9)) {
-    if (b.size < 0.5) continue;
+    if (b.size < SLED.over) continue;
     const [ex, ez] = [n.x - b.x, n.z - b.z];
     const d = Math.sqrt(ex * ex + ez * ez) || 0.01;
     const room = b.size * 0.82 + SLED.r * 0.75 - d;
@@ -52,8 +59,11 @@ function slide(c: Load, l: Land, dt: number, fx: number, fy: number, fz: number)
     if (into > 0) { n.vx += -gx * k * into; n.vy += k * into; n.vz += -gz * k * into; }
     if (!c.ground && into > 2) n.bump = Math.max(n.bump, clamp(into / 11));
     const v = Math.sqrt(n.vx * n.vx + n.vy * n.vy + n.vz * n.vz);
-    const less = Math.min(v, SLED.grip * Math.max(into, SLED.falls * k * dt) + 0.004 * v * v * dt);
+    const less = Math.min(v, (loose ? SLED.brake : SLED.grip) * Math.max(Math.min(into, SLED.falls * dt * 2), SLED.falls * k * dt) + 0.003 * v * v * dt);
     if (v > 0) { n.vx -= (n.vx / v) * less; n.vy -= (n.vy / v) * less; n.vz -= (n.vz / v) * less; }
+    const [ax, az] = [Math.cos(n.turn), -Math.sin(n.turn)];
+    const off = (n.vx * ax + n.vz * az) * Math.min(1, SLED.runs * dt);
+    n.vx -= ax * off; n.vz -= az * off;
   }
   return n;
 }
@@ -75,9 +85,9 @@ export function haul(r: Rover, h: Hands, c: Load, p: Rope, l: Land, dt: number, 
     rope.stretch = clamp(more / ROPE.slips);
     if (more > ROPE.slips) { rope.on = false; rope.off = 0; }
   }
-  const n = drive(r, h, l, dt, p.on ? { ...extra, gear: CAR.gear * (extra.gear ?? 1), pull } : extra);
+  const n = drive(r, h, l, dt, p.on ? { ...extra, gear: CAR.gear * (extra.gear ?? 1), pull, tows: true } : extra);
   const still = !p.on && c.ground && c.vx * c.vx + c.vz * c.vz < 0.0004 && Math.hypot(c.x - n.x, c.z - n.z) > 7;
-  const m = still ? c : slide(c, l, dt, -pull.x, -pull.y, -pull.z);
+  const m = still ? c : slide(c, l, dt, -pull.x, -pull.y, -pull.z, !p.on || rope.tight < 0.12);
   // The two never stand in the same place.
   const along = clamp((m.x - n.x) * Math.sin(n.turn) + (m.z - n.z) * Math.cos(n.turn), -1.8, 1.8);
   const [ex, ez] = [m.x - n.x - Math.sin(n.turn) * along, m.z - n.z - Math.cos(n.turn) * along];

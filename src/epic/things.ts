@@ -20,7 +20,7 @@ function make() {
 }
 export const stuff = () => (set ??= make());
 
-/** A house on six wheels for two people and their dust. It looks along +z. The wheels are things of their own: left front, left middle, left back, and the same on the right. */
+/** A house on six wheels for two people and their dust. It looks along +z. The wheels are things of their own: right back, right middle, right front, and the same on the left. */
 export function rover(): THREE.Group & { wheels: THREE.Group[] } {
   const m = stuff();
   const k = new Kit();

@@ -39,7 +39,7 @@ const PAINT = /* glsl */`
       float stony = smoothstep(0.42, 0.66, patchy + (wide - 0.5) * 0.7);
       loose = mix(dust, grit, stony * 0.62);
       loose *= 0.82 + 0.34 * mix(0.5, s1.b, near) + 0.2 * (s2.b - 0.5) * mid;
-      loose = mix(loose, vec3(0.13, 0.088, 0.07) * (0.5 + 1.3 * s1.a), step(0.02, s1.a) * near * (0.35 + 0.65 * stony));
+      loose = mix(loose, vec3(0.13, 0.088, 0.07) * (0.5 + 1.3 * s1.a), mix(0.45, step(0.02, s1.a), smoothstep(26.0, 7.0, far)) * near * (0.35 + 0.65 * stony));
     }
     if (bare > 0.005) {
       vec3 b1, b2, b3; vec3 w = pow(abs(n), vec3(5.0)); w /= w.x + w.y + w.z;

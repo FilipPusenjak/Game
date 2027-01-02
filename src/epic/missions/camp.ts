@@ -6,7 +6,10 @@ import { Props } from '../game';
 import { Kit, slab } from '../hardware';
 import { clamp, dice, mix } from '../noise';
 import { gait } from '../gait';
+import type { Stone } from '../rules/field';
+import type { Land } from '../rules/land';
 import { CAR } from '../rules/rover';
+import { ROPE, SLED } from '../rules/tow';
 import { BANDS, camp, CORE, CRATES, NOSE, PIECES, TAIL } from '../rules/place';
 import { decks, type Night } from '../rules/night';
 import { doorOf, type Errand } from '../rules/errand';
@@ -18,6 +21,7 @@ import { crate, mast, reactor, rover, stuff } from '../things';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 type High = (x: number, z: number) => number;
 const NONE: Pose = { low: 0.03, left: [0.12, 0.04], right: [0.14, -0.05], lean: [0.02, 0] };
+const FLAT = [0, 0, 0, 0, 0, 0];
 /** Somebody of the crew who works near the ship. "id" is who that is, and "does" what they are busy with. */
 interface Hand { id: string; who: Person; x: number; z: number; turn: number; does: 'look' | 'work' | 'wave'; seed: number }
 
@@ -129,6 +133,18 @@ export class Camp {
     crew('strand', c.plug.x + 2.2, c.plug.z - 2.6, -1.0, 'look', '#7b5a8c', 3);
   }
   /** Puts something down so that it lies as the ground does. */
+  /** the stones that lie around a place */
+  stones: Land['stones'] = () => [];
+  private ride = V();
+  /** how bright the lamp at the back is: it lights whatever hangs on the rope */
+  private rear = 0;
+  private hop = 0;
+  /** How high a wheel stands on the small rocks here. */
+  private onRock(list: Stone[], x: number, z: number) {
+    let up = 0;
+    for (const s of list) { const d = Math.hypot(s.x - x, s.z - z) / (s.size * 1.05 + 0.25); if (d < 1) up = Math.max(up, s.high * 0.8 * (1 - d * d)); }
+    return up;
+  }
   private on(g: THREE.Object3D, x: number, z: number, turn: number, sink = 0) {
     const h = this.high;
     const n = V(h(x - 1, z) - h(x + 1, z), 2, h(x, z - 1) - h(x, z + 1)).normalize();
@@ -144,20 +160,29 @@ export class Camp {
     const { high } = this;
     const c = e.car;
     const g = this.rover;
-    g.position.set(c.x, c.y, c.z);
+    // The wheels climb over small rocks, and the body rides along with them.
+    const near = this.stones(c.x, c.z, 5).filter(s => s.size < CAR.over);
+    const rocks = near.length ? g.wheels.map(w => V(w.position.x, 0, w.position.z).applyMatrix4(g.matrixWorld)).map(a => this.onRock(near, a.x, a.z)) : FLAT;
+    const up = (list: number[]) => list.reduce((a, i) => a + rocks[i], 0) / list.length;
+    const [lift, nose, lean] = [up([0, 1, 2, 3, 4, 5]), (up([2, 5]) - up([0, 3])) / 4.3, (up([3, 4, 5]) - up([0, 1, 2])) / 3.24];
+    const soft = Math.min(1, dt * 14);
+    this.ride.lerp(V(lift, nose, lean), soft);
+    g.position.set(c.x, c.y + this.ride.x, c.z);
     g.rotation.order = 'YXZ';
-    g.rotation.set(c.pitch, c.turn, c.roll);
+    g.rotation.set(c.pitch - this.ride.y, c.turn, c.roll + this.ride.z);
     g.updateMatrixWorld(true);
     g.wheels.forEach((w, i) => {
       w.rotation.x = c.drove / 0.62;
       w.rotation.y = (i % 3 === 0 ? -0.42 : i % 3 === 2 ? 0.3 : 0) * c.wheel * -1;
       const a = V(w.position.x, 0, w.position.z).applyMatrix4(g.matrixWorld);
-      const want = c.ground ? clamp(high(a.x, a.z) - a.y, -0.24, 0.3) : -0.2;
+      const want = c.ground ? clamp(high(a.x, a.z) + rocks[i] - a.y, -0.3, 0.42) : -0.2;
       w.position.y += (0.62 + want - w.position.y) * Math.min(1, dt * 18);
     });
     // The reactor on its sledge
     this.on(this.core, e.core.x, e.core.z, e.core.turn);
     if (e.core.y > this.core.position.y + 0.05) this.core.position.y = e.core.y;
+    this.hop += (this.onRock(this.stones(e.core.x, e.core.z, 3).filter(s => s.size < SLED.over), e.core.x, e.core.z) - this.hop) * soft;
+    this.core.position.y += this.hop;
     this.core.updateMatrixWorld(true);
     this.straps.forEach((s, i) => { const b = e.n.bands[i]; s.rotation.x += ((b >= 1 ? 1.45 : 0) - s.rotation.x) * Math.min(1, dt * 7); s.rotation.z = b > 0 && b < 1 ? Math.sin(t * 40) * 0.02 : 0; });
     // The player
@@ -192,7 +217,7 @@ export class Camp {
     const back = V(0, 0.95, -CAR.back).applyMatrix4(g.matrixWorld);
     const hook = V(0, 0.55, 1.78).applyMatrix4(this.core.matrixWorld);
     this.rope.mesh.visible = e.rope.on || e.carry === 'rope';
-    if (e.rope.on) this.rope.hang(back, hook, Math.max(8.3, back.distanceTo(hook) + 0.004), high, e.rope.tight > 2 ? Math.sin(t * 60) * 0.3 : 0);
+    if (e.rope.on) this.rope.hang(back, hook, Math.max(ROPE.long - 1.2, back.distanceTo(hook) + 0.004), high, e.rope.tight > 2 ? Math.sin(t * 60) * 0.3 : 0);
     else if (this.rope.mesh.visible) this.rope.hang(back, hand, back.distanceTo(hand) * 1.05 + 0.4, high);
     const plug = V(this.place.plug.x - 0.7, high(this.place.plug.x, this.place.plug.z) + 0.5, this.place.plug.z);
     this.cable.mesh.visible = e.n.plug !== 'ship';
@@ -208,7 +233,8 @@ export class Camp {
       (b.material.uniforms.uCol.value as THREE.Vector3).set(1, 0.9, 0.74).multiplyScalar(lit * k * this.beam * (0.035 + storm * 0.5));
     }
     // A lamp at the back, for whoever pulls something
-    lamps.push({ at: V(0, 4.2, -5.6).applyMatrix4(g.matrixWorld), color: [1, 0.72, 0.5], power: 34 * lit, reach: 28 });
+    this.rear += ((e.rope.on ? 1 : 0) - this.rear) * Math.min(1, dt * 2);
+    lamps.push({ at: V(0, mix(4.2, 5.2, this.rear), mix(-5.6, -8.2, this.rear)).applyMatrix4(g.matrixWorld), color: [1, 0.72 + 0.1 * this.rear, 0.5 + 0.16 * this.rear], power: mix(34, 120, this.rear) * lit, reach: 28 });
     const flick = 0.75 + 0.18 * Math.sin(t * 7.3) + 0.12 * Math.sin(t * 17.1);
     lamps.push({ at: this.ember, color: [1, 0.36, 0.1], power: 700 * flick, reach: 60 });
     for (const [i, x] of this.pieces.entries()) if (Math.hypot(x.x - eye.x, x.z - eye.z) < 160) lamps.push({ at: V(x.x, x.y + 1.2, x.z), color: [1, 0.34, 0.08], power: 26 * PIECES[i].r, reach: 26 });
@@ -219,6 +245,7 @@ export class Camp {
     for (const m of this.masts) s.add(m.at.x, m.at.y, m.at.z, 1.5, on, on * 0.76, on * 0.5);
     for (const p of this.posts) s.add(p.x, p.y, p.z, 0.32, on * 0.9, on * 0.7, on * 0.45);
     for (const [i, x] of this.pieces.entries()) { const k = (0.65 + 0.35 * Math.sin(t * 3 + i * 2)) * Math.min(1, PIECES[i].r * 0.5); s.add(x.x, x.y, x.z, PIECES[i].r * 0.9, 0.8 * k, 0.2 * k, 0.04 * k); }
+    if (e.rope.on) { const at = V(0, 2.75, 0).applyMatrix4(this.core.matrixWorld); const k = 0.5 + 0.5 * Math.max(0, Math.sin(t * 5)); s.add(at.x, at.y, at.z, 0.8, k, k * 0.62, k * 0.16); }
     s.add(this.ember.x, this.ember.y, this.ember.z, 5, 0.5 * flick, 0.14 * flick, 0.03 * flick);
     const wink = t % 1.6 < 0.14 ? 1 : 0;
     s.add(this.ember.x, this.ember.y + 5.2, this.ember.z, 1.1, wink, wink * 0.1, wink * 0.06);

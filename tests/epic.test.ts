@@ -11,7 +11,8 @@ import { newFoot, steps, walk } from '../src/epic/rules/foot';
 import { outOf, type Land } from '../src/epic/rules/land';
 import { COLD, decks, GREEN, newNight, newStart, night, startUp, steady } from '../src/epic/rules/night';
 import { camp, CORE, PAD, PARK, WRECKS } from '../src/epic/rules/place';
-import { ROPE } from '../src/epic/rules/tow';
+import { newRover } from '../src/epic/rules/rover';
+import { haul, hookOf, newLoad, newRope, ROPE } from '../src/epic/rules/tow';
 
 const dt = 1 / 60;
 const all = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? all(`${dir}/${f.name}`) : f.name.endsWith('.ts') ? [`${dir}/${f.name}`] : []));
@@ -139,6 +140,52 @@ describe('The first night', () => {
       while (t < 60 && Math.hypot(f.x - to.x, f.z - to.z) > 2) { f = walk(f, steps(f, to, l), l, dt); t += dt; for (const s of l.solids) expect(outOf(s, f.x, f.z)[2]).toBeGreaterThan(-0.05); }
       expect(t).toBeLessThan(40);
     }
+  });
+  // The owner found the towing "weirdly hard": the reactor swung round, threw the rover about and ran into it.
+  const flat: Land = { at: () => 0, stones: () => [], solids: [] };
+  const tow = (keys: (t: number) => [number, number, boolean], secs: number) => {
+    let s = { r: newRover(0, 0, 0, flat), c: newLoad(0, -11, 0, flat), p: { ...newRope(), on: true } };
+    const all: typeof s[] = [];
+    for (let t = 0; t < secs; t += dt) { const [ahead, side, burn] = keys(t); s = haul(s.r, { ahead, side, burn }, s.c, s.p, flat, dt); all.push(s); }
+    return all;
+  };
+  const gap = (s: { r: { x: number; z: number }; c: { x: number; z: number } }) => Math.hypot(s.r.x - s.c.x, s.r.z - s.c.z);
+  it('the reactor follows like a trailer: after a bend the rover goes where its wheels point', () => {
+    const all = tow(t => [1, t > 12 && t < 13 ? -1 : 0, false], 20);
+    const [then, end] = [all[Math.round(13 / dt)], all[all.length - 1]];
+    expect(then.r.turn).toBeGreaterThan(0.5);
+    expect(Math.abs(end.r.turn - then.r.turn)).toBeLessThan(0.2);
+    // and the reactor is right behind it again
+    const back = Math.atan2(hookOf(end.r).x - end.c.x, hookOf(end.r).z - end.c.z);
+    expect(Math.abs(back - end.r.turn)).toBeLessThan(0.1);
+  });
+  it('the reactor does not run into a rover that brakes or lets go of the gas', () => {
+    for (const burn of [true, false]) { const all = tow(t => (t < 12 ? [1, 0, false] : [0, 0, burn]), 24); expect(Math.min(...all.map(gap))).toBeGreaterThan(4.5); expect(all[all.length - 1].p.on).toBe(true); }
+  });
+  it('full gas and hard bends do not pull the rope off', () => {
+    const all = tow(t => [1, Math.floor(t / 1.5) % 2 ? 1 : -1, t % 6 > 5.4], 40);
+    expect(all.every(s => s.p.on)).toBe(true);
+  });
+  it('somebody with slow hands and keys that are only up or down gets the reactor home', () => {
+    const p = place();
+    let e = play(newErrand(p), p, (x, t) => helper(x, p, t, false), x => x.rope.on).e;
+    // nose to the reactor, as one arrives there
+    const turn = Math.atan2(CORE.x - p.camp.ring.x, CORE.z - p.camp.ring.z);
+    e = { ...e, mode: 'car', car: newRover(CORE.x - Math.sin(turn) * 6.4, CORE.z - Math.cos(turn) * 6.4, turn, p.land) };
+    const seen: [number, number][] = [];
+    const r = play(e, p, x => {
+      const { ring } = p.camp;
+      const [dx, dz] = [ring.x - x.car.x, ring.z - x.car.z];
+      const off = Math.atan2(dx, dz) - x.car.turn;
+      seen.push([Math.atan2(Math.sin(off), Math.cos(off)), Math.hypot(dx, dz)]);
+      const [o, d] = seen[Math.max(0, seen.length - 31)];
+      if (Math.hypot(x.core.x - ring.x, x.core.z - ring.z) < 7) return { ...REST, drive: { ahead: 0, side: 0, burn: true } };
+      const top = d < 32 ? 4 : d < 75 ? 10 : 99;
+      return { ...REST, drive: { ahead: x.car.speed < top ? 1 : 0, side: Math.abs(o) > 0.25 ? -Math.sign(o) : 0, burn: x.car.speed > top + 4 } };
+    }, x => x.there, 260);
+    expect(r.e.there).toBe(true);
+    expect(r.t).toBeLessThan(200);
+    expect(r.count('slipped')).toBe(0);
   });
   it('the rope is shorter than the way to somebody who stands too far off', () => { expect(ROPE.long).toBeLessThan(ROPE.reach); });
 });

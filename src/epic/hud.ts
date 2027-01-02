@@ -90,6 +90,8 @@ export class Hud {
       let edge = false;
       if (z < 0) { x = w - x; y = h; }
       if (z < 0 || x < b || x > w - b || y < b || y > h - 150) { edge = true; if (z < 0) x = x > w / 2 ? w - b : b; x = Math.min(w - b, Math.max(b, x)); y = Math.min(h - 170, Math.max(b + 90, z < 0 ? h * 0.5 : y)); }
+      // Not across the words in the two upper corners.
+      y = Math.max(y, b + 90 * Math.min(1, Math.max(0, Math.max(450 - x, x - w + 290) / 90)));
       e.style.display = edge && !m.always ? 'none' : '';
       e.className = `mark${m.hot ? ' hot' : ''}${edge ? ' edge' : ''}`;
       e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;

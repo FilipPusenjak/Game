@@ -20,7 +20,8 @@ export interface Rover {
   bump: number;
   drove: number;
 }
-export const CAR = { top: 27, pull: 10.5, falls: 4.6, long: 2.15, wide: 1.62, size: 2.3, back: 3.45, gear: 0.95 };
+/** "gear" is for towing, and "over" is the size of a stone that the wheels still climb */
+export const CAR = { top: 27, pull: 10.5, falls: 4.6, long: 2.15, wide: 1.62, size: 2.3, back: 3.45, gear: 1.12, over: 0.72 };
 const four = (l: Land, x: number, z: number, turn: number) => {
   const [s, c] = [Math.sin(turn), Math.cos(turn)];
   const h = (a: number, b: number) => l.at(x + s * a + c * b, z + c * a - s * b);
@@ -31,7 +32,7 @@ export function newRover(x: number, z: number, turn: number, l: Land): Rover {
   const f = four(l, x, z, turn);
   return { x, y: f.y, z, turn, speed: 0, slide: 0, vy: 0, ground: true, pitch: f.pitch, roll: f.roll, wheel: 0, bump: 0, drove: 0 };
 }
-export interface Extra { pull?: { x: number; y: number; z: number }; gear?: number; storm?: number }
+export interface Extra { pull?: { x: number; y: number; z: number }; gear?: number; storm?: number; /** something heavy hangs on it */ tows?: boolean }
 
 function meets(n: Rover, ex: number, ez: number, dt: number) {
   const [sx, sz] = [Math.sin(n.turn), Math.cos(n.turn)];
@@ -48,7 +49,7 @@ function meets(n: Rover, ex: number, ez: number, dt: number) {
   n.turn += (side < 0 ? -1 : 1) * (0.3 + head) * 1.8 * dt;
 }
 
-export function drive(r: Rover, h: Hands, l: Land, dt: number, { pull, gear = 1, storm = 0 }: Extra = {}): Rover {
+export function drive(r: Rover, h: Hands, l: Land, dt: number, { pull, gear = 1, storm = 0, tows = false }: Extra = {}): Rover {
   const n: Rover = { ...r, bump: 0 };
   const gas = clamp(h.ahead, -1, 1);
   const [sx, sz] = [Math.sin(r.turn), Math.cos(r.turn)];
@@ -59,19 +60,20 @@ export function drive(r: Rover, h: Hands, l: Land, dt: number, { pull, gear = 1,
   if (pull) {
     n.speed += (pull.x * sx + pull.z * sz) * dt;
     const side = pull.x * sz - pull.z * sx;
-    const gives = Math.sign(side) * Math.max(0, Math.abs(side) - (r.ground ? 2.5 : 0));
-    n.slide += gives * 0.45 * dt;
-    n.turn -= clamp(gives * 0.1, -0.9, 0.9) * dt;
+    const gives = Math.sign(side) * Math.max(0, Math.abs(side) - (r.ground ? 4 : 0));
+    n.slide += gives * 0.3 * dt;
+    // One feels it in the tail, but the wheels are always stronger.
+    n.turn -= clamp(gives * 0.05, -0.22, 0.22) * dt;
   }
   if (r.ground) {
     const slope = Math.sin(r.pitch) * -1;
     const top = (gas < 0 ? 9 : CAR.top * gear) * (1 - 0.18 * storm);
     const against = gas !== 0 && Math.sign(gas) !== Math.sign(r.speed) && Math.abs(r.speed) > 1;
-    const force = against ? 0 : gas * CAR.pull * Math.max(gear < 1 ? -0.4 : 0, 1 - (r.speed * Math.sign(gas || 1)) / top);
-    const brakes = h.burn ? 13 : against ? 15 : gas === 0 ? 2.2 : 0;
+    const force = against ? 0 : gas * CAR.pull * Math.max(tows ? -0.4 : 0, 1 - (r.speed * Math.sign(gas || 1)) / top);
+    const brakes = h.burn ? (tows ? 6.5 : 13) : against ? (tows ? 7 : 15) : gas === 0 ? 2.2 : 0;
     n.speed += (force - slope * 5.2) * dt;
     n.speed -= Math.sign(n.speed) * Math.min(Math.abs(n.speed), brakes * dt);
-    const grip = clamp(Math.abs(r.speed) / 5) * (h.burn ? 1.25 : 1);
+    const grip = clamp(Math.abs(r.speed) / (tows ? 3.5 : 5)) * (h.burn ? 1.25 : 1);
     const turned = n.wheel * 1.3 * grip * (r.speed < 0 ? -1 : 1) * (1 - 0.46 * clamp(Math.abs(r.speed) / CAR.top)) * dt;
     n.turn += turned;
     // Loose sand: in a bend it keeps some of its old direction, and with the brake the tail comes round.
@@ -106,6 +108,12 @@ export function drive(r: Rover, h: Hands, l: Land, dt: number, { pull, gear = 1,
   for (const b of l.stones(n.x, n.z, 9)) {
     if (b.size < 0.42) continue;
     const [ex, ez] = [n.x - b.x, n.z - b.z];
+    if (b.size < CAR.over) {
+      // The big wheels climb over it: a jolt, and a little slower.
+      const on = (x: number, z: number) => (x - b.x) ** 2 + (z - b.z) ** 2 < 3.2;
+      if (r.ground && Math.abs(n.speed) > 2 && on(n.x, n.z) && !on(r.x, r.z)) { n.speed *= 0.93; n.bump = Math.max(n.bump, clamp(0.1 + Math.abs(n.speed) * 0.012)); }
+      continue;
+    }
     const far = b.size * 0.82 + CAR.size * 0.72;
     const d2 = ex * ex + ez * ez;
     if (d2 >= far * far || (!r.ground && r.y > b.y + b.high * 0.8)) continue;
@@ -162,7 +170,7 @@ export function steerTo(r: Rover, to: { x: number; z: number }, l: Land, top = 2
     near = a;
     want = r.turn + Math.atan2((b > 0 ? b - room - 1 : b + room + 1), Math.max(a, 3));
   };
-  for (const s of l.stones(r.x + sx * 17, r.z + sz * 17, 20)) if (s.size > 0.42) look(s.x, s.z, s.size * 0.82);
+  for (const s of l.stones(r.x + sx * 17, r.z + sz * 17, 20)) if (s.size >= CAR.over) look(s.x, s.z, s.size * 0.82);
   for (const s of l.solids) { const n = s.x2 === undefined ? 0 : 8; for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; look(s.x + ((s.x2 ?? s.x) - s.x) * t, s.z + ((s.z2 ?? s.z) - s.z) * t, s.r); } }
   const off = Math.atan2(Math.sin(want - r.turn), Math.cos(want - r.turn));
   const most = Math.min(top * (1 - Math.min(0.7, Math.abs(off) * 0.9)), stop ? Math.sqrt(2 * 5 * Math.max(0, far - stop)) + 0.5 : 99);

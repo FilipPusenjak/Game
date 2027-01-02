@@ -63,6 +63,7 @@ export class FirstNight implements Mission {
     this.p = { land, camp: place };
     this.e = newErrand(this.p, g.kept.down?.hull ?? 1, g.kept.down?.hard ?? false);
     this.camp = new Camp(e.scene, ship, high);
+    this.camp.stones = land.stones;
     this.cam.yaw = this.e.foot.turn;
     this.cam.at.set(this.e.foot.x, this.e.foot.y + 1.5, this.e.foot.z);
     e.air.blend(LIGHTS.dusk, LIGHTS.night, 0, [e.lit.dusk, e.lit.night]);
@@ -297,6 +298,7 @@ export class FirstNight implements Mission {
     const l = g.keys.look;
     if (l.x || l.y) { cam.calm = 0; cam.yaw -= l.x * 0.0023 * k; cam.pitch = clamp(cam.pitch + l.y * 0.0019 * k, -0.25, 1.15); } else cam.calm += dt;
     const fast = car ? Math.abs(e.car.speed) : Math.hypot(e.foot.vx, e.foot.vz);
+    // Whoever pulls something sees it, too: the camera stands further back and higher.
     // Whoever does not touch the mouse gets a camera that comes round behind them.
     if (e.mode === 'rods') {
       const b = beside(e, this.p);
@@ -305,14 +307,14 @@ export class FirstNight implements Mission {
       const to = car ? e.car.turn : Math.atan2(e.foot.vx, e.foot.vz);
       const off = turnTo(cam.yaw, to);
       if (car ? e.car.speed > 1 : Math.abs(off) < 2.3) cam.yaw += off * Math.min(1, dt * (car ? 2.6 : 1.15) * Math.min(1, fast / 3));
-      cam.pitch += ((car ? (e.rope.on ? 0.29 : 0.15) : 0.13) - cam.pitch) * Math.min(1, dt * 0.9);
+      cam.pitch += ((car ? (e.rope.on ? 0.36 : 0.15) : 0.13) - cam.pitch) * Math.min(1, dt * 0.9);
     } else if (car && cam.calm > 9) { cam.yaw += turnTo(cam.yaw, e.car.turn) * Math.min(1, dt * 1.5); }
     const want = car ? V(e.car.x, e.car.y + 2.5, e.car.z) : e.mode === 'rods' ? V(mix(e.foot.x, e.core.x, 0.6), e.core.y + 1.5, mix(e.foot.z, e.core.z, 0.6)) : V(e.foot.x, e.foot.y + 1.52, e.foot.z);
     // Up and down it follows softly, so that the picture does not shake over every stone.
     const jump = cam.at.distanceTo(want) > 12;
     cam.at.x = want.x; cam.at.z = want.z;
     cam.at.y = jump ? want.y : cam.at.y + (want.y - cam.at.y) * Math.min(1, dt * 9);
-    const far = e.mode === 'rods' ? 4.9 : car ? (e.rope.on ? 22 : 9.4) + Math.min(3.4, fast * 0.15) : 3.5 + Math.min(0.7, fast * 0.12);
+    const far = e.mode === 'rods' ? 4.9 : car ? (e.rope.on ? 28 : 9.4) + Math.min(3.4, fast * 0.15) : 3.5 + Math.min(0.7, fast * 0.12);
     cam.far += (far - cam.far) * Math.min(1, dt * 3.2);
     if (jump) cam.far = cam.near = far;
     const [sn, cs, sp, cp] = [Math.sin(cam.yaw), Math.cos(cam.yaw), Math.sin(cam.pitch), Math.cos(cam.pitch)];
