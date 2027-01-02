@@ -1,5 +1,5 @@
 // Every short sound of Mars: bells, boots, doors, hens. Each one is a small recipe.
-import { buffer } from './band';
+import { buffer, ready } from './band';
 import { hen, holds, iron, make, nearest, newborn } from './samples';
 import { ASKS, EVENING, WHOLE, type Who } from './score';
 import { gate, hiss, tape, tone, type Room } from './tools';
@@ -33,11 +33,19 @@ function nth(name: string, t: number, pause: number): { n: number; after: number
   count.set(name, { n, t });
   return { n, after, before: was?.n ?? 0 };
 }
+/** What takes a moment to make. It is made before it is needed, or the picture would stop for a blink, and the child must not stutter. */
+const TAPES: [string, () => Float32Array][] = [...[0, 1, 2, 3, 4].map((i): [string, () => Float32Array] => [`iron${i}`, () => iron(i)]), ['newborn', newborn], ...[0, 1, 2, 3].map((i): [string, () => Float32Array] => [`hen${i}`, () => hen(i)])];
+/** Makes the next one of them. False when all are there. */
+export function prepare(): boolean {
+  const next = TAPES.find(([name]) => !ready(name));
+  if (next) buffer(...next);
+  return next !== undefined;
+}
 const ring = (r: Room, t: number, place: number, loud: number) => tape(r, t, buffer(`iron${place}`, () => iron(place)), { loud, echo: 0.34 });
 
 type Noise = (r: Room, t: number) => void;
 export type NoiseName =
-  | 'bell' | 'supper' | 'hiss' | 'patch' | 'hook' | 'unhook' | 'rope' | 'thump' | 'step' | 'jump' | 'land' | 'hen' | 'henCatch' | 'lampOn' | 'lampOff'
+  | 'bell' | 'supper' | 'hiss' | 'patch' | 'hook' | 'unhook' | 'rope' | 'thump' | 'step' | 'jump' | 'touchdown' | 'land' | 'hen' | 'henCatch' | 'lampOn' | 'lampOff'
   | 'hatch' | 'breathIn' | 'breathOut' | 'stone' | 'thunder' | 'knock' | 'door' | 'present' | 'yard' | 'golden' | 'paper' | 'cry' | 'ship' | 'phone'
   | 'wipe' | 'sweep' | 'dig' | 'slide' | 'drop' | 'splash' | 'crack' | 'spit' | 'soup' | 'spark' | 'glow' | 'type' | 'sign' | 'plug' | 'sleep'
   | 'fuse' | 'flicker' | 'switch' | 'radio' | 'nothing' | 'boost' | 'gate' | 'ready' | 'go' | 'wobble' | 'flap' | 'lantern' | 'win' | 'oops'
@@ -49,8 +57,8 @@ export const NOISES: Record<NoiseName, Noise> = {
   supper: (r, t) => [0, 0.6, 1.2, 2.4, 3.1].forEach((at, i) => ring(r, t + at, i, [0.46, 0.42, 0.56, 0.46, 0.38][i])),
   /** a leak: something says "sss" that should not say anything */
   hiss: (r, t) => {
-    hiss(r, t, { kind: 'highpass', from: 2600, loud: 0.16, long: 1.5, rise: 0.02, stay: 0.5, echo: 0.1 });
-    hiss(r, t, { from: 2300, to: 1900, loud: 0.34, long: 1.5, rise: 0.02, stay: 0.5, sharp: 14 });
+    hiss(r, t, { kind: 'highpass', from: 2600, loud: 0.1, long: 1.5, rise: 0.02, stay: 0.5, echo: 0.1 });
+    hiss(r, t, { from: 2300, to: 1900, loud: 0.24, long: 1.5, rise: 0.02, stay: 0.5, sharp: 14 });
   },
   patch: (r, t) => {
     hiss(r, t, { from: 2600, to: 420, bend: 0.14, loud: 0.34, long: 0.2, sharp: 1.6 });
@@ -71,14 +79,22 @@ export const NOISES: Record<NoiseName, Noise> = {
     // Left and right do not sound the same, and no grain of sand does.
     const { n } = nth('step', t, 2);
     const k = (n % 2 ? 1 : 0.9) * some(0.94, 1.07);
-    tone(r, t, 112 * k, { to: 62, loud: 0.1, long: 0.075, rise: 0.003 });
-    sand(r, t + 0.004, 0.085 * some(0.8, 1.15), 1350 * k, 0.075);
-    sand(r, t + some(0.05, 0.07), 0.045, 2100 * k, 0.06);
+    tone(r, t, 112 * k, { to: 62, loud: 0.15, long: 0.075, rise: 0.003 });
+    sand(r, t + 0.004, 0.14 * some(0.8, 1.15), 1350 * k, 0.075);
+    sand(r, t + some(0.05, 0.07), 0.075, 2100 * k, 0.06);
   },
   jump: (r, t) => {
-    sand(r, t, 0.13, 1100, 0.1);
-    hiss(r, t + 0.01, { from: 420, to: 1500, loud: 0.13, long: 0.32, rise: 0.06, sharp: 0.9 });
+    sand(r, t, 0.2, 1100, 0.1);
+    hiss(r, t + 0.01, { from: 420, to: 1500, loud: 0.2, long: 0.32, rise: 0.06, sharp: 0.9 });
     tone(r, t, 168, { to: 300, loud: 0.07, long: 0.2, rise: 0.02, kind: 'triangle' });
+  },
+  /** a whole ship comes down on its four iron feet */
+  touchdown: (r, t) => {
+    thud(r, t, 0.6, 46, 0.5);
+    thud(r, t + 0.09, 0.34, 58, 0.34);
+    [0, 0.05, 0.13, 0.2].forEach((at, i) => clink(r, t + at, 210 + i * 46, 0.09, 0.5, 0.4));
+    hiss(r, t + 0.04, { from: 900, to: 260, loud: 0.3, long: 2.4, rise: 0.06, echo: 0.4 });
+    notes(r, t + 1.1, 'pluck', [50, 57, 62, 66], 0.11, 0.2, { long: 2.2, echo: 0.7 });
   },
   land: (r, t) => { thud(r, t, 0.26, 92, 0.16); sand(r, t + 0.008, 0.16, 1000, 0.17); sand(r, t + 0.07, 0.06, 1900, 0.14); },
   hen: (r, t) => { const i = (nth('hen', t, 60).n + 1) % 4; tape(r, t, buffer(`hen${i}`, () => hen(i)), { loud: 0.17, echo: 0.12, rate: some(0.94, 1.08) }); },
@@ -139,6 +155,7 @@ export const NOISES: Record<NoiseName, Noise> = {
   thunder: (r, t) => {
     hiss(r, t, { kind: 'lowpass', from: 210, to: 60, loud: 0.5, long: 3.4, rise: 0.25, echo: 0.5 });
     [0.3, 0.75, 1.4, 1.9].forEach((at, i) => hiss(r, t + at + some(-0.08, 0.08), { kind: 'lowpass', from: 260 - i * 35, to: 70, loud: 0.34 - i * 0.06, long: 1.1, rise: 0.08, echo: 0.4 }));
+    hiss(r, t + 0.25, { from: 420, to: 170, loud: 0.22, long: 1.5, rise: 0.05, sharp: 0.7, echo: 0.6 });
     tone(r, t + 0.1, 52, { to: 34, loud: 0.3, long: 2.4, rise: 0.2 });
   },
   knock: (r, t) => [0, 0.19, 0.42].forEach((at, i) => { tock(r, t + at, 230 + i * 9, 0.3); thud(r, t + at, 0.16, 120, 0.09); }),
@@ -168,7 +185,7 @@ export const NOISES: Record<NoiseName, Noise> = {
     note(r, t + 0.3, 'singer', 69, 0.09, { long: 1.6, echo: 0.8 });
     note(r, t, 'piano', 62, 0.2, { long: 2.6, echo: 0.5 });
   },
-  paper: (r, t) => [0, 0.07, 0.12, 0.21, 0.26].forEach(at => hiss(r, t + at, { from: some(2600, 4600), loud: some(0.05, 0.1), long: some(0.05, 0.11), rise: 0.012, sharp: 1 })),
+  paper: (r, t) => [0, 0.07, 0.12, 0.21, 0.26].forEach(at => hiss(r, t + at, { from: some(2600, 4600), loud: some(0.08, 0.15), long: some(0.05, 0.11), rise: 0.012, sharp: 1 })),
   /** the smallest voice on Mars */
   cry: (r, t) => tape(r, t, buffer('newborn', newborn), { loud: 0.17, echo: 0.34 }),
   /** a ship, very far away */
@@ -193,7 +210,7 @@ export const NOISES: Record<NoiseName, Noise> = {
   crack: (r, t) => { hiss(r, t, { kind: 'highpass', from: 1500, loud: 0.34, long: 0.05, rise: 0.001, echo: 0.6 }); clink(r, t, 880, 0.08, 0.3, 0.6); thud(r, t + 0.02, 0.34, 70, 0.4); hiss(r, t + 0.07, { from: 2400, to: 900, loud: 0.1, long: 0.35, echo: 0.4 }); },
   /** the fire under the pot */
   spit: (r, t) => { hiss(r, t, { from: some(900, 2600), loud: some(0.05, 0.12), long: some(0.012, 0.03), rise: 0.001, sharp: 1.6 }); },
-  soup: (r, t) => { tone(r, t, 190, { to: 330, loud: 0.13, long: 0.14, rise: 0.02, echo: 0.1 }); hiss(r, t + 0.02, { from: 520, to: 900, loud: 0.1, long: 0.18, rise: 0.05, sharp: 2 }); },
+  soup: (r, t) => { tone(r, t, 190, { to: 330, loud: 0.2, long: 0.14, rise: 0.02, echo: 0.1 }); hiss(r, t + 0.02, { from: 520, to: 900, loud: 0.1, long: 0.18, rise: 0.05, sharp: 2 }); },
   /** a stone that shines in the dark is picked up: each one is a step of the breath, higher every time round */
   spark: (r, t) => { const { n } = nth('spark', t, 12); const k = ASKS[n % 5] + 12 + 12 * Math.min(1, Math.floor(n / 5)); note(r, t, 'glass', k, 0.24, { long: 2, echo: 0.8 }); note(r, t + 0.09, 'glass', k + 12 > 98 ? k : k + 12, 0.07, { long: 1.6, echo: 0.9 }); },
   glow: (r, t) => { notes(r, t, 'glass', [74, 76, 81], 0.3, 0.13, { long: 3, echo: 0.95 }); note(r, t, 'choir', 62, 0.14, { long: 3.4, echo: 0.9 }); },
@@ -202,7 +219,7 @@ export const NOISES: Record<NoiseName, Noise> = {
   /** Percival sits down and plugs himself in */
   plug: (r, t) => { tock(r, t, 410, 0.24); clink(r, t + 0.02, 900, 0.05, 0.2); tone(r, t + 0.1, 98, { to: 146.8, loud: 0.1, long: 1.6, rise: 0.7, kind: 'triangle', echo: 0.3 }); note(r, t + 0.9, 'glass', 69, 0.1, { long: 3, echo: 0.9 }); },
   /** he gets slower, and then he sleeps */
-  sleep: (r, t) => [66, 64, 62, 57].forEach((k, i) => note(r, t + i * (0.34 + i * 0.12), 'accordion', k, 0.1 - i * 0.014, { long: 0.34 + i * 0.16, echo: 0.5 })),
+  sleep: (r, t) => [66, 64, 62, 57].forEach((k, i) => note(r, t + i * (0.34 + i * 0.12), 'accordion', k, 0.3 - i * 0.05, { long: 0.34 + i * 0.16, echo: 0.5 })),
   /** the whole town flickers, and Uma's fuse goes */
   fuse: (r, t) => { hiss(r, t, { kind: 'highpass', from: 2400, loud: 0.24, long: 0.07, rise: 0.001 }); tock(r, t, 190, 0.4); tone(r, t + 0.02, 196, { to: 49, bend: 0.9, loud: 0.16, long: 1, kind: 'sawtooth', rise: 0.01 }); },
   flicker: (r, t) => [0, 0.06, 0.17].forEach(at => { tock(r, t + at, 900, 0.04); tone(r, t + at, 99, { loud: 0.07, long: 0.05, kind: 'sawtooth' }); }),
@@ -214,21 +231,21 @@ export const NOISES: Record<NoiseName, Noise> = {
 
   // Games
   boost: (r, t) => { hiss(r, t, { from: 500, to: 2600, bend: 0.3, loud: 0.3, long: 0.7, rise: 0.03, sharp: 0.9 }); tone(r, t, 146, { to: 440, bend: 0.3, loud: 0.13, long: 0.5, kind: 'sawtooth' }); notes(r, t, 'pluck', [74, 81, 86], 0.04, 0.24); },
-  gate: (r, t) => { const { n } = nth('gate', t, 20); notes(r, t, 'marimba', [ASKS[n % 5] + 12, ASKS[n % 5] + 19], 0.07, 0.3); },
+  gate: (r, t) => { const { n } = nth('gate', t, 20); notes(r, t, 'marimba', [ASKS[n % 5] + 12, ASKS[n % 5] + 19], 0.07, 0.2); },
   /** three, two, one (and "go") */
-  ready: (r, t) => { note(r, t, 'melodica', 62, 0.3, { long: 0.34, echo: 0.3 }); tock(r, t, 420, 0.14); },
+  ready: (r, t) => { note(r, t, 'melodica', 69, 0.5, { long: 0.34, echo: 0.3 }); tock(r, t, 420, 0.14); },
   go: (r, t) => { notes(r, t, 'melodica', [74, 78, 81], 0, 0.24, { long: 0.8, echo: 0.4 }); tock(r, t, 560, 0.18); },
   /** her car loses its thread */
   wobble: (r, t) => { for (let i = 0; i < 5; i++) tone(r, t + i * 0.13, 420 - i * 34, { to: 300 - i * 24, loud: 0.1, long: 0.14, kind: 'triangle' }); clink(r, t, 610, 0.07, 0.2); },
   /** a dust devil puts on a shirt */
-  flap: (r, t) => [0, 0.08, 0.15, 0.25].forEach(at => hiss(r, t + at, { from: 700, to: 340, loud: 0.2, long: 0.07, rise: 0.006, sharp: 0.8 })),
+  flap: (r, t) => [0, 0.08, 0.15, 0.25].forEach(at => hiss(r, t + at, { from: 700, to: 340, loud: 0.34, long: 0.07, rise: 0.006, sharp: 0.8 })),
   lantern: (r, t) => { hiss(r, t, { from: 300, to: 700, loud: 0.16, long: 0.6, rise: 0.12 }); note(r, t + 0.14, 'glass', [81, 78, 86, 88][nth('lantern', t, 9).n % 4], 0.1, { long: 2.4, echo: 0.9 }); },
   win: (r, t) => { notes(r, t, 'pluck', [62, 66, 69, 74], 0.08, 0.34); notes(r, t + 0.34, 'melodica', [74, 78, 81], 0, 0.17, { long: 1.5, echo: 0.5 }); notes(r, t + 0.36, 'glass', [86, 90, 93], 0.09, 0.14, { long: 2, echo: 0.8 }); note(r, t + 0.34, 'bass', 38, 0.4, { long: 1.4 }); },
   /** it went wrong, and nobody is to blame */
   oops: (r, t) => { notes(r, t, 'marimba', [67, 66, 64], 0.15, 0.3); note(r, t + 0.48, 'brass', 57, 0.13, { long: 0.7 }); },
 
   // What the first game had already, but in the key of this music, so that nothing rubs
-  choose: (r, t) => { tock(r, t, 620, 0.1); notes(r, t, 'pluck', [74, 81], 0.07, 0.3); },
+  choose: (r, t) => { tock(r, t, 620, 0.1); notes(r, t, 'pluck', [74, 81], 0.07, 0.15); },
   crate: (r, t) => { thud(r, t, 0.36, 76, 0.26); sand(r, t + 0.05, 0.14, 1300, 0.22); tock(r, t + 0.02, 240, 0.12); },
   build: (r, t) => { thud(r, t, 0.34, 84, 0.2); [0.13, 0.23, 0.31].forEach((at, i) => tock(r, t + at, [640, 720, 640][i], 0.16)); notes(r, t + 0.42, 'marimba', [69, 74], 0.09, 0.3); note(r, t + 0.52, 'glass', 86, 0.12, { long: 1.8, echo: 0.7 }); },
   join: (r, t) => { notes(r, t, 'marimba', [62, 66, 69, 74], 0.09, 0.3); note(r, t + 0.28, 'glass', 86, 0.1, { long: 1.6, echo: 0.8 }); },
@@ -259,4 +276,4 @@ export const NOISES: Record<NoiseName, Noise> = {
 };
 /** Seconds that must lie between two of the same kind, and how loudly the music makes room. */
 export const GAPS: Partial<Record<NoiseName, number>> = { step: 0.09, thump: 0.12, land: 0.12, stone: 0.02, lampOn: 0.05, lampOff: 0.05, type: 0.03, drop: 0.05, spark: 0.06, wipe: 0.12, hen: 0.15 };
-export const HUSH: Partial<Record<NoiseName, [much: number, seconds: number]>> = { supper: [0.45, 5], bell: [0.6, 2.5], cry: [0.25, 4], allIn: [0.3, 9], breathOut: [0.6, 4], phone: [0.5, 1.5], thunder: [0.7, 2] };
+export const HUSH: Partial<Record<NoiseName, [much: number, seconds: number]>> = { supper: [0.45, 5], bell: [0.6, 2.5], cry: [0.25, 4], allIn: [0.1, 10], breathOut: [0.6, 4], phone: [0.5, 1.5], thunder: [0.7, 2] };

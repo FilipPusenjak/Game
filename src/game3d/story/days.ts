@@ -1,7 +1,7 @@
 // The seventeen days of Mars. Each is a small script: somebody holds up the orange lamp, one big thing is done by hand,
 // two boxes are chosen, and the supper bell ends the day.
 import type { Scene } from '../flow';
-import { tune } from '../music';
+import { layers, tune } from '../music';
 import type { Play } from '../play';
 import { arrive, give, monthOf } from '../rules/game';
 import { PLACES } from '../rules/land';
@@ -32,6 +32,8 @@ function* wake(p: Play, hour = 8.4): Scene {
   setUp(p);
   w.hour(hour);
   tune('town');
+  // The more houses there are, the more people play.
+  layers(g.town.length / 36);
   const b = bed(p);
   w.standUp(b.x, b.z, b.turn + Math.PI);
   p.light();

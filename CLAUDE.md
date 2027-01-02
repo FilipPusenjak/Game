@@ -89,17 +89,22 @@ After Ceres the player chooses the order of the next four.
 
 | Folder | What is in it |
 |---|---|
-| `rules` | The land, the flight, the town and the drive. No pictures, no browser, no clock, no chance. Everything by hand and every autopilot goes through the same functions |
-| `data` | `mars.json` (buildings, crates, crew) and `story.json` (every word that somebody says) |
-| `scene` | The pictures, with three.js: stage (camera, sun, sky, last touches), ground, models, dust, people, and the town that unfolds |
+| `rules` | The land, the flight, walking, driving, the rope, the town, the boxes, and the rules of every big moment. No pictures, no browser, no clock, no chance. Everything by hand and every autopilot goes through the same functions. `game.ts` holds the chapter as it is saved |
+| `data` | `mars.json` (buildings, yards, boxes, who arrives when), `people.json` (the 36 people, their small talk), `chapter.json` (every word of the days 1 to 16), `story.json` (the first day), `looks.json` (faces, suits, sizes), and words for landings and the rope |
+| `story` | What happens when. `main.ts` is the first page, a new game and going on. `days.ts` has one small script for each day. `moments` holds the big things by hand, `wishes` the blue ones, `supper.ts` the evening, `roam.ts` being free between them, `bench.ts` the four boxes, `home.ts` who stands where |
+| `modes` | Ways of playing: walking, driving, building, landing, and those that belong to one moment. Each has its keys, its camera and its card |
+| `scene` | The pictures, with three.js: stage (camera, sun, sky, last touches), ground, places, houses, people, rope, dust, lights |
 | `hud` | The cards over the picture (React) |
-| `play.ts` | The director: which part of the day it is, who speaks, where the camera stands |
-| `keys.ts`, `sound.ts` | Keys and mouse; engines, wind and babbling voices. Music and short sounds come from `src/ui/sound` |
+| `tones`, `music.ts`, `sound.ts` | The music as notes, the instruments, short sounds, lasting sounds and voices. `tune()` picks the music, `layers()` how many people play it, `ding()` makes a short sound, `speak()` lets somebody talk |
+| `play.ts`, `world.ts`, `flow.ts` | The director, everything that exists on Mars, and how a script can wait, ask, play and go on |
+| `tryouts` | Single parts that can be opened alone: `#try=day4` at the end of the address, or `#try=sounds`. `robot.ts` plays the whole chapter to test it |
 
+- A script of the story is a list of steps (`function*`): `yield 1.2` waits, `yield* p.say(...)` lets somebody speak, `yield* p.play(new Walking(...))` lets the player play. It ends cleanly when somebody goes back to the first page.
 - Anything that is told "in a moment" goes through `later()`, which follows the clock of the game, so a pause or a new start cannot mix up the story.
-- Models are glued together (`glue`), one piece for each colour, or the picture gets slow. The picture becomes simpler by itself on a slow computer (`pace`).
+- Models are glued together, or the picture gets slow. All houses of the town are drawn in one go (`Pile` in `clay.ts`). The picture becomes simpler by itself on a slow computer (`pace`).
 - With `#test` at the end of the address, the page does not run by itself, and a script can play it step by step (`window.play`).
-- `tests/game3d.test.ts` checks that the autopilot lands softly, that slow hands can land too, that hands off means a crash, that Uma's town works and a careless one does not, that the canyon can be driven both ways, and that every person and every choice has words.
+- The game is kept every evening and after every big thing, under `missed-window-3d` in the browser. `check` in `rules/game.ts` refuses a broken one. A big moment that is played again from the first page changes nothing but the stars.
+- `tests/game3d*.test.ts` check the rules, the words (nobody speaks longer than two lines, everybody has something to say), the buildings and the sounds.
 
 ## The brief
 - The player runs a private space company making humanity multiplanetary. The full game

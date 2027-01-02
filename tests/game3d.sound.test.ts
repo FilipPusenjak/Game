@@ -1,7 +1,7 @@
 // Nobody who built this could hear it. So the notes are checked: do the bars add up, is everything in tune,
 // is the breath of the ground where it was promised, and does every sound have a recipe that works?
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Band, COMES, makeDesk, SHARED } from '../src/game3d/tones/band';
+import { Band, COMES, makeDesk, rehearse, SHARED } from '../src/game3d/tones/band';
 import { iron, make, nearest, newborn, hen, holds, RATE } from '../src/game3d/tones/samples';
 import { ASKS, barOf, plan, TUNES, WHOLE, type Note, type TuneName, type Who } from '../src/game3d/tones/score';
 import { NOISES, type NoiseName } from '../src/game3d/tones/noises';
@@ -171,6 +171,9 @@ describe('the instruments', () => {
     const child = newborn();
     fine(child, 'child');
     expect(child.length / RATE).toBeLessThan(4);
+  });
+  it('can play every tune from its first bar to its last', () => {
+    for (const name of names) { const m = silent(); expect(rehearse(makeDesk(m.ctx), name, plan(name).length)).toBeGreaterThan(70); expect(m.started.length, name).toBeGreaterThan(60); }
   });
   it('the town begins with one piano, and everybody else comes one after the other', () => {
     for (const name of SHARED) {

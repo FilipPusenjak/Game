@@ -111,7 +111,7 @@ export class Landing extends Mode<Landed> {
       w.dust.puff({ at: V(f.x, f.y + 3, f.z), n: 60, spread: 22, size: 3, grows: 7, life: 1.2, color: '#ffc06a', a: 0.9, drag: 2 });
       w.ship.visible = false;
     } else {
-      sound('land');
+      sound('touchdown');
       w.shake = 0.3 + hit.speed * 0.16;
       w.dust.puff({ at: V(f.x, f.y + 0.5, f.z), n: 90, spread: 24, size: 4, grows: 8, life: 2.4, color: '#e0986a', a: 0.5, drag: 1.6 });
       w.shipTurn = Math.atan2(-f.x, -f.z);

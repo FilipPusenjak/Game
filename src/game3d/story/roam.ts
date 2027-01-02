@@ -8,6 +8,7 @@ import { findWay, follow, type Way } from '../rules/way';
 import type { Feet, Rover } from '../rules/drive';
 import type { Load } from '../rules/rope';
 import { walkTo, type Steps, type Walker } from '../rules/walk';
+import { playing, tune } from '../music';
 import { build } from './bench';
 import { wishDeeds } from './wishes';
 import { fill, nameOf, words } from './words';
@@ -49,6 +50,10 @@ export function* roam(p: Play, o: Roam): Scene<string> {
   const at = () => (drives ? w.r : w.me);
   const more = (dt: number) => {
     o.more?.(at(), dt, drives);
+    // The town's song stays in the town. Out in the land there is another one.
+    const far = Math.hypot(at().x + 20, at().z);
+    if (drives && far > 190 && playing() === 'town') tune('drive');
+    if (far < 110 && playing() === 'drive') tune('town');
     if (o.to && Math.hypot(at().x - o.to.x, at().z - o.to.z) < o.to.r) p.nudge('there');
   };
   p.leave = o.leave ?? null;

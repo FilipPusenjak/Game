@@ -4,7 +4,7 @@ import { SOUNDS, type SoundName } from '../ui/sound/effects';
 import { channel, getSettings, onChange, play } from '../ui/sound/player';
 import { MOODS } from '../ui/sound/tunes';
 import { Band, fetch, makeDesk, missing, type Desk } from './tones/band';
-import { GAPS, HUSH, NOISES, type NoiseName } from './tones/noises';
+import { GAPS, HUSH, NOISES, prepare, type NoiseName } from './tones/noises';
 import { world } from './tones/out';
 import { barOf, plan, TUNES, type TuneName } from './tones/score';
 
@@ -51,6 +51,8 @@ export function tune(name: TuneName | null) {
   wanted = name;
   compose();
 }
+/** Which music was asked for last. */
+export const playing = () => wanted;
 /**
  * How many people play the town's songs (town, night and dark), from 0 to 1. With 0 there is one piano.
  * Then come: bass, harp, marimba, strings, glass, shaker, choir, melodica.
@@ -104,13 +106,15 @@ function compose() {
   if (getSettings().music === 0) { deck.next = Math.max(deck.next, now + 0.1); return; }
   // After a pause it goes on from now, and does not hurry to catch up.
   if (deck.next < now) deck.next = now + 0.06;
-  while (deck.next < now + AHEAD) {
+  // In the cave one has to look further ahead, to begin together with the ground.
+  const ahead = deck.name === 'cave' ? 3.5 : AHEAD;
+  while (deck.next < now + ahead) {
     const bar = barOf(deck.name, deck.bar);
     if (deck.name === 'cave' && now - breaths.last < 14) {
-      // The bar waits a little for the ground, or begins a little sooner.
-      const due = breaths.last + Math.ceil((deck.next - breaths.last - 3) / breaths.every) * breaths.every;
-      if (due > now && Math.abs(due - deck.next) < 3.2) deck.next = due;
-      if (deck.next >= now + AHEAD) break;
+      // The bar waits for the ground, or begins a little sooner. After the first one they are together.
+      const due = breaths.last + Math.ceil((deck.next - breaths.last - 2.5) / breaths.every) * breaths.every;
+      deck.next = Math.max(now + 0.05, due);
+      if (deck.next >= now + ahead) break;
     }
     for (const x of bar.notes) deck.band.play(x, deck.next + x.at);
     deck.bars = [...deck.bars.slice(-3), { t: deck.next, long: bar.long }];
@@ -128,8 +132,8 @@ if (typeof window !== 'undefined') {
   const wait = (f: () => void) => (typeof requestIdleCallback === 'function' ? void requestIdleCallback(f, { timeout: 2000 }) : void setTimeout(f, 120));
   const ahead = () => {
     const name = order.find(n => missing(n).length > 0);
-    if (!name) return;
-    fetch(missing(name)[0]);
+    if (name) fetch(missing(name)[0]);
+    else if (!prepare()) return;
     setTimeout(() => wait(ahead), 90);
   };
   if (typeof AudioBuffer === 'function') setTimeout(() => wait(ahead), 1500);
@@ -139,7 +143,8 @@ if (typeof window !== 'undefined') {
 export function pulse(): { bar: number; beat: number; long: number } | null {
   if (!deck || !desk) return null;
   const now = desk.ctx.currentTime;
-  const b = deck.bars.find(x => now >= x.t && now < x.t + x.long);
+  // In the cave a bar may begin before the one before it is over, so the newest one counts.
+  const b = [...deck.bars].reverse().find(x => now >= x.t && now < x.t + x.long);
   if (!b) return null;
   const beats = TUNES[deck.name].bar;
   const k = (now - b.t) / b.long;

@@ -2,7 +2,7 @@
 // share of the echo. Nothing here knows which tune it is.
 import { hallFor } from '../../ui/sound/effects';
 import { luck } from '../rules/noise';
-import { barOf, plan, TUNES, type Note, type TuneName, type Who } from './score';
+import { barOf, plan, type Note, type TuneName, type Who } from './score';
 import { hertz, holds, make, nearest, RATE } from './samples';
 
 interface Chair { /** -1 left, 1 right */ side: number; loud: number; echo: number; /** seconds until it is there, and until it is gone */ rise?: number; fade: number; /** how much it trembles */ shiver?: number; /** it slides up into the note */ slide?: number; /** twenty people do not stand in one place */ many?: boolean; /** two reeds beside each other */ twin?: number }
@@ -44,15 +44,21 @@ export function buffer(name: string, from: () => Float32Array): AudioBuffer {
   }
   return b;
 }
+export const ready = (name: string) => shelf.has(name);
 const sampleOf = (who: Who, key: number) => buffer(`${who}${key}`, () => make(who, key));
+const needs = new Map<TuneName, [Who, number][]>();
 /** All samples that a tune needs and that are not on the shelf yet. */
 export function missing(name: TuneName): [Who, number][] {
-  const all = new Map<string, [Who, number]>();
-  for (let n = 0; n < plan(name).length; n++) for (const x of barOf(name, n).notes) {
-    const key = nearest(x.who, x.pitch);
-    if (!shelf.has(`${x.who}${key}`)) all.set(`${x.who}${key}`, [x.who, key]);
+  let all = needs.get(name);
+  if (!all) {
+    const found = new Map<string, [Who, number]>();
+    for (let n = 0; n < plan(name).length; n++) for (const x of barOf(name, n).notes) {
+      const key = nearest(x.who, x.pitch);
+      found.set(`${x.who}${key}`, [x.who, key]);
+    }
+    needs.set(name, (all = [...found.values()]));
   }
-  return [...all.values()];
+  return all.filter(([who, key]) => !shelf.has(`${who}${key}`));
 }
 export const fetch = ([who, key]: [Who, number]) => void sampleOf(who, key);
 
@@ -69,7 +75,7 @@ export function makeDesk(ctx: BaseAudioContext, to: AudioNode = ctx.destination)
   guard.release.value = 0.3;
   const out = ctx.createGain();
   // The limiter makes everything a little louder by itself, so this takes that away again.
-  out.gain.value = 0.62;
+  out.gain.value = 0.72;
   // All these instruments are soft and dark. A little air on top, or it sounds as if somebody sat on them.
   const air = ctx.createBiquadFilter();
   air.type = 'highshelf';
@@ -119,7 +125,6 @@ export class Band {
   fade(to: number, t: number, slow: number) {
     for (const g of [this.dry, this.hall]) g.gain.setTargetAtTime(to, t, slow);
   }
-  quiet(t: number) { for (const g of [this.dry, this.hall]) g.gain.setValueAtTime(0, t); }
   end() { this.leave(); }
 
   private part(who: Who) {
@@ -198,6 +203,8 @@ export class Band {
         const o = ctx.createOscillator();
         o.frequency.value = 4.9 + this.r() * 0.7;
         const much = ctx.createGain();
+        // Still at first, and only then it begins to tremble.
+        much.gain.value = 0;
         much.gain.setValueAtTime(0, t + 0.18);
         much.gain.linearRampToValueAtTime(r * chair.shiver, t + 0.7);
         o.connect(much).connect(s.playbackRate);
@@ -232,4 +239,3 @@ export function rehearse(desk: Desk, name: TuneName, bars: number, { n = 1, from
   }
   return t;
 }
-export const barsOf = (name: TuneName) => TUNES[name].form.flat().length && plan(name).length;

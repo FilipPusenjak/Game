@@ -142,6 +142,20 @@ export class World {
     this.rope = new RopeView(this);
     this.town.onDrop = () => { this.shake = Math.max(this.shake, 0.25); sound('crate'); };
     this.town.onUp = () => { sound('build'); this.everybody('cheer', 1.4); };
+    this.always = { things: new Set(this.scene.children), helpers: new Set(this.helpers) };
+  }
+  /** What belongs to Mars itself. Everything else was brought by some moment. */
+  private always: { things: Set<THREE.Object3D>; helpers: Set<unknown> };
+  /** Takes away whatever a moment has left behind, for example because somebody went to the first page in the middle of it. */
+  sweep() {
+    for (const o of [...this.scene.children]) {
+      if (this.always.things.has(o)) continue;
+      this.scene.remove(o);
+      o.traverse(m => { if (m instanceof THREE.Mesh || m instanceof THREE.Points) (m.geometry as THREE.BufferGeometry).dispose(); });
+    }
+    for (const h of [...this.helpers]) if (!this.always.helpers.has(h)) this.helpers.delete(h);
+    this.solids.clear();
+    this.dims = null;
   }
 
   // ---------- small helpers ----------
@@ -157,6 +171,7 @@ export class World {
       p = new Somebody(id);
       this.people.set(id, p);
       this.scene.add(p.model);
+      this.always?.things.add(p.model);
     }
     return p;
   };

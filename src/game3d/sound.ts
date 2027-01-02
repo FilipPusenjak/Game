@@ -164,11 +164,11 @@ export function hum(h: Hum) {
   // The ground. Out is lower and longer than in.
   const out = Math.max(0, breath);
   const into = Math.max(0, -breath);
-  to(l.ground.gain.gain, out * 0.7 + into * 0.28, 0.16);
+  to(l.ground.gain.gain, out * 0.4 + into * 0.18, 0.16);
   to(l.ground.filter.frequency, 110 + out * 190 + into * 90, 0.2);
   to(l.sigh.gain.gain, out * 0.16 + into * 0.1, 0.16);
   to(l.sigh.filter.frequency, 300 + out * 260 + into * 420, 0.25);
-  to(l.chest.gain, out * 0.3 + into * 0.12, 0.2);
+  to(l.chest.gain, out * 0.17 + into * 0.08, 0.2);
   to(l.lungs[0].frequency, 38 + out * 9 + into * 5, 0.3);
 
   const creak = Math.max(0, rope - 0.15) / 0.85;

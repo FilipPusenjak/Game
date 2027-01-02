@@ -12,6 +12,7 @@ import { setUp } from './home';
 /** Nobody and nothing is here any more. */
 export function clean(p: Play) {
   const w = p.world;
+  w.sweep();
   w.town.clear();
   w.stands = [];
   w.front = NO_STORM;
