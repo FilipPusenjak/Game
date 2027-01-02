@@ -23,6 +23,11 @@ The player stands on the ground in a suit, and ships as tall as towers come down
 - **The real choice is who goes last**, to the raw ground: people, who can die there, or the reactor that the city will need. Whoever crashes on a good place blocks it for the others.
 - **Step 1 is done, the rules** (`rules/fleet.ts`, `arrive.ts`, `plough.ts`, `lean.ts`, `data/fleet.json`, `tests/fleet.test.ts`, measured with `scripts/epic/fleets.ts`). The computer brings everybody down from every landing place and in every order of the ships. Slow hands (0.4 seconds late) do too. Half a second late, and with the ships in a bad order, it can go wrong when one lets them go round again and again: then the Meridian and the Anselm run dry. The board has to say that clearly.
 - **Found while measuring:** the Halcyon first landed well without any light, so the lamp was no use. And at first there was time for both places even without having heard Earth, so it cost nothing.
+- **What the repair chat said about this plan**, and what follows from it:
+  - Four kinds of landing and a finale may be too much to learn in fifteen minutes. The owner has been asked if the Anselm should come down by itself, as something to watch. Its fuel still counts at the board.
+  - Pushing stones must not be a slow beginning: fewer stones, and a ship in the sky from the first moment.
+  - From below it is hard to judge where a ship will land: a light on the ground shows it, with a line up to the ship and its height.
+  - Why a rover can hold a ship: it is nearly empty, weighs a third on Mars, and stands almost upright. At six degrees, two tons of pull at its nose are enough. The rover needs an anchor in the ground, and one has to see that.
 - **From what the owner said about the water and the storm:** one sees every job being done and does not only press a key. Nothing comes out of nowhere: a ship is a point of light long before it is above one. No hard cuts between the board, the ground and the ships. The last ship gets a proper ending, upright and propped up. Nobody counts aloud all the time, and labels are written the way people talk (never "air of Luis"). Pictures must be sharp.
 
 ## How a mission was built until now
@@ -37,5 +42,15 @@ It went well twice in this order. Each step is a commit that runs.
 
 Good examples to copy from: `rules/dark.ts`, `missions/dark.ts`, `missions/haven.ts`, and for the landing `rules/descent.ts` and `missions/fall.ts`.
 
-## Seen, and not mended yet
-- Whoever begins the storm again at "The race" reads "You have lost the lamps" at once, because the rover stands 50 m from the first post there.
+## Later: the big graphics round
+The owner played everything up to the storm and sent a list. What could be mended at once is done (see "The owner's first list" in `epic-missions.md`). These were put off on purpose, in the owner's words "a lateer". They are one job of their own, for all missions together, and not part of the next mission:
+- **The horizon is too low poly.** The far land (36 km, `ground.ts`, `relief.ts`) needs finer shapes and a better edge.
+- **The coming storm does not look good enough** (`wall.ts`): the wall of dust in the field, before it arrives. It should be darker, deeper and always moving, with a foot that swallows the ground.
+- **Everything should look better in general**: light, ground close by, metal, faces of rock. Keep under 1.4 million triangles, and try it on a laptop.
+- A faint bright line at the very top of the gully, when one looks up from the rope to the edge.
+
+## Rules that came out of that list
+- Nobody presses E and it has simply happened. Every new action gets a short movement in `ACTS` (`doing.ts`).
+- No hard jump from one place to another. Something has to be seen between them, or the picture goes dark for a moment and says how much time has passed.
+- Whatever falls or comes has to be seen from where it starts.
+- People speak like a crew: short, with "don't" and "it's", hardly any "Commander", no numbers of people being counted, nothing that sounds like a saying. Read every line aloud.

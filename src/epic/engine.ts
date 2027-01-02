@@ -4,16 +4,17 @@ import { Air, U } from './air';
 import { unpack, type Ready } from './bake';
 import { Ground } from './ground';
 import { Lens } from './lens';
+import { Pace, RUNGS } from './pace';
 import { Pebbles } from './pebbles';
 import type { Relief } from './relief';
 
 /** How finely the picture is painted. The game finds the right one by itself, and the player may choose. */
 export interface Fine { name: string; points: number; shadow: number; ground: number; samples: number; stones: number; steps: number }
 export const FINES: Fine[] = [
-  { name: 'Simple', points: 0.55e6, shadow: 1024, ground: 96, samples: 0, stones: 0.5, steps: 26 },
-  { name: 'Light', points: 0.95e6, shadow: 2048, ground: 96, samples: 2, stones: 0.5, steps: 32 },
-  { name: 'Good', points: 1.6e6, shadow: 2048, ground: 128, samples: 4, stones: 1, steps: 44 },
-  { name: 'Best', points: 3.4e6, shadow: 4096, ground: 160, samples: 4, stones: 1, steps: 64 },
+  { name: 'Simple', points: 0.7e6, shadow: 1024, ground: 96, samples: 0, stones: 0.5, steps: 26 },
+  { name: 'Light', points: 1.25e6, shadow: 2048, ground: 96, samples: 2, stones: 0.5, steps: 32 },
+  { name: 'Good', points: 2.5e6, shadow: 2048, ground: 128, samples: 4, stones: 1, steps: 44 },
+  { name: 'Best', points: 5.5e6, shadow: 4096, ground: 160, samples: 4, stones: 1, steps: 64 },
 ];
 /** A lamp somewhere on Mars. Only the nearest ones really shine on things. */
 export interface Lamp { at: THREE.Vector3; color: [number, number, number]; power: number; reach: number }
@@ -37,13 +38,15 @@ export class Engine {
   fine = 2;
   auto = true;
   time = 0;
+  /** which part of its points the picture has at the moment */
+  private share = 1;
+  private clock = new Pace();
   /** milliseconds between two pictures, as an average */
-  pace = 16;
+  get pace() { return this.clock.now; }
   /** false in space, where there is no land */
   land = true;
   /** where the fine shadows lie, and how wide */
   shade = { at: new THREE.Vector3(), wide: 70 };
-  private slow = 0;
   private last = new THREE.Vector3();
   constructor(public canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: location.hash.includes('test') });
@@ -81,6 +84,8 @@ export class Engine {
     if (free) this.stones.free = free;
     this.scene.add(this.ground.group, this.stones.group);
     this.air.sun.shadow.mapSize.set(f.shadow, f.shadow);
+    // A wider blur is made of scattered points, and on smooth metal one sees them as a grid.
+    this.air.sun.shadow.radius = 1;
     this.air.sun.shadow.map?.dispose();
     this.air.sun.shadow.map = null;
     this.lens.samples(f.samples);
@@ -90,7 +95,7 @@ export class Engine {
   setFine(i: number) { if (i === this.fine || i < 0 || i >= FINES.length) return; const g = FINES[this.fine].ground !== FINES[i].ground || FINES[this.fine].stones !== FINES[i].stones; this.fine = i; if (g) { this.build(); this.cut(); } else { const f = FINES[i]; this.air.sun.shadow.mapSize.set(f.shadow, f.shadow); this.air.sun.shadow.map?.dispose(); this.air.sun.shadow.map = null; this.lens.samples(f.samples); U.uSteps.value = f.steps; this.size(); } }
   size() {
     const [w, h] = [this.canvas.clientWidth || innerWidth, this.canvas.clientHeight || innerHeight];
-    const k = Math.min(devicePixelRatio, 2, Math.sqrt(FINES[this.fine].points / (w * h)));
+    const k = Math.min(devicePixelRatio, 2, Math.sqrt((FINES[this.fine].points * (this.auto ? this.share : 1)) / (w * h)));
     const [a, b] = [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))];
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(a, b, false);
@@ -99,7 +104,7 @@ export class Engine {
     this.camera.updateProjectionMatrix();
   }
   /** The camera has jumped to another place: everything there has to be ready before one sees it. */
-  cut() { this.last.copy(this.camera.position); this.stones.all(this.camera.position, this.high()); }
+  cut() { this.last.copy(this.camera.position); this.ground.jump(); this.stones.all(this.camera.position, this.high()); }
   high() { const p = this.camera.position; return p.y - this.relief.height(p.x, p.z, 30); }
   get ready() { return !this.land || (this.ground.ready && this.stones.ready); }
   /** Before every picture: the land, the lamps and the shadows follow the camera. */
@@ -121,15 +126,9 @@ export class Engine {
   /** The three lamps that shine into the dust. */
   glows() { const p = this.camera.position; return [...this.lamps].sort((a, b) => a.at.distanceTo(p) / Math.sqrt(a.power + 1) - b.at.distanceTo(p) / Math.sqrt(b.power + 1)).slice(0, 3); }
   draw() { this.renderer.info.reset(); this.lens.draw(this.scene, this.camera, this.time); }
-  /** Measures how long a picture takes, and paints more simply if that is too long. Says so if it did. */
-  measure(ms: number): boolean {
-    if (ms > 250) return false;
-    this.pace += (ms - this.pace) * 0.04;
-    this.slow = this.pace > 25 ? this.slow + ms : 0;
-    if (!this.auto || this.slow < 2200 || !this.fine) return false;
-    this.slow = 0;
-    this.pace = 16;
-    this.setFine(this.fine - 1);
-    return true;
-  }
+  /** Measures how long a picture takes. The game finds the sharpest picture that is still quick enough. */
+  measure(ms: number) { const r = this.clock.add(ms); if (this.auto && r !== undefined) this.take(r); }
+  /** A new mission begins. */
+  fresh() { const r = this.clock.again(); if (this.auto) this.take(r); }
+  private take(rung: number) { const { fine, share } = RUNGS[rung]; this.share = share; if (fine !== this.fine) this.setFine(fine); else this.size(); }
 }

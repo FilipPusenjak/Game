@@ -12,6 +12,8 @@ export interface Hang {
   on: boolean;
   /** seconds since it left the wall */
   air: number;
+  /** it has been kicked off the wall. Without that it rolls over every edge, and never flies by itself */
+  leaps: boolean;
   /** how hard it has just hit something, in metres a second */
   hit: number;
   /** how hard the rope pulls. 1 is the weight of the empty rover */
@@ -23,7 +25,7 @@ export interface Hang {
   rest: number;
 }
 export interface Ropes { /** 1 is down, -1 is up */ down: number; side: number; kick: boolean }
-export const HANG = { down: 8.5, leap: 12.5, up: 6.2, falls: 3.71, room: 1.15, kick: 4.4, side: 3.4, hurts: 4.6, wide: 2.1 };
+export const HANG = { down: 8.5, leap: 12.5, up: 6.2, falls: 3.71, room: 1.15, kick: 4.4, side: 3.4, hurts: 4.6, wide: 2.1, holds: 5.5 };
 export type High = (x: number, z: number) => number;
 /** Where the rope comes over the edge. */
 export const ANCHOR = { x: EDGE.x, y: EDGE.h + 2.4, z: EDGE.z + 3 };
@@ -38,13 +40,13 @@ function out(h: High, x: number, z: number): [number, number, number] {
 export function newHang(h: High, x: number, z: number): Hang {
   const [nx, ny, nz] = out(h, x, z);
   const p = { x: x + nx * HANG.room, y: h(x, z) + ny * HANG.room, z: z + nz * HANG.room };
-  return { ...p, vx: 0, vy: 0, vz: 0, line: Math.hypot(p.x - ANCHOR.x, p.y - ANCHOR.y, p.z - ANCHOR.z), feed: 0, on: true, air: 0, hit: 0, load: 0, nx, ny, nz, lean: 0, rest: 0 };
+  return { ...p, vx: 0, vy: 0, vz: 0, line: Math.hypot(p.x - ANCHOR.x, p.y - ANCHOR.y, p.z - ANCHOR.z), feed: 0, on: true, air: 0, leaps: false, hit: 0, load: 0, nx, ny, nz, lean: 0, rest: 0 };
 }
 /** "full" is how many tanks are full: a heavy rover swings slower and pulls harder. */
 export function hang(s: Hang, m: Ropes, h: High, solids: Solid[], dt: number, full = 0): Hang {
   const n: Hang = { ...s, hit: 0, rest: Math.max(0, s.rest - dt) };
   const mass = 1 + 0.32 * full;
-  const want = m.down > 0 ? (s.on ? HANG.down : HANG.leap) : m.down < 0 ? -HANG.up / (1 + 0.1 * full) : 0;
+  const want = m.down > 0 ? (s.leaps ? HANG.leap : HANG.down) : m.down < 0 ? -HANG.up / (1 + 0.1 * full) : 0;
   n.feed += clamp(want - s.feed, -11 * dt, 9 * dt);
   n.vy -= HANG.falls * dt;
   let push = 0;
@@ -55,7 +57,7 @@ export function hang(s: Hang, m: Ropes, h: High, solids: Solid[], dt: number, fu
     // Downhill along the wall, and away from it on a ledge.
     if (m.down > 0) { const k = 2.6 * s.ny; n.vz -= k * s.ny * dt; n.vy -= k * Math.abs(s.nz) * dt; }
     if (m.down < 0) { push = 1.1; n.vz += push * s.ny * dt; n.vy += push * Math.abs(s.nz) * dt; }
-    if (m.kick && n.rest <= 0) { n.vx += s.nx * HANG.kick * 0.5; n.vy += s.ny * HANG.kick + 0.3; n.vz += s.nz * HANG.kick; n.on = false; n.air = 0; n.rest = 1.1; }
+    if (m.kick && n.rest <= 0) { n.vx += s.nx * HANG.kick * 0.5; n.vy += s.ny * HANG.kick + 0.3; n.vz += s.nz * HANG.kick; n.on = false; n.air = 0; n.leaps = true; n.rest = 1.1; }
   } else n.vx += m.side * HANG.side * 0.4 * dt;
   n.lean += (m.side * 0.45 - n.lean) * Math.min(1, dt * 4);
   n.x += n.vx * dt; n.y += n.vy * dt; n.z += n.vz * dt;
@@ -83,8 +85,15 @@ export function hang(s: Hang, m: Ropes, h: High, solids: Solid[], dt: number, fu
   const [nx, ny, nz] = out(h, n.x, n.z);
   const k = Math.min(1, dt * 9);
   n.nx += (nx - n.nx) * k; n.ny += (ny - n.ny) * k; n.nz += (nz - n.nz) * k;
-  const off = (n.y - h(n.x, n.z)) * ny;
+  let off = (n.y - h(n.x, n.z)) * ny;
   n.on = false;
+  // Over an edge the rope lays it back onto the wall, so that the wheels stay on the rock.
+  if (!n.leaps && m.down >= 0 && full < 0.1 && off > HANG.room) {
+    const q = Math.min(off - HANG.room, HANG.holds * dt);
+    n.x -= nx * q; n.y -= ny * q; n.z -= nz * q; off -= q;
+    const away = n.vx * nx + n.vy * ny + n.vz * nz;
+    if (away > 0) { const k2 = away * Math.min(1, dt * 12); n.vx -= nx * k2; n.vy -= ny * k2; n.vz -= nz * k2; }
+  }
   if (off < HANG.room) { const q = HANG.room - off; n.x += nx * q; n.y += ny * q; n.z += nz * q; meets(nx, ny, nz); n.on = true; }
   else if (s.on && off < HANG.room + 0.6) n.on = true;
   for (const b of solids) {
@@ -100,6 +109,7 @@ export function hang(s: Hang, m: Ropes, h: High, solids: Solid[], dt: number, fu
     n.vx += (ex < 0 ? -1 : 1) * 5 * dt;
   }
   n.air = n.on ? 0 : s.air + dt;
+  if (n.on && n.rest < 0.8) n.leaps = false;
   return n;
 }
 /** Rocks that stick out of the wall. "high" is their real height here, not above the ground. */

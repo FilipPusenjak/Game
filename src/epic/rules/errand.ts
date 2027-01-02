@@ -116,7 +116,7 @@ export function act(e0: Errand, m: Moves, p: Place, dt: number): [Errand, Event[
   // ------------------------------------------------ the rover and what hangs on it
   const held = e.rope.on;
   if (held || e.mode === 'car' || Math.abs(e.car.speed) > 0.01 || Math.hypot(e.core.vx, e.core.vz) > 0.02) {
-    const t = haul(e.car, hands, e.core, e.rope, p.land, dt, { storm: e.storm });
+    const t = haul(e.car, hands, e.core, e.rope, p.land, dt, { storm: e.storm }, !freed(e.n));
     [e.car, e.core, e.rope] = [t.r, t.c, t.p];
   } else e.rope = { ...e.rope, off: e.rope.off + dt };
   if (held && !e.rope.on && e.mode !== 'rods') ev.push('slipped');

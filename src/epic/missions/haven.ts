@@ -1,6 +1,7 @@
 // Everything that stands and moves in the storm: the field with the sails, the rover full of batteries, the posts, the camp beside the ship, the reactor, and the wall of dust.
 import * as THREE from 'three';
 import type { Lamp } from '../engine';
+import { doors, type Doing } from '../doing';
 import { beam } from '../fx';
 import { Props } from '../game';
 import { gait, type Does } from '../gait';
@@ -40,6 +41,9 @@ export interface View {
 export class Haven {
   props: Props;
   rover = rover();
+  /** what the player's hands are busy with */
+  doing?: Doing;
+  private door = doors(this.rover);
   me = new Person('#b5431c', 0.7, 14, 1, true);
   mate = new Person('#4f7a52', 0.7, 12, 2, true);
   hurt = new Person('#3f6f8f', 0.9, 12, 2, true);
@@ -189,10 +193,11 @@ export class Haven {
       if (e.carry === 'lost') { this.lost.pose(gait(e.foot, t, 'limp')); lies.push(this.lost); }
       else if (near(e.who, 40)) { this.lost.pose(gait({ ...e.foot, x: e.who.x, z: e.who.z, y: high(e.who.x, e.who.z), turn: Math.atan2(WIND.x, WIND.z), vx: 0, vz: 0 }, gone ? 0 : t, 'lies')); lies.push(this.lost); }
     }
-    for (const [who, f, does, k] of people) { who.group.visible = near(f, clear ? 700 : 60) && (who === this.me || Math.hypot(f.x - eye.x, f.y + 1.3 - eye.y, f.z - eye.z) > 1.2); if (who.group.visible) who.stand(gait(f, t, does, k), high); }
+    this.door(this.doing?.door ?? { k: 0, side: 1 });
+    for (const [who, f, does, k] of people) { who.group.visible = near(f, clear ? 700 : 60) && (who === this.me || Math.hypot(f.x - eye.x, f.y + 1.3 - eye.y, f.z - eye.z) > 1.2); if (!who.group.visible) continue; const a = who === this.me && !o.stand ? this.doing?.show(f, g, q => gait(q, t, does, k), high) : undefined; if (a) who.stand(a.pose, a.ground); else who.stand(gait(f, t, does, k), high); }
     for (const q of lies) { q.group.visible = true; q.group.updateMatrixWorld(true); }
     // ------------------------------------------------ batteries: at the sails, in somebody's hands, on the shelf
-    const hold = (who: Person) => { const b = who.bones.chest.matrixWorld; return { p: V(0, -0.36, 0.5).applyMatrix4(b), q: new THREE.Quaternion().setFromRotationMatrix(b) }; };
+    const hold = (who: Person) => { const b = who.bones.chest.matrixWorld; return { p: V(0, -0.45, 0.42).applyMatrix4(b), q: new THREE.Quaternion().setFromRotationMatrix(b) }; };
     let n = 0;
     this.cells.forEach((q, i) => {
       const where = e.boxes[i];

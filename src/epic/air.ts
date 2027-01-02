@@ -321,8 +321,11 @@ export class Air {
     const right = new THREE.Vector3(d.z, 0, -d.x).normalize();
     const up = new THREE.Vector3().crossVectors(d, right);
     const point = (wide * 2) / s.shadow.mapSize.x;
-    const p = at.clone();
+    // It counts from a place near by, because the sun turns while one plays, and far from the middle of the map that would shift everything.
+    const near = new THREE.Vector3(Math.round(at.x / 64) * 64, Math.round(at.y / 64) * 64, Math.round(at.z / 64) * 64);
+    const p = at.clone().sub(near);
     for (const e of [right, up]) { const k = p.dot(e); p.addScaledVector(e, Math.round(k / point) * point - k); }
+    p.add(near);
     s.target.position.copy(p);
     s.position.copy(p).addScaledVector(d, 700);
     const c = s.shadow.camera;

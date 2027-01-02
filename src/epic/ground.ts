@@ -87,10 +87,13 @@ const SHAPE = /* glsl */`
   }`;
 const HOLE = 'if (uHole.w > 0.5 && all(lessThan(abs(vCell - uHole.xy), vec2(uHole.z)))) discard;';
 
+const UNSEEN = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 class Layer {
   cell: number;
   x = NaN; z = NaN;
   ready = false;
+  /** it lies around the camera, and not where the camera was before */
+  near = false;
   waits = false;
   /** 1 while it is not wanted: then it looks like the next one */
   fade = 1;
@@ -98,6 +101,8 @@ class Layer {
   tex: THREE.DataTexture;
   u = { tOwn: { value: null as THREE.Texture | null }, tNext: { value: null as THREE.Texture | null }, uOwn: { value: new THREE.Vector4() }, uNext: { value: new THREE.Vector4() }, uEyeL: { value: new THREE.Vector4() }, uHole: { value: new THREE.Vector4() } };
   middle!: THREE.Mesh;
+  /** What throws the shadows of the land: this layer as it is, without the soft way into the next one. So no shadow moves because the camera does. */
+  cast?: THREE.Group;
   constructor(public level: number, public n: number, pieces: THREE.BufferGeometry[], paint: Record<string, THREE.IUniform>) {
     this.cell = FIRST * 2 ** level;
     this.tex = new THREE.DataTexture(new Float32Array((n + 1) ** 2 * 4), n + 1, n + 1, THREE.RGBAFormat, THREE.FloatType);
@@ -115,22 +120,33 @@ class Layer {
       s.fragmentShader = swap(s.fragmentShader, '#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);');
       s.fragmentShader = swap(s.fragmentShader, '#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n irradiance *= gHole;');
     }, 'ground2');
-    const d = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
-    d.onBeforeCompile = s => {
-      Object.assign(s.uniforms, this.u);
-      s.vertexShader = swap(s.vertexShader, 'void main() {', `${SHAPE}\nvoid main() {\n shape();`);
-      s.vertexShader = swap(s.vertexShader, '#include <begin_vertex>', 'vec3 transformed = vec3(position.x, gOwn.x, position.z);');
-      s.fragmentShader = swap(s.fragmentShader, 'void main() {', `uniform vec4 uHole; varying vec2 vCell;\nvoid main() {\n ${HOLE}`);
-    };
-    d.customProgramCacheKey = () => 'ground2depth';
     for (const g of pieces) {
       const x = new THREE.Mesh(g, m);
-      x.customDepthMaterial = d;
       x.receiveShadow = true;
-      x.castShadow = this.cell < 3;
       x.matrixAutoUpdate = false;
       (x as unknown as { boundingSphere: THREE.Sphere }).boundingSphere = g.boundingSphere!.clone();
       this.group.add(x);
+    }
+    if (this.cell > 1.5 && this.cell < 4) {
+      // A little lower than the ground that one sees, or the ground would throw shadows on itself.
+      const low = (this.cell * this.cell * 0.05 + 0.08).toFixed(2);
+      const k = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+      k.onBeforeCompile = s => {
+        Object.assign(s.uniforms, this.u);
+        s.vertexShader = swap(s.vertexShader, 'void main() {', 'uniform highp sampler2D tOwn; uniform vec4 uOwn;\nvoid main() {');
+        s.vertexShader = swap(s.vertexShader, '#include <begin_vertex>', `vec3 transformed = vec3(position.x, texelFetch(tOwn, ivec2(position.xz + uOwn.w + 0.5), 0).x - ${low}, position.z);`);
+      };
+      k.customProgramCacheKey = () => `ground2cast${low}`;
+      this.cast = new THREE.Group();
+      for (const g of pieces) {
+        const x = new THREE.Mesh(g, UNSEEN);
+        x.customDepthMaterial = k;
+        x.castShadow = true;
+        x.matrixAutoUpdate = false;
+        (x as unknown as { boundingSphere: THREE.Sphere }).boundingSphere = g.boundingSphere!.clone();
+        this.cast.add(x);
+      }
+      this.cast.visible = false;
     }
     this.middle = this.group.children[0] as THREE.Mesh;
     this.group.visible = false;
@@ -139,7 +155,7 @@ class Layer {
     (this.tex.image.data as unknown as Float32Array).set(out);
     this.tex.needsUpdate = true;
     [this.x, this.z, this.ready, this.waits] = [x, z, true, false];
-    for (const m of this.group.children as THREE.Mesh[]) {
+    for (const m of [...this.group.children, ...(this.cast?.children ?? [])] as THREE.Mesh[]) {
       m.matrix.makeScale(this.cell, 1, this.cell).setPosition(x, 0, z);
       m.matrixWorldNeedsUpdate = true;
       const b = (m as unknown as { boundingSphere: THREE.Sphere }).boundingSphere;
@@ -188,7 +204,7 @@ export class Ground {
   constructor(private relief: Relief, private n = 160) {
     const paint = { uSand: { value: sand() }, uRock: { value: rock() }, uMist: { value: mist() }, uFine: { value: 1 } };
     const p = pieces(n);
-    for (let l = 0; l < LAYERS; l++) { const x = new Layer(l, n, p, paint); this.layers.push(x); this.group.add(x.group); }
+    for (let l = 0; l < LAYERS; l++) { const x = new Layer(l, n, p, paint); this.layers.push(x); this.group.add(x.group); if (x.cast) this.group.add(x.cast); }
     this.worker.postMessage({ map: relief.raw()[0] });
     // Whatever has been levelled or carved already, when the picture gets simpler in the middle of a mission.
     this.worker.postMessage({ pads: relief.pads, carving: relief.carved?.c });
@@ -201,7 +217,10 @@ export class Ground {
   /** Somebody has made a place level, or carved something into the land. */
   pads(carving?: Carving) { this.relief.carved = carving && new Carved(carving); this.worker.postMessage({ pads: this.relief.pads, carving }); for (const l of this.layers) l.x = NaN; }
   /** true as soon as there is ground everywhere around the camera */
-  get ready() { return this.first >= 0 && this.layers.slice(this.first).every(l => l.ready && !Number.isNaN(l.x)); }
+  get ready() { return this.first >= 0 && this.layers.slice(this.first).every(l => l.ready && l.near); }
+  /** The camera has jumped: nothing melts into anything, it is there at once. */
+  jump() { this.jumped = true; for (const l of this.layers) l.near = false; }
+  private jumped = false;
   private first = -1;
   /** Keeps the ground around the camera. "quick" is its speed in metres a second. */
   move(eye: THREE.Vector3, quick = 0, dt = 0.016) {
@@ -224,16 +243,19 @@ export class Ground {
       }
       // A layer that has been left behind is of no use.
       const near = Math.max(Math.abs(eye.x - x.x), Math.abs(eye.z - x.z)) < x.cell * h * 0.55;
+      x.near = near;
       const on = keep && x.ready && near;
+      if (x.cast) x.cast.visible = x.ready && near;
       const next = this.layers[l + 1];
       const carries = !next || next.group.visible;
       x.group.visible = on && carries;
       x.fade = x.group.visible ? clamp(x.fade + (wanted ? -dt : dt) * 1.6, l === LAYERS - 1 ? 0 : 0, 1) : 1;
-      if (!next) x.fade = 0;
+      if (!next || (this.jumped && wanted)) x.fade = 0;
       x.u.uOwn.value.set(x.x, x.z, x.cell, h);
       x.u.uEyeL.value.set(eye.x, eye.z, x.fade, 0);
       if (next) { x.u.tNext.value = next.tex; x.u.uNext.value.set(next.x, next.z, next.cell, h); } else { x.u.tNext.value = x.tex; x.u.uNext.value.w = 0; }
     }
+    if (this.jumped && this.ready) this.jumped = false;
     for (let l = 0; l < LAYERS; l++) {
       const [x, below] = [this.layers[l], this.layers[l - 1]];
       const hole = below?.group.visible ?? false;

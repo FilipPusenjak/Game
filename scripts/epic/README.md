@@ -1,12 +1,13 @@
 # Tools for building a mission
-They open the built page (`dist/epic`) in a browser without a window. Run `npm run build` before, or after a small change only
-`npx vite build --config vite.epic.config.ts && npx tsx scripts/bake.ts dist/epic/world.bin`, which takes seconds if the land is as it was.
+They open the built page (`dist/epic`) in a browser without a window. Run `npm run build` before, or after a small change only `scripts/epic/build.sh`.
 Pictures go to `.pictures`, which git ignores.
 
 | Tool | What it is for |
 |---|---|
 | `scripts/tests.sh` | All tests, in two halves at once. About a minute and a half |
 | `scripts/online.sh` | After a push: waits for the website, and compares its three pages with `dist` |
+| `epic/build.sh` | Builds only the epic, after a small change. Seconds, if the land is as it was |
+| `epic/body.js` | How somebody runs or does something, several moments side by side: `["file","body.js","\"front\""]` in the first night |
 | `epic/play.cjs` | Plays the page step by step and takes pictures |
 | `epic/whole.js` | The computer plays a mission to its end in the real page, and everything that is said is written down |
 | `epic/slow-water.js`, `epic/slow-dark.js` | Slow hands: real keys, only up or down, pressed late |

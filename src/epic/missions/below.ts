@@ -1,9 +1,10 @@
 // Everything that stands and moves on the way to the water: the winch at the edge, the rover with its drill and its tanks, the rope, the rocks, and the wall when it comes down.
 import * as THREE from 'three';
 import type { Lamp } from '../engine';
+import { doors, type Doing } from '../doing';
 import { beam } from '../fx';
 import { Props } from '../game';
-import { gait } from '../gait';
+import { gait, type Does } from '../gait';
 import { Kit, slab, worn } from '../hardware';
 import { clamp, dice, mix, smooth } from '../noise';
 import { along, BOULDERS, carved, EDGE, END } from '../rules/deep';
@@ -29,7 +30,7 @@ class Rocks {
   add(x: number, y: number, z: number, size: number, a = 0, b = 0, c = 0) { if (this.n >= this.room) return; this.mesh.setMatrixAt(this.n++, this.m.compose(V(x, y, z), this.q.setFromEuler(this.e.set(a, b, c)), V(size, size, size))); }
   end() { this.mesh.count = this.n; this.mesh.instanceMatrix.needsUpdate = true; }
 }
-interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number; spin: number; face: number; kind: number; still: number }
+interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number; spin: number; face: number; kind: number; still: number; /** seconds since it broke out */ age: number; sinks?: boolean }
 export interface Look {
   t: number; dt: number; eye: THREE.Vector3; kneel: number; lamps: Lamp[];
   /** how brightly the lamps of the rover burn, and how thick the air is in front of them */
@@ -37,11 +38,16 @@ export interface Look {
   /** the mast of the drill: 0 lies on the roof, 1 stands on the ground */
   up: number;
   /** in a film the rover stands somewhere else, and so do the people */
-  car?: { x: number; z: number; turn: number }; stand?: { me: Foot; guide?: Foot };
+  car?: { x: number; z: number; turn: number }; stand?: { me?: Foot; guide?: Foot; does?: Does };
+  /** the winch pulls the rover up the gully: the rope lies along it, from so far down */
+  pulls?: number;
 }
 export class Below {
   props: Props;
   rover = rover();
+  /** what the player's hands are busy with */
+  doing?: Doing;
+  private door = doors(this.rover);
   drill = drillRig();
   tanks = [tank(), tank()];
   me = new Person('#b5431c', 0.6, 14, 1, true);
@@ -86,7 +92,7 @@ export class Below {
     w.frame.position.set(ANCHOR.x, ANCHOR.y - 2.4, ANCHOR.z); p.add(w.frame);
     this.on(w.engine, E.x, E.z + 12, 0); p.add(w.engine);
     w.bolts.forEach((b, i) => { this.on(b, E.x + (i - 1) * 2.1, E.z + 16.5 + (i === 1 ? 0.9 : 0), 0); p.add(b); });
-    for (const [x, z, t, n] of [[9, 15, 0.3, 21], [11.5, 14.2, 0.9, 22], [-11, 17, 1.9, 23], [-9, 20.5, 1.7, 24]]) { const c = crate(n, 0.9); this.on(c, E.x + x, E.z + z, t); p.add(c); }
+    for (const [x, z, t, n] of [[3.4, 19.8, 0.3, 21], [5.9, 21, 0.9, 22], [-11, 17, 1.9, 23], [-9, 20.5, 1.7, 24]]) { const c = crate(n, 0.9); this.on(c, E.x + x, E.z + z, t); p.add(c); }
     // The sledge with which they brought the winch here
     const sled = new Kit(); for (const s of [-1, 1]) sled.add(m.grey, slab(0.18, 0.2, 4.4, 0.06), s * 0.9, 0.14, 0).rod(m.steel, V(s * 0.9, 0.2, 2.2), V(s * 0.6, 0.7, 2.7), 0.05); for (let i = 0; i < 5; i++) sled.add(m.dark, slab(2.0, 0.08, 0.3, 0.02), 0, 0.3, -1.8 + i * 0.9);
     const sl = sled.build(); this.on(sl, E.x - 8, E.z + 25, 0.5); p.add(sl);
@@ -110,7 +116,7 @@ export class Below {
     BOULDERS.forEach((n, i) => big[(i + 1) % 3].add(n.x, high(n.x, n.z) + n.r * 0.22, n.z, n.r * 1.28, (i % 5) * 0.12, i * 1.9, 0.2));
     for (const b of big) { b.end(); b.mesh.computeBoundingSphere(); p.add(b.mesh); }
     const own = stoneMaterial(true);
-    this.rolling = [1, 2, 6].map(i => new Rocks(i * 7, 70, own, 3));
+    this.rolling = [1, 2, 6].map(i => new Rocks(i * 7, 260, own, 3));
     for (const x of this.rolling) p.add(x.mesh);
   }
   clear() { this.props.clear(); }
@@ -141,20 +147,24 @@ export class Below {
   breaks(at: THREE.Vector3, much: number, size = 1, quick = 1) {
     const { r } = this;
     for (let i = 0; i < much; i++) {
-      if (this.bits.length > 190) this.bits.shift();
+      // The oldest one that lies still goes, and only if nobody looks at it: it sinks into the sand.
+      if (this.bits.length > 230) { const old = this.bits.findIndex(b => b.still > 2 && !b.sinks); if (old >= 0) this.bits[old].sinks = true; if (this.bits.length > 250) break; }
       const [x, z] = [at.x + (r() - 0.5) * 9 * size * Math.sqrt(much), at.z + (r() - 0.5) * 9 * size * Math.sqrt(much)];
       const d = this.down(x, z);
       const v = ((4 + r() * 10) * quick) / Math.max(0.3, d.length());
       const big = (0.5 + r() ** 3 * 3.4) * size;
-      this.bits.push({ x, y: this.high(x, z) + big * 0.5, z, vx: d.x * v + (r() - 0.5) * 5, vy: r() * 4, vz: d.y * v + (r() - 0.5) * 5, r: big, spin: 0.6 + r() * 2.4, face: r() * 6, kind: Math.floor(r() * 3), still: 0 });
+      this.bits.push({ x, y: this.high(x, z) - big * 0.3, z, vx: d.x * v + (r() - 0.5) * 5, vy: r() * 4, vz: d.y * v + (r() - 0.5) * 5, r: big, spin: 0.6 + r() * 2.4, face: r() * 6, kind: Math.floor(r() * 3), still: 0, age: 0 });
     }
   }
   private tumble(dt: number, eye: THREE.Vector3) {
+    this.bits = this.bits.filter(b => !b.sinks || b.y > this.high(b.x, b.z) - b.r * 1.4);
     for (const b of this.bits) {
+      b.age += dt;
+      if (b.sinks) { b.y -= dt * b.r * 0.5; continue; }
       if (b.still > 2) continue;
       b.vy -= 3.71 * dt;
       b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.face += b.spin * dt;
-      const y = this.high(b.x, b.z) + b.r * 0.55;
+      const y = this.high(b.x, b.z) + b.r * (b.age < 0.7 ? mix(-0.3, 0.55, b.age / 0.7) : 0.55);
       // Only what the rules let fall may touch the rover.
       const c = this.rover.position; const [gx, gz] = [b.x - c.x, b.z - c.z]; const g = Math.hypot(gx, gz); const room = b.r + 6;
       if (g < room) { b.x = c.x + (gx / g) * room; b.z = c.z + (gz / g) * room; b.vx *= 0.4; }
@@ -203,7 +213,7 @@ export class Below {
     s.at.copy(at); s.q.slerp(q, Math.min(1, o.dt * (hangs ? 7 : 22)));
     g.position.copy(s.at); g.quaternion.copy(s.q);
     g.updateMatrixWorld(true);
-    const roll = hangs ? -w.hang.y / 0.62 : w.car.drove / 0.62;
+    const roll = o.car ? -(o.car.x * Math.sin(o.car.turn) + o.car.z * Math.cos(o.car.turn)) / -0.62 : hangs ? -w.hang.y / 0.62 : w.car.drove / 0.62;
     g.wheels.forEach((k, i) => {
       k.rotation.x = roll;
       k.rotation.y = hangs ? 0 : (i % 3 === 0 ? -0.42 : i % 3 === 2 ? 0.3 : 0) * w.car.wheel * -1;
@@ -215,8 +225,11 @@ export class Below {
   private lies(c: { x: number; z: number; turn: number }) {
     const h = this.high; const [s, k] = [Math.sin(c.turn), Math.cos(c.turn)];
     const at = (l: number, a: number) => h(c.x + k * l + s * a, c.z - s * l + k * a);
-    const [f, b, l, r] = [at(0, 2.1), at(0, -2.1), at(1.6, 0), at(-1.6, 0)];
-    return { y: (f + b + l + r) / 4 + 0.03, pitch: -Math.atan2(f - b, 4.2), roll: Math.atan2(l - r, 3.2) };
+    // The steeper it is, the closer together its wheels are, as seen from above.
+    let pitch = 0; let y = 0;
+    for (let i = 0; i < 6; i++) { const q = 2.1 * Math.cos(pitch); const [f, b] = [at(0, q), at(0, -q)]; pitch = mix(pitch, -Math.atan2(f - b, 2 * q), i ? 0.6 : 1); y = (f + b) / 2; }
+    const [l, r] = [at(1.6, 0), at(-1.6, 0)];
+    return { y: Math.abs(pitch) > 0.5 ? y + 0.03 : (y * 2 + l + r) / 4 + 0.03, pitch, roll: Math.atan2(l - r, 3.2) };
   }
   show(w: Water, o: Look) {
     const { high, rover: g } = this;
@@ -263,8 +276,13 @@ export class Below {
     // ------------------------------------------------ people
     const me = this.me;
     const film = o.stand;
-    me.group.visible = !!film || w.mode === 'foot';
-    if (me.group.visible) me.stand(gait(film?.me ?? w.foot, t, o.kneel > 0.02 ? 'kneels' : 'free', o.kneel), high);
+    me.group.visible = film ? !!film.me : w.mode === 'foot';
+    this.door(this.doing?.door ?? { k: 0, side: 1 });
+    if (me.group.visible) {
+      const make = (f: Foot) => gait(f, t, film?.does ?? (o.kneel > 0.02 ? 'kneels' : 'free'), film?.does ? 1 : o.kneel);
+      const a = film ? undefined : this.doing?.show(w.foot, g, make, high);
+      if (a) me.stand(a.pose, a.ground); else me.stand(make(film?.me ?? w.foot), high);
+    }
     const gu = this.guide;
     gu.group.visible = film ? !!film.guide : w.with === 'works' || w.with === 'runs';
     if (gu.group.visible) {
@@ -280,15 +298,21 @@ export class Below {
     // ------------------------------------------------ ropes
     const back = V(0, 0.95, -3.45).applyMatrix4(M);
     const hangs = w.part === 'rope' || w.part === 'up' || (!!o.car && w.part === 'done');
-    this.rope.mesh.visible = hangs;
+    this.rope.mesh.visible = hangs || !!o.pulls;
     this.winch.frame.visible = this.winch.engine.visible = top;
-    if (hangs) {
-      const from = V(ANCHOR.x, ANCHOR.y, ANCHOR.z);
-      this.rope.taut([from, ...this.over(from, back), back], eye);
+    if (o.pulls) {
+      // It is tight, so it lies a little above the ground, and goes round every bend.
+      const line: THREE.Vector3[] = [];
+      for (let q = Math.max(2, o.pulls - 170); q < o.pulls - 9; q += 9) { const a = along(q); line.push(V(a.x, high(a.x, a.z) + 0.35, a.z)); }
+      this.rope.taut([...line, back], eye);
+    } else if (hangs) {
+      // As soon as the rover stands on the edge, the rope comes straight from the drum.
+      const from = back.z > ANCHOR.z - 1.2 ? this.winch.drum.getWorldPosition(V()).add(V(0, 0.55, -0.1)) : V(ANCHOR.x, ANCHOR.y, ANCHOR.z);
+      this.rope.taut(back.z > ANCHOR.z - 1.2 ? [from, back] : [from, ...this.over(from, back), back], eye);
       this.winch.wheel.rotation.x = -w.hang.line / 0.3; this.winch.drum.rotation.x = -w.hang.line / 0.62;
     }
     // In the gully the rope runs out behind the rover, and on the floor its end lies where the gully ends.
-    if (!hoses) {
+    if (o.pulls) this.tail.mesh.visible = false; else if (!hoses) {
       const trails = w.part === 'gully' && !o.car;
       this.tail.mesh.visible = trails || w.part === 'floor' || w.part === 'race';
       if (trails) { const s = carved.near(w.car.x, w.car.z)?.s ?? 20; const q = along(Math.max(1, s - 55)); this.tail.hang(back, V(q.x, high(q.x, q.z) + 0.06, q.z), 54, high); }
@@ -299,7 +323,7 @@ export class Below {
     this.tumble(dt, eye);
     for (const x of this.rolling) x.begin();
     for (const f of w.stones) if (!f.gone) { this.rolling[0].add(f.x, f.y, f.z, f.r * 1.15, f.spin, f.spin * 0.7, 1); if (this.r() < dt * 14) this.dust(f.x, f.y, f.z, 0.9 + this.r(), 0.24, 0, -1, 1.6); }
-    for (const f of w.rolling) { const y = high(f.x, f.z) + f.r * 0.75 + Math.abs(Math.sin(f.t * 4.2)) * f.r * 0.9; this.rolling[1].add(f.x, y, f.z, f.r * 1.2, (f.z / f.r) * 0.9, 0.4, f.t); if (this.r() < dt * 16) this.dust(f.x, y, f.z, 1.4 + f.r, 0.3, f.vx * 0.3, f.vz * 0.25, 2.4); }
+    for (const f of w.rolling) { const y = high(f.x, f.z) + f.r * mix(-1, 0.75, smooth(0, 0.8, f.t)) + Math.abs(Math.sin(f.t * 4.2)) * f.r * 0.9; this.rolling[1].add(f.x, y, f.z, f.r * 1.2, (f.z / f.r) * 0.9, 0.4, f.t); if (this.r() < dt * 16) this.dust(f.x, y, f.z, 1.4 + f.r, 0.3, f.vx * 0.3, f.vz * 0.25, 2.4); }
     for (const q of this.bits) this.rolling[q.kind].add(q.x, q.y, q.z, q.r, q.face, q.face * 0.6, q.kind);
     for (const x of this.rolling) x.end();
     // ------------------------------------------------ light
