@@ -1580,13 +1580,13 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .sailways b i.careful { border-top: 5px dotted #2b8ca0; border-radius: 0; }
 .sailways .bad, .fleet .bad { color: var(--bad); font-weight: 700; }
 .sailways > small { grid-column: 1 / -1; }
-.fleet { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ul.fleet { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .fleet li { display: flex; gap: 6px; align-items: center; background: var(--tint); border-radius: 12px; border: 2px solid transparent; padding-right: 7px; }
 .fleet li.on { border-color: var(--red); background: #ffe9d6; }
 .fleet li > button:first-child { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: center; background: none; border: 0; padding: 6px 4px 6px 8px; text-align: left; color: inherit; cursor: pointer; }
 .fleet li > button:first-child:disabled { cursor: default; }
 .fleet span b, .fleet span small { display: block; line-height: 1.2; }
-.fleet em { padding: 6px 8px; font-size: 0.9rem; }
+ul.fleet em { padding: 6px 8px; font-size: 0.9rem; }
 .fleet .x { border: 0; background: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 1.1rem; line-height: 1; flex: none; }
 .lakekey { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .lakekey span { display: inline-flex; gap: 6px; align-items: center; }
