@@ -1,6 +1,7 @@
 // The cards on top of the picture. There are as few as possible, and only for what happens right now.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Play } from '../play';
+import { tryout } from '../tryouts';
 import type { View } from '../view';
 import { BuildCard } from './build';
 import { DriveCard, LookCard } from './drive';
@@ -18,7 +19,10 @@ export function App() {
     try {
       const p = new Play(canvas.current);
       setPlay(p);
-      if (location.hash === '#test') (window as unknown as { play: Play }).play = p;
+      const [how, part] = location.hash.slice(1).split('=');
+      const only = part ? tryout(part) : null;
+      if (only) p.tell(only(p));
+      if (how === 'test') (window as unknown as { play: Play }).play = p;
       else p.run();
     } catch (e) {
       setFault(String(e));
