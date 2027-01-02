@@ -196,8 +196,13 @@ export class Play {
 
   // ---------- every moment ----------
 
+  /** Time passes in even steps, so that a rope or a jump is the same on a slow computer and on a fast one. */
   update(dt: number) {
     if (this.paused) { hum({}); return; }
+    const n = Math.max(1, Math.ceil(dt * 60 - 0.05));
+    for (let i = 0; i < n; i++) this.step(dt / n);
+  }
+  private step(dt: number) {
     const c = this.fade;
     if (c.now !== c.to) c.now = c.to > c.now ? Math.min(c.to, c.now + dt * c.speed) : Math.max(c.to, c.now - dt * c.speed);
     this.talk.move(dt);
