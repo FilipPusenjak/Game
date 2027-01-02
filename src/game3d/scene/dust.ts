@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Land } from '../rules/land';
 import { AHEAD } from '../rules/drive';
 import { luck } from '../rules/noise';
+import { AIR } from './air';
 
 const SPRITE = {
   vertexShader: `
@@ -126,6 +127,7 @@ export class Tracks {
   private fade: Float32Array;
   private k = 0;
   private last: { x: number; z: number } | null = null;
+  private joined = false;
   constructor(private many = 900) {
     this.pos = new Float32Array(many * 2 * 4 * 3);
     this.fade = new Float32Array(many * 2 * 4);
@@ -136,9 +138,9 @@ export class Tracks {
     g.setAttribute('fade', new THREE.BufferAttribute(this.fade, 1));
     g.setIndex(index);
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, blending: THREE.MultiplyBlending, premultipliedAlpha: true,
       vertexShader: 'attribute float fade; varying float vF; varying float vD; void main(){ vF = fade; vec4 p = modelViewMatrix * vec4(position, 1.0); vD = -p.z; gl_Position = projectionMatrix * p; }',
-      fragmentShader: 'varying float vF; varying float vD; void main(){ gl_FragColor = vec4(0.16, 0.045, 0.02, vF * 0.42 * smoothstep(170.0, 60.0, vD)); }',
+      fragmentShader: 'varying float vF; varying float vD; void main(){ gl_FragColor = vec4(mix(vec3(1.0), vec3(0.42, 0.34, 0.33), min(1.0, vF) * 0.75 * smoothstep(170.0, 60.0, vD)), 1.0); }',
     }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1;
@@ -160,16 +162,20 @@ export class Tracks {
           q(l.x + nx * (side * 1.62 + 0.3), l.z + nz * (side * 1.62 + 0.3), 1);
           q(x + nx * (side * 1.62 - 0.3), z + nz * (side * 1.62 - 0.3), 2);
           q(x + nx * (side * 1.62 + 0.3), z + nz * (side * 1.62 + 0.3), 3);
+          // Each piece begins exactly where the one before it ended, so that no seams show.
+          const before = (((this.k + this.many - 1) % this.many) * 2 + (side + 1) / 2) * 4;
+          if (this.joined) this.pos.copyWithin(i * 3, (before + 2) * 3, (before + 4) * 3);
           this.fade.fill(deep, i, i + 4);
         }
+        this.joined = true;
         this.k = (this.k + 1) % this.many;
         this.mesh.geometry.attributes.position.needsUpdate = true;
         this.mesh.geometry.attributes.fade.needsUpdate = true;
-      }
+      } else this.joined = false;
     }
     this.last = { x, z };
   }
-  lift() { this.last = null; }
+  lift() { this.last = null; this.joined = false; }
 }
 
 /** A wall of dust, higher than the hills. It is a crowd of large soft spots that roll over each other. */
@@ -199,11 +205,11 @@ export class Storm {
     g.setAttribute('where', new THREE.InstancedBufferAttribute(where, 3));
     g.setAttribute('how', new THREE.InstancedBufferAttribute(how, 4));
     g.instanceCount = n;
-    this.uniforms = { map: { value: puffTexture() }, time: { value: 0 }, glow: { value: 0 }, show: { value: 1 }, light: { value: 1 }, eye: { value: new THREE.Vector3() } };
+    this.uniforms = { map: { value: puffTexture() }, time: { value: 0 }, uAir: { value: AIR }, glow: { value: 0 }, show: { value: 1 }, light: { value: 1 }, eye: { value: new THREE.Vector3() } };
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false, uniforms: this.uniforms,
       vertexShader: `
-        attribute vec3 where; attribute vec4 how; uniform float time; varying vec2 vUv; varying float vHigh; varying float vShade; varying float vNear; varying float vOut;
+        attribute vec3 where; attribute vec4 how; uniform float time; varying vec2 vLow; varying vec2 vUv; varying float vHigh; varying float vShade; varying float vNear; varying float vOut;
         void main(){
           float a = how.y + time * how.z;
           vec3 c = where;
@@ -213,16 +219,20 @@ export class Storm {
           p.xy += q;
           vUv = uv; vShade = how.w; vHigh = clamp((c.y + q.y * 0.4) / 250.0, 0.0, 1.0);
           vNear = smoothstep(6.0, 60.0, -p.z); vOut = smoothstep(430.0, 300.0, abs(where.x));
+          // A spot close by fades towards the ground, or one would see where the ground cuts it off.
+          vLow = vec2((c.y + q.x * viewMatrix[1][0] + q.y * viewMatrix[1][1]) / 30.0, smoothstep(190.0, 330.0, -p.z));
           gl_Position = projectionMatrix * p;
         }`,
       fragmentShader: `
-        varying vec2 vUv; varying float vHigh; varying float vShade; varying float vNear; varying float vOut; uniform sampler2D map; uniform float glow; uniform float show; uniform float light;
+        varying vec2 vLow; varying vec2 vUv; varying float vHigh; varying float vShade; varying float vNear; varying float vOut; uniform sampler2D map; uniform float glow; uniform float show; uniform float light; uniform vec4 uAir[10];
         void main(){
-          float a = texture2D(map, vUv).r * (0.95 - 0.55 * vHigh) * vNear * vOut * show;
+          float a = texture2D(map, vUv).r * (0.95 - 0.55 * vHigh) * vNear * vOut * show * mix(smoothstep(0.02, 1.0, vLow.x), 1.0, vLow.y);
           if (a < 0.01) discard;
           float up = texture2D(map, vUv + vec2(0.0, 0.16)).r;
           float lit = clamp(0.5 + (texture2D(map, vUv).r - up) * 1.5, 0.0, 1.0);
-          vec3 c = mix(vec3(0.20, 0.072, 0.035), vec3(0.74, 0.37, 0.20), vHigh * 0.55 + lit * 0.42 + vShade * 0.12) * light;
+          vec3 c = mix(vec3(0.17, 0.042, 0.016), vec3(0.72, 0.235, 0.085), vHigh * 0.55 + lit * 0.36 + vShade * 0.12) * light;
+          // Whoever stands in the storm sees no wall any more, only air that is as red as everything else.
+          c = mix(c, uAir[1].rgb * (0.72 + 0.34 * lit + 0.2 * vShade), uAir[0].w * 0.75);
           c += vec3(1.0, 0.72, 0.5) * glow * (0.25 + vShade * 0.5);
           gl_FragColor = vec4(c, a);
         }`,

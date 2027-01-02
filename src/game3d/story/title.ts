@@ -44,12 +44,13 @@ export function openTitle(p: Play) {
   putTown(p);
   w.landShip(PAD.x, PAD.z);
   placePeople(p);
-  w.hour(17.1);
+  w.hour(17.2);
   setMood('mars');
   p.light();
   p.enter(new Film(p, shot => {
-    const a = 0.55 + Math.sin(w.time * 0.05) * 0.5;
-    shot.eye = V(Math.sin(a) * 62 - 14, 17, Math.cos(a) * 62);
-    shot.aim = V(-13, 9, -6);
+    // Towards the evening sun, with the ship under it.
+    const a = 2.24 + Math.sin(w.time * 0.05) * 0.2;
+    shot.eye = V(Math.sin(a) * 62 - 10, 12.5, Math.cos(a) * 62);
+    shot.aim = V(-14, 8, -2);
   }));
 }

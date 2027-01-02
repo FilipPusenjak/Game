@@ -301,7 +301,7 @@ function* behindTheDoor(p: Play, how: FirstDay['how'], choice: Found): Scene {
     for (const s of w.people.values()) if (s.id !== 'percival' || choice === 'friend') s.hide();
     w.front = Math.min(w.front, 260);
     w.feels = { x: 0, z: 0 };
-    w.hour(17.2, 14);
+    w.hour(13.4, 12);
   };
   if (how === 'rescued') yield* p.cut(begin);
   else begin();
@@ -309,7 +309,9 @@ function* behindTheDoor(p: Play, how: FirstDay['how'], choice: Found): Scene {
   yield* p.say(lines(story.home[how]));
   yield () => w.front < -330 && w.time - began > 7 && w.weather < 0.06;
   w.front = NO_STORM;
-  w.hour(17.3);
+  // For a while the air is pale and blue and quiet. Then it slowly becomes evening.
+  w.hour(13.4);
+  p.later(11, () => w.hour(17.3, 18));
   setMood('mars');
   placePeople(p);
   w.person('rosa').put(33, 16, -1);

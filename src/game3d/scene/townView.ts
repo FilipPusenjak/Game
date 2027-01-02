@@ -3,9 +3,12 @@ import * as THREE from 'three';
 import { CELL, type Land } from '../rules/land';
 import { allSpots, flatEnough, isBeside, middle, type Spot, type Stands } from '../rules/town';
 import { Dust } from './dust';
+import { makePool } from './sand';
 import { COLOURS, makeBuilding, makeCrate, makeDrone, makeTunnel, type Model } from './models';
 
 const WRAP: Record<string, string> = { home: COLOURS.orange, iceWorks: '#8fd0e2', greenhouse: COLOURS.green, solarField: '#1f4583', radioMast: COLOURS.amber };
+/** Light from the windows on the ground at night: its colour, and how far it reaches. */
+const SHINES: Record<string, [string, number]> = { home: ['#ffae55', 14], iceWorks: ['#ffd9a0', 11], greenhouse: ['#ff7fbf', 13], radioMast: ['#ffb45e', 11] };
 interface House { s: Stands; model: Model; up: number; drone: Model | null; crate: THREE.Group | null; fly: number; from: THREE.Vector3; done: boolean }
 
 export class TownView {
@@ -81,6 +84,11 @@ export class TownView {
     const model = makeBuilding(s.id, s.n);
     const { x, z } = middle(s);
     model.position.set(x, this.y(s), z);
+    if (SHINES[s.id]) {
+      const p = makePool(...SHINES[s.id]);
+      p.position.y = 0.07;
+      model.add(p);
+    }
     model.visible = false;
     this.group.add(model);
     const h: House = { s, model, up: 0, drone: null, crate: null, fly: 0, from: from ?? new THREE.Vector3(x, 30, z), done: false };

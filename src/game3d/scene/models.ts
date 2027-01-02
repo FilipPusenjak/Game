@@ -7,7 +7,7 @@ import { luck } from '../rules/noise';
 export const COLOURS = { cream: '#fbf0e2', white: '#ffffff', orange: '#e4572e', amber: '#ffb52e', teal: '#1f8a9c', dark: '#3a2b38', steel: '#a9a5a8', stone: '#d9bfa8', violet: '#7b3fc4', gold: '#ffc54a', green: '#4f9a3f', glass: '#bfe6f2' };
 
 const paints = new Map<string, THREE.MeshStandardMaterial>();
-export function paint(color: string, { rough = 0.62, metal = 0, glow = 0 } = {}): THREE.MeshStandardMaterial {
+export function paint(color: string, { rough = 0.5, metal = 0, glow = 0 } = {}): THREE.MeshStandardMaterial {
   const key = `${color}${rough}${metal}${glow}`;
   let m = paints.get(key);
   if (!m) {
@@ -17,10 +17,10 @@ export function paint(color: string, { rough = 0.62, metal = 0, glow = 0 } = {})
   return m;
 }
 /** Windows and lamps that light up in the evening. */
-export const windowPaint = new THREE.MeshStandardMaterial({ color: '#6d8ea3', roughness: 0.18, metalness: 0.2, emissive: '#ffb45e', emissiveIntensity: 0 });
+export const windowPaint = new THREE.MeshStandardMaterial({ color: '#5d8299', roughness: 0.12, metalness: 0.25, emissive: '#ffae52', emissiveIntensity: 0 });
 export const growPaint = new THREE.MeshStandardMaterial({ color: '#f7e9ff', emissive: '#ff6fb8', emissiveIntensity: 0.1 });
-export const glassPaint = new THREE.MeshStandardMaterial({ color: '#d5f2f7', roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false });
-export const visorPaint = new THREE.MeshStandardMaterial({ color: '#2b2130', roughness: 0.12, metalness: 0.6, emissive: '#ffb45e', emissiveIntensity: 0.06 });
+export const glassPaint = new THREE.MeshStandardMaterial({ color: '#d5f2f7', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false });
+export const visorPaint = new THREE.MeshStandardMaterial({ color: '#6a3d22', roughness: 0.1, metalness: 0.85, emissive: '#ffb45e', emissiveIntensity: 0.02 });
 export function lampsAt(x: number) {
   windowPaint.emissiveIntensity = x * 2.6;
   growPaint.emissiveIntensity = 0.1 + x * 1.9;
