@@ -510,7 +510,7 @@ export class Play {
     this.go('evening');
     sound('triumph');
     this.everybody('cheer', 2);
-    this.hour(18.15, 7);
+    this.hour(17.52, 5);
     this.yaw = 1.98;
     this.pitch = 0.13;
     this.far = 84;

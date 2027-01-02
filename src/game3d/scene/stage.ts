@@ -10,7 +10,7 @@ import { clamp, mix, smooth } from '../rules/noise';
 interface Look { zenith: string; horizon: string; glow: string; sun: string; sunPower: number; above: string; below: string; fill: number; fog: number }
 const DAY: Look = { zenith: '#b98474', horizon: '#f8d8b8', glow: '#fff1d8', sun: '#ffecd2', sunPower: 3.3, above: '#e6d8f0', below: '#c07a5c', fill: 1.75, fog: 0.00125 };
 // On Mars the sky turns blue around the sun when it goes down.
-const DUSK: Look = { zenith: '#54487a', horizon: '#d79a86', glow: '#a9d4ff', sun: '#ffb78c', sunPower: 2.6, above: '#cdb6e6', below: '#a0584e', fill: 1.9, fog: 0.0014 };
+const DUSK: Look = { zenith: '#4d4a78', horizon: '#b8948f', glow: '#86c4ff', sun: '#dfe4ff', sunPower: 2.3, above: '#b4c2f2', below: '#8d5c62', fill: 2.1, fog: 0.0014 };
 const NIGHT: Look = { zenith: '#070a1c', horizon: '#2a2746', glow: '#8fb0ff', sun: '#93a9ff', sunPower: 1.5, above: '#7486d0', below: '#4a2f48', fill: 1.35, fog: 0.0016 };
 const STORM: Look = { zenith: '#5d3120', horizon: '#9c5632', glow: '#c77a48', sun: '#ffb27a', sunPower: 1.1, above: '#c48f72', below: '#6a3a2a', fill: 1.3, fog: 0.004 };
 
@@ -27,13 +27,15 @@ function blend(a: Look, b: Look, t: number): Look {
 const SKY = {
   vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }',
   fragmentShader: `
-    varying vec3 vDir; uniform vec3 zenith; uniform vec3 horizon; uniform vec3 glow; uniform vec3 sunDir; uniform float stars; uniform float disc; uniform float time;
+    varying vec3 vDir; uniform vec3 zenith; uniform vec3 horizon; uniform vec3 glow; uniform vec3 sunDir; uniform float stars; uniform float disc; uniform float time; uniform float blue;
     float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     void main(){
       vec3 d = normalize(vDir);
       float up = max(d.y, 0.0);
       vec3 c = mix(horizon, zenith, pow(smoothstep(0.0, 0.75, up), 0.62));
       float s = max(dot(d, sunDir), 0.0);
+      // Fine dust lets the blue light through only close to the sun.
+      c = mix(c, glow * 0.95, blue * (0.72 * pow(s, 14.0) + 0.2 * pow(s, 3.0)) * smoothstep(-0.25, 0.05, d.y));
       c += glow * (pow(s, 9.0) * 0.28 + pow(s, 90.0) * 0.55) * disc;
       c += glow * smoothstep(0.99965, 0.99985, s) * 7.0 * disc;
       if (stars > 0.01 && d.y > 0.0) {
@@ -108,7 +110,7 @@ export class Stage {
     this.scene.fog = new THREE.FogExp2('#f6cfa8', 0.001);
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 20), new THREE.ShaderMaterial({
       ...SKY, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
-      uniforms: { zenith: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, stars: { value: 0 }, disc: { value: 1 }, time: { value: 0 } },
+      uniforms: { zenith: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, stars: { value: 0 }, disc: { value: 1 }, time: { value: 0 }, blue: { value: 0 } },
     }));
     this.sky.frustumCulled = false;
     this.sky.renderOrder = -10;
@@ -201,6 +203,7 @@ export class Stage {
     u.sunDir.value.set(Math.cos(turn) * 0.8 + 0.12, high * 0.86, 0.52).normalize();
     u.stars.value = clamp(dark - this.storm);
     u.disc.value = 1 - 0.85 * this.storm;
+    u.blue.value = dusk * (1 - dark) * (1 - this.storm);
     u.time.value = time;
     const fog = this.scene.fog as THREE.FogExp2;
     fog.color.set(look.horizon);
