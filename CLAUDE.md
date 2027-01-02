@@ -22,6 +22,55 @@ The owner's rule, above everything else in this file: **every celestial body pla
 
 All eight are agreed and built.
 
+## The new game in 3D (agreed after all eight worlds were built)
+The owner had seen everything and said: by the end it is cluttered, one stops understanding it, it is not interactive enough and not fun enough, and it should be 3D: "a really cool game that's like a multi day rewarding experience". So a **new game** is being built beside the old one. This section is about the new one. Everything further down describes the old game, except "The main idea", which holds for both.
+
+**The idea.** The player works on **one world at a time**: build its town, play its big moments by hand, and finish with a finale. Then that world runs by itself and helps the next one. A chapter takes an hour or two, the whole game several days.
+
+| Chapter | What the player does by hand | The finale |
+|---|---|---|
+| The Moon | Stack a giant ship with a crane | Launch it to Mars |
+| Mars | Land ships, drive a rover through canyons | 26 months with no help from Earth |
+| Ceres | Dock ships with almost no gravity | Open the port to everything beyond |
+| Venus | Steer a floating town through clouds | Ride out the great storm |
+| Mercury | Drive the train and throw the switches | Outrun the sunrise |
+| Europa | Pilot a submarine in the dark | Meet what lives down there |
+| Titan | Sail through fuel rain | Bring the tanker home in a storm |
+| The long silence | Fly between all the worlds | Every telephone rings |
+
+After Ceres the player chooses the order of the next four.
+- **What stays:** building towns, the special trick of each world, the crew, hard choices, and Augusta Vane. The crew become people whom one sees and talks to in the town, not cards that pop up.
+- **What goes:** contracts, drawing rockets, satellites, the market, trade routes, tours, the shop, and most sliders. Research shrinks from 131 ideas to about 30, and nine menus to two or three.
+- **Any moment that is played by hand can also be played by an autopilot**, so nobody gets stuck on it.
+- **Look:** handmade miniature models with real light and shadows, not photographs. Made for a computer with a mouse, in the browser. A phone version may come later.
+- **The old game stays online** at the same address with its saves, and is no longer changed except for mistakes. The new one stands at `/3d` and starts afresh.
+- **Steps:** 1. a playable piece of Mars: land a ship, place a few buildings, drive a rover. 2. the whole Mars chapter. 3. the Moon, crew and Vane. 4. Ceres, and flying between worlds. 5. Venus and Mercury. 6. Europa and Titan. 7. the long silence and the ending. 8. sound, difficulty and polish.
+- Step 1 is done. It is small on purpose, so that the owner can say whether it is fun before more is built. **Ask the owner how it feels before beginning step 2.**
+
+**How the first day works (step 1).** About ten minutes, in one go or as three parts from the first page, with up to three stars each.
+- **Landing.** The ship falls, Space burns, W A S D lean it as seen from the camera. A landing slower than 5 in the middle of the ring is a good one, 9.5 breaks the ship. A crash was "only a rehearsal", and one tries again at once. Near the ground the ship stands itself up, because in the measurements 22 of 60 slow-handed computer pilots tipped over. Now none of them does.
+- **The town.** Six crates for eight people. The ground matters: ice, high ground and neighbours. Before a building is placed, a label shows what it gives there and why. Drones carry the crates, and the buildings unfold. Everything can be moved. Homes beside the loud ice works cost a star, and homes beside the greenhouse earn one.
+- **Evening and night.** The blue sunset of Mars, and a call from Vane, who was first and has lost a robot.
+- **The drive.** Seven crystals in the canyon, and at its end Percival, Vane's robot, and ground that breathes. A dust storm comes. One of three choices: take Percival along (slower), take his battery (quicker), or measure the warm air first (3 seconds lost).
+- **The race home.** The storm moves at 11.2 m a second, and stands 84 m behind at the start. A good driver stays 40 to 80 m ahead, a slow one gets caught and is fetched by Uma with a rope. Nobody dies.
+- Afterwards one can walk the camera round the town, talk to everybody, and drive about.
+
+**How its code is organised** (`src/game3d`, with its page in `3d/index.html` and its own `vite.3d.config.ts`; `npm run build` makes both games)
+
+| Folder | What is in it |
+|---|---|
+| `rules` | The land, the flight, the town and the drive. No pictures, no browser, no clock, no chance. Everything by hand and every autopilot goes through the same functions |
+| `data` | `mars.json` (buildings, crates, crew) and `story.json` (every word that somebody says) |
+| `scene` | The pictures, with three.js: stage (camera, sun, sky, last touches), ground, models, dust, people, and the town that unfolds |
+| `hud` | The cards over the picture (React) |
+| `play.ts` | The director: which part of the day it is, who speaks, where the camera stands |
+| `keys.ts`, `sound.ts` | Keys and mouse; engines, wind and babbling voices. Music and short sounds come from `src/ui/sound` |
+
+- Anything that is told "in a moment" goes through `later()`, which follows the clock of the game, so a pause or a new start cannot mix up the story.
+- Models are glued together (`glue`), one piece for each colour, or the picture gets slow. The picture becomes simpler by itself on a slow computer (`pace`).
+- With `#test` at the end of the address, the page does not run by itself, and a script can play it step by step (`window.play`).
+- `tests/game3d.test.ts` checks that the autopilot lands softly, that slow hands can land too, that hands off means a crash, that Uma's town works and a careless one does not, that the canyon can be driven both ways, and that every person and every choice has words.
+
 ## The brief
 - The player runs a private space company making humanity multiplanetary. The full game
   spans the solar system and ends when it survives without Earth. **This prototype is Moon and Mars only.**
@@ -596,6 +645,8 @@ The owner could not go on during a short circuit on Ceres. Four buildings were i
 - **Left out for now:** return trips. Children came with the great discoveries, and only on Mars, the home.
 
 ## How the code is organised
+This table is about the old game. The new one is described in "The new game in 3D".
+
 | Folder | What is in it |
 |---|---|
 | `src/data` | Easy, Normal and Hard, worlds, ground, light from Mercury, tankers from Titan, the long silence, town rules, main jobs of towns, mayors, the solar system, emergencies, exploring, materials, cargo and buildings, rocket parts, satellite parts, missions, long contracts, special missions, the rival, great crises, the metal market, trade routes, tours for guests, holidays, settlers, the shop for rockets and ideas, crew, choices, technology, big projects, science, goods, events and settings, as plain JSON files |

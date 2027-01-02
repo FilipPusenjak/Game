@@ -1,0 +1,88 @@
+{
+  "intro": [
+    ["rosa", "Good morning, everybody. The red thing under us is Mars. We are falling towards it, which is on purpose."],
+    ["biscuit", "The landing computer has started again by itself. It will be ready in nine minutes."],
+    ["rosa", "And how long until we are on the ground?"],
+    ["biscuit", "One."],
+    ["rosa", "Then you are landing us by hand. Bring us down softly, in the middle of the ring."]
+  ],
+  "dream": [
+    ["rosa", "... and that is how we would land if nobody held Space. Luckily it was only a rehearsal."],
+    ["biscuit", "My heart rate is zero. It is always zero. But still."]
+  ],
+  "landed": {
+    "3": [["rosa", "That was so soft that Ben is still asleep."], ["ben", "Are we there?"]],
+    "2": [["rosa", "Down, and in one piece. I have had worse landings in a lift."]],
+    "1": [["rosa", "We are on Mars! Most of my teeth are, too."], ["biscuit", "I have found a screw. It is probably not important."]]
+  },
+  "far": [["biscuit", "We have landed next to the place where we wanted to land. I will move the ship. Please look away."]],
+  "build": [
+    ["uma", "Six crates, eight people, and one day until it gets cold. Very cold."],
+    ["uma", "Pick a crate below, then click on the ground. Have a good look at the ground first. It is not the same everywhere."]
+  ],
+  "short": {
+    "beds": "Somebody has no bed. I vote for Tom.",
+    "air": "That is not enough air for eight. The ice works likes ice. It is in the name.",
+    "food": "Ben's plants are thirsty. Put the greenhouse right beside the ice works.",
+    "power": "Too little power. The panels want more sun. Somewhere higher, perhaps?"
+  },
+  "ready": [["uma", "Air, food, power, beds. It works! Move things around if you like. When you are happy with it, we go inside."]],
+  "evening": [["rosa", "Look at that. On Earth the sky is blue and sunsets are red. Here it is the other way round."]],
+  "night": {
+    "loud": ["ada", "Our bedroom window looks at a drill. The drill gets up at four."],
+    "calm": ["ada", "Listen. Nothing. It is the quietest bedroom that anybody has ever had."],
+    "green": ["ben", "I can see tomatoes from my pillow. I have never been so happy."],
+    "bare": ["ben", "I would have liked to see something green from my window. But it is a nice wall."]
+  },
+  "call": [
+    ["jun", "Commander? The mast hears something. A call for help, from the end of the canyon. And there is a call for us. On the good line."],
+    ["vane", "Darlings! Welcome to Mars. I would have met you at the door, but I was first, and one gets bored."],
+    ["vane", "My robot Percival landed three days ago, to plant a flag. He has stopped answering. I am not worried. I am only ringing in the middle of the night."],
+    ["rosa", "We'll have a look in the morning."],
+    ["vane", "How kind. Do not touch the flag."]
+  ],
+  "drive": [
+    ["rosa", "I'm in the rover. You drive, I'll hold on to something. Follow the violet light down the canyon."],
+    ["noor", "If you see blue crystals on the way, bring them! I have a theory, and the theory needs crystals."]
+  ],
+  "found": [
+    ["percival", "Good morning. I am Percival. I was to plant a flag here. I planted the ship instead."],
+    ["rosa", "Are you hurt?"],
+    ["percival", "Only my pride, and both engines. But may I show you something? Hold your hand over the ground."],
+    ["rosa", "... It's warm. There is warm air coming out of the ground."],
+    ["percival", "Every eleven minutes, for three days. In, and out. As if something down there were asleep."],
+    ["biscuit", "I do not want to spoil this. But would you please all turn round?"]
+  ],
+  "storm": [
+    ["rosa", "That is a dust storm. That is a very large dust storm."],
+    ["biscuit", "It will be here in a moment, and then at the town. There is time for one thing. Choose quickly."]
+  ],
+  "choices": [
+    { "id": "friend", "title": "Take Percival with us", "note": "He is heavy: the rover is slower. But nobody gets left behind.", "says": ["percival", "Oh. Nobody has ever gone back for me before. I shall be very quiet."] },
+    { "id": "battery", "title": "Take only his spare battery", "note": "Full power, and the rover is quicker.", "says": ["percival", "Of course. I have a good view here. Do drive carefully."] },
+    { "id": "warm", "title": "First measure the warm air", "note": "Costs 3 seconds that you may miss later. We learn what is down there.", "says": ["biscuit", "Measuring. Measuring. Oh. That is water. Warm water, a long way down. Can we go now?"] }
+  ],
+  "go": "Back to the town! Don't let it catch you!",
+  "home": {
+    "ahead": [["uma", "Door shut! Everybody in? Count again. Good. Now it can blow."]],
+    "dusty": [["uma", "Door shut! I did not even see you coming, I only heard Rosa."]],
+    "rescued": [["rosa", "I couldn't see my own hands. Then there was a lamp, and a rope, and Uma at the other end of it."], ["uma", "Nobody gets lost on my first day."]]
+  },
+  "after": {
+    "friend": [["percival", "The commander says I may stay. I have been given a broom. I have never been given anything."], ["vane", "You have my robot, I hear. Keep him dry, he rusts. ... Is he well?"]],
+    "battery": [["vane", "You took his battery and left him there? I am not angry. I am writing it down, in ink."], ["rosa", "As soon as the sky is clear, we go back for him."]],
+    "warm": [["noor", "Warm water under the canyon. Do you know what likes warm water? Everything we have ever met."], ["vane", "So you left my robot, but found a puddle. He has walked to your door by himself, by the way. Do let him in."]]
+  },
+  "chat": {
+    "rosa": ["I have waited twenty years for this. Now I'd like a cup of tea.", "Don't tell anybody, but I cried a bit when the door opened."],
+    "uma": ["Everything here was made by people who never saw a stone in their life. I have to hit it until it fits.", "If it squeaks, call me. If it hisses, call me faster."],
+    "ben": ["Tomatoes first, then beans. Then we see who still wants to go home.", "I talk to the plants. So far they agree with me."],
+    "ada": ["Everybody is healthy. Everybody is also very tired and won't admit it.", "Drink more water. Yes, you too."],
+    "tom": ["I can cook anything, as long as it is soup.", "I brought pepper. It weighs nothing, and everybody will thank me."],
+    "noor": ["That stone is four billion years old. I sat on it.", "Something is strange about that canyon. The layers bend the wrong way."],
+    "jun": ["Earth says good morning. They said it eleven minutes ago.", "When the wind stops, I can hear the mast hum."],
+    "olga": ["My first weld on Mars. I wrote my name inside, where nobody can see it.", "It's cold, it's far away and there's sand in my boots. I love it."],
+    "biscuit": ["I have counted the stones. Would you like to know?", "I do not get tired. I do get bored."],
+    "percival": ["I sweep the sand out. The sand comes back. We understand each other.", "Miss Vane is kinder than she sounds. She once asked me how I was."]
+  }
+}

@@ -5,6 +5,8 @@ You run a private space company. Grow a colony on Mars until it can live through
 ## Playing it
 The game is at https://missed-window.vercel.app. Every change pushed to GitHub is put online there by itself, about a minute later. Your saved game stays in your own browser.
 
+**A new game in 3D is being built**, one world at a time. Its first piece, a first day on Mars, is at https://missed-window.vercel.app/3d. It takes about ten minutes, and wants a computer with a mouse and sound. You land the ship yourself (**Space** burns, **W A S D** lean it), build a small town out of six crates, and race a dust storm home through a canyon. Whenever you would rather watch, a button lets somebody else do it. The game described below is the first one. It stays where it is, with your save.
+
 The game has music and sounds. They begin with your first tap. The loudspeaker at the top turns them off, and **Game** has the volume and a choice of how often you watch ships leave and land. Any tap ends such a scene.
 
 ## How to play, in one minute

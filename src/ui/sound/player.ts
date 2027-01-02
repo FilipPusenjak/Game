@@ -152,6 +152,9 @@ export function play(name: SoundName, { loud = 1, after = 0 }: { loud?: number; 
   };
 }
 
+/** For sounds that go on and change all the time, such as an engine. Null while nothing can be heard. */
+export const channel = () => (machine && settings.on && machine.ctx.state === 'running' ? { ctx: machine.ctx, out: machine.sounds, hiss: machine.room.hiss } : null);
+
 // ---------- the music ----------
 
 interface Deck { mood: MoodName; bar: number; next: number; dry: GainNode; hall: GainNode }

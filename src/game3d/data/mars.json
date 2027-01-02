@@ -1,0 +1,24 @@
+{
+  "people": 8,
+  "buildings": [
+    { "id": "home", "name": "Home", "note": "Four beds and a window. People like to have something green next door, and no noise.", "beds": 4, "uses": 1 },
+    { "id": "iceWorks", "name": "Ice works", "note": "Melts ice into water and air. Twice as much on the blue ground. It is loud.", "air": 5, "uses": 2, "on": { "ground": "ice", "air": 5, "says": "ice below" } },
+    { "id": "greenhouse", "name": "Greenhouse", "note": "Food. It grows more beside an ice works, where the water is.", "food": 6, "uses": 2, "beside": { "id": "iceWorks", "food": 3, "says": "water from next door" } },
+    { "id": "solarField", "name": "Solar field", "note": "Power. On the high ground there is less dust and more sun.", "power": 5, "uses": 0, "on": { "ground": "high", "power": 4, "says": "more sun up here" } },
+    { "id": "radioMast", "name": "Radio mast", "note": "Listens to Earth, and to whoever else is out there.", "uses": 1 }
+  ],
+  "crates": ["home", "home", "iceWorks", "greenhouse", "solarField", "radioMast"],
+  "crew": {
+    "rosa": { "name": "Rosa", "job": "Commander", "look": 8 },
+    "uma": { "name": "Uma", "job": "Engineer", "look": 1759 },
+    "ben": { "name": "Ben", "job": "Gardener", "look": 4002 },
+    "ada": { "name": "Ada", "job": "Doctor", "look": 246 },
+    "tom": { "name": "Tom", "job": "Cook", "look": 5212 },
+    "noor": { "name": "Noor", "job": "Geologist", "look": 823 },
+    "jun": { "name": "Jun", "job": "Radio", "look": 1115 },
+    "olga": { "name": "Olga", "job": "Welder", "look": 564 },
+    "biscuit": { "name": "Biscuit", "job": "Robot", "look": -1 },
+    "percival": { "name": "Percival", "job": "Vane Rockets", "look": -3 },
+    "vane": { "name": "Augusta Vane", "job": "Vane Rockets", "look": -2 }
+  }
+}
