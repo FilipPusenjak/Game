@@ -13,6 +13,7 @@ Pictures go to `.pictures`, which git ignores.
 | `epic/triangles.js` | How heavy the picture is in every part. The limit is about 1.4 million |
 | `epic/short.js` | Opens every mission for a minute |
 | `epic/storms.ts` | Many storms with the rules alone, by the computer or by slow hands. Copy it for a new mission |
+| `epic/fleets.ts` | The same for the fleet. With `all` at the end the ships come in another order every time |
 
 ## How to use play.cjs
 Every list of steps gets a browser of its own, and they run at the same time. Two is enough for this computer.

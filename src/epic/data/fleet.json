@@ -1,0 +1,49 @@
+{
+  "ships": [
+    { "id": "meridian", "name": "Meridian", "fuel": 17, "drain": 2.2, "needs": 9 },
+    { "id": "anselm", "name": "Anselm", "fuel": 11.2, "drain": 0.5, "needs": 8 },
+    { "id": "halcyon", "name": "Halcyon", "fuel": 27, "drain": 1.5, "needs": 13 },
+    { "id": "tern", "name": "Tern", "fuel": 17, "drain": 1, "needs": 9 }
+  ],
+  "people": {
+    "tern": [],
+    "halcyon": [
+      { "id": "brandt", "name": "Helene Brandt", "job": "commander of the Halcyon" },
+      { "id": "adeyemi", "name": "Tunde Adeyemi", "job": "pilot" },
+      { "id": "castillo", "name": "Marisol Castillo", "job": "nurse" },
+      { "id": "petrov", "name": "Ilya Petrov", "job": "tunneller" },
+      { "id": "nakata", "name": "Jun Nakata", "job": "tunneller" },
+      { "id": "farouk", "name": "Laila Farouk", "job": "surveyor" },
+      { "id": "olsen", "name": "Bjarne Olsen", "job": "welder" },
+      { "id": "dacosta", "name": "Rui da Costa", "job": "plumber" },
+      { "id": "whitlock", "name": "Edie Whitlock", "job": "teacher" },
+      { "id": "banerjee", "name": "Arjun Banerjee", "job": "farmer" },
+      { "id": "moreau", "name": "Sylvie Moreau", "job": "farmer" },
+      { "id": "kimura", "name": "Sota Kimura", "job": "electrician" },
+      { "id": "abara", "name": "Nneka Abara", "job": "architect" },
+      { "id": "lowe", "name": "Callum Lowe", "job": "cook" }
+    ],
+    "meridian": [
+      { "id": "voss", "name": "Katrin Voss", "job": "commander of the Meridian" },
+      { "id": "delgado", "name": "Rafa Delgado", "job": "pilot" },
+      { "id": "nkosi", "name": "Thandi Nkosi", "job": "doctor" },
+      { "id": "ferris", "name": "Joan Ferris", "job": "pipefitter" },
+      { "id": "yilmaz", "name": "Emre Yilmaz", "job": "metallurgist" },
+      { "id": "chau", "name": "Linh Chau", "job": "chemist" },
+      { "id": "hartley", "name": "Owen Hartley", "job": "driver" },
+      { "id": "sorensen", "name": "Freja Sorensen", "job": "geologist" },
+      { "id": "amari", "name": "Yusuf Amari", "job": "mechanic" },
+      { "id": "quill", "name": "Bridget Quill", "job": "radio operator" }
+    ],
+    "anselm": [
+      { "id": "marsh", "name": "Desmond Marsh", "job": "commander of the Anselm" },
+      { "id": "varga", "name": "Zsofia Varga", "job": "pilot" },
+      { "id": "eze", "name": "Chidi Eze", "job": "surgeon" },
+      { "id": "tanaka", "name": "Rika Tanaka", "job": "biologist" },
+      { "id": "holm", "name": "Nils Holm", "job": "crane operator" },
+      { "id": "rossi", "name": "Paola Rossi", "job": "toolmaker" },
+      { "id": "singh", "name": "Harpreet Singh", "job": "builder" },
+      { "id": "gray", "name": "Tess Gray", "job": "builder" }
+    ]
+  }
+}
