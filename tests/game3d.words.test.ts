@@ -164,7 +164,9 @@ describe('the words of the Mars chapter', () => {
     const now = chapter.days.map(d => (d.count as Tree).all as Line[]).map(ls => ls.map(l => l[1]).join(' '));
     const words: [number, number, string][] = [[0, 4, 'Eight'], [5, 9, 'Twenty'], [10, 11, 'Thirty-six'], [12, 13, 'Thirty-seven'], [14, 15, 'Thirty-eight']];
     for (const [from, to, word] of words) for (let d = from; d <= to; d++) expect(now[d], `day ${d}`).toContain(word);
-    for (let d = 0; d <= 9; d++) expect(now[d], `day ${d}`).toMatch(/[Aa]nd the pilot is in the ship\./);
+    for (let d = 0; d <= 8; d++) expect(now[d], `day ${d}`).toMatch(/[Aa]nd the pilot is in the ship\./);
+    // At the feast she counts in the middle of the last leap.
+    expect(now[9]).toMatch(/and the pilot is in the air\./i);
     expect(chapter.days[16].count.homes).toHaveLength(people.households.length);
   });
 

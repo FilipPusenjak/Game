@@ -153,6 +153,8 @@ export class Doll {
     this.bits = kit.bits;
     this.shades = kit.shades;
   }
+  /** Other clothes. They are sewn when the next picture is painted. */
+  wears(look: Look) { this.look = look; this.dressed = ''; }
   private take(k: Kit, what: string) {
     if (ITEMS[what]) ITEMS[what](k);
     if (what === 'lamp') this.lamp = { kind: what, y: -0.34 };
@@ -358,6 +360,15 @@ const THINGS: Record<string, (k: Kit, x: Wears) => void> = {
     at(BONE.torso, [-0.14, 0.35, 0.3 * w], 0.2);
     if (helmet) at(BONE.torso, [0, 0.27, -0.58 - (w - 1) * 0.25], 0.36);
     if (!helmet && suit === WHITE) { k.ring(BONE.torso, INK, [0, 0.5, 0.06], [0.24, 0.24, 0.12], { rot: [1.2, 0, 0], fine: true }); k.can(BONE.torso, '#a9a5a8', [0.1, 0.24, 0.36], 0.06, 0.05, { rot: [1.5, 0, 0], metal: 0.5, fine: true }); }
+  },
+  // Whoever was asleep: striped pyjamas, and a nightcap over everything.
+  night: (k, { trim, suit, w, top }) => {
+    for (const y of [0.1, 0.3]) k.ring(BONE.torso, trim, [0, y, 0], [0.37 * w, 0.325 * w, 0.24], { rot: [Math.PI / 2, 0, 0] });
+    const r = top * 0.82;
+    k.ring(BONE.head, WHITE, [0, top * 0.56, -0.1], [r, r, 1.5], { rot: [Math.PI / 2 + 0.16, 0, 0], rough: 0.95 });
+    for (const [x, y, z, q, c] of [[0, 0.78, -0.14, 0.78, suit], [0.06, 1.16, -0.2, 0.56, trim], [0.3, 1.44, -0.3, 0.38, suit], [0.66, 1.46, -0.4, 0.26, trim]] as const) k.ball(BONE.head, c, [x * top * 0.8, y * top * 0.9, z * top], [q * r * 1.15, q * r * 0.95, q * r * 1.15], { rough: 0.9 });
+    k.ball(BONE.head, WHITE, [1.0 * top * 0.8, 1.2 * top * 0.9, -0.46 * top], 0.27, { rough: 1 });
+    k.shade(BONE.head, [0.1, top * 1.1, -0.15], [0.62, 0.6, 0.62]);
   },
   // The cook never takes off the hat. Not even for the helmet.
   cook: (k, { w, top }) => {

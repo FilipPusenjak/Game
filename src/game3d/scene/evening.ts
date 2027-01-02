@@ -5,6 +5,7 @@ import { PAD } from '../rules/land';
 import { clamp, mix, smooth } from '../rules/noise';
 import type { World } from '../world';
 import { TownLights } from './night';
+import { Props } from './props';
 import { LampRing, type Guest } from './ring';
 import type { Stage } from './stage';
 import { Threads, Veil } from './veil';
@@ -30,6 +31,8 @@ export class Evening {
   private glow = 0;
   private fire = new THREE.PointLight('#ffb276', 0, 110, 1);
   private stop: () => void;
+  /** So that it is taken away too when somebody goes back to the first page in the middle of the flight. */
+  private own: Props;
   constructor(private w: World, people: Guest[]) {
     this.ring = new LampRing(w, people, { x: PAD.x, z: PAD.z, gap: GAP });
     this.town = new TownLights(w);
@@ -38,6 +41,8 @@ export class Evening {
     w.scene.add(this.veil.mesh, this.sand.mesh, this.fire);
     w.dims = this.dims;
     this.stop = w.also((dt, time) => this.move(dt, time));
+    this.own = new Props(w);
+    this.own.back(() => this.away());
   }
   private move(dt: number, time: number) {
     const w = this.w;
@@ -75,8 +80,10 @@ export class Evening {
     s.fill.intensity *= mix(0.55, 0.62, this.thick);
     (s.scene.fog as THREE.FogExp2).color.multiplyScalar(0.8);
   };
-  remove() {
+  remove() { this.own.remove(); }
+  private away() {
     this.stop();
+    this.w.weather = 0;
     if (this.w.dims === this.dims) this.w.dims = null;
     this.ring.remove();
     this.town.remove();

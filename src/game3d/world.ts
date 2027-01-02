@@ -8,6 +8,7 @@ import { makeLand, PAD, type Land } from './rules/land';
 import { clamp, smooth } from './rules/noise';
 import type { Stands } from './rules/town';
 import { Bench } from './scene/bench';
+import { Camp } from './scene/camp';
 import { around, heightAt, newWalker, type Floor, type Walker, type Wall } from './rules/walk';
 import { Dust, Storm, Tracks } from './scene/dust';
 import { makeCanyonEnd } from './scene/canyonEnd';
@@ -74,6 +75,8 @@ export class World {
   private r2 = { tilt: new THREE.Quaternion(), spin: 0, bounce: 0, bounceV: 0, was: 0, pitch: 0 };
   /** heavy things in the land, and the rope that one tows them with */
   loads!: Loads;
+  /** the pot, the ladder and the lamps between the ship and the town */
+  camp!: Camp;
   rope!: RopeView;
 
   /** the player on foot */
@@ -99,6 +102,10 @@ export class World {
   shake = 0;
   /** the last word about sun and sky, for an evening or a night that is darker than others */
   dims: ((s: Stage) => void) | null = null;
+  /** the crack at the end of the canyon breathes. One day it does not */
+  breathes = true;
+  /** What stands here only for one big moment. Whoever goes to the first page in the middle of it takes it all away. */
+  tidy = new Set<() => void>();
   private hourTo = 10;
   private hourSpeed = 1;
   /** small lasting things of other parts of the game: they get every moment too */
@@ -139,6 +146,7 @@ export class World {
     this.target.position.set(PAD.x, this.land.at(PAD.x, PAD.z), PAD.z);
     this.wreck = makeCanyonEnd(this);
     this.loads = new Loads(this);
+    this.camp = new Camp(this);
     this.rope = new RopeView(this);
     this.town.onDrop = () => { this.shake = Math.max(this.shake, 0.25); sound('crate'); };
     this.town.onUp = () => { sound('build'); this.everybody('cheer', 1.4); };
@@ -235,6 +243,8 @@ export class World {
     this.pilot.jumpCut();
   }
 
+  /** The buildings that are in the picture. */
+  get seen(): Stands[] { const { unseen } = this.town; return unseen.size ? this.stands.filter(s => !unseen.has(`${s.i},${s.j}`)) : this.stands; }
   /** Everything that one bumps into on foot. It is put together again only when something has changed. */
   walls(): Wall[] {
     const { f, rover, wreck, ship } = this;
@@ -262,6 +272,7 @@ export class World {
     this.target.userData.move?.(this.time, dt);
     this.town.move(dt, this.time, this.stage.sunDir, this.stage.lamps);
     this.soil.move(dt);
+    this.camp.move(dt, this.time);
     this.everyone(dt);
     this.roverModel(dt);
     (this.rover.userData as unknown as RoverParts).driver.visible = !this.pilot.visible;
@@ -298,7 +309,7 @@ export class World {
   private everyone(dt: number) {
     const f = this.f;
     const r = this.r;
-    const rounds: Round[] = [];
+    const rounds: Round[] = [...this.camp.rounds];
     const a = this.shipTurn;
     // Nobody walks through the ship, except down its ramp.
     const stands = this.ship.visible && f.how !== 'flying';
@@ -311,12 +322,13 @@ export class World {
       if (Math.abs(r.speed) > 0.5) movers.push({ x: r.x, z: r.z, r: 2.6, ...v });
       else rounds.push({ x: r.x, z: r.z, r: 3 });
     }
-    this.crowd.move(dt, this.time, { land: this.land, town: this.stands, rounds, movers, lamps: this.stage.lamps, spots: [{ x: f.x + 22, z: f.z - 8 }, { x: -30, z: 8 }, { x: -8, z: -4 }] });
+    this.crowd.move(dt, this.time, { land: this.land, town: this.seen, rounds, movers, lamps: this.stage.lamps, spots: [{ x: f.x + 22, z: f.z - 8 }, { x: -30, z: 8 }, { x: -8, z: -4 }] });
     if (!ramp) return;
     // On the ramp they stand higher than the ground.
     for (const p of this.people.values()) {
       const on = (p.x - f.x) * Math.sin(a) + (p.z - f.z) * Math.cos(a);
-      if (Math.hypot(p.x - f.x, p.z - f.z) < 9.5) p.model.position.y = f.y + 3.5 * (1 - smooth(3, 9.2, on));
+      const off = (p.x - f.x) * Math.cos(a) - (p.z - f.z) * Math.sin(a);
+      if (on > 0 && on < 9.5 && Math.abs(off) < 1.7) p.model.position.y = f.y + 3.5 * (1 - smooth(3, 9.2, on));
     }
   }
 
@@ -357,7 +369,8 @@ export class World {
       w.arm.rotation.y += (way - w.arm.rotation.y) * Math.min(1, dt * 9);
     }
     u.whip.rotation.set(-clamp(r.speed * 0.012, -0.3, 0.35) + Math.sin(this.time * 9) * 0.03, 0, Math.sin(this.time * 7) * 0.04 + r.slide * 0.03);
-    u.spot.intensity = (0.1 + Math.max(this.stage.lamps, this.weather)) * 620;
+    // Somebody on foot is not to be blinded by their own rover.
+    u.spot.intensity = (0.1 + Math.max(this.stage.lamps, this.weather)) * (this.pilot.visible ? 150 : 620);
   }
 
   /** How far the storm is behind a place. Below zero it has gone over it. */
@@ -385,6 +398,6 @@ export class World {
       p.y = this.land.at(p.x, p.z);
       this.dust.puff({ at: p.add(V((Math.random() - 0.5) * 120, 0.5 + Math.random() * 5, (Math.random() - 0.5) * 120)), speed: V(3.2, 0.25, 1.3), spread: 0.6, size: 0.16, grows: 0.05, life: 5, a: 0.55, color: '#ffe2c6', drag: 0 });
     }
-    this.dust.move(dt, this.land, this.stage.renderer.domElement.height * 0.9, 0.35 + 0.65 * (1 - this.stage.lamps * (1 - this.weather)));
+    this.dust.move(dt, this.floor, this.stage.renderer.domElement.height * 0.9, 0.35 + 0.65 * (1 - this.stage.lamps * (1 - this.weather)));
   }
 }

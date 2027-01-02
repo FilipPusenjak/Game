@@ -2,6 +2,7 @@
 // shiny share. Far away hills therefore always have the colour of the sky behind them, and glass reflects that same sky.
 import * as THREE from 'three';
 import { spots } from './sand';
+import { SHADE, SHADE_WORDS } from './shadeWords';
 
 /** Ten times four numbers, the same array for every material. Stage fills it once for every picture. */
 export const AIR = new Float32Array(40);
@@ -81,20 +82,48 @@ function teach() {
   const c = THREE.ShaderChunk as Record<string, string>;
   c.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vAir;\n#endif';
   c.fog_vertex = '#ifdef USE_FOG\n vAir = mvPosition.xyz * mat3(viewMatrix);\n#endif';
-  c.fog_pars_fragment = `#ifdef USE_FOG\n varying vec3 vAir;\n${WORDS}\n#endif`;
-  c.fog_fragment = '#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, airAt(normalize(vAir)), airThick(vAir));\n#endif';
+  c.fog_pars_fragment = `#ifdef USE_FOG\n varying vec3 vAir;\n${WORDS}\n${SHADE_WORDS}\n#endif`;
+  c.fog_fragment = `#ifdef USE_FOG
+    vec3 airFar = airAt(normalize(vAir));
+    if (uShade[0].w > 0.001) {
+      // A piece of night stands in the land (see shade.ts). Whatever has no light of its own gets dark in it, and so does the air.
+      float away = length(vAir);
+      vec2 way = min(nightWay(vAir / away), away);
+      float part = (way.y - way.x) * uShade[0].w;
+      #ifndef LIT
+        gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.10, 0.15, 0.32), nightAt(cameraPosition + vAir));
+      #endif
+      // Eyes that are used to the dark see hardly any red: what has no lamp on it turns blue.
+      float dim = dot(gl_FragColor.rgb, vec3(0.45, 0.40, 0.15));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, dim * vec3(0.62, 1.0, 2.3), 0.72 * nightAt(cameraPosition + vAir) * exp(-dim * 9.0));
+      float column = 1.0 - (1.0 - uShade[1].w) * 0.88 * nightThick(part);
+      airFar = mix(airFar, uShade[2].rgb, part / away) * column;
+      gl_FragColor.rgb *= column;
+    }
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, airFar, airThick(vAir));
+  #endif`;
+  // The sun does not shine into it, and only a little blue light comes down from its sky. At its edge the last light is red.
+  c.lights_pars_begin = '#define LIT\n' + c.lights_pars_begin
+    .replace('light.color = directionalLight.color;', `light.color = directionalLight.color;
+      #ifdef USE_FOG
+        { float n = nightAt(cameraPosition + vAir); light.color *= mix(1.0, 1.75, uShade[1].w) * vec3(1.0 - n * n * n, 1.0 - n, 1.0 - sqrt(n)) + vec3(0.012, 0.018, 0.04) * n; }
+      #endif`)
+    .replace('vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );', `vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );
+      #ifdef USE_FOG
+        irradiance *= mix(vec3(1.0), vec3(0.17, 0.28, 0.62), nightAt(cameraPosition + vAir));
+      #endif`);
   // three.js lets its hemisphere light shine on glossy things as a plain two-coloured room. Ours is the real sky.
   const old = 'vec3 getIndirectLightRadiance( const in vec3 lookupVec, const in vec3 lookupNormal, const in float roughness ) {';
   c.lights_pars_begin = c.lights_pars_begin.replace(old, `#ifdef USE_FOG\n${SHINE}\n#endif\n${old}
     #ifdef USE_FOG
       #ifdef MATTE
-        if (MATTE) return mix(uAir[7].rgb, uAir[1].rgb, 0.5);
+        if (MATTE) return mix(uAir[7].rgb, uAir[1].rgb, 0.5) * mix(vec3(1.0), vec3(0.05, 0.09, 0.22), nightAt(cameraPosition + vAir));
       #endif
-      return airShine(normalize(mix(lookupVec, lookupNormal, pow4(roughness)) * mat3(viewMatrix)), roughness);
+      return airShine(normalize(mix(lookupVec, lookupNormal, pow4(roughness)) * mat3(viewMatrix)), roughness) * mix(vec3(1.0), vec3(0.05, 0.09, 0.22), nightAt(cameraPosition + vAir));
     #endif`);
   c.shadowmap_pars_fragment = c.shadowmap_pars_fragment.replace(/\/\/ Hardware PCF with LinearFilter gives us 4-tap filtering per sample\s+\/\/ 5 samples[\s\S]*?\) \* 0\.2;/, SOFT);
-  (THREE.UniformsLib.fog as Record<string, THREE.IUniform>).uAir = { value: AIR };
-  for (const s of Object.values(THREE.ShaderLib)) if ('fogColor' in s.uniforms) s.uniforms.uAir = { value: AIR };
+  Object.assign(THREE.UniformsLib.fog, { uAir: { value: AIR }, uShade: { value: SHADE } });
+  for (const s of Object.values(THREE.ShaderLib)) if ('fogColor' in s.uniforms) Object.assign(s.uniforms, { uAir: { value: AIR }, uShade: { value: SHADE } });
 }
 teach();
 
@@ -103,6 +132,7 @@ const SKY = {
   fragmentShader: `
     varying vec3 vDir; uniform sampler2D map; uniform vec3 earth; uniform float earthLight; uniform vec3 phobos; uniform vec3 deimos; uniform float stars; uniform float clouds; uniform float moons;
     ${WORDS}
+    ${SHADE_WORDS}
     float noise(vec2 p) { return texture2D(map, p).r; }
     void main(){
       vec3 d = normalize(vDir);
@@ -111,7 +141,10 @@ const SKY = {
       float s = dot(d, sun);
       float time = uAir[8].z;
       float storm = uAir[0].w;
-      if (stars > 0.01 && d.y > -0.05) {
+      float left = skyLeft(d);
+      float starry = max(stars, (1.0 - left) * uShade[1].w);
+      c = mix(mix(vec3(0.030, 0.050, 0.135), vec3(0.005, 0.009, 0.034), clamp(d.y * 1.5, 0.0, 1.0)), c, left);
+      if (starry > 0.01 && d.y > -0.05) {
         // The Milky Way: a soft river of light with dark dust in it.
         vec3 pole = normalize(vec3(0.62, 0.42, -0.66));
         vec3 a = normalize(cross(pole, vec3(0.0, 1.0, 0.0)));
@@ -123,7 +156,7 @@ const SKY = {
         float heart = exp(-dot(q - vec2(0.55, 0.0), q - vec2(0.55, 0.0)) * vec2(1.0).x * 5.0);
         float dust = smoothstep(0.36, 0.74, n * 0.65 + fine * 0.35) * exp(-q.y * q.y * 46.0);
         vec3 light = mix(vec3(0.11, 0.12, 0.23), vec3(0.32, 0.23, 0.23), heart) * river * (0.35 + 0.75 * fine + 0.5 * heart) * (1.0 - 0.8 * dust);
-        c += light * stars * smoothstep(-0.02, 0.3, d.y);
+        c += light * starry * smoothstep(-0.02, 0.3, d.y);
       }
       if (clouds > 0.01 && d.y > 0.0) {
         // Ice clouds, thin and very high, combed by the wind.
@@ -141,8 +174,26 @@ const SKY = {
       // A soft edge, and light that gets a little weaker towards it.
       float in_ = smoothstep(0.99972, 0.99983, s);
       c = mix(c, uAir[3].rgb * mix(1.0, 9.0 + 5.0 * smoothstep(0.9998, 1.0, s), 1.0 - storm), in_ * max(disc, 0.5 * storm) * smoothstep(-0.12, -0.02, sun.y));
-      c += uAir[3].rgb * (exp((s - 1.0) * 420.0) * 0.45 + exp((s - 1.0) * 60.0) * 0.16) * disc * (1.0 - storm);
-      if (moons > 0.01) {
+      c += uAir[3].rgb * (exp((s - 1.0) * 420.0) * 0.45 + exp((s - 1.0) * 60.0) * 0.16) * disc * (1.0 - storm) * (1.0 - uShade[1].w);
+      if (uShade[1].w > 0.001 && s > 0.9) {
+        // The moon stands in front of the sun. Whoever comes near the edge of the night sees the first beam of sun behind it.
+        float in2 = uShade[1].w;
+        vec3 a = normalize(cross(vec3(0.0, 1.0, 0.0), sun)); vec3 b = cross(sun, a);
+        vec2 o = (cameraPosition.xz - uShade[0].xy) / uShade[0].z;
+        vec2 q = vec2(dot(d, a), dot(d, b)) / 0.066;
+        vec2 m = q + vec2(dot(o, a.xz), dot(o, normalize(sun.xz)) * 0.6) * 0.36;
+        float t = atan(m.y, m.x);
+        float big = 1.0 + 0.05 * sin(t * 3.0 + 1.0) + 0.045 * sin(t * 5.0) + 0.02 * sin(t * 9.0 + 2.0);
+        m = vec2(m.x * 0.95 + m.y * 0.1, m.y * 1.1 - m.x * 0.06) / big;
+        float r = length(m); float rs = length(q);
+        float rays = 0.55 + 0.9 * noise(vec2(t * 0.35 + 0.3, 0.2)) * noise(vec2(t * 1.3, 0.71));
+        vec3 glow = vec3(1.0, 0.80, 0.58) * (exp(-max(r - 1.0, 0.0) * 9.0) * 2.4 + exp(-max(r - 1.0, 0.0) * 1.9) * 0.5 * rays) + vec3(0.5, 0.62, 1.0) * exp(-max(r - 1.0, 0.0) * 0.55) * 0.085;
+        glow += vec3(1.0, 0.93, 0.82) * 26.0 * smoothstep(0.93, 0.86, rs);
+        vec3 pits = vec3(0.010, 0.012, 0.022) * (0.6 + noise(m * 0.16 + 0.3));
+        c = mix(c, mix(c + glow, pits, smoothstep(1.0, 0.965, r)), in2);
+      }
+      float moons_ = moons * (1.0 - uShade[0].w);
+      if (moons_ > 0.01) {
         float m = dot(d, phobos);
         if (m > 0.9996) {
           // A potato of a moon, lit by the same sun.
@@ -155,10 +206,10 @@ const SKY = {
           float pits = smoothstep(0.34, 0.2, length(q - vec2(0.36, 0.1))) + smoothstep(0.2, 0.1, length(q + vec2(0.3, 0.34))) + smoothstep(0.16, 0.08, length(q - vec2(-0.25, 0.42)));
           float l = (0.07 + max(0.0, dot(n, normalize(to + vec3(0.0, 0.3, 0.55))))) * (1.0 - 0.32 * pits) * (0.8 + 0.4 * noise(q * 0.11));
           float on = smoothstep(1.06, 0.94, r);
-          c = mix(c, mix(c * 0.86, vec3(0.0), stars) + vec3(0.95, 0.84, 0.72) * l * mix(0.45, 0.85, stars), on * moons);
+          c = mix(c, mix(c * 0.86, vec3(0.0), stars) + vec3(0.95, 0.84, 0.72) * l * mix(0.45, 0.85, stars), on * moons_);
         }
         float k = 1.0 - dot(d, deimos);
-        c += vec3(1.0, 0.92, 0.8) * (exp(-k * 260000.0) * 3.0 + exp(-k * 24000.0) * 0.16) * moons * (0.2 + 0.8 * stars);
+        c += vec3(1.0, 0.92, 0.8) * (exp(-k * 260000.0) * 3.0 + exp(-k * 24000.0) * 0.16) * moons_ * (0.2 + 0.8 * stars);
       }
       if (earthLight > 0.01) {
         // Everybody they ever knew, as one small blue light with a smaller one beside it.
@@ -175,6 +226,7 @@ const SKY = {
 const STARS = {
   vertexShader: `
     attribute vec3 tint; attribute float size; uniform float stars; uniform float dots; uniform float time; varying vec3 vTint;
+    ${SHADE_WORDS}
     void main(){
       vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0);
       gl_Position = p.xyww;
@@ -182,8 +234,9 @@ const STARS = {
       // Stars near the horizon twinkle more.
       float blink = 1.0 - (0.14 + 0.3 * (1.0 - low)) * (0.5 + 0.5 * sin(time * (1.3 + size) + position.x * 400.0));
       gl_PointSize = size * dots;
-      vTint = tint * stars * blink * low;
-      if (stars < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      float starry = max(stars, (1.0 - skyLeft(normalize(position))) * uShade[1].w);
+      vTint = tint * starry * blink * low;
+      if (starry < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     }`,
   fragmentShader: `
     varying vec3 vTint;
@@ -218,7 +271,7 @@ function makeStars(roll: () => number): THREE.Points<THREE.BufferGeometry, THREE
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('tint', new THREE.BufferAttribute(tint, 3));
   g.setAttribute('size', new THREE.BufferAttribute(size, 1));
-  const p = new THREE.Points(g, new THREE.ShaderMaterial({ ...STARS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { stars: { value: 0 }, dots: { value: 1 }, time: { value: 0 } } }));
+  const p = new THREE.Points(g, new THREE.ShaderMaterial({ ...STARS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { uShade: { value: SHADE }, stars: { value: 0 }, dots: { value: 1 }, time: { value: 0 } } }));
   p.frustumCulled = false;
   p.renderOrder = -9;
   return p;
@@ -235,7 +288,7 @@ export class Sky {
     const off = { value: 0 };
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), new THREE.ShaderMaterial({
       ...SKY, side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { uAir: { value: AIR }, map: { value: spots() }, earth: { value: this.earthDir }, earthLight: { ...off }, phobos: { value: new THREE.Vector3() }, deimos: { value: new THREE.Vector3(0.5, 0.62, 0.6).normalize() }, stars: { ...off }, clouds: { ...off }, moons: { ...off } },
+      uniforms: { uAir: { value: AIR }, uShade: { value: SHADE }, map: { value: spots() }, earth: { value: this.earthDir }, earthLight: { ...off }, phobos: { value: new THREE.Vector3() }, deimos: { value: new THREE.Vector3(0.5, 0.62, 0.6).normalize() }, stars: { ...off }, clouds: { ...off }, moons: { ...off } },
     }));
     this.dome.frustumCulled = false;
     // Painted after everything solid, so that nothing is painted twice.
@@ -257,6 +310,6 @@ export class Sky {
     s.stars.value = stars;
     s.dots.value = dots;
     s.time.value = time;
-    this.points.visible = stars > 0.01;
+    this.points.visible = stars > 0.01 || SHADE[3] > 0;
   }
 }

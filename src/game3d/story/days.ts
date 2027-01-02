@@ -19,7 +19,7 @@ import { littleNight } from './moments/shadow';
 import { longDark } from './moments/dark';
 import { lung, noBreath } from './moments/lung';
 import { nightOfStones } from './moments/stones';
-import { race } from './moments/race';
+import { race, toTheMirror } from './moments/race';
 import { shipTwoComes } from './moments/shipTwo';
 import { goldenNose, ironStar } from './moments/tow';
 import { shipThree, windowHome, yourHouse } from './moments/whereTo';
@@ -108,9 +108,11 @@ export const BIG: Record<number, (p: Play) => Scene> = {
   *8(p) {
     yield* p.say(lines(p, today(p).morning));
     yield* task(p, 'olga', 'olga', go(p));
-    yield* roam(p, { goal: goal(p, 'go'), to: { x: PLACES.mirror.x, z: PLACES.mirror.z, r: 45, name: 'the Mirror' } });
+    yield* toTheMirror(p);
     yield* race(p);
-    yield* backHome(p, 16);
+    yield* backHome(p, 17.5);
+    // Both have waited for the pilot.
+    for (const [id, x, z] of [['ada', -54.7, 13.3], ['olga', -55.5, 9.5]] as const) { const s = p.world.person(id); s.put(x, z, 1.8 + Math.PI); s.free = false; }
   },
   *9(p) { yield* p.say(lines(p, today(p).morning)); },
   *10(p) {
@@ -139,7 +141,7 @@ export const BIG: Record<number, (p: Play) => Scene> = {
   *16(p) { yield* ending(p); },
 };
 /** At what hour each day begins. The night of the stones and the long dark bring their own light. */
-const HOUR: Record<number, number> = { 3: 9.6, 5: 16.2, 12: 15.4, 14: 11, 15: 9 };
+const HOUR: Record<number, number> = { 3: 9.6, 5: 16.2, 6: 22.6, 12: 15.4, 14: 11, 15: 9 };
 /** Days that end in their own way. */
 const OWN_EVENING = [9, 10, 14, 16];
 

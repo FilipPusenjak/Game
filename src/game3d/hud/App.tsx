@@ -5,13 +5,19 @@ import { words } from '../story/words';
 import { tryout } from '../tryouts';
 import type { View } from '../view';
 import { BuildCard } from './build';
+import { DanceCard } from './dance';
 import { DriveCard, LookCard } from './drive';
+import { LastPage, PressCard } from './ending';
 import { Stars } from './faces';
 import { FlightCard } from './flight';
+import { HoldCard } from './hold';
 import { Marks } from './marks';
 import { Bubble, Choices, PageCard, Pause } from './pages';
 import { Loud } from './parts';
-import { WalkCard } from './walk';
+import { DarkCard } from './dark';
+import { RaceCard } from './race';
+import { SailCard, WalkCard } from './walk';
+import { HandCard } from './wish';
 
 export function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -59,12 +65,19 @@ function Screen({ play }: { play: Play }) {
       {c?.kind === 'flight' && !talking && <FlightCard v={c} play={play} />}
       {c?.kind === 'build' && <BuildCard v={c} talking={talking} play={play} />}
       {c?.kind === 'drive' && !talking && <DriveCard v={c} goal={v.goal} play={play} />}
+      {c?.kind === 'race' && !talking && <RaceCard v={c} play={play} />}
+      {c?.kind === 'dark' && !talking && <DarkCard v={c} hint={v.hint} play={play} />}
       {c?.kind === 'look' && !talking && <LookCard play={play} />}
+      {c?.kind === 'hold' && !talking && <HoldCard v={c} play={play} />}
+      {c?.kind === 'dance' && !talking && <DanceCard v={c} play={play} />}
+      {c?.kind === 'hand' && !talking && <HandCard v={c} play={play} />}
       {c?.kind === 'walk' && !talking && <WalkCard v={c} hint={v.hint} play={play} />}
-      {v.say && !v.title && <Bubble v={v.say} raised={c?.kind === 'build'} low={c?.kind === 'drive' || c?.kind === 'flight'} next={play.next} />}
+      {c?.kind === 'sail' && !talking && <SailCard v={c} play={play} />}
+      {c?.kind === 'press' && !talking && <PressCard v={c} play={play} />}
+      {v.say && !v.title && <Bubble v={v.say} raised={c?.kind === 'build'} low={c?.kind === 'drive' || c?.kind === 'flight' || c?.kind === 'hand' || (c?.kind === 'dark' && c.at === 'lamps')} next={play.next} />}
       {v.choices && <Choices v={v.choices} play={play} />}
-      {v.page && <PageCard v={v.page} play={play} />}
-      {v.caption && <div className="caption" role="status"><b>{v.caption.big}</b>{v.caption.small && <span>{v.caption.small}</span>}</div>}
+      {v.page && (v.page.fates ? <LastPage v={v.page} play={play} /> : <PageCard v={v.page} play={play} />)}
+      {v.caption && <div className={`caption${v.caption.low ? ' low' : ''}`} key={v.caption.low ? v.caption.big : ''} role="status"><b>{v.caption.big}</b>{v.caption.small && <span>{v.caption.small}</span>}</div>}
       {v.leave && v.goal && <button type="button" className="btn small quiet leave" onClick={play.goAway}>{v.leave}</button>}
       {v.skip && !v.choices && <button type="button" className="btn small quiet skip" onClick={play.skip}>Skip</button>}
       {v.paused && <Pause v={v} play={play} />}

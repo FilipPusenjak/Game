@@ -139,16 +139,18 @@ export function known(key: string, make: () => THREE.Object3D, reach = 8.5): Sha
 }
 /** Solar panels follow the sun, and so does what one stands on. */
 function building(s: Stands, sun: THREE.Vector3): Shape {
-  const first = `${s.id}0`;
-  if (still.has(s.id)) return known(first, () => makeBuilding(s.id, s.n));
-  const now = known(shapes.has(first) ? `${s.id}${Math.round(sun.x * 6)},${Math.round(sun.z * 6)}` : first, () => {
-    const m = makeBuilding(s.id, s.n);
+  // No two homes have the same roof, and red houses are a little rounder than cream ones.
+  const own = `${s.id}${s.red ? 'red' : ''}${s.id === 'home' ? s.n : ''}`;
+  const make = () => makeBuilding(s.id, s.n, s.red);
+  if (still.has(s.id)) return known(own, make);
+  const now = known(shapes.has(own) ? `${own} ${Math.round(sun.x * 6)},${Math.round(sun.z * 6)}` : own, () => {
+    const m = make();
     m.userData.sunX = Math.max(-0.6, Math.min(0.6, sun.z * 0.8));
     m.userData.sunZ = Math.max(-0.7, Math.min(0.7, -sun.x * 0.9));
     m.userData.move?.(0, 0);
     return m;
   });
-  if (now !== shapes.get(first) && now.high.every((h, i) => Math.abs(h - shapes.get(first)!.high[i]) < 0.02)) still.add(s.id);
+  if (now !== shapes.get(own) && now.high.every((h, i) => Math.abs(h - shapes.get(own)!.high[i]) < 0.02)) still.add(s.id);
   return now;
 }
 /** All houses of the town, and the tunnels between them. */

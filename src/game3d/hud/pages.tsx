@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { change, getSettings, onChange } from '../../ui/sound/player';
 import type { Play } from '../play';
 import type { Page, View } from '../view';
-import { jobOf, nameOf, Portrait, Stars } from './faces';
+import { jobOf, Portrait, Stars } from './faces';
 import { Key } from './parts';
 
 export function Bubble({ v, raised, low, next }: { v: NonNullable<View['say']>; raised: boolean; low: boolean; next: () => void }) {
@@ -12,7 +12,7 @@ export function Bubble({ v, raised, low, next }: { v: NonNullable<View['say']>; 
     <div className={`bubble${raised ? ' raised' : ''}${v.waits ? '' : low ? ' radio low' : ' radio'}`} onClick={v.waits ? next : undefined} role={v.waits ? 'button' : undefined} aria-live="polite">
       <Portrait who={v.who} size={v.waits ? 84 : 58} />
       <div>
-        <b>{nameOf(v.who)}</b> <span className="soft">{jobOf(v.who)}</span>
+        <b>{v.name}</b> <span className="soft">{jobOf(v.who)}</span>
         <p><span aria-hidden="true">{v.text.slice(0, v.shown)}<i className="unsaid">{v.text.slice(v.shown)}</i></span><span className="sr">{v.text}</span></p>
       </div>
       {v.waits && <span className={`go${all ? ' on' : ''}`}><Key>Space</Key></span>}
@@ -27,7 +27,7 @@ export const Choices = ({ v, play }: { v: NonNullable<View['choices']>; play: Pl
 );
 
 export const PageCard = ({ v, play }: { v: Page; play: Play }) => (
-  <div className="middle"><section className="card big">
+  <div className={`middle${v.low ? ' low' : ''}`}><section className="card big">
     <h1>{v.title}</h1>
     {v.rows && <ul className="score">{v.rows.map(r => <li key={r.name}><span>{r.name}{r.note && <> <small>{r.note}</small></>}</span>{r.stars !== undefined && <Stars n={r.stars} />}</li>)}</ul>}
     {v.text && <p>{v.text}</p>}

@@ -85,12 +85,13 @@ export const FLAGS: { x: number; z: number; turn: number; says: string }[] = [
   { x: 29, z: -178, turn: 0, says: 'Ice ahead. Bring a drink.' },
   { x: -96, z: -338, turn: 1.1, says: 'First to get wet feet. In theory.' },
   { x: 127, z: 98, turn: -2.4, says: 'Best view on Mars, I am told' },
-  { x: 224, z: 178, turn: -2.4, says: 'Mind your hat' },
   { x: 300, z: 240, turn: -2.3, says: 'Old things ahead. I am not one of them.' },
   { x: -98, z: 274, turn: 2.7, says: 'Salt. I tasted it first.' },
   { x: 58, z: 262, turn: 3.0, says: 'Nothing here. I was first to notice.' },
   { x: -268, z: 34, turn: 1.4, says: 'Mount Augusta' },
   { x: -434, z: 74, turn: 1.9, says: 'Reserved for a statue of me' },
+  // Behind the last hill, where one comes only by accident. This one she wrote herself.
+  { x: 349, z: 272, turn: -2.5, says: 'First to wonder whether anybody would come' },
 ];
 
 /** What is special about the ground, each from 0 to 1: white salt, dark stone from deep below, frost, fine golden sand, and the bed of the old river. */
@@ -256,6 +257,8 @@ const outwards = (x: number, z: number, seed: number) => length(x, z) + (noise(x
 export const iceWall = (x: number) => -450 + 27 * smooth(8, 96, Math.abs(x - 44)) + 3 * Math.sin(x * 0.09);
 /** A cave in the wall, deep enough for a rover. */
 export const CAVE = { x: 52, wide: 8.2, high: 10.5, deep: 12 };
+/** So far its thick feet stand out. Whoever drives stops here, except in front of the cave. */
+export const iceFoot = (x: number) => iceWall(x) + 10.5 * smooth(-54, -34, x) * (1 - smooth(122, 142, x));
 const iceBehind = (x: number, z: number) => iceWall(x) - (CAVE.deep + 9) * (1 - smooth(CAVE.wide + 3, CAVE.wide + 5, Math.abs(x - CAVE.x))) - z;
 /** How far outside the Mirror a place is: below 1 it is on it. */
 const offMirror = (x: number, z: number) => {

@@ -8,11 +8,19 @@ import { boxesLeft } from '../story/bench';
 const lampOf = (m: Walking | Driving) => m.trip.things?.().find(t => t.lamp === 'orange' && !t.off) ?? null;
 
 const helped = new WeakSet<Building>();
+const rounds = new WeakMap<object, number>();
 /** pick: which answer it gives when somebody asks, 0 for the first. */
 export function robot(p: Play, pick = 0) {
   p.robot = true;
   const { talk, mode } = p;
-  if (p.page) return p.turn(p.page.buttons[0].id);
+  if (p.page) {
+    // Something one could do for ever, such as Jun's simulator, is done twice.
+    const quit = p.page.buttons.find(b => b.id === 'quit');
+    if (!quit) return p.turn(p.page.buttons[0].id);
+    const done = rounds.get(p.game ?? p) ?? 0;
+    rounds.set(p.game ?? p, done > 2 ? 0 : done + 1);
+    return p.turn(done > 2 ? quit.id : p.page.buttons[0].id);
+  }
   if (talk.queue.length) { p.next(); p.next(); return; }
   if (talk.choices) return p.choose(talk.choices[pick % talk.choices.length].id);
   if (p.hurry === 'may') p.skip();
@@ -25,17 +33,22 @@ export function robot(p: Play, pick = 0) {
     else if (c.helper && !(helped.has(mode) && !p.game)) { helped.add(mode); mode.helper(); }
     return;
   }
-  const card = mode.card() as { pilot?: boolean | null; rover?: boolean } | null;
+  const card = mode.card() as { kind?: string; pilot?: boolean | null; rover?: boolean } | null;
   if (card?.pilot === false) p.togglePilot();
+  // One key to press, and nobody who would do it instead.
+  if (card?.kind === 'press' && card.pilot === null) mode.press('KeyE');
   if (mode instanceof Walking) {
     const lamp = lampOf(mode);
-    if (card?.rover && lamp && Math.hypot(lamp.x - p.world.me.x, lamp.z - p.world.me.z) > 90) mode.press('KeyF');
+    if (card?.rover && lamp && (lamp.id === 'rover' || Math.hypot(lamp.x - p.world.me.x, lamp.z - p.world.me.z) > 90)) mode.press('KeyF');
     else if (mode.hint()) mode.press('KeyE');
     return;
   }
   if (mode instanceof Driving) {
     const lamp = lampOf(mode);
     if (lamp && !lamp.sign && Math.hypot(lamp.x - p.world.r.x, lamp.z - p.world.r.z) < 16) mode.press('KeyF');
+    return;
   }
+  // Any other moment says by itself what the key is good for.
+  if (mode.hint()) mode.press('KeyE');
 }
 if (typeof window !== 'undefined') (window as unknown as { robot: typeof robot }).robot = robot;

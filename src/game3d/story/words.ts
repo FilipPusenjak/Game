@@ -1,5 +1,6 @@
 // The words of the chapter. They are in data/chapter.json, and this file finds the right ones: for the day, and for what the player has done.
 import chapter from '../data/chapter.json';
+import mars from '../data/mars.json';
 import people from '../data/people.json';
 import type { Line } from '../flow';
 import type { Play } from '../play';
@@ -81,4 +82,5 @@ export function chatOf(g: Game | null, who: string): string[] {
   const from = Object.keys(all).map(Number).filter(d => d <= Math.max(1, day)).sort((a, b) => b - a);
   return [...(only ? only[1] : []), ...(from.length ? all[from[0]] : [])].map(t => fill(g, t));
 }
-export const nameOf = (who: string) => SPEAKERS[who]?.name ?? who;
+const NAMES = { ...SPEAKERS, ...mars.crew } as Record<string, { name: string }>;
+export const nameOf = (who: string) => NAMES[who]?.name ?? who;

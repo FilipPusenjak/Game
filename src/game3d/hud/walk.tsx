@@ -25,3 +25,20 @@ export function WalkCard({ v, hint, play }: { v: CardOf<'walk'>; hint: string | 
     </>
   );
 }
+
+/** Hanging under an umbrella: three keys, and only until they are known. */
+export function SailCard({ v, play }: { v: CardOf<'sail'>; play: Play }) {
+  return (
+    <>
+      {v.keys && (
+        <div className="foot learn"><div className="card row">
+          <span><Key>A</Key> <Key>D</Key> steer</span>
+          <span><Key>W</Key> fast and down</span>
+          <span><Key>S</Key> slow and high</span>
+          <span><Key>Space</Key> twirl</span>
+        </div></div>
+      )}
+      <div className="foot left"><button type="button" className="btn small quiet" onClick={play.togglePilot}>{v.pilot ? 'I steer myself' : 'Let the wind do it'}</button></div>
+    </>
+  );
+}

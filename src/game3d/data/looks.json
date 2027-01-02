@@ -38,5 +38,7 @@
   "irma": { "look": 1595, "suit": "#7a6a8e", "trim": "#d9a441", "tall": 0.88, "age": 78 },
   "walter": { "look": 3098, "suit": "#6f7a4a", "trim": "#d9a441", "wide": 1.16, "age": 72, "style": "bald", "hair": "#d8d3ce" },
   "bea": { "look": 1564, "suit": "#9c4a5a", "trim": "#d9a441", "tall": 0.9, "wide": 1.1, "age": 70, "mood": 0.8 },
-  "hugo": { "look": 20, "suit": "#4a6478", "trim": "#d9a441", "tall": 1.08, "wide": 0.92, "age": 76, "glasses": true }
+  "hugo": { "look": 20, "suit": "#4a6478", "trim": "#d9a441", "tall": 1.08, "wide": 0.92, "age": 76, "glasses": true },
+  "young": { "look": 311, "suit": "#f4efe6", "trim": "#1f8a9c", "tall": 0.97, "wide": 0.92, "age": 22, "mood": 0.7, "skin": "#c98d5f", "hair": "#3a2230", "style": "puffs" },
+  "child": { "look": 945, "suit": "#ffc54a", "trim": "#e4572e", "child": 1, "age": 1, "mood": 0.8, "skin": "#c98d68", "hair": "#3a2230", "style": "bald" }
 }

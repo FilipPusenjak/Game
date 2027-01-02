@@ -201,7 +201,7 @@ function makeIcePaint(): THREE.MeshStandardMaterial {
   };
   return m;
 }
-const icePaint = makeIcePaint();
+export const icePaint = makeIcePaint();
 const snowPaint = new THREE.MeshStandardMaterial({ color: '#f6fafc', roughness: 0.75, emissive: '#9fc8e0', emissiveIntensity: 0.06 });
 const DEEP = new THREE.Color('#1f6f96');
 const MID = new THREE.Color('#7fc0da');
@@ -427,7 +427,9 @@ function makeBalcony(land: Land, ground: THREE.Material): THREE.Mesh {
     // It points towards the town and the evening sun. On the other side it stays inside the hill.
     const out = 0.5 - 0.5 * (Math.sin(a) * 0.8 + Math.cos(a) * 0.6);
     const k = mix(4.6, 10.6, out) * (1 + 0.3 * (hills(Math.sin(a) * 1.6 + 3, Math.cos(a) * 1.6 + p.y * 1.3, 63, 3) - 0.5)) * d * (1 - 0.16 * Math.max(0, Math.sin(p.y * 14)));
-    p.set(Math.sin(a) * k, (p.y - 0.5) * 3.4 - 0.1 - (d > 0.95 && p.y > 0.49 ? 0.22 : 0), Math.cos(a) * k);
+    // Its top lies as the land does, or whoever walks there wades through it.
+    const low = clamp(land.at(x + Math.sin(a) * k, z + Math.cos(a) * k) - y, -1.5, 0) * (p.y + 0.5);
+    p.set(Math.sin(a) * k, (p.y - 0.5) * 3.4 - 0.1 + low - (d > 0.95 && p.y > 0.49 ? 0.22 : 0), Math.cos(a) * k);
   });
   g.setAttribute('soil', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4), 4, true));
   const mesh = new THREE.Mesh(g, ground);
@@ -564,7 +566,8 @@ function makeFlags(land: Land): { group: THREE.Group; move: (time: number) => vo
 }
 
 /** Miss Vane, as she sees herself: marble and gold, twice as large as life, and pointing at the next thing that is hers. Its foot is at 0. */
-export function makeStatue(): Model {
+/** Without its plinth, which is a little too large, one sees what she stands on. */
+export function makeStatue(plinth = true): Model {
   const g = new THREE.Group() as Model;
   const marble = paint('#f4ede6', { rough: 0.34 });
   const shade = paint('#e3d8d2', { rough: 0.4 });
@@ -572,15 +575,30 @@ export function makeStatue(): Model {
   const can = (a: number, b: number, h: number, n = 30) => new THREE.CylinderGeometry(a, b, h, n);
   const ball = (r: number, n = 24) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7));
   const pill = (r: number, l: number) => new THREE.CapsuleGeometry(r, l, 6, 16);
-  // The plinth, which is a little too large.
-  put(g, can(1.55, 1.7, 0.35), marble, { y: 0.18 });
-  put(g, can(1.3, 1.36, 0.9), marble, { y: 0.8 });
-  put(g, can(1.48, 1.48, 0.14), gold, { y: 1.3 });
-  for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; put(g, ball(0.085, 10), gold, { x: Math.sin(a) * 1.35, z: Math.cos(a) * 1.35, y: 0.8 }); }
+  if (plinth) {
+    put(g, can(1.55, 1.7, 0.35), marble, { y: 0.18 });
+    put(g, can(1.3, 1.36, 0.9), marble, { y: 0.8 });
+    put(g, can(1.48, 1.48, 0.14), gold, { y: 1.3 });
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; put(g, ball(0.085, 10), gold, { x: Math.sin(a) * 1.35, z: Math.cos(a) * 1.35, y: 0.8 }); }
+  } else for (const s of [-1, 1]) {
+    // Boots up to the knee, with heels and a buckle.
+    const leg = new THREE.Group();
+    leg.position.set(s * 0.42, 1.75, -0.12);
+    leg.rotation.set(s * 0.16, s * 0.3, s * 0.13);
+    put(leg, can(0.33, 0.24, 1.25, 20), marble, { y: -0.45 });
+    put(leg, new THREE.TorusGeometry(0.3, 0.06, 8, 24), gold, { y: -0.35, rx: Math.PI / 2 });
+    put(leg, ball(0.34, 20), marble, { y: -1.12, z: 0.08, s: [0.86, 0.82, 1] });
+    put(leg, pill(0.27, 0.5), marble, { y: -1.22, z: 0.42, rx: Math.PI / 2 - 0.1, s: [1, 1, 0.86] });
+    put(leg, new THREE.BoxGeometry(0.5, 0.12, 0.95), gold, { y: -1.46, z: 0.42, rx: 0.04 });
+    put(leg, can(0.17, 0.12, 0.42, 14), gold, { y: -1.4, z: -0.2 });
+    put(leg, ball(0.09, 10), gold, { y: -1.05, z: 0.68 });
+    g.add(leg);
+  }
   // A long coat that opens in front, and boots with heels.
   const coat = new THREE.LatheGeometry([[0.98, 0], [1.02, 0.08], [0.86, 0.5], [0.62, 1.2], [0.44, 1.75], [0.42, 1.95], [0.56, 2.4], [0.6, 2.7], [0.42, 2.95], [0.2, 3.02]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
   bend(coat, p => { const a = Math.atan2(p.x, p.z); const low = smooth(1.5, 0, p.y); const k = 1 + Math.sin(a * 7) * 0.07 * low; p.x *= k; p.z = p.z * k * 0.86 - low * 0.18; });
   put(g, coat, marble, { y: 1.4 });
+  if (!plinth) put(g, can(0.94, 0.94, 0.05), shade, { y: 1.5, z: -0.17, s: [1, 1, 0.84] });
   put(g, new THREE.TorusGeometry(0.44, 0.07, 10, 30), gold, { y: 3.3, rx: Math.PI / 2, s: [1, 0.88, 1] });
   put(g, new THREE.TorusGeometry(0.98, 0.055, 10, 40), gold, { y: 1.44, z: -0.18, rx: Math.PI / 2, s: [1, 0.86, 1] });
   for (let i = 0; i < 4; i++) put(g, ball(0.065, 10), gold, { y: 3.55 + i * 0.2, z: 0.45 + Math.sin(i * 1.2) * 0.06 });
@@ -629,6 +647,7 @@ export function makeStatue(): Model {
 /**
  * Biscuit's great-aunt, who fell asleep on her hill ninety days after she came, forty years before anybody else.
  * userData.dusty(x): how much dust lies on her panels, 0 to 1. userData.awake(x): 0 asleep with her head down, 1 awake. Then call move() in every moment.
+ * userData.look(turn): she turns her head this far and keeps it there, null: she looks round. userData.parts: for whoever wants to wipe her clean.
  */
 export function makeAunt(): Model {
   const g = new THREE.Group() as Model;
@@ -689,13 +708,18 @@ export function makeAunt(): Model {
   glue(head);
   let awake = 0;
   let to = 0;
+  let looks: number | null = null;
+  let yaw = 0;
+  g.userData.look = (x: number | null) => { looks = x; };
+  g.userData.parts = { dusts, cells, head, neck, body, eyes };
   g.userData.dusty = (x: number) => { dust.opacity = 0.94 * smooth(0, 0.25, x); for (const d of dusts) { d.visible = x > 0.01; d.scale.y = 0.3 + x; } };
   g.userData.awake = (x: number) => { to = x; };
   g.userData.move = (time, dt) => {
     awake += (to - awake) * Math.min(1, dt * 1.4);
     eyes.emissiveIntensity = awake * (2.2 - (Math.sin(time * 0.9) > 0.985 ? 2 : 0));
     neck.rotation.x = 0.5 * (1 - awake);
-    head.rotation.set(0.45 * (1 - awake), Math.sin(time * 0.5) * 0.5 * awake, 0.1 * (1 - awake) + Math.sin(time * 0.37) * 0.1 * awake);
+    yaw += ((looks ?? Math.sin(time * 0.5) * 0.5 * awake) - yaw) * Math.min(1, dt * 2.6);
+    head.rotation.set(0.45 * (1 - awake), yaw, 0.1 * (1 - awake) + Math.sin(time * 0.37) * 0.1 * awake);
   };
   g.userData.move(0, 0);
   return g;

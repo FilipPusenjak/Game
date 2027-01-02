@@ -35,7 +35,7 @@ function hen(into: THREE.Object3D, x: number, y: number, z: number, turn: number
   into.add(g);
 }
 
-function hens(g: THREE.Group) {
+function hens(g: THREE.Group, empty: boolean) {
   const wood = paint('#c98d55', { rough: 0.85 });
   put(g, box(2.6, 0.24, 2), wood, { y: 0.2 });
   put(g, box(2.6, 0.2, 2), wood, { y: 1.9 });
@@ -43,6 +43,7 @@ function hens(g: THREE.Group) {
   for (const z of [-0.92, 0.92]) for (let i = 1; i < 6; i++) put(g, new THREE.CylinderGeometry(0.035, 0.035, 1.6, 6), paint(COLOURS.steel, { metal: 0.5 }), { x: -1.2 + i * 0.4, y: 1.05, z });
   for (const x of [-1.22, 1.22]) for (let i = 1; i < 5; i++) put(g, new THREE.CylinderGeometry(0.035, 0.035, 1.6, 6), paint(COLOURS.steel, { metal: 0.5 }), { x, y: 1.05, z: -0.9 + i * 0.36 });
   put(g, box(2.3, 0.2, 1.7), paint('#e0b25e', { rough: 1 }), { y: 0.38 });
+  if (empty) return;
   hen(g, -0.6, 0.78, 0.3, 0.3);
   hen(g, 0.35, 0.78, 0.35, -0.5);
   hen(g, 0.75, 0.78, -0.35, 1.2);
@@ -67,9 +68,10 @@ function present(g: THREE.Group) {
 }
 
 /** One of the three things, with its feet at 0. */
-export function makeCargo(what: Cargo): THREE.Group {
+/** "empty": they have got out. */
+export function makeCargo(what: Cargo, empty = false): THREE.Group {
   const g = new THREE.Group();
-  ({ piano, hens, present })[what](g);
+  ({ piano, hens, present })[what](g, empty);
   glue(g);
   return g;
 }

@@ -168,7 +168,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 /** Lamp posts with a stone that shines in the dark. */
 export class Posts {
   private state = new State();
-  private shape: THREE.BufferGeometry | null = null;
+  private shapes = new Map<string, THREE.BufferGeometry>();
   private posts: { x: number; z: number; up: number; bit: Bit; pool: Pool }[] = [];
   constructor(private land: Land, private glow: Glow, private pile: Pile) {}
   /** Puts posts here, and takes away all others. New ones grow out of the ground. */
@@ -176,10 +176,11 @@ export class Posts {
     const stays = this.posts.filter(p => places.some(q => q.x === p.x && q.z === p.z));
     for (const p of this.posts) if (!stays.includes(p)) { p.bit.drop(); this.glow.drop(p.pool); }
     this.posts = stays;
-    this.shape ??= post(color);
+    const shape = this.shapes.get(color) ?? post(color);
+    this.shapes.set(color, shape);
     for (const { x, z } of places) {
       if (stays.some(p => p.x === x && p.z === z)) continue;
-      const bit = this.pile.add(this.shape);
+      const bit = this.pile.add(shape);
       bit.tell(this.state.light, this.state.wish);
       this.posts.push({ x, z, up: 0, bit, pool: this.glow.add({ x, z, r: 5.4, color, power: 0, still: true }) });
     }

@@ -101,7 +101,7 @@
     },
     {
       "month": 15, "name": "The little night", "later": "Five months later", "lamp": "noor", "auto": "Let Noor drive",
-      "goals": { "noor": "Noor is in a hurry. Ask why", "wait": "Wait for the night", "shadow": "Stay inside the night, and take whatever shines", "bell": "Ring the bell for supper" },
+      "goals": { "noor": "Noor is in a hurry. Ask why", "wait": "Wait for the night", "shadow": "Stay inside the night, and take whatever shines", "last": "Faster! Stay with the night", "bell": "Ring the bell for supper" },
       "morning": [["noor", "At noon Phobos goes past the sun. That's our moon. It looks like a potato."], ["noor", "It throws a piece of night on the ground, as big as our town, and the night is in a hurry."]],
       "go": [["noor", "There are stones out there that shine only in the dark. Stay in the night, and take what shines."], ["rosa", "Lamps on. It's noon, so you'll need them."]],
       "during": {
@@ -109,7 +109,9 @@
         "first": ["noor", "It shines! Don't look at it. Take it."],
         "outside": ["noor", "You're in the sun. Quick, back into the night!"],
         "front": ["noor", "The best ones lie in front. You're allowed to overtake the night."],
+        "last": ["noor", "It's running home! It always does that when it gets good."],
         "every": ["noor", "Every single one. Uma, we need more poles."],
+        "cut": ["noor", "Hold on tight. I know a short cut."],
         "end": ["biscuit", "Day again. I have hardly slept."]
       },
       "scenes": { "blue": [["uma", "There are blue lamps now. Blue means: it would be nice. Orange means: now."]] },
@@ -125,27 +127,31 @@
     {
       "month": 20, "name": "The Lung", "later": "Five months later", "lamp": "noor", "auto": "Follow Noor's lamp",
       "goals": {
-        "go": "Drive to the crack at the end of the canyon", "in": "Climb in", "up": "Jump when it breathes out", "lake": "Go down to the lake", "sit": "Sit down", "out": "Jump into the chimney when it breathes out",
+        "go": "Drive to the crack at the end of the canyon", "in": "Climb in", "up": "Jump when it breathes out", "dark": "Further in", "lake": "Go down to the lake", "sit": "Sit down", "out": "Go to the chimney", "last": "Wait for it",
         "warm": "Choose three squares for the warm water", "bell": "Ring the bell for supper"
       },
       "morning": [["noor", "The canyon breathes every eleven minutes, and I have four theories. Three of them are silly."], ["rosa", "Take a good lamp and Percival. If it sneezes, come home."]],
       "go": [["percival", "I know the entrance. I sat beside it for quite a while."]],
       "during": {
-        "breath": ["noor", "Up there you only feel the big breaths. Down here it takes a small one every eleven seconds."],
-        "jump": ["noor", "Now. It breathes out. Jump with it, not after it."],
+        "breath": ["noor", "Up there it's every eleven minutes. Down here, every eleven seconds."],
+        "jump": ["noor", "It draws breath. Wait ... Now! Jump with it, not after it."],
         "high": ["percival", "That was thirty-two hats high. I measure in hats."],
         "late": ["noor", "Too late. Wait for the next one. It always comes."],
         "breathIn": ["noor", "It breathes in. Hold on to something that's not me."],
         "fall": ["percival", "You fell very gracefully."],
         "chimney": ["percival", "My hat has gone ahead. I shall follow it."],
-        "warmWater": ["percival", "I have put one finger in. It is warm. I had always wondered what people meant."]
+        "lamp": ["noor", "Stop. Do you see that? ... Nor do I. Put your lamp out. Mine is off already."],
+        "leap": ["noor", "It's warm, and it's deep. I'd take the quick way down. On the next breath."],
+        "splash": ["noor", "I was going to take a sample first."],
+        "notYet": ["percival", "One does not leave before one has sat down."],
+        "warmWater": ["percival", "I have put one finger in. So this is what people mean by warm."]
       },
       "scenes": {
         "enter": [["percival", "Mind your head. I say this as somebody with a hat."]],
         "hall": [["noor", "I had four theories."], ["noor", "This is none of them."]],
         "table": [["noor", "Warm. Wet. Salt. Everything is ready. It's like a laid table."], ["noor", "Four billion years. And nobody came."]],
         "sat": [["percival", "We came."], ["noor", "... Yes. And we didn't even bring anything."]],
-        "jar": [["noor", "I looked at one drop for an hour. Nobody in it. If anybody lives here, it's somewhere with more water."]],
+        "jar": [["noor", "I watched one drop for an hour. Nobody. You'd need a lot more water than this."]],
         "out": [["percival", "I have found my hat. It was waiting for me."]],
         "warm": [["uma", "I've laid a pipe. The warm water comes as far as three squares. You say which three."]]
       },
@@ -198,6 +204,7 @@
       "during": {
         "near": ["ada", "You must be right beside it. I can hardly hear you."],
         "jet": ["uma", "It pushes. Come at it from the side."],
+        "ramp": ["pip", "Take the ramp! I built it! I'm not allowed to use it."],
         "first": ["uma", "One is shut. Two aren't."],
         "second": ["jun", "Two. I can hear the third one on the radio. It's a high C."],
         "blown": ["biscuit", "You have been blown over by our own air. I shall not mention it at supper."],
@@ -215,7 +222,8 @@
     },
     {
       "month": 36, "name": "The devil's broom", "later": "Five months later", "lamp": "percival", "auto": "Let Uma drive",
-      "goals": { "percival": "Percival would like a word", "fetch": "Let the dust devil find your tracks", "lead": "Lead it over all the solar fields, but not through the washing", "bell": "Ring the bell for supper" },
+      "goals": { "percival": "Percival would like a word", "fetch": "Let the dust devil find your tracks", "lead": "Lead it over all the solar fields, but not through the washing",
+        "lose": "Drive away, until it forgets you", "bell": "Ring the bell for supper" },
       "morning": [["percival", "I have swept the solar fields. I have one broom. The dust has the rest of the planet."], ["uma", "Half power. But look over there. That dust devil is also a broom, and it's ninety metres high."]],
       "go": [["noor", "It runs after warm sand, and your wheels leave warm sand behind. So it will run after you."], ["nadia", "My washing is out. I say that only once."]],
       "during": {
@@ -225,11 +233,14 @@
         "first": ["uma", "One field is clean. I can see my face in it. I need a wash, too."],
         "last": ["uma", "All clean! Now lose it somewhere."],
         "nearWashing": ["nadia", "Not that way. NOT that way."],
-        "washing": ["nadia", "I can see my washing. It's on the mast."]
+        "again": ["noor", "There, it has smelled you again."],
+        "falls": ["nadia", "It's losing my shirts. Pick them up! Please."],
+        "back": ["biscuit", "One shirt. Slightly used by the weather."],
+        "washing": ["nadia", "I can see my washing. It's dancing."]
       },
       "scenes": {},
       "after": {
-        "all": [["percival", "Every field, in three minutes. I have had a talk with my broom. It is not hurt."]],
+        "all": [["percival", "That was three minutes. I need three months. I have had a talk with my broom. It is not hurt."]],
         "clean": [["nadia", "Not one sock is missing. I've told people about you."]],
         "blown": [["nadia", "One of my shirts has left for the canyon. I wish it well."]]
       },
@@ -248,18 +259,28 @@
       "go": [["percival", "I have been asked to wave a flag. At last."]],
       "during": {
         "start": ["vane", "I have already won, by the way. You will see it in eleven minutes."],
+        "slide": ["olga", "Hold Space in a bend, and wait for blue. Then let go. That's all there is to driving."],
+        "mine": ["vane", "What a start I had! I hope that somebody was watching."],
         "salt": ["biscuit", "This is salt. It is like ice, but I am told that it tastes better."],
         "bump": ["percival", "I am asked to say that the left turn was intended."],
+        "bump2": ["percival", "I am asked to say the same about the other turn."],
+        "ramp": ["vane", "And now the ramp. I do this one with my eyes closed."],
+        "alone": ["vane", "I have looked behind me. There is nobody."],
         "ahead": ["vane", "You are only in front because I am polite."],
         "behind": ["olga", "She never brakes. She's sitting in a chair."],
         "spin": ["biscuit", "We are going backwards. It is still quite fast."],
-        "last": ["olga", "Last round. Now you may be unreasonable."]
+        "last": ["olga", "Last round. Now you may be unreasonable."],
+        "shows": ["vane", "I have so much time now that I shall do a pirouette."]
       },
-      "scenes": {},
-      "after": {
-        "all": [["percival", "Miss Vane sends the cup for second place. It was engraved last week."]],
+      "scenes": {
         "won": [["vane", "I won. I was ahead for the first eleven minutes, and those are the ones that count."]],
-        "lost": [["vane", "I won! I mean: naturally I won."], ["olga", "Again tomorrow. I have some ideas about your wheels."]]
+        "lost": [["vane", "I won! I mean: naturally I won."]],
+        "cup": [["percival", "Miss Vane sends the cup for second place. It was engraved last week."]]
+      },
+      "after": {
+        "all": [["ada", "There is salt in all of you. Please don't lick anything."]],
+        "won": [["olga", "First place has no cup, so I've made one. It was a wheel nut this morning."]],
+        "lost": [["olga", "Again tomorrow. I have some ideas about your wheels."]]
       },
       "supper": {
         "all": [["pip", "Who won?"]],
@@ -271,19 +292,31 @@
     },
     {
       "month": 46, "name": "The feast", "later": "Five months later", "lamp": "jun", "auto": null,
-      "goals": { "jun": "Jun is waving. Only at you", "feast": "Ring the bell for the feast", "rim": "Drive up to the bench on the rim", "sit": "Sit down beside Tom" },
+      "goals": { "jun": "Jun is waving. Only at you", "tom": "Tom is at the pot, cooking", "feast": "Ring the bell for the feast", "tell": "Tom is washing up, and humming", "rim": "Somebody has lit the lamp up on the rim", "sit": "There is room on the bench" },
+      "does": { "tell": "Tell Tom", "point": "Show him the blue star" },
       "morning": [["tom", "New Year. Here it comes only every twenty-three months. So I've taken the big pot."], ["ilse", "We play at eight. Bo plays at about eight."]],
       "go": [["jun", "Could you come to the mast? Only you. Please don't run. People would notice."]],
-      "during": {},
+      "during": {
+        "start": ["ilse", "One, two, three. One, two, three. Bo?"],
+        "nearly": ["bo", "Nearly."],
+        "high": ["pip", "You can see behind the roofs from up there! What's behind them?"],
+        "roof": ["olga", "Mind my roof! It's only just dry."],
+        "last": ["ilse", "And now everybody!"]
+      },
       "scenes": {
         "news": [["jun", "This came in the night. Tom's father has died, at home, in his sleep. He was ninety-one."], ["jun", "He taught Tom how to make soup."], ["jun", "I talk to people all day long. I don't know how to say this. Now? Or after the feast?"]],
         "now": [["tom", "Ninety-one."], ["tom", "He always said something was missing in my soup. He never told me what."], ["tom", "Well. Twenty people are hungry. He would be cross if it got cold."]],
         "told": [["tom", "This morning. You have known it since this morning."], ["tom", "You let me have the evening. I don't know yet if I thank you."], ["tom", "You also let me sing. In front of people."]],
+        "playNow": [["tom", "Well, play something. He could never stand still in a kitchen."], ["ilse", "Something slow?"], ["tom", "He was ninety-one. Something quick."]],
+        "playLater": [["ilse", "Bo. Now."], ["bo", "I was going to be late on purpose."]],
+        "danced": [["ada", "Twenty people with sore feet, and no more bandages. Happy New Year."]],
         "gone": [["jun", "Tom has walked up to the rim. There's a bench. I think somebody should sit on the other half."]],
-        "bench": [["tom", "The small blue one? That's where he is?"], ["tom", "... I've left the stove on."]]
+        "bench": [["tom", "The small blue one? That's where he is?"], ["tom", "... I've left the stove on."]],
+        "benchNow": [["tom", "I cooked his tonight. Nadia had two bowls."], ["tom", "Nadia has two bowls of everything."]],
+        "benchLater": [["tom", "Did I sing very badly?"], ["tom", "Good. I have that from him."]]
       },
       "choices": [
-        { "id": "now", "title": "Tell Tom now", "note": "Nobody will dance tonight. But nobody has kept anything from him." },
+        { "id": "now", "title": "Tell Tom now", "note": "It will be a quieter feast. But nobody has kept anything from him." },
         { "id": "later", "title": "Tell him after the feast", "note": "He gets one more good evening. Then he will ask since when you knew." }
       ],
       "after": { "all": [] },
@@ -292,14 +325,14 @@
         "now": [["tom", "This one is my father's. It's brown, too."], ["nadia", "Then I'll have two."]],
         "later": [["tom", "Happy New Year! Pepper for everybody!"], ["ada", "Tom is singing. I didn't know Tom could sing. He can't."]]
       },
-      "count": { "all": [["uma", "Twenty, at midnight, and nobody in bed. And the pilot is in the ship."]] },
+      "count": { "all": [["uma", "Twenty, at midnight, and nobody in bed. And the pilot is in the air."]] },
       "night": { "all": [["vane", "Jun, darling. Tell your cook ... No. Tell him that the brown one has always sounded very good."]] }
     },
     {
       "month": 52, "name": "Where to?", "later": "Six months later", "lamp": "rosa", "auto": null,
       "goals": {
         "wait": "Wait at the ring with the others", "homes": "Choose a place for four homes", "bell": "Ring the bell for supper", "night": "Say good night", "ladder": "Climb up into your ship",
-        "name": "Give the place a name", "house": "Choose a place for your house"
+        "name": "Give the place a name", "screw": "Turn the last screw", "house": "Choose a place for your house"
       },
       "morning": [["rosa", "Ship three lands by itself today. Its computer works. Yours does, too, by the way."], ["rosa", "So this time you stand here with us, and look up. It's harder than it looks."]],
       "go": [["pip", "Do they know we're here?"], ["lotte", "I've written to them."]],
@@ -323,6 +356,8 @@
         "list": [["biscuit", "I keep a list of where everybody lives. I have corrected one line."]],
         "sign": [["olga", "Then the place needs a name. I've brought paint. I haven't brought ideas."]],
         "named": [["rosa", "{town}. That sounds as if somebody lives there."]],
+        "screw": [["olga", "One screw left. That one is yours."]],
+        "pocket": [["uma", "I'll keep the screw. One never knows."]],
         "house": [["uma", "Your ship makes a good house. You say where. I've measured you for a bed. Only for the numbers."]],
         "chair": [["tom", "Every house needs a chair. This is the best of the bad ones."]]
       },
@@ -387,7 +422,7 @@
     {
       "month": 83, "name": "No breath", "later": "Five months later", "lamp": "noor", "auto": "Follow Noor's voice",
       "goals": {
-        "feel": "Something is different", "go": "Drive to the crack at the end of the canyon", "down": "Climb down. It does not carry you now", "stones": "Pull out the three stones", "one": "One more stone", "up": "Hold on to your hat",
+        "feel": "Something is different", "go": "Drive to the crack at the end of the canyon", "down": "Climb down. It does not carry you now", "stones": "Push each stone in its own rhythm", "two": "Two more stones", "one": "One more stone", "up": "Hold on to your hat", "sail": "Home is where the sun goes down",
         "bell": "Ring the bell for supper"
       },
       "morning": [["ben", "The tomatoes have cold feet. All of them, since this morning."], ["noor", "Twelve minutes. ... Thirteen. It has never been thirteen."], ["noor", "The ground shook in the night. I think something is stuck in its throat."]],
@@ -403,19 +438,27 @@
         "sky": ["percival", "I would look up, if I were you. Further up."],
         "landed": ["percival", "Welcome back. You have a little dust on your shoulder."]
       },
-      "scenes": {},
+      "scenes": {
+        "umbrella": [["percival", "Please take my umbrella. It has not rained here for three billion years. It must be about to."]]
+      },
       "after": { "all": [["ben", "Warm feet again. The tomatoes send their regards."], ["noor", "I always said it's not alive. I was quite worried about it all the same."]] },
       "supper": { "all": [["jun", "The good line. ... It rang once. We're not to pick up."], ["percival", "Once. That must have been very hard for her."]] },
       "count": { "all": [["uma", "Thirty-seven, and seventy-four warm feet."]] },
       "night": { "all": [["jun", "The mast sees dust in the east. I've turned it round twice, to find the end of it."], ["olga", "And?"], ["jun", "I'll turn it again tomorrow."]] }
     },
     {
+      "onRope": ["Three.", "Four.", "Five.", "Six.", "Seven.", "Eight.", "Nine.", "Ten.", "Eleven."],
       "month": 90, "name": "The long dark", "later": "Seven months later", "lamp": "olga", "auto": "Let Olga choose",
       "goals": {
         "lamps": "Put out lamps until the power is enough", "bell": "Ring the bell for supper", "rope": "Take the rope and a lamp", "fields": "Go to the solar fields", "back": "Follow the bell home",
         "walk": "Go to the last window", "name": "Give the child a name"
       },
       "morning": [["rosa", "Nine weeks of dust, all round the planet. The sun looks like an old penny."], ["olga", "The fields give a quarter. So the lamps go out, one house after the other. You choose."], ["ada", "Not the Haddads, please. Salma needs light soon. That's all that I may say."]],
+      "tips": {
+        "gives": "The fields give", "uses": "We use", "much": "Too much light. The fuse is getting warm.", "always": "The soup needs it.", "salma": "Not this one.",
+        "nobody": "Nobody lives here.", "plants": "The beans will sleep.", "own": "Your own bed.", "tunnel": "By tunnel to {to}", "outside": "Outside, in slippers, to {to}",
+        "wind": "Hold: stand firm", "hands": "left, right, left", "lost": "Listen for the bell. It's behind you."
+      },
       "go": [],
       "during": {
         "round1": ["olga", "Click on a house, and its lamp goes out. Whoever lives there moves in next door."],
@@ -431,7 +474,19 @@
         "gust": ["rosa", "Stand still when it pushes. Then go on."],
         "half": ["tom", "I'm ringing with both hands. Say so if it gets boring."],
         "lost": ["rosa", "Stop. Listen for the bell. That's behind you. So go the other way."],
-        "turn": ["rosa", "I felt that on the rope. That's two people. Come home."]
+        "turn": ["rosa", "I felt that on the rope. That's two people. Come home."],
+        "fuse": ["olga", "That was Uma's fuse. I have one more. It's smaller."],
+        "ice": ["noor", "The tanks are full. That's air for two weeks, if nobody sings."],
+        "school": ["sami", "No light, no school. That's terrible. I'm being very brave."],
+        "clinic": ["ada", "Take that one. Everything that I need tonight is in one bag."],
+        "own": ["tom", "That one's yours, pilot. There's a blanket for you in the kitchen."],
+        "warmFeet": ["biscuit", "Nobody had to go outside. I have counted the slippers. They are dry."],
+        "coldFeet": ["biscuit", "Some of them walked outside, in slippers. The slippers are now red."],
+        "fence": ["rosa", "There's a fence. Olga built it, so it isn't straight. Go along it."],
+        "glove": ["rosa", "A glove? Then the hand can't be far."],
+        "stood": ["rosa", "Good. Like a wardrobe."],
+        "lampOut": ["uma", "Yours is out. Mine isn't. I win."],
+        "row": ["rosa", "I said that I have the other end. I never said that I'm alone."]
       },
       "scenes": {
         "soup": [["tom", "No pepper today. It's finished."], ["ada", "Tom. This is the best soup you have ever made."], ["tom", "I know. I'm very angry with him."]],
@@ -440,6 +495,7 @@
         "rope": [["rosa", "Take the rope. Tom, ring the bell, and don't stop."]],
         "one": [["uma", "One."], ["uma", "I've been sitting here and counting. It always comes to one."]],
         "two": [["uma", "Two. That's much better."]],
+        "glove": [["uma", "And my glove. Two and a half."]],
         "door": [["uma", "I couldn't see my own hands. Then there was a lamp, and a rope, and you at the other end of it."], ["rosa", "Nobody gets lost on my planet."], ["lotte", "Thirty-seven. I counted. Sit down, your soup is cold."]],
         "flicker": [["olga", "I don't want to hurry anybody. But the last battery has ten minutes."], ["ada", "I need twenty."]],
         "empty": [["uma", "The rover is empty. The lamps are empty. Percival, what about your spare one?"]],
@@ -447,6 +503,8 @@
         "walkOut": [["percival", "Please do not get up. I know the way."]],
         "broom": [["percival", "Crooked. One moment, please."]],
         "slow": [["percival", "I seem to be walking rather slowly. I do beg your pardon."]],
+        "hat1": [["percival", "Good evening. Do mind the draught."]],
+        "hat2": [["percival", "What a very good lamp."]],
         "window": [["percival", "Good evening, Doctor. I hear that somebody is expected."]],
         "plug": [["percival", "It is quite all right. I have had a very good view."]],
         "voice": [["olga", "Loud. Good."], ["nadia", "And on time. Nobody in our family has ever been on time."]],
@@ -474,11 +532,12 @@
       "month": 97, "name": "Sun", "later": "Seven months later", "lamp": null, "auto": "Let the drones dig",
       "goals": { "out": "Push your door open", "dig": "Dig out the doors", "last": "One more door", "stones": "Biscuit is standing very still", "bell": "Ring the bell for supper" },
       "morning": [["biscuit", "There is sand in front of your door. Behind the sand there is light. I thought you would like to know."]],
-      "go": [["rosa", "That's the sun. I had forgotten how small it is. Nobody tell it."], ["uma", "Nine doors, and there's somebody behind each of them. I have a list."]],
+      "go": [["rosa", "That's the sun. I had forgotten how small it is. Nobody tell it."], ["uma", "There's somebody behind every door. Dig! I have a list."]],
       "during": {
         "first": ["nadia", "You took your time. Come in. No, we come out. Move."],
+        "jump": ["pip", "You can jump into it! From the roof! ... You don't have to. But you can!"],
         "half": ["uma", "Half the doors. Nobody has complained yet. That worries me."],
-        "allOut": ["uma", "All the doors are open. Look at them. They're all standing about and doing nothing."]
+        "allOut": ["uma", "All the doors are open. Look at them, all standing about."]
       },
       "scenes": {
         "green": [["ben", "It came up in the dark, all by itself. It thinks that this is normal."]],
@@ -628,32 +687,44 @@
   "wishes": {
     "aunt": {
       "name": "The great-aunt", "lamp": "biscuit",
-      "goals": { "go": "Follow the voice, to a low hill in the south-east", "wipe": "Wipe the dust off her" },
+      "goals": { "go": "Follow the voice, to a low hill in the south-east", "wipe": "Wipe the dust off her", "eyes": "And now her eyes" },
       "begin": [["biscuit", "The voice on the old channel is a robot. She is the same make as me, forty years earlier."], ["biscuit", "She stands on a hill in the south-east. I would like to see how it ends."]],
       "during": {
         "near": ["biscuit", "That is her. She has my ears."],
-        "wipe": ["biscuit", "Careful with the left eye. Mine sticks, too."]
+        "wipe": ["biscuit", "Up and down, please. Not in circles. She is old-fashioned."],
+        "eyes": ["biscuit", "Careful with the left eye. Mine sticks, too."]
       },
-      "end": { "all": [["aunt", "Oh. There you are."], ["aunt", "Good morning. Day ninety-one."], ["biscuit", "It is afternoon. I shall not mention it."]] }
+      "voice": [["aunt", "I am a little cold."], ["aunt", "Good morning. Is somebody there?"], ["aunt", "I have counted the stones. They are all here."]],
+      "question": [["aunt", "Good morning. Day ninety."], ["aunt", "Where is everybody?"]],
+      "hello": "Say good morning",
+      "end": { "all": [["aunt", "Oh. There you are."], ["aunt", "Good morning. Day ninety-one."], ["biscuit", "It is evening. I shall not mention it."]] }
     },
     "ice": {
       "name": "A piece of ice", "lamp": "uma",
-      "goals": { "go": "Drive north, to the white wall", "tow": "Tow the block home, before it gets smaller", "lay": "Lay two squares of ice" },
+      "goals": { "go": "Drive north, to the white wall", "ram": "Ram the ice. Then get out of the way", "tow": "Tow the block home, before it gets smaller", "lay": "Lay two squares of ice" },
       "begin": [["uma", "There's a little ice under the town, and we've built on all of it. In the north there's a whole wall."], ["uma", "Bring me a block. Two squares' worth. And don't lick it. Ben knows why."]],
       "during": {
         "see": ["biscuit", "That is a large piece of cold."],
+        "groan": ["biscuit", "It said something. I do not think that it was polite."],
+        "two": ["uma", "I can hear it from here! Once more, and then drive backwards like never before."],
+        "hit": ["biscuit", "That one was for me. I have a dent now, and the dent is cold."],
+        "crown": ["biscuit", "Backwards. Backwards. Backwards."],
         "hooked": ["uma", "That's the one. It slides beautifully. That's not praise. That's a warning."],
         "bump": ["uma", "I heard something break off. Tell me it was a stone."],
         "home": ["ben", "You have it! Keep your tongues in, everybody."]
       },
-      "end": { "all": [["uma", "Two squares of the best ice. You say where. Then please walk round it and not over it."]] }
+      "end": {
+        "all": [["uma", "Two squares of the best ice. You say where. Then please walk round it and not over it."]],
+        "whole": [["uma", "Not one corner missing. I'd shake your hand, but you've touched ice."], ["uma", "Two squares. You say where. Then please walk round it and not over it."]]
+      }
     },
     "hens": {
-      "name": "Five hens", "lamp": "ben",
+      "name": "Five hens", "lamp": "ben", "state": "HEN LAND. POPULATION 5. COOKS NOT WELCOME", "coop": "MARGARET AND STAFF",
       "goals": { "go": "Drive to where the box came down", "catch": "Catch five hens", "last": "One more. That will be Margaret" },
       "begin": [["ben", "All right. I told Earth that they were seeds. An egg is a seed with opinions."], ["ben", "Hens can fly here, and they have just found out. They have little helmets. I thought of everything except the door."]],
       "beginOut": [["ben", "All right, they were not seeds. They were eggs, and an egg is a seed with opinions. Then it was seven months."], ["ben", "Now there are five hens out there, with little helmets on. They can fly here. They have just found out."]],
       "during": {
+        "hat": ["ben", "Nobody move. She thinks that it's a nest."],
         "front": ["ben", "Not from the front. They see you from the front."],
         "first": ["ben", "One! Hold her like a hat."],
         "high": ["biscuit", "A hen has overtaken me. At a height."],
@@ -666,6 +737,9 @@
       "name": "Jun's simulator", "lamp": "jun",
       "goals": { "fly": "Land, and be quicker than you were" },
       "begin": [["jun", "I've kept all your landings. You can do them again, in the mast. Nobody falls down for real."], ["jun", "The grey ship beside you is also you. It knows all your tricks."]],
+      "sit": [["jun", "The stick is a broom handle. It has more feeling than the real one."]],
+      "done": [["jun", "I'll leave it switched on. In case one of you wants to come back."]],
+      "stars": [["jun", "Nine stars. The simulator has asked me if it may have lessons from you."]],
       "during": {
         "ghost": ["jun", "You're ahead of yourself."],
         "behind": ["jun", "You were quicker then. I can say that, I have both of you here."]
@@ -684,14 +758,18 @@
     },
     "thrown": {
       "name": "What fell out of the ship", "lamp": "percival",
-      "goals": { "piano": "Fetch the piano", "present": "Fetch Vane's present" },
+      "goals": { "piano": "Fetch the piano", "present": "Fetch Vane's present", "towPiano": "Tow the piano home", "towPresent": "Tow Miss Vane home", "play": "Play something" },
       "piano": {
         "lamp": "kai",
+        "helper": "Let Kai play", "mine": "Let me",
         "begin": [["kai", "Our piano lies out there in the sand. At night I can hear the wind on it. The wind can't play."]],
         "during": {
           "see": ["kai", "There it is! Is it all right? Is it standing? Don't tell me."],
           "hooked": ["kai", "Slowly. It's used to carpets."],
-          "bump": ["ilse", "That was an E. We need that one."],
+          "bump": ["ilse", "That was an A. We need that one."],
+          "dead": ["ilse", "That was the cat. On Earth. We kept the cat."],
+          "knows": ["kai", "You know it! Everybody knows it. Nobody knows all of it."],
+          "tune": ["kai", "Do you hear that? It's playing by itself. It only ever does that for guests."],
           "home": ["bo", "I can hear it coming. So can everybody."]
         },
         "end": [["kai", "Three keys are missing. We hardly ever used those."], ["ilse", "We used all of them, Kai."]]
@@ -705,31 +783,49 @@
           "bump": ["percival", "I shall not tell her about that one."],
           "home": ["olga", "Who is that? ... Oh. Her."]
         },
+        "morning": [["percival", "Good morning. Miss Vane is pleased. I can tell by the heels."]],
         "end": [["percival", "A very good likeness. Particularly the boots."], ["olga", "I liked it better the other way up."]]
       }
     },
     "soup": {
       "name": "Soup for the hill", "lamp": "tom",
-      "goals": { "pot": "Take the pot", "drive": "Bring the soup up the great-aunt's hill, and do not spill it" },
+      "bridge": "BRIDGE. NOT FINISHED. SOFTLY. UMA", "hens": "HENS HAVE RIGHT OF WAY. BEN",
+      "goals": { "pot": "Take the pot", "drive": "Bring the soup up the hill. Softly" },
       "begin": [["tom", "Noor is up on the old robot's hill, measuring something. Nobody has eaten there since Tuesday."], ["tom", "The pot has no lid. Drive like somebody with a sleeping cat on the roof."]],
       "during": {
+        "second": ["tom", "This one has no lid either. I don't know what I was hoping for."],
+        "start": ["tom", "Follow the ladles. Those are all we have, so nobody can eat till you're back."],
+        "hens": ["biscuit", "Hens are crossing the road. I have asked why. They do not know."],
+        "aboard": ["biscuit", "A hen has got on. She is sitting on the edge of somebody's dinner."],
+        "bridge": ["uma", "That's my bridge! It's only the planks so far. Don't look down."],
+        "pecks": ["tom", "I can hear somebody tasting. Tasting is my job."],
         "spill": ["tom", "I heard that. That was a carrot."],
+        "carrot": ["biscuit", "There is a carrot on my eye. Everything is orange. It was orange before."],
         "half": ["tom", "Half of it is on the planet now. The planet didn't order any."],
         "slow": ["tom", "It's getting cold! Smooth, I said. Not asleep."],
         "near": ["noor", "I can smell it. I have a helmet on, and I can smell it."]
       },
       "end": {
         "all": [],
-        "full": [["noor", "Hot, and nearly all of it. I had a theory that it wouldn't be."]],
-        "half": [["noor", "Half a pot. I'll imagine the rest. I'm good at that."]],
-        "empty": [["noor", "Thank you. It's a very clean pot."], ["tom", "That's not a soup. That's a smell."]]
+        "full": [["noor", "Hot, and nearly all of it. I had a theory about the soup. I had none about the hen."]],
+        "half": [["noor", "Half a pot and a whole hen. I'll imagine the rest. I'm good at that."]],
+        "full2": [["noor", "Nearly all of it! The hen has brought nobody else. I asked her to."]],
+        "half2": [["noor", "Two half pots. That's a whole one. I've checked."]],
+        "empty2": [["noor", "Two clean pots. Ours is the only kitchen that's washed up by the road."]],
+        "empty": [["noor", "A very clean pot, and a very round hen. I don't need to measure this one."], ["tom", "That's not a soup. That's a smell."]],
+        "look": [["tom", "All the ladles are on! Now come home. We're eating with our hands."]]
       }
     },
     "rim": {
       "name": "The bench on the rim", "lamp": null,
-      "goals": { "sit": "There is a bench. Sit down" },
+      "goals": { "sit": "There is a bench. Sit down", "best": "{m} m. Your best" },
       "begin": [["jun", "You're up at the bench! Olga made it. Olga says it was only left over."]],
-      "during": { "star": ["jun", "Do you see the small blue one? They say good morning."] },
+      "during": {
+        "found": ["jun", "Somebody is standing up on the rim! Is that you? Is it nice up there? Olga wants to know. No reason."],
+        "star": ["jun", "Do you see the small blue one? They say good morning."],
+        "day": ["jun", "Come again in the evening. There's somebody you ought to see from there."],
+        "far": ["olga", "That one went further than any of mine. I mean Jun's. Jun told me about them."]
+      },
       "end": {
         "all": [],
         "rosa": [["rosa", "For twenty years I looked at the red one from there. Now I look at the blue one from here."], ["rosa", "It's the same neck, though."]],
@@ -874,6 +970,9 @@
     "seat": "Sit down in your old seat",
     "crack": "Climb in",
     "laidTable": "Sit down",
+    "lampOut": "Put your lamp out",
+    "pushNow": "Push",
+    "pushWait": "Wait for it",
     "patch": "Press the patch on",
     "hen": "Catch her",
     "pot": "Take the pot",
@@ -881,18 +980,22 @@
     "simulator": "Land again",
     "race": "Line up",
     "rim": "Sit down",
-    "flag": "Read the flag",
+    "flag": "Read the flag", "piano": "Sit down and play", "boots": "Say good morning to the boots",
     "sign": "Paint the name",
     "where": "Home",
     "speak": "Hold: tell them",
+    "screw": "Hold: turn it",
+    "window": "Put the light on",
     "stone": "Pull out the stone",
     "rope": "Take the rope",
     "tie": "Tie the rope round both of you",
     "hat": "Straighten his hat",
     "broom": "Straighten the broom",
+    "hat": "Raise your hat",
     "plug": "Plug in",
     "door": "Push",
     "dig": "Dig",
+    "stone": "Put it back",
     "lamp": "Hold the lamp for her",
     "bowl": "Have you eaten?",
     "goIn": "Go in"

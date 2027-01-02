@@ -1,6 +1,6 @@
 // Driving the rover, and the storm that comes after it.
 import type { Land } from './land';
-import { CANYON, END, LIMIT, alongCanyon, inCanyon } from './land';
+import { CANYON, CAVE, END, LIMIT, alongCanyon, iceFoot, inCanyon } from './land';
 import { clamp, hills, mix, smooth } from './noise';
 
 export interface Rover {
@@ -139,6 +139,16 @@ export function drive(r: Rover, feet: Feet, land: Land, dt: number, storm = 0, t
     if (into * Math.sign(n.speed) > 0.3) {
       n.bump = Math.max(n.bump, Math.abs(n.speed) / TOP);
       n.speed *= -0.25;
+    }
+  }
+  // The ice is as thick as it looks, and only its cave lets anybody in.
+  const foot = iceFoot(n.x);
+  if (n.z < foot && n.z > foot - 30) {
+    const door = CAVE.wide - SIZE;
+    if (r.z < foot - 0.01 && Math.abs(r.x - CAVE.x) <= door + 0.01) n.x = clamp(n.x, CAVE.x - door, CAVE.x + door);
+    else if (Math.abs(n.x - CAVE.x) > door && n.z > foot - 4) {
+      n.z = foot;
+      if (-dirZ * Math.sign(n.speed) > 0.3) { n.bump = Math.max(n.bump, Math.abs(n.speed) / TOP); n.speed *= -0.25; }
     }
   }
   const old = land.at(r.x, r.z);

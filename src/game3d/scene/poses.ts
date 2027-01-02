@@ -98,6 +98,13 @@ export const POSES: Record<string, (s: Stance, t: number, k: Act) => void> = {
     s.tilt = 0.07; s.cock = 0.12; s.smile = 1; s.open = 0.3;
     hop(s, arc(loop(t, 1.5)) * 0.05);
   },
+  /** Flies through the air and holds on to a hat. */
+  hat: (s, t) => {
+    right(s, -0.14, 1.02, 0.04, 0.9);
+    left(s, 0.74, 0.3 + sin(t * 9) * 0.06, 0.05, 0.3);
+    s.nod = -0.2; s.cock = -0.1; s.smile = 0.8; s.open = 0.4; s.brow = 0.2;
+    s.az = 0.16 + sin(t * 6) * 0.05; s.bz = -0.2 - sin(t * 6) * 0.05; s.ay += 0.1; s.by += 0.16;
+  },
   cheer: (s, t, k) => {
     const u = loop(t + k.own, 1.25);
     const h = u < 0.72 ? arc(u / 0.72) * 0.5 : 0;
@@ -216,6 +223,8 @@ export const POSES: Record<string, (s: Stance, t: number, k: Act) => void> = {
     s.nod = 0.05 + 0.12 * Math.max(0, sin(t * 5)) * smooth(0.6, 0.8, sin(t * 0.8 + k.own * 9)); s.cock = 0.12 * sin(k.own * 50 + t * 0.2);
     if (k.own < 0.3) { left(s, -0.06, 0.3, 0.35, 0.6); right(s, 0.06, 0.24, 0.37, 0.6); }
   },
+  /** A lamp as high as one can reach, so that somebody far up sees it. */
+  lift: (s, t, k) => { const u = smooth(0, 0.9, k.on); right(s, mix(-0.5, -0.9, u) - sin(t * 1.7 + k.own * 9) * 0.05, mix(0.3, 1.2, u), 0.04, 0.5); s.nod = -0.36; s.lean = -0.08; s.smile = 0.6; s.open = 0.15; },
   laugh: (s, t, k) => {
     const q = abs(sin(t * 9 + k.own * 5));
     s.lean = -0.16 + q * 0.05; s.nod = -0.2; s.py += q * 0.03; s.shut = 1; s.smile = 1; s.open = 0.6 + q * 0.4;
@@ -246,6 +255,9 @@ export const POSES: Record<string, (s: Stance, t: number, k: Act) => void> = {
   wake: (s, _t, k) => { const u = smooth(0.9, 2.6, k.on); s.nod = 0.62 * (1 - u) - 0.05 * u; s.lean = 0.14 * (1 - u); s.look = sin(clamp((k.on - 2.6) / 2) * PI * 2) * 0.45; s.eyes = k.on < 0.25 ? 0 : k.on < 1 ? (sin(k.on * 47) > 0.2 ? 0.8 : 0.05) : 1; s.shut = 0.5 * (1 - u); },
   /** bends down to the wall and plugs himself in */
   plug: (s, t) => { s.lean = 0.42; right(s, -0.2, 0.3, 0.6, 0.3); left(s, 0.34, 0.1, 0.1, 0.5); s.nod = 0.3; s.eyes = 0.75 + 0.25 * sin(t * 3); },
+  /** the same two, sitting on the ground beside a wall */
+  plugSits: (s, t, k) => { POSES.sit(s, t, k); s.ay = s.by = 0.1; POSES.plug(s, t, k); },
+  offSits: (s, t, k) => { POSES.sit(s, t * 0, k); s.ay = s.by = 0.1; POSES.off(s, t, k); },
   /** lies still and gives away his light */
   lies: (s, t) => { s.over = -PI / 2; s.py = 0.72; hands(s, 0.2, 0.2, 0.34, 0.5); s.shut = 0.45; s.eyes = 0.3 + 0.22 * sin(t * 1.4); s.look = 0.3; },
 };
@@ -293,9 +305,9 @@ export function holding(s: Stance, what: string, pose: string, t: number, walks:
     // High up, so that it is seen over everybody's head, and waved a little.
     right(s, -0.66 - q * 0.07 * (1 - walks), 0.86, 0.26, 0.5);
   } else if (what === 'lamp' || what === 'bigLamp') {
-    if (pose !== 'cheer') right(s, -0.5, what === 'lamp' ? 0.3 : 0.44, 0.44, 0.3);
+    if (pose !== 'cheer' && pose !== 'lift') right(s, -0.5, what === 'lamp' ? 0.3 : 0.44, 0.44, 0.3);
   } else if (what === 'suitcase') right(s, -0.52, -0.06, 0.04, 0.1);
-  else if (what === 'box') hands(s, 0.34, 0.2, 0.44, 0.5);
+  else if (what === 'box' || what === 'own') hands(s, 0.34, 0.2, 0.44, 0.5);
   else if (what === 'bowl') { if (pose !== 'eat' && pose !== 'give') hands(s, 0.14, 0.3, 0.46, 0.45); }
   else if (what === 'baby') { left(s, 0.22, 0.3, 0.34, 0.6); right(s, -0.2, 0.22, 0.4, 0.5); }
   else if (what === 'broom') { if (pose !== 'sweep' && pose !== 'bow') right(s, -0.5, 0.36, 0.3, 0.35); }

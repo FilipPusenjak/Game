@@ -269,6 +269,7 @@ export class Pile {
   }
   /** First the gaps that old houses left are closed, and only then the pile becomes larger. */
   private makeRoom(points: number, corners: number) {
+    // The pile itself knows best how much room is left behind its last shape, also when that one is gone already.
     const fits = () => points <= this.mesh.unusedVertexCount && corners <= this.mesh.unusedIndexCount;
     if (fits()) return;
     this.mesh.optimize();
@@ -297,7 +298,7 @@ export class Bit {
 
 /** How a building is just now. All of its parts that are made of clay listen to the same numbers. */
 export class State {
-  /** windows from dark to all lit, golden, dusty, jars that are full */
+  /** windows from dark to all lit, golden, dusty, jars that are full (or a house that is full of guests) */
   light = [0, 0, 0, 1];
   /** quiet, green, a yard, and whether the three lamps show at all */
   wish = [0, 0, 0, 0];
@@ -321,9 +322,11 @@ export class State {
 const states = new THREE.DataTexture(new Float32Array(MOST * 8), 2, MOST, THREE.RGBAFormat, THREE.FloatType);
 states.needsUpdate = true;
 
-const uniforms = { uTime: { value: 0 }, uNight: { value: 0 }, uStates: { value: states }, uPools: { value: null as THREE.Texture | null }, uReach: { value: 1 } };
+const uniforms = { uTime: { value: 0 }, uNight: { value: 0 }, uStates: { value: states }, uPools: { value: null as THREE.Texture | null }, uReach: { value: 1 }, uSteady: { value: 1 } };
 /** The light that lies on the ground also lies on the stones around a house, and warms the foot of its walls. */
 export function poolsOn(picture: THREE.Texture, reach: number) { uniforms.uPools.value = picture; uniforms.uReach.value = reach; }
+/** The small lamps that burn day and night, such as the red one on the mast, and the fire in the kiln: how bright they are, 0 to 1. */
+export function steadyAt(much: number) { uniforms.uSteady.value = much; }
 export function clayAt(time: number, night: number) { uniforms.uTime.value = time; uniforms.uNight.value = night; }
 
 const NUMBERS = `
@@ -372,7 +375,7 @@ clay.onBeforeCompile = s => {
       float hash2(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 9173.37); }
       float soft(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + 1.0), f.x), f.y); }
       const vec3 SAND = vec3(0.66, 0.27, 0.14);
-      uniform sampler2D uPools; uniform float uReach;`)
+      uniform sampler2D uPools; uniform float uReach; uniform float uSteady;`)
     .replace('#include <color_fragment>', `
       float k = floor(vKind.x + 0.5);
       vec3 tone = vTone.rgb;
@@ -425,6 +428,12 @@ clay.onBeforeCompile = s => {
         float walk = (fract(uTime * 0.021 + h * 5.0) * 9.0 - 1.5);
         vec2 b = p - vec2(walk, -0.1);
         float body = max(step(length(b * vec2(1.0, 1.0) - vec2(0.0, 0.05)), 0.24), step(length(b * vec2(1.0, 0.42) + vec2(0.0, 0.36)), 0.38));
+        // Guests stand behind the glass, one more for every household that has moved in.
+        for (int i = 0; i < 3; i++) {
+          float g1 = float(i);
+          vec2 q = p - vec2(-0.5 + 0.5 * g1 + 0.06 * sin(uTime * (0.5 + 0.2 * g1) + h * 20.0), -0.22 - 0.16 * hash1(h * 3.0 + g1));
+          body = max(body, step(0.16 + 0.3 * g1, vState.w) * max(step(length(q - vec2(0.0, 0.1)), 0.2), step(length(q * vec2(1.0, 0.5) + vec2(0.0, 0.32)), 0.3)));
+        }
         float shade = mix(1.0, 0.18, max(pot, body * 0.85));
         vec3 warm = mix(vec3(1.0, 0.61, 0.30), vec3(1.0, 0.34, 0.03), gold);
         float middle = 1.0 - 0.5 * smoothstep(0.1, 1.35, length(p - vec2(0.0, -0.1)));
@@ -435,9 +444,9 @@ clay.onBeforeCompile = s => {
         tone = mix(mix(tone * 0.35 + sleeps * 0.65, sleeps * 0.5, lit), vTone.rgb * 2.0, wood * 0.35);
         cRough = mix(0.12, 0.5, wood); cMetal = 0.0;
       } else if (k == 4.0) {
-        cGlow = tone * vKind.z * (0.06 + smoothstep(0.0, 0.3, level) * mix(1.0, 1.25, gold));
+        cGlow = tone * vKind.z * (0.06 * uSteady + smoothstep(0.0, 0.3, level) * mix(1.0, 1.25, gold));
       } else if (k == 5.0) {
-        cGlow = tone * vKind.z * (vKind.y > 0.5 && sin(uTime * 2.6 + vKind.y * 2.1) < 0.2 ? 0.08 : 1.0);
+        cGlow = tone * vKind.z * (vKind.y > 0.5 && sin(uTime * 2.6 + vKind.y * 2.1) < 0.2 ? 0.08 : 1.0) * uSteady;
       } else if (k == 6.0) {
         float board = floor(vMap.x); float f = fract(vMap.x);
         float grain = soft(vec2(vMap.x * 5.0, vMap.y * 0.9 + board * 7.0));
@@ -457,7 +466,7 @@ clay.onBeforeCompile = s => {
         tone *= 0.72 + 0.5 * worn + 0.12 * vUp.y;
       } else if (k == 11.0) {
         float f = 0.5 + 0.5 * sin(uTime * 7.0 + vAt.x * 5.0) * sin(uTime * 4.3 + vAt.y * 6.0);
-        cGlow = mix(tone, vec3(1.0, 0.75, 0.3), 0.5 * f) * vKind.z * (0.8 + 0.45 * f);
+        cGlow = mix(tone, vec3(1.0, 0.75, 0.3), 0.5 * f) * vKind.z * (0.8 + 0.45 * f) * (0.05 + 0.95 * uSteady);
       } else if (k == 12.0) {
         float a = soft(vAt.xz * 0.9); float b = abs(soft(vec2(vAt.x * 0.8 + vAt.z, vAt.z * 0.7 - vAt.x * 0.3) * 1.9) - 0.5);
         tone = mix(tone, vec3(0.86, 0.95, 0.98), a * 0.5 + smoothstep(0.03, 0.0, b) * 0.6);
@@ -512,7 +521,7 @@ clay.onBeforeCompile = s => {
       diffuseColor.rgb = tone;
       // Light from the windows and lamps of this house that falls on the house itself.
       vec3 falls = vWarm.rgb / max(vec3(0.02), 1.0 - vWarm.rgb) * smoothstep(0.0, 1.0, level) * mix(vec3(1.0), vec3(1.25, 0.95, 0.6), gold);
-      float fire = vWarm.a / max(0.02, 1.0 - vWarm.a) * (0.85 + 0.15 * sin(uTime * 7.0) * sin(uTime * 4.3));
+      float fire = uSteady * vWarm.a / max(0.02, 1.0 - vWarm.a) * (0.85 + 0.15 * sin(uTime * 7.0) * sin(uTime * 4.3));
       vec3 lies = texture2D(uPools, vLies.xz / (2.0 * uReach) + 0.5).rgb;
       lies *= lies * 9.0;
       float low = max(0.0, vLies.y);

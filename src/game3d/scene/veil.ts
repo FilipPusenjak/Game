@@ -30,7 +30,7 @@ function lumps(): THREE.DataTexture {
 }
 
 /** How high the ground is around a place, as a small picture that a shader can read. */
-function heightsAround(land: Land, x: number, z: number, wide: number): THREE.DataTexture {
+export function heightsAround(land: Land, x: number, z: number, wide: number): THREE.DataTexture {
   const n = 96;
   const d = new Uint16Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[j * n + i] = THREE.DataUtils.toHalfFloat(land.at(x + ((i + 0.5) / n - 0.5) * wide, z + ((j + 0.5) / n - 0.5) * wide));

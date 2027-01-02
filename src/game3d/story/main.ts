@@ -3,12 +3,13 @@ import type { Scene } from '../flow';
 import type { Play } from '../play';
 import { check, choose, keepBest, monthOf, newGame, type Game } from '../rules/game';
 import { bestStars, forgetGame, keptGame } from '../save';
-import { ding, tune } from '../music';
-import { backHome, done, keep, setUp } from './home';
+import { ding } from '../music';
+import { done, keep, setUp } from './home';
 import { BIG, chapter } from './days';
 import { firstDay } from './firstDay';
-import { roam } from './roam';
 import { lightsOn, months, supper, table } from './supper';
+import { feast } from './moments/feast';
+import { livesHere } from './moments/livesHere';
 import { openTitle } from './title';
 import { fill, words } from './words';
 
@@ -28,6 +29,7 @@ const AGAIN: { id: string; name: string; day: number; stars?: string }[] = [
   { id: '6', name: 'The night of the stones', day: 7, stars: 'stones' },
   { id: '7', name: 'The devil\'s broom', day: 8, stars: 'devil' },
   { id: '8', name: 'The race', day: 9, stars: 'race' },
+  { id: '9', name: 'The feast', day: 10 },
   { id: '13', name: 'No breath', day: 14 },
   { id: '14', name: 'The long dark', day: 15 },
   { id: '15', name: 'Sun', day: 16 },
@@ -96,16 +98,7 @@ function* toTheEnd(p: Play): Scene {
   yield* stay(p);
 }
 /** Everything is over, and one lives here. */
-export function* stay(p: Play): Scene {
-  yield* p.dark();
-  setUp(p);
-  p.light();
-  yield* backHome(p, 9);
-  tune('home');
-  for (;;) {
-    yield* roam(p, { goal: '' });
-  }
-}
+export function* stay(p: Play): Scene { yield* livesHere(p); }
 
 /** One of the big moments once more, for fun. Nothing of it is written down but the stars. */
 export function* again(p: Play, id: string): Scene {
@@ -124,8 +117,8 @@ export function* again(p: Play, id: string): Scene {
   setUp(p);
   p.world.hour(9);
   p.light();
-  yield* BIG[Number(id)](p);
-  for (const [k, n] of Object.entries(p.game.stars)) if (n > (p.best[k] ?? 0)) p.best[k] = n;
+  yield* (id === '9' ? feast : BIG[Number(id)])(p);
+  keep(p);
   yield* toTitle(p);
 }
 function* toTitle(p: Play): Scene {

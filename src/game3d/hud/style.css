@@ -39,7 +39,7 @@ kbd { font: 700 0.78rem/1 'Nunito Sans', sans-serif; background: #fff; border: 1
 
 .corner { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 6; }
 .icon { width: 42px; height: 42px; border-radius: 50%; background: var(--card); display: grid; place-items: center; box-shadow: 0 3px 12px rgb(58 20 10 / 0.25); }
-.goal { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: rgb(58 34 48 / 0.82); color: #fff; border-radius: 99px; padding: 9px 24px; font-size: 1.1rem; text-align: center; }
+.goal { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: rgb(58 34 48 / 0.82); color: #fff; border-radius: 99px; padding: 9px 24px; font-size: 1.1rem; text-align: center; width: max-content; max-width: calc(100vw - 250px); }
 .goal.storm { background: rgb(120 38 14 / 0.9); border-radius: 22px; padding: 10px 28px; }
 .goal.storm b { display: block; font-size: 1.7rem; line-height: 1.1; }
 .goal.close { animation: throb 0.5s infinite alternate; }
@@ -231,6 +231,8 @@ input[type='range'] { accent-color: var(--red); }
 .caption { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; color: #fff6ea; text-shadow: 0 2px 24px rgba(40, 12, 10, .75), 0 1px 2px rgba(40, 12, 10, .5); pointer-events: none; animation: caption .7s ease both; }
 .caption b { font-size: clamp(34px, 6vw, 68px); font-weight: 700; letter-spacing: -.01em; }
 .caption span { font-size: clamp(16px, 2vw, 22px); opacity: .9; }
+.caption.low { place-content: end center; padding-bottom: 11vh; animation-duration: .25s; }
+.caption.low b { font-size: clamp(30px, 4.4vw, 52px); }
 @keyframes caption { from { opacity: 0; transform: translateY(10px); } }
 .name { font: inherit; font-family: Fredoka, 'Nunito Sans', sans-serif; font-size: 1.9rem; text-align: center; width: 100%; padding: 10px 14px; margin: 4px 0 16px; color: var(--ink); background: #fff; border: 3px solid #f0cfb4; border-radius: 16px; }
 .name:focus { outline: none; border-color: var(--red); }
@@ -240,3 +242,104 @@ input[type='range'] { accent-color: var(--red); }
 .title.wide { max-width: 620px; }
 .title .link { background: none; color: #ffe9d6; text-decoration: underline; padding: 10px 0 0; font-size: 1rem; text-shadow: inherit; }
 @media (prefers-reduced-motion: reduce) { .caption { animation: none; } }
+/* holding on against a stream of air */
+.hold { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 4px; filter: drop-shadow(0 3px 10px rgb(20 10 30 / 0.5)); }
+.hold .bow { fill: none; stroke: rgb(255 250 244 / 0.36); stroke-width: 20; stroke-linecap: round; }
+.hold .good { fill: none; stroke: rgb(255 250 244 / 0.85); stroke-width: 20; stroke-linecap: round; }
+.hold .drop { fill: #17a2ad; stroke: #fffaf4; stroke-width: 4; } .hold.danger .drop { fill: #e4572e; }
+.hold .lid { fill: #e4572e; } .hold .cross { stroke: #fbf0e2; stroke-width: 5; stroke-linecap: round; }
+.hold .sticks { fill: none; stroke: #ffc54a; stroke-width: 6; }
+.hold .way { background: none; padding: 0 0 14px; } .hold .way kbd { display: block; font: 600 1.5rem/1 Fredoka, sans-serif; padding: 13px 19px; border-radius: 16px; opacity: 0.55; transition: transform 0.08s, opacity 0.08s, background 0.08s; }
+.hold .way[data-on='true'] kbd { opacity: 1; background: var(--red); border-color: var(--red-dark); color: #fff; transform: scale(1.22); }
+
+/* the race */
+.race-map { position: fixed; right: 18px; bottom: 16px; display: grid; justify-items: end; filter: drop-shadow(0 3px 10px rgb(50 20 20 / 0.4)); pointer-events: none; }
+.race-clock { color: #fff; font: 600 1.5rem Fredoka, sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgb(90 35 20 / 0.75), 0 2px 14px rgb(60 20 10 / 0.6); margin-right: 8px; }
+.race-clock small { font-size: 1rem; opacity: 0.9; }
+.race-place { position: fixed; left: 24px; top: 18px; display: flex; align-items: center; gap: 12px; color: #fff; text-shadow: 0 2px 0 rgb(60 25 70 / 0.8), 0 3px 18px rgb(50 20 50 / 0.7); pointer-events: none; }
+.race-place b { font: 600 4.2rem/1 Fredoka, sans-serif; color: #e3c8ff; }
+.race-place.first b { color: #ffc96b; }
+.race-place span { font: 600 1.15rem/1.25 Fredoka, sans-serif; font-variant-numeric: tabular-nums; }
+.race-place i { display: block; font-style: normal; font-size: 1rem; opacity: 0.9; }
+.race-tip { position: fixed; left: 50%; top: 92px; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 9px 20px; border-radius: 99px; background: rgb(58 34 48 / 0.84); color: #fff; font: 600 1.25rem Fredoka, sans-serif; pointer-events: none; white-space: nowrap; }
+.race-tip kbd { color: #3a2230; font-size: 1rem; }
+.race-tip.l1 { background: #b06a06; }
+.race-tip.l2 { background: #0f6fc0; font-size: 1.6rem; animation: race-ready 0.22s infinite alternate; }
+@keyframes race-ready { to { background: #37a6ff; transform: translateX(-50%) scale(1.12); } }
+.race-ripe { width: 110px; height: 11px; border-radius: 9px; background: rgb(255 255 255 / 0.25); overflow: hidden; }
+.race-ripe i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #ffd27a 20%, #53b4ff 95%); }
+.race-toast { text-align: center; }
+.race-toast small { display: block; }
+/* Whoever speaks during a race stands where there is only sky. */
+.race-place ~ .bubble.radio { width: 330px; font-size: 0.93rem; }
+.race-place ~ .bubble.radio .face { width: 46px; height: 46px; }
+/* The clock stands where "Skip" would. */
+.race-map ~ .skip { bottom: 214px; }
+@media (max-width: 1060px) { .race-tip { top: 156px; } .race-place b { font-size: 3.2rem; } .race-map svg { width: 156px; height: 108px; } }
+@media (prefers-reduced-motion: reduce) { .race-tip.l2 { animation: none; } }
+
+/* the long dark: one bar for all lamps, a gust, and what happens if this lamp goes out */
+.power { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); width: min(470px, calc(100vw - 32px)); padding: 9px 18px 12px; display: grid; gap: 6px; }
+.power .row { justify-content: space-between; font-size: 0.98rem; }
+.power b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.power p { font-size: 0.95rem; text-align: center; font-weight: 700; }
+.power.much { animation: trembles 0.11s infinite alternate; }
+@keyframes trembles { from { margin-left: -2px; } to { margin-left: 2px; } }
+.power.out { opacity: 0.25; }
+.rounds { display: flex; gap: 6px; }
+.rounds i { width: 9px; height: 9px; border-radius: 50%; background: #e4cdb8; }
+.rounds i.on { background: #ffb52e; box-shadow: 0 0 0 3px rgb(255 181 46 / 0.3); }
+.rounds i.done { background: #74525a; }
+.lampbar { position: relative; height: 17px; border-radius: 17px; background: #3a2230; }
+.lampbar .gets { position: absolute; inset: 3px auto 3px 3px; max-width: calc(100% - 6px); border-radius: 12px; background: linear-gradient(#ffd36b, #ffab1f); }
+.lampbar .over { position: absolute; top: 3px; bottom: 3px; background: repeating-linear-gradient(-45deg, #ff5a3c 0 7px, #b92e10 7px 14px); animation: throbs 0.4s infinite alternate; }
+@keyframes throbs { from { opacity: 0.65; } }
+.lampbar .uses { position: absolute; top: -5px; bottom: -5px; width: 6px; margin-left: -3px; border-radius: 6px; background: #fffaf4; box-shadow: 0 0 0 2px #3a2230; transition: left 0.25s; }
+.lamptip .saves { display: flex; gap: 2px; margin-top: 3px; }
+.lamptip b small { font-weight: 500; }
+.hands { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; color: #fff4e4; font: 600 1.15rem Fredoka, 'Nunito Sans', sans-serif; text-shadow: 0 2px 10px #000; }
+.hands b { position: absolute; left: calc(100% + 16px); white-space: nowrap; font-weight: 500; }
+.hands kbd { font: 600 1.3rem/1 Fredoka, sans-serif; color: #3a2230; padding: 10px 15px; border-radius: 12px; opacity: 0.5; transition: transform 0.12s, opacity 0.12s; }
+.hands .next kbd { opacity: 1; background: #ffb52e; border-color: #c9781a; transform: translateY(-7px) scale(1.12); }
+.firmly { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--card); border-radius: 99px; padding: 10px 24px 10px 14px; font: 600 1.3rem Fredoka, 'Nunito Sans', sans-serif; display: flex; gap: 10px; align-items: center; box-shadow: 0 6px 24px rgb(0 0 0 / 0.5); animation: up 0.16s ease-out; }
+.firmly.now { background: #ffb52e; }
+.firmly.firm { background: #fbe6d5; opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) { .power.much, .lampbar .over { animation: none; } }
+
+/* one button in a picture, the steps of a ladder, and the last page */
+.pill.press { font-size: 1.3rem; padding: 11px 26px 11px 13px; user-select: none; touch-action: none; }
+.pill.hold { background: linear-gradient(90deg, #ffcf8f calc(var(--k) * 100%), rgb(255 250 244 / 0.95) calc(var(--k) * 100%)); }
+.pill.held { transform: scale(0.97); }
+.steps { position: fixed; left: 50%; bottom: calc(max(84px, 13%) + 62px); transform: translateX(-50%); color: #fff; font: 600 3.4rem/1 Fredoka, sans-serif; text-shadow: 0 2px 18px rgb(40 10 10 / 0.75); animation: pop 0.25s cubic-bezier(0.3, 1.7, 0.6, 1); }
+.middle.low .card.big h1 { font-size: 1.7rem; }
+.last { position: fixed; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 4vw; padding: 0 max(4vw, 24px); background: linear-gradient(90deg, rgb(43 20 20 / 0.62), rgb(43 20 20 / 0.05) 45%, rgb(43 20 20 / 0.3)); animation: seen 1.6s ease-out; }
+@keyframes seen { from { opacity: 0; } }
+.last section { color: #fff; text-shadow: 0 2px 18px rgb(40 10 10 / 0.8); max-width: 46vw; }
+.last h1 { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1; overflow-wrap: anywhere; }
+.last .soup { font-size: 1.35rem; margin: 10px 0 22px; }
+.last dl { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-bottom: 28px; }
+.last dl div { display: flex; flex-direction: column-reverse; }
+/* the joke of the title stands alone */
+.last dl div:last-child { flex-basis: 100%; }
+.last dd { font-size: 1.9rem; line-height: 1.1; }
+.last dt { font-size: 0.95rem; }
+.last ul { list-style: none; width: min(430px, 44vw); height: 100%; overflow-y: auto; scrollbar-width: none; padding: 30vh 4px 34vh; display: grid; gap: 12px; align-content: start; outline-offset: -4px; mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.last li { display: flex; gap: 14px; align-items: center; background: rgb(255 250 244 / 0.95); border-radius: 18px; padding: 10px 16px 10px 10px; }
+.last li .face { flex: none; }
+.last li b { font-size: 1.08rem; }
+@media (prefers-reduced-motion: reduce) { .last, .steps { animation: none; } }
+.dances { transition: background 0.12s, transform 0.12s; align-items: center; }
+.dances.now { background: #ffd98a; transform: scale(1.07); }
+.dances b { min-width: 46px; text-align: right; font-size: 20px; }
+/* the blue wishes: a cloth, and a pot of soup */
+/* On a narrow screen the card of the rover has two lines, and the radio stands above both. */
+@media (max-width: 1060px) { .bubble.radio.low { bottom: 138px; } }
+.rubs { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); width: 230px; padding: 9px 14px; }
+.pot { position: fixed; right: 20px; bottom: 150px; width: 190px; padding: 8px 10px 6px; display: grid; justify-items: center; }
+.pot b { font-size: 1.5rem; line-height: 1; margin-top: -2px; font-variant-numeric: tabular-nums; }
+.pot small { font-size: 0.95rem; }
+.pot.over { animation: over 0.12s infinite alternate; box-shadow: 0 0 0 4px #f08a24, 0 6px 24px rgb(58 20 10 / 0.34); }
+.pot .steam { animation: steam 2.7s infinite linear; }
+@keyframes over { to { transform: rotate(-2.5deg) translateY(-2px); } }
+@keyframes steam { 0% { transform: translateY(10px); stroke-opacity: 0; } 40% { stroke-opacity: 0.9; } 100% { transform: translateY(-8px); stroke-opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pot.over, .pot .steam { animation: none; } }

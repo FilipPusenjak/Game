@@ -8,7 +8,7 @@ import { lampsAt } from './scene/models';
 import { Film, type Mode, type Shot } from './modes/mode';
 import { again, begin, frontPage, goOn } from './story/main';
 import { openTitle } from './story/title';
-import { chatOf } from './story/words';
+import { chatOf, fill, nameOf } from './story/words';
 import type { Page, View } from './view';
 import { Building } from './modes/building';
 import { bestStars } from './save';
@@ -40,12 +40,15 @@ export class Play {
   keeps = true;
   /** the words on the small button that ends what one is doing, or null if there is none */
   leave: string | null = null;
+  /** takes away what the scene that is played now has put into the world, if somebody leaves in the middle of it */
+  tidy: (() => void) | null = null;
   /** one blue wish at a time */
   busyWish = false;
   /** the robot that plays the whole chapter to test it */
   robot = false;
   /** big words in the middle of the picture for a few seconds, such as "Five months later" */
-  caption: { big: string; small: string } | null = null;
+  /** big words over the picture. low: in its lower part, so that one sees what happens in the middle */
+  caption: { big: string; small: string; low?: boolean } | null = null;
   /** a scene that may be skipped goes by many times as fast */
   hurry: 'no' | 'may' | 'yes' = 'no';
   best = bestStars();
@@ -80,7 +83,7 @@ export class Play {
       title: this.title,
       front: this.title ? frontPage(this) : null,
       paused: this.paused,
-      say: line ? { who: line[0], text: line[1], shown: Math.floor(talk.shown), waits: talk.queue.length > 0 } : null,
+      say: line ? { who: line[0], name: fill(this.game, nameOf(line[0])), text: line[1], shown: Math.floor(talk.shown), waits: talk.queue.length > 0 } : null,
       choices: talk.choices,
       page: this.page,
       goal: talk.busy || this.page ? null : mode.goal(),
@@ -176,9 +179,9 @@ export class Play {
   /** what stands in the field of a page where one can type */
   typed = '';
   /** A page where one types a name. If one types nothing, it gets the name that was suggested. */
-  *type(what: { title: string; text?: string; button: string; empty: string }, most: number): Scene<string> {
+  *type(what: { title: string; text?: string; button: string; empty: string; low?: boolean }, most: number): Scene<string> {
     this.typed = '';
-    yield* this.show({ title: what.title, text: what.text, input: { most, empty: what.empty }, buttons: [{ id: 'ok', label: what.button }] });
+    yield* this.show({ title: what.title, text: what.text, low: what.low, input: { most, empty: what.empty }, buttons: [{ id: 'ok', label: what.button }] });
     return this.typed.replace(/\s+/g, ' ').trim().slice(0, most) || what.empty;
   }
   goAway = () => this.nudge('left');

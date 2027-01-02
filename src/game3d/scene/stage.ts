@@ -82,7 +82,7 @@ export class Stage {
   /** how bright the Earth is now, 0 to 1. "earthUp" makes it brighter when somebody speaks of it. */
   earth = 0;
   earthUp = 1;
-  private sky = new Sky(luck(5));
+  readonly sky = new Sky(luck(5));
   private finish: Finish;
   private look: Mixed = day;
   private time = 0;

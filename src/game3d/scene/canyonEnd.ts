@@ -28,10 +28,10 @@ export function makeCanyonEnd(w: World) {
   w.scene.add(wreck, vent, crack);
   // Eleven seconds here, eleven minutes in the story.
   w.also((dt, time) => {
-    const breath = Math.max(0, Math.sin((time / 11) * 6.283));
+    const breath = w.breathes ? Math.max(0, Math.sin((time / 11) * 6.283)) : 0;
     const eye = w.stage.camera.position;
     const near = Math.hypot(eye.x - END.x, eye.z - END.z) < 160;
-    vent.intensity = near ? 8 + breath * 42 : 0;
+    vent.intensity = near && w.breathes ? 8 + breath * 42 : 0;
     if (near && breath > 0.1 && Math.random() < breath * dt * 16) w.dust.puff({ at: vent.position.clone().setY(vent.position.y - 1), speed: V(0.4, 3.4 * breath, 0.2), spread: 1, size: 1.3, grows: 2.2, life: 3, color: '#ffe3cc', a: 0.3, drag: 0.35 });
   });
   return wreck;

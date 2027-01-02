@@ -1,17 +1,24 @@
 // How the town looks when a part of a day begins: who is there, where they stand, where one eats, and where the pilot sleeps.
 import { showGame } from '../modes/building';
+import { Walking } from '../modes/walking';
 import type { Scene } from '../flow';
 import type { Play } from '../play';
 import { golden, peopleOf, type Game } from '../rules/game';
 import { PAD } from '../rules/land';
+import { lampPlaces } from '../rules/shadow';
+import { luck } from '../rules/noise';
 import { middle, wishes, yards } from '../rules/town';
-import { keepGame } from '../save';
+import { benchToday, openBench } from '../rules/game';
+import { keepGame, keepStars } from '../save';
+import { dustyMorning } from '../scene/broom';
+import { putSign } from '../scene/sign';
+import { BENCH } from '../scene/bench';
+import { CAMP, ROUND } from '../scene/camp';
 import { CREW } from '../world';
 import { clean } from './title';
 import { SPEAKERS } from './words';
+import { showWishes } from './wishes';
 
-/** Between the town and the landing ring, where nobody builds: the pot, the bench with the boxes, the rover, the ship. */
-export const CAMP = { pot: { x: -66, z: 20 }, bench: { x: -67, z: 2 }, rover: { x: -60, z: 33 }, ship: { x: PAD.x + 4, z: PAD.z - 3 } };
 export const houseOf = (g: Game, id: string) => g.town.find(s => s.id === id) ?? null;
 
 /** Everybody who lives here now, without the robots and without the pilot. */
@@ -20,27 +27,20 @@ export const everybody = (g: Game): string[] => [...CREW, ...Object.keys(SPEAKER
 export const familyOf = (home: string) => Object.keys(SPEAKERS).filter(id => SPEAKERS[id].home === home);
 
 export interface Place { x: number; z: number; turn: number }
-/** Where everybody eats: round the pot, later in the Golden Nose. */
+/** Where everybody eats: round the pot, later in the Golden Nose. "turn" looks from there to those who sit outside. */
 export function tableAt(p: Play): Place & { inside: boolean } {
   const house = houseOf(p.game!, 'canteen');
-  if (!house) return { ...CAMP.pot, turn: 0.4, inside: false };
-  return { ...middle(house), turn: p.world.town.door(house.n).turn + Math.PI, inside: true };
+  if (!house) return { ...CAMP.pot, turn: ROUND.turn, inside: false };
+  return { ...middle(house), turn: 0, inside: true };
 }
-/** Places to sit or stand round the table, the best ones first. */
-export function seats(p: Play): (Place & { sits: boolean })[] {
-  const t = tableAt(p);
-  const all: (Place & { sits: boolean })[] = [];
-  const ring = (r: number, n: number, from: number, to: number, sits: boolean) => {
-    for (let i = 0; i < n; i++) {
-      const a = t.turn + from + ((to - from) * (i + 0.5)) / n;
-      all.push({ x: t.x + Math.sin(a) * r, z: t.z + Math.cos(a) * r, turn: a + Math.PI, sits });
-    }
-  };
-  if (t.inside) {
-    ring(8.6, 9, -0.9, 0.9, false);
-    ring(10.4, 13, -1.1, 1.1, false);
-    ring(12.2, 16, -1.2, 1.2, false);
-  } else ring(3.6, 10, -2.6, 2.6, true);
+/** Who sits beside whom. At first every house sits together. With the years they mix, and nobody has planned it. */
+export function atTable(g: Game): string[] {
+  const all = everybody(g);
+  const roll = luck(g.seed * 13 + g.day);
+  for (let k = 0; k < Math.max(0, g.day - 5) * 3; k++) {
+    const [a, b] = [Math.floor(roll() * all.length), Math.floor(roll() * all.length)];
+    [all[a], all[b]] = [all[b], all[a]];
+  }
   return all;
 }
 /** Where the pilot sleeps: in front of this door, and this is how its window is lit. */
@@ -49,7 +49,7 @@ export function bed(p: Play): Place & { light(level: number | null): void } {
   const house = houseOf(p.game!, 'shipHouse');
   if (house) return { ...w.town.door(house.n), light: l => w.town.light(house.n, l) };
   const a = w.shipTurn;
-  return { x: w.f.x + Math.sin(a) * 11.5, z: w.f.z + Math.cos(a) * 11.5, turn: a + Math.PI, light: l => w.shipLight(l) };
+  return { x: w.f.x + Math.sin(a) * 11.5, z: w.f.z + Math.cos(a) * 11.5, turn: a + Math.PI, light: l => { w.shipLight(l); w.camp.light(l); } };
 }
 
 /** Yards, golden windows and door lamps, as the town stands now. */
@@ -72,12 +72,31 @@ export function setUp(p: Play) {
   dress(p);
   for (const s of g.town) w.town.light(s.n, null);
   w.target.visible = true;
+  // The stones of the little night, on their poles.
+  w.town.posts(lampPlaces(Number(g.choices.lamps ?? 0)));
+  // Dust on the solar fields, until the devil has been there.
+  if (g.day === 7 && !g.choices.devil) dustyMorning(w, g.town);
   w.landShip(CAMP.ship.x, CAMP.ship.z);
   w.shipLight(null);
   w.ship.visible = !houseOf(g, 'shipHouse');
+  // Since it has a name, one reads it at the entrance.
+  if (g.name) putSign(w, g.name);
   w.wreck.visible = g.day < 1 || (g.day === 1 && !g.did);
   parkRover(p);
+  showCamp(p);
   placeEverybody(p);
+}
+/** The camp, Uma's bench with today's boxes, and what stands at Rosa's door. */
+function showCamp(p: Play) {
+  const w = p.world;
+  const g = p.game!;
+  const rosa = g.homes.rosa ?? g.town.find(s => s.id === 'home')?.n;
+  const packed = g.day < 15 || (g.day === 15 && !g.did);
+  const d = rosa === undefined || !packed ? null : w.town.door(rosa);
+  w.camp.show(g.day, g.did, d && { x: d.x + Math.cos(d.turn) * 1.5, z: d.z - Math.sin(d.turn) * 1.5, turn: d.turn + Math.PI });
+  const today = benchToday(g) ? openBench(g).bench : null;
+  const left = today && !today.taken.some(n => n !== null) ? today.boxes : [];
+  w.bench.fill(left, g.seed + g.day * 7 + (today?.round ?? 0));
 }
 export function parkRover(p: Play, at: { x: number; z: number } = CAMP.rover, turn = 2.2) {
   const w = p.world;
@@ -90,6 +109,7 @@ export function parkRover(p: Play, at: { x: number; z: number } = CAMP.rover, tu
 export function placeEverybody(p: Play) {
   const w = p.world;
   const g = p.game!;
+  w.camp.clear();
   for (const s of w.people.values()) s.hide();
   const doors = g.town.filter(s => s.id !== 'solarField').map(s => w.town.door(s.n));
   everybody(g).forEach((id, i) => {
@@ -102,10 +122,11 @@ export function placeEverybody(p: Play) {
   });
   // Those whom one needs every day have their own places.
   const at = (id: string, x: number, z: number, turn: number) => { const s = w.person(id); s.put(x, z, turn); s.free = false; return s; };
-  at('uma', CAMP.bench.x + 1.5, CAMP.bench.z + 2.4, -1.3);
-  at('tom', CAMP.pot.x - 2, CAMP.pot.z - 1.6, 1);
+  const [s, c] = [Math.sin(BENCH.turn), Math.cos(BENCH.turn)];
+  at('uma', BENCH.x + c * 7.1 + s * 0.2, BENCH.z - s * 7.1 + c * 0.2, BENCH.turn - 0.3);
+  at('tom', CAMP.pot.x + 1.4, CAMP.pot.z - 1.5, -0.75);
   const robot = w.person('biscuit');
-  robot.put(-50, 26, 1);
+  robot.put(CAMP.stones.x + 2.6, CAMP.stones.z - 2.4, -0.8);
   robot.free = true;
   // Percival sweeps the landing ring. Nobody has asked him to. If only his battery was taken, he still sits where he was.
   if (g.day > 1 || g.did || g.choices.percival !== 'battery') {
@@ -113,6 +134,7 @@ export function placeEverybody(p: Play) {
     s.holds = 'broom';
     s.do('sweep');
   }
+  showWishes(p);
 }
 
 /** Behind a curtain, the pilot is back between the ship and the town, and it is this hour. */
@@ -122,6 +144,8 @@ export function* backHome(p: Play, hour = 15.5, at: Place = { x: -58, z: 12, tur
   parkRover(p);
   placeEverybody(p);
   p.world.standUp(at.x, at.z, at.turn);
+  // Or one would still look at the place from which one has just come.
+  p.enter(new Walking(p, { noBuild: true }));
   p.light();
 }
 /** The big thing of this day is done. From now on a game that is opened again goes on from here. */
@@ -129,5 +153,9 @@ export function done(p: Play) {
   p.game = { ...p.game!, did: true };
   keep(p);
 }
-export function keep(p: Play) { if (p.keeps) keepGame(p.game); }
-export { peopleOf };
+export function keep(p: Play) {
+  // Stars belong to the browser and not to this one game, so a moment that is only played again brings them too.
+  for (const [part, n] of Object.entries(p.game?.stars ?? {})) if (n > (p.best[part] ?? 0)) { p.best[part] = n; keepStars(part, n); }
+  if (p.keeps) keepGame(p.game);
+}
+export { CAMP, peopleOf };

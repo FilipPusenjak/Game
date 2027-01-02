@@ -2,10 +2,11 @@
 import { ding as sound } from '../music';
 import words from '../data/rope.json';
 import { inStorm, newRover, openLand, steer, stormAt, type Feet, type Rover } from '../rules/drive';
-import { inCanyon, LIMIT } from '../rules/land';
+import { iceFoot, inCanyon, LIMIT } from '../rules/land';
 import { clamp, mix } from '../rules/noise';
 import { haul, newRope, reach, type Load, type Rope } from '../rules/rope';
 import { fetcher } from '../rules/way';
+import type { Hands } from '../keys';
 import { complains, strain } from '../ropeSound';
 import type { Play } from '../play';
 import type { Card } from '../view';
@@ -19,6 +20,8 @@ export interface Trip {
   to?: { x: number; z: number; r: number; name: string };
   /** what the autopilot does, if there is one. With "loads" and "home" there always is one */
   pilot?: (r: Rover, on: Load | null, rope: Rope) => Feet;
+  /** other rules for what the keys do */
+  hands?: (h: Hands, r: Rover) => Feet;
   /** the storm is behind, and had a start of so many seconds */
   storm?: { late: number };
   /** how much of its usual speed the rover has */
@@ -47,6 +50,12 @@ const HEARD = { hook: 'choose', off: 'fewer', thump: 'crate', jump: 'ding' } as 
 /** Sand in the sun. */
 const LIGHT = '#fbc9a2';
 const hear = (what: keyof typeof HEARD, loud = 1) => sound(HEARD[what], { loud: Math.min(1, loud) });
+
+/** Nobody wants to see the ice from inside. Only whoever is in its cave has the camera there, too. */
+export function outOfTheIce(eye: Shot['eye'], r: Rover) {
+  const edge = iceFoot(eye.x) + 1;
+  if (eye.z < edge && eye.z > edge - 40 && r.z >= iceFoot(r.x) - 0.1) eye.z = edge;
+}
 
 export class Driving extends Mode<Arrived> {
   /** seconds since the storm began to run */
@@ -124,7 +133,7 @@ export class Driving extends Mode<Arrived> {
     w.feels = w.r;
     let feet: Feet = { gas: 0, turn: 0, brake: true };
     if (!talking && !this.answer) {
-      feet = { gas: h.ahead, turn: -h.right, brake: h.is('Space') };
+      feet = trip.hands?.(h, w.r) ?? { gas: h.ahead, turn: -h.right, brake: h.is('Space') };
       if (this.pilot || this.t < (trip.runUp ?? 0)) {
         if (trip.pilot) feet = trip.pilot(w.r, this.on, this.rope);
         else if (this.fetch) {
@@ -310,6 +319,7 @@ export class Driving extends Mode<Arrived> {
     // In a bend it swings out a little, and looks into the bend.
     const out = c.bend * 1.9 * (1 - c.tow);
     shot.eye = V(mid.x - sa * far - ca * out, mid.y + high, mid.z - ca * far + sa * out);
+    outOfTheIce(shot.eye, r);
     shot.eye.y = Math.max(shot.eye.y, w.land.at(shot.eye.x, shot.eye.z) + 2.2 + c.tow * 2);
     // No hill may stand between the camera and the rover: then it looks over the top.
     let over = 0;
@@ -337,11 +347,15 @@ export class Driving extends Mode<Arrived> {
     else if (this.near?.how === 'yes') this.hook(this.near.load);
   };
   getOut = () => { if (this.trip.free && Math.abs(this.w.r.speed) < 12) this.answer = 'out'; };
+  /** Where "back on the way" is, for whoever has a way of their own. */
+  protected back(): { x: number; z: number; turn: number } | null { return null; }
   /** Puts the rover back to where there is certainly room: the middle of the canyon, or the last place where it stood well. */
   backOnTheWay() {
     const w = this.w;
-    let best = { x: w.r.x, z: w.r.z, turn: w.r.turn };
-    if (openLand(w.r.x, w.r.z) > 0) {
+    const mine = this.back();
+    let best = mine ?? { x: w.r.x, z: w.r.z, turn: w.r.turn };
+    if (mine) this.good = [];
+    else if (openLand(w.r.x, w.r.z) > 0) {
       // Whoever asks again gets further back.
       while (this.good.length > 1 && Math.hypot(this.good[this.good.length - 1].x - w.r.x, this.good[this.good.length - 1].z - w.r.z) < 9) this.good.pop();
       best = this.good[this.good.length - 1] ?? best;

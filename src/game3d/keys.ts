@@ -47,6 +47,8 @@ export class Hands {
   }
   get dragging() { return this.held && this.from.moved > 6; }
   is(...codes: string[]) { return codes.some(c => this.down.has(c)); }
+  /** a button on the screen that stands for a key */
+  hold(code: string, on: boolean) { if (on) this.down.add(code); else this.down.delete(code); }
   /** -1, 0 or 1 */
   get right() { return (this.is('KeyD', 'ArrowRight') ? 1 : 0) - (this.is('KeyA', 'ArrowLeft') ? 1 : 0); }
   get ahead() { return (this.is('KeyW', 'ArrowUp') ? 1 : 0) - (this.is('KeyS', 'ArrowDown') ? 1 : 0); }

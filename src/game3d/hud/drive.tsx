@@ -3,8 +3,9 @@ import type { Driving } from '../modes/driving';
 import type { Look } from '../modes/look';
 import type { Play } from '../play';
 import type { CardOf, Tow } from '../view';
-import { Small } from './faces';
+import { Small, Stars } from './faces';
 import { Bar, Key } from './parts';
+import { SoupPot } from './wish';
 
 /** A tiny picture: the rover, its load, and how tight the rope between them is. */
 function TowRope({ v }: { v: Tow }) {
@@ -39,7 +40,8 @@ export function DriveCard({ v, goal, play }: { v: CardOf<'drive'>; goal: string 
       {v.behind !== null && goal && (
         <div className={`goal storm${close ? ' close' : ''}`}>{goal}<b>{v.behind <= 0 ? 'It has got you!' : `${Math.round(v.behind)} m behind you`}</b></div>
       )}
-      {v.all > 0 && <div className="card stones"><Small of="stone" size={30} /><b>{v.stones}</b><small>of {v.all}</small></div>}
+      {v.soup && <SoupPot v={v.soup} />}
+      {v.all > 0 && <div className="card stones"><Small of={v.icon ?? 'stone'} size={30} /><b>{v.stones}</b>{v.stars === undefined ? <small>of {v.all}</small> : <Stars n={v.stars} size={19} />}</div>}
       <div className="card speed">
         <div className="n">{Math.round(v.speed)}<small> km/h</small></div>
         {v.power !== null && <><label>Battery</label><Bar value={v.power} color={v.power < 0.3 ? '#cf4520' : '#4f9a3f'} name="Battery" /></>}
@@ -47,9 +49,9 @@ export function DriveCard({ v, goal, play }: { v: CardOf<'drive'>; goal: string 
         {v.far !== null && <label>To {v.to}: <b>{Math.round(v.far)} m</b></label>}
       </div>
       <div className="foot left drives"><div className="card row">
-        <span className="hint"><Key>W A S D</Key> drive. <Key>Space</Key> brake. {v.rope ? <><Key>E</Key> let go. </> : <><Key>Q</Key> look back. </>}<Key>R</Key> back on the way.</span>
+        {v.soup ? <span className="hint"><Key>W A S D</Key> drive softly. <Key>Space</Key> brake.</span> : <span className="hint"><Key>W A S D</Key> {v.drag ? 'where you want to go' : 'drive'}. <Key>Space</Key> brake. {v.drag ? <><Key>drag</Key> turn the view. </> : v.rope ? <><Key>E</Key> let go. </> : <><Key>Q</Key> look back. </>}<Key>R</Key> back on the way.</span>}
         {v.free && !v.rope && <button type="button" className="btn small quiet" onClick={mode.getOut}><Key>F</Key> Get out</button>}
-        {v.pilot !== null && <button type="button" className="btn small quiet" onClick={play.togglePilot}>{v.pilot ? 'I drive myself' : 'Let Biscuit drive'}</button>}
+        {v.pilot !== null && <button type="button" className="btn small quiet" onClick={play.togglePilot}>{v.pilot ? 'I drive myself' : v.helper ?? 'Let Biscuit drive'}</button>}
       </div></div>
       {v.hook && !v.rope && (v.hook === 'yes'
         ? <button type="button" className="doit" onClick={mode.use}><Key>E</Key> Hook it</button>

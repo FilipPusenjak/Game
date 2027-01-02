@@ -149,11 +149,25 @@ const POSES: Record<string, (t: number) => Part> = {
   wave: t => ({ rz: 2.45 + Math.sin(t * 9) * 0.3, re: 0.35, cr: 0.06, nr: -0.08 }),
   cheer: t => { const q = Math.abs(Math.sin(t * 5.5)); return { lz: 2.5 + Math.sin(t * 11) * 0.2, rz: 2.5 - Math.sin(t * 11) * 0.2, hy: q * 0.24 - 0.06, ay: q * 0.22, by: q * 0.22, ap: q * 0.5, bp: q * 0.5, np: -0.2 }; },
   sit: t => ({ hy: 0.3 - HIP, hz: -0.1, az: 0.5, bz: 0.5, ap: -0.15, bp: -0.15, pitch: -0.06, cp: 0.08, lx: -0.55, rx: -0.55, le: 0.5, re: 0.5, lz: -0.05, rz: -0.05, ny: Math.sin(t * 0.5) * 0.3 }),
+  // Sitting, one arm up towards the sky.
+  show: t => ({ hy: 0.3 - HIP, hz: -0.1, az: 0.5, bz: 0.5, ap: -0.15, bp: -0.15, pitch: -0.06, cp: 0.08, rx: -0.5, re: 0.5, rz: -0.05, lx: -2.55 + Math.sin(t * 1.3) * 0.02, lz: 0.62, le: 0, np: -0.3, cy: -0.12 }),
   kneel: () => ({ hy: -0.34, az: 0.28, bz: -0.3, bp: 1.1, cp: 0.3, np: 0.2, lx: -0.7, rx: -0.8, le: 0.5, re: 0.5 }),
   hold: t => ({ lx: -0.75, rx: -0.75, le: 0.85, re: 0.85, lz: -0.25, rz: -0.25, cp: 0.04, np: 0.12 + Math.sin(t) * 0.03 }),
   push: t => ({ pitch: 0.42, hz: -0.12, hy: -0.1, lx: -1.75, rx: -1.75, le: 0.35, re: 0.35, lz: -0.06, rz: -0.06, az: 0.16 + Math.sin(t * 21) * 0.02, bz: -0.42, bp: 0.35, np: -0.2, cp: Math.sin(t * 17) * 0.02 }),
   work: t => ({ cp: 0.24, rx: -1.3 + Math.sin(t * 11) * 0.5, re: 0.6, lx: -0.8, le: 0.5, np: 0.2 }),
+  // Hangs on something over their head, and the legs swing.
+  hang: t => ({ lx: -2.75, rx: -2.85, lz: -0.3, rz: -0.34, le: 0.35, re: 0.2, np: -0.1 + Math.sin(t * 0.6) * 0.1, ny: Math.sin(t * 0.37) * 0.45, pitch: 0.06 + Math.sin(t * 1.3) * 0.05, roll: Math.sin(t * 0.9) * 0.05, az: -0.02 + Math.sin(t * 1.7) * 0.12, bz: -0.02 - Math.sin(t * 1.7) * 0.12, ap: 0.5, bp: 0.5, ay: -0.02, by: -0.02 }),
+  // Against the wind: low, with wide feet and one arm in front of the window of the helmet.
+  brace: t => ({ hy: -0.2, pitch: 0.34, cp: 0.22, np: 0.2, az: 0.34, bz: -0.38, ax: 0.08, bx: -0.08, rx: -1.9, rz: -0.35, re: 1.1, lx: -0.5, lz: 0.1, le: 0.9, roll: Math.sin(t * 15) * 0.02, hx: Math.sin(t * 19) * 0.012 }),
+  // One hand and one foot after the other. Here "t" counts the steps.
+  climb: t => { const q = Math.sin(t * Math.PI); return { lx: -2.35 - 0.32 * q, rx: -2.35 + 0.32 * q, le: 0.42 + 0.22 * q, re: 0.42 - 0.22 * q, lz: -0.02, rz: -0.02, az: 0.2, bz: 0.2, ay: 0.2 + 0.2 * q, by: 0.2 - 0.2 * q, hy: -0.03, pitch: 0.05, np: -0.3, roll: 0.05 * q }; },
   point: () => ({ rx: -1.5, rz: -0.05, re: -0.25, cy: 0.2, ny: 0 }),
+  // Both hands hold on to something over the head, and everything else flaps behind like a flag.
+  flag: t => { const q = Math.sin(t * 17); return { lz: 2.72, rz: 2.72, le: 0.06, re: 0.06, np: -0.5, cp: -0.12 + Math.sin(t * 17 - 1) * 0.06, pitch: 0.05 * q, az: -0.1 + q * 0.24, bz: -0.1 - q * 0.24, ay: 0.12, by: 0.12, ap: 1.1, bp: 1.1 }; },
+  // On a lid that rides on a fountain.
+  surf: t => ({ hy: -0.2, pitch: 0.16, yaw: -0.5, cy: 0.1, az: 0.3, bz: -0.28, ax: 0.26, bx: -0.26, lz: 1.45 + Math.sin(t * 7) * 0.22, rz: 1.45 - Math.sin(t * 7) * 0.22, le: 0.25, re: 0.25, lx: -0.15, rx: -0.15, np: 0.16 }),
+  // Hand over hand up a ladder, by the clock, and the other foot follows.
+  ladder: t => { const q = Math.sin(t * 8.5); return { lx: -2.25 - q * 0.4, rx: -2.25 + q * 0.4, le: 0.5 + q * 0.3, re: 0.5 - q * 0.3, lz: -0.08, rz: -0.08, az: 0.16, bz: 0.16, ay: 0.16 - q * 0.15, by: 0.16 + q * 0.15, ap: 0.2, bp: 0.2, np: -0.3, hz: 0.06, roll: q * 0.05 }; },
 };
 
 // ---------- the figure ----------
@@ -173,8 +187,31 @@ export interface Around {
 export class Pilot extends THREE.Group {
   /** The lamp on the chest, 0 to 1. */
   lamp = 0;
+  /** Somebody else decides where the figure is and how it is turned, for example a stream of air. "at" is where its boots would be. */
+  carried: { at: THREE.Vector3; turn: THREE.Quaternion } | null = null;
+  /** one stroke of the shovel, 0 to 1, or null */
+  stroke: number | null = null;
+  private tool: THREE.Object3D | null = null;
+  /** Something in the right hand, or nothing. */
+  takes(o: THREE.Object3D | null) {
+    this.tool?.removeFromParent();
+    this.tool = o;
+    if (!o) return;
+    o.position.set(0.1, -0.34, 0.16);
+    o.rotation.set(0.95, 0, 0.12);
+    this.bones.foreR.add(o);
+  }
+  /** a wind that it leans into, in metres a second */
+  wind = { x: 0, z: 0 };
+  /** Hand over hand along a rope: which hand is ahead, -1 the left one and 1 the right one. 0 is no rope. */
+  haul: -1 | 0 | 1 = 0;
   /** White boots get red with the metres. */
   dusty = 0;
+  /** both arms hold something in front of it, also while it walks */
+  carries = false;
+  /** how far a pose has come, if it does not follow the clock. A ladder has steps, and no seconds. */
+  beat: number | null = null;
+  private loaded = 0;
   /** somebody or something that it looks at */
   watch: { x: number; y: number; z: number } | null = null;
   /** The scarf and the prints in the sand do not hang on the figure. They have to be put into the scene beside it. */
@@ -208,6 +245,7 @@ export class Pilot extends THREE.Group {
   private whip = { x: 0, z: 0, vx: 0, vz: 0 };
   private asked: { name: string; left: number } | null = null;
   private asking = 0;
+  private hauls = { much: 0, side: 0 };
   private askedPose: Pose = STAND;
   private lit = 0;
   private fresh = true;
@@ -261,7 +299,7 @@ export class Pilot extends THREE.Group {
     this.scale.setScalar(SIZE);
   }
 
-  /** Strikes a pose for some seconds: wave, cheer, sit, kneel, hold, push, work, point. Nothing ends it. */
+  /** Strikes a pose for some seconds: wave, cheer, sit, show, kneel, hold, push, work, brace, point, climb, ladder. Nothing ends it. */
   do(name: string, seconds = 1e9) { this.asked = POSES[name] ? { name, left: seconds } : null; }
   /** Stands somewhere else at once. */
   jumpCut() { this.fresh = true; }
@@ -316,10 +354,24 @@ export class Pilot extends THREE.Group {
     if (w.stumble > 0) p = this.stumbles(p, w.stumble, time);
     this.asking += ((this.asked && this.going < 0.3 ? 1 : 0) - this.asking) * ease(9);
     if (this.asked) {
-      this.askedPose = plus(STAND, POSES[this.asked.name](time));
+      this.askedPose = plus(STAND, POSES[this.asked.name](this.beat ?? time));
       if ((this.asked.left -= dt) <= 0) this.asked = null;
     }
     p = blend(p, this.askedPose, this.asking);
+    if (this.stroke !== null) {
+      // Down into the sand, and then over the left shoulder. The legs go on with what they were doing.
+      const s = this.stroke;
+      const down = smooth(0, 0.28, s) * (1 - smooth(0.36, 0.62, s));
+      const up = smooth(0.36, 0.64, s) * (1 - smooth(0.74, 1, s));
+      const k = smooth(0, 0.12, s) * (1 - smooth(0.88, 1, s));
+      const arms = { lx: -1.0 + down * 0.45 - up * 1.35, rx: -0.75 + down * 0.5 - up * 1.3, lz: -0.28, rz: -0.28, le: 0.5 - down * 0.3, re: 0.45 - down * 0.25 };
+      p = blend(p, { ...p, ...arms, pitch: p.pitch + down * 0.5 - up * 0.1, cp: 0.3 * down - 0.2 * up, cy: -0.35 * down + 0.75 * up, hy: p.hy - 0.13 * down, np: -0.15 * down }, k);
+    }
+    this.hauls.much += ((this.haul ? 1 : 0) - this.hauls.much) * ease(8);
+    this.hauls.side += (this.haul - this.hauls.side) * ease(12);
+    if (this.hauls.much > 0.01) { const q = this.hauls.side; p = blend(p, { ...p, pitch: p.pitch + 0.16, cp: 0.12, cy: -0.34 * q, ny: 0.2 * q, lx: -1.05 + 0.55 * q, rx: -1.05 - 0.55 * q, lz: -0.1, rz: -0.1, le: 0.6 + 0.5 * q, re: 0.6 - 0.5 * q }, this.hauls.much); }
+    this.loaded += ((this.carries ? 1 : 0) - this.loaded) * ease(8);
+    if (this.loaded > 0.01) p = blend(p, { ...p, lx: -0.95, rx: -0.95, le: 0.72, re: 0.72, lz: -0.2, rz: -0.2, cp: p.cp * 0.5 - 0.06 }, this.loaded);
     // Folded together after a landing, and like a spring before a jump.
     const f = this.fold * (w.stumble > 0 ? 0.5 : 1);
     p = plus(p, { hy: -0.3 * Math.max(0, f) + 0.03 * Math.min(0, f), pitch: 0.16 * Math.max(0, f), cp: 0.3 * Math.max(0, f), np: -0.2 * f, lx: 0.55 * f, rx: 0.55 * f, lz: 0.3 * Math.max(0, f), rz: 0.3 * Math.max(0, f) });
@@ -327,6 +379,8 @@ export class Pilot extends THREE.Group {
     const inAir = this.flying;
     const bend = clamp(this.pull.side * 0.03, -0.34, 0.34) * mix(1, 0.5, inAir);
     p = plus(p, { pitch: clamp(this.pull.ahead * 0.011, -0.3, 0.26) * (1 - inAir * 0.7), roll: bend, nr: -bend * 0.6 });
+    const blows = [this.wind.x * sin + this.wind.z * cos, this.wind.x * cos - this.wind.z * sin];
+    p = plus(p, { pitch: clamp(-blows[0] * 0.03, -0.35, 0.62), cp: clamp(-blows[0] * 0.008, -0.1, 0.16), roll: clamp(-blows[1] * 0.03, -0.5, 0.5) });
     this.look(dt, w, p, speed);
     this.strike(p, w, a, dt);
 
@@ -337,7 +391,8 @@ export class Pilot extends THREE.Group {
     else if (w.sprung && w.air < 0.11 && w.vy > 2) this.held = w.vy * w.air * (1 - smooth(0.02, 0.11, w.air));
     else this.held = 0;
     this.position.set(w.x, w.y + w.soft - this.held, w.z);
-    this.rotation.y = w.turn;
+    this.rotation.set(0, w.turn, 0);
+    if (this.carried) { this.position.copy(this.carried.at); this.quaternion.copy(this.carried.turn); }
     this.updateMatrixWorld(true);
     this.cloth(dt, time, w);
     this.under.move(w, a);

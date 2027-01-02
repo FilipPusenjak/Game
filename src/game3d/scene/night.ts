@@ -10,6 +10,7 @@ import { Beam } from './parcel';
 import { ElectricRing } from './ring';
 import type { Stage } from './stage';
 import { Threads } from './veil';
+import { Props } from './props';
 
 const GLOWS: Record<string, [string, number, number]> = { home: ['#ffb060', 5, 1.1], greenhouse: ['#ff8ad0', 5.5, 0.8], radioMast: ['#ff5a3a', 3, 1] };
 
@@ -50,6 +51,8 @@ export class Night {
   private sand: Threads;
   private ship = new Lights(4, 3);
   private stop: () => void;
+  /** So that it is taken away too when somebody goes back to the first page in the middle of the flight. */
+  private own: Props;
   private lies = { at: new THREE.Vector3(), down: false, there: false };
   private wind = 0;
   /** "river": wind comes out of the canyon */
@@ -75,6 +78,8 @@ export class Night {
       this.ship.set(3, l.at.x, l.at.y + (l.down ? 3.4 : 4), l.at.z, l.down ? '#ffb040' : '#ffcf90', l.there ? (l.down ? ((time * 1.1) % 1 < 0.5 ? 2 : 0.25) : 0.7) : 0, l.down ? 6 : 7);
       this.ship.show(w.stage);
     });
+    this.own = new Props(w);
+    this.own.back(() => this.away());
   }
   /** Something that was thrown out, and whether it stands on the ground. */
   parcel(at: THREE.Vector3, down: boolean) { this.lies = { at: at.clone(), down, there: true }; }
@@ -104,7 +109,8 @@ export class Night {
     this.wind += (to - this.wind) * Math.min(1, dt * 1.2);
     this.sand.move(dt, w.time, { at: new THREE.Vector3(PAD.x + ((f.x - PAD.x) / way) * mid, 0, PAD.z + ((f.z - PAD.z) / way) * mid), half: new THREE.Vector3(130, 9, 130), wind: new THREE.Vector3(RIVER.x, 0, RIVER.z).multiplyScalar(44), much: this.wind }, 0.4);
   }
-  remove() {
+  remove() { this.own.remove(); }
+  private away() {
     this.stop();
     if (this.w.dims === this.dims) this.w.dims = null;
     this.ring.remove();

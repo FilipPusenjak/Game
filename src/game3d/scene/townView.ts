@@ -50,11 +50,17 @@ export class TownView {
   private gold = new Set<number>();
   private wishing = new Map<number, Wishes>();
   private jars = 1;
+  /** how many people are in a house, beside those who live there: one sees them behind the windows */
+  private full = new Map<number, number>();
+  /** how bright the lamps over the yards are, 0 to 1, or null if nobody has a say in it */
+  yardLight: number | null = null;
   private struck = -99;
   private now = 0;
   private marks: THREE.InstancedMesh;
   private ghosts = new Map<string, Building>();
   private ghost: Building | null = null;
+  /** Squares ("i,j") that are left out of the picture for a scene: whatever stands between the camera and the table, as on a stage. */
+  unseen = new Set<string>();
   private square: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   free: Spot[];
   onUp: (s: Stands) => void = () => {};
@@ -96,13 +102,13 @@ export class TownView {
     return out;
   }
   /** The pile learns where everything is. What has come to rest is only looked at when it has a part that moves. */
-  private follow(pegs: Peg[], root: THREE.Object3D, rests: boolean) {
+  private follow(pegs: Peg[], root: THREE.Object3D, rests: boolean, away: boolean) {
     const still = rests && pegs.every(p => p.bit.stands);
     if (!still) root.updateMatrixWorld(true);
     for (const p of pegs) {
       if (still && p.moves) p.mesh.updateWorldMatrix(false, false);
       if (!still || p.moves) p.bit.put(p.mesh.matrixWorld);
-      p.bit.show(root.visible && p.mesh.visible);
+      p.bit.show(root.visible && p.mesh.visible && !away);
       p.bit.stands = rests;
     }
   }
@@ -165,6 +171,7 @@ export class TownView {
     const { x, z } = middle(s);
     const model = this.build(s);
     model.visible = false;
+    if (s.id !== 'powerBank') model.facts.state.light[3] = 0;
     const roll = luck(s.n * 41 + s.i * 7 + s.j);
     const h: House = { s, model, up: 0, drone: null, crate: null, fly: 0, from: from ?? new THREE.Vector3(x, 30, z), done: false, fixed: null, sleepy: 0.06 + roll() * 0.5, pools: [], sand: 0, sandTo: 0, drift: null, grey: 0, pegs: this.take(model, model.facts.state, model.facts.moving) };
     if (from) {
@@ -225,13 +232,25 @@ export class TownView {
     this.gold.clear();
     this.wishing.clear();
     this.jars = 1;
+    this.full.clear();
+    this.yardLight = null;
+    this.unseen.clear();
   }
   get busy() { return this.houses.some(h => !h.done); }
 
   // ---------- light ----------
 
   /** 0 dark, 1 lit, null: as late as it is. */
-  light(n: number, level: number | null) { const h = this.at(n); if (h) h.fixed = level; }
+  light(n: number, level: number | null, now = false) { const h = this.at(n); if (!h) return; h.fixed = level; if (now && level !== null) { h.model.facts.state.light[0] = level; h.model.facts.state.tell(); } }
+  /** How full it is with guests, 0 to 1. */
+  guests(n: number, much: number) { this.full.set(n, much); }
+  /** Where its windows are, and which way they look: for somebody who wants to look in. */
+  windows(n: number): { x: number; z: number; turn: number }[] {
+    const h = this.at(n);
+    if (!h) return [];
+    const { x, z } = middle(h.s);
+    return h.model.facts.pools.filter(p => p.color === '#ffbf6e').map(p => ({ x: x + p.x, z: z + p.z, turn: p.turn }));
+  }
   /** How many of its windows are lit just now, 0 to 1. */
   lit(n: number) { return this.at(n)?.model.facts.state.light[0] ?? 0; }
   /** Homes with golden windows. Everybody who is not named has ordinary ones. */
@@ -362,6 +381,7 @@ export class TownView {
     clayAt(time, lamps);
     for (const h of this.houses) {
       this.flies(h, dt, time);
+      if (h.drift) h.drift.visible = h.sand > 0.005 && !this.unseen.has(key(h.s));
       if (h.up >= 1 && !h.done) {
         h.done = true;
         this.onUp(h.s);
@@ -374,7 +394,7 @@ export class TownView {
       if (t > 0.5) h.model.userData.move?.(time, dt);
       (h.model.userData.turnTo as ((a: number, b: number) => void) | undefined)?.(clamp(sun.z * 0.8, -0.6, 0.6), clamp(-sun.x * 0.9, -0.7, 0.7));
       (h.model.userData.swing as ((t: number) => void) | undefined)?.(time - this.struck);
-      this.follow(h.pegs, h.model, h.up >= 1);
+      this.follow(h.pegs, h.model, h.up >= 1, this.unseen.has(key(h.s)));
       this.lights(h, dt, lamps);
       this.drifts(h, dt);
       if (t >= 1) for (const p of h.model.facts.puffs) {
@@ -386,7 +406,8 @@ export class TownView {
     this.yardViews = this.yardViews.filter(v => {
       const was = v.gone;
       v.move(dt);
-      const level = smooth(0.15, 0.6, lamps) * smooth(1.6, 2.4, v.t);
+      const want = smooth(0.15, 0.6, lamps) * smooth(1.6, 2.4, v.t) * (this.yardLight ?? 1);
+      const level = this.yardLight === null ? want : v.state.light[0] + clamp(want - v.state.light[0], -dt * 2.5, dt * 2.5);
       if (Math.abs(v.state.light[0] - level) > 0.004) { v.state.light[0] = level; v.state.tell(); v.pool.power = level * 0.95; }
       if (v.cheer) {
         const at = v.group.position.clone().setY(v.group.position.y + 3.5);
@@ -394,7 +415,9 @@ export class TownView {
         v.cheer = null;
         this.onYard(v.place);
       }
-      this.follow(v.pegs, v.group, v.t > 3 && !v.gone);
+      const away = this.unseen.has(key(v.place));
+      this.follow(v.pegs, v.group, v.t > 3 && !v.gone, away);
+      if (away) v.pool.power = 0; else if (v.pool.power === 0) v.pool.power = level * 0.95;
       if (!was || v.t > 0) return true;
       this.away(v);
       return false;
@@ -448,14 +471,14 @@ export class TownView {
     const w = this.wishing.get(h.s.n);
     const [l, g, , j] = state.light;
     const near = (a: number, b: number, speed: number) => a + clamp(b - a, -dt * speed, dt * speed);
-    const light = [near(l, Math.max(wants, blink), blink ? 6 : 0.8), near(g, gold, 0.8), Math.max(h.grey, smooth(0, 0.7, h.sand) * 0.62), near(j, this.jars, 0.6)];
+    const light = [near(l, Math.max(wants, blink), blink ? 6 : 0.8), near(g, gold, 0.8), Math.max(h.grey, smooth(0, 0.7, h.sand) * 0.62), near(j, h.s.id === 'powerBank' ? this.jars : this.full.get(h.s.n) ?? 0, 0.6)];
     const wish = [near(state.wish[0], w?.quiet ? 1 : 0, 2), near(state.wish[1], w?.green ? 1 : 0, 2), near(state.wish[2], w?.yard ? 1 : 0, 2), near(state.wish[3], w && h.up >= 1 ? 1 : 0, 3)];
     if (light.some((v, i) => Math.abs(v - state.light[i]) > 1e-4) || wish.some((v, i) => Math.abs(v - state.wish[i]) > 1e-4)) {
       state.light = light;
       state.wish = wish;
       state.tell();
     }
-    const free = 1 - smooth(0.1, 0.8, h.sand);
+    const free = this.unseen.has(key(h.s)) ? 0 : 1 - smooth(0.1, 0.8, h.sand);
     for (const q of h.pools) q.p.power = q.power * (q.p.always ? 1 : light[0]) * (1 + 0.9 * light[1]) * free * smooth(0.8, 1, h.up);
   }
 
@@ -464,6 +487,7 @@ export class TownView {
     for (const h of this.houses) if (h.done) ready.set(key(h.s), h.model.facts.state.light[0]);
     for (const v of this.yardViews) if (v.up >= 0.5) ready.set(key(v.place), v.state.light[0]);
     for (const t of this.tunnels.values()) {
+      t.bit?.show(!this.unseen.has(t.a) && !this.unseen.has(t.b));
       const [a, b] = [ready.get(t.a), ready.get(t.b)];
       if (a !== undefined && b !== undefined) t.up = Math.min(1, t.up + dt * 2);
       if (t.up <= 0) continue;
@@ -486,7 +510,7 @@ const S = new THREE.Vector3();
 const E = new THREE.Euler();
 
 /** How high the sand lies round a house: up to the windows on the side the storm came from, and a long tail behind. */
-function driftAt(x: number, z: number, s: Spot): number {
+export function driftAt(x: number, z: number, s: Spot): number {
   const r = Math.hypot(x, z);
   const wind = r ? (-x * AHEAD.x - z * AHEAD.z) / r : 0;
   const wall = 4.3;
@@ -496,6 +520,11 @@ function driftAt(x: number, z: number, s: Spot): number {
   const t = clamp((r - wall) / (reach - wall), 0, 1);
   return top * (1 - t) ** 1.6 * (1 + 0.5 * t) - 0.35 * smooth(0.8, 1, t);
 }
+/** What the paint of the ground has to know: this is sand that the wind has brought, without salt or cracks. */
+export function pureSand(g: THREE.BufferGeometry) {
+  const soil = new Uint8Array(g.attributes.position.count * 4).map((_, i) => (i % 4 === 2 ? 190 : 0));
+  g.setAttribute('soil', new THREE.BufferAttribute(soil, 4, true));
+}
 function driftShape(land: Land, s: Spot) {
   const { x, z } = middle(s);
   const many = 30;
@@ -503,6 +532,7 @@ function driftShape(land: Land, s: Spot) {
   const p = g.attributes.position as THREE.BufferAttribute;
   const y0 = land.at(x, z);
   for (let i = 0; i < p.count; i++) p.setY(i, driftAt(p.getX(i), p.getZ(i), s) + land.at(x + p.getX(i), z + p.getZ(i)) - y0);
+  pureSand(g);
   g.computeVertexNormals();
   return g;
 }

@@ -34,6 +34,10 @@ export interface Roam {
   drive?: boolean;
   /** nobody has time for anything else: no blue wishes, no building, no small talk */
   alone?: boolean;
+  /** nobody is in a hurry: a part of the usual pace, unless one runs */
+  slow?: number;
+  /** the lamp on the chest. By night it is on without being asked */
+  lamp?: boolean;
   /** called in every moment, wherever one is */
   more?: (at: { x: number; z: number }, dt: number, drives: boolean) => void;
   /** a small button that ends it, such as "Not now". The answer is then 'left' */
@@ -45,7 +49,13 @@ export function* roam(p: Play, o: Roam): Scene<string> {
   const w = p.world;
   let drives = o.drive ?? false;
   const deeds = (): Deed[] => [...(o.deeds?.() ?? []), ...(o.alone ? [] : wishDeeds(p))];
-  const sign = (): Thing[] => (o.to ? [{ id: 'to', x: o.to.x, z: o.to.z, says: '', lamp: 'orange', high: 6, sign: true }] : []);
+  // Nobody walks that far, and nobody tows on foot: then the lamp hangs over the rover first.
+  const sign = (): Thing[] => {
+    const t = o.to ?? (!drives && o.home ? o.loads?.[0] : null);
+    if (!t) return [];
+    const far = !drives && w.rover.visible && (!o.to || Math.hypot(t.x - w.me.x, t.z - w.me.z) > 90);
+    return [far ? { id: 'rover', x: w.r.x, z: w.r.z, says: '', lamp: 'orange', high: 4.4, sign: true } : { id: 'to', x: t.x, z: t.z, says: '', lamp: 'orange', high: 6, sign: true }];
+  };
   const goal = typeof o.goal === 'string' ? o.goal : o.goal();
   const at = () => (drives ? w.r : w.me);
   const more = (dt: number) => {
@@ -76,7 +86,7 @@ export function* roam(p: Play, o: Roam): Scene<string> {
       continue;
     }
     const used: string = yield* p.play(new Walking(p, {
-      things: () => [...deeds(), ...sign()], goal, more: (_, dt) => more(dt), noBuild: o.alone, talk: !o.alone,
+      things: () => [...deeds(), ...sign()], goal, more: (_, dt) => more(dt), noBuild: o.alone, talk: !o.alone, slow: o.slow, lamp: o.lamp,
       pilot: p.robot ? me => toLamp(p, [...deeds(), ...sign()], me) : undefined,
     }));
     if (used === 'there' || used === 'left') return end(used);

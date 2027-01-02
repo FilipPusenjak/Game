@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { makeLand } from '../src/game3d/rules/land';
 import { middle, type Stands } from '../src/game3d/rules/town';
 import type { Dust } from '../src/game3d/scene/dust';
+import { clay, Pile } from '../src/game3d/scene/clay';
 import { KIND_NAMES, makeBuilding, SLAB, tunnelClay } from '../src/game3d/scene/houses';
 import { TownView } from '../src/game3d/scene/townView';
 import { YARD_KINDS } from '../src/game3d/scene/yards';
@@ -23,6 +24,15 @@ function play(town: TownView, seconds: number, lamps = 1, from = 0) {
 }
 
 describe('the buildings', () => {
+  it('always find room in the pile, also when the last one that came has gone again', () => {
+    const shape = (n: number) => new THREE.PlaneGeometry(1, 1, n, 1);
+    const names = Object.keys(shape(1).attributes);
+    const pile = new Pile(clay, names, 100);
+    pile.add(shape(10));
+    pile.add(shape(30)).drop();
+    expect(() => pile.add(shape(25))).not.toThrow();
+    expect(() => pile.add(shape(200))).not.toThrow();
+  });
   it('can all be built, from Earth and from Mars, and stay small', () => {
     for (const id of KIND_NAMES) for (const red of [false, true]) for (const n of id === 'home' ? [0, 1, 2, 3, 4] : [7]) {
       const b = makeBuilding(id, n, red);

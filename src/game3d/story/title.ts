@@ -1,18 +1,31 @@
 // The first page: the town in the evening light, and where one can begin.
 import { tune } from '../music';
 import { Film } from '../modes/mode';
+import { daylight } from '../scene/darkness';
 import type { Play } from '../play';
-import { PAD } from '../rules/land';
 import { check } from '../rules/game';
+import { PAD } from '../rules/land';
 import { GOOD_TOWN, middle } from '../rules/town';
 import { keptGame } from '../save';
+import { removeProps } from '../scene/props';
 import { CREW, NO_STORM, V } from '../world';
 import { setUp } from './home';
+import { tidyUp } from './tidy';
+import { takeAway } from './wishes/left';
 
 /** Nobody and nothing is here any more. */
 export function clean(p: Play) {
   const w = p.world;
+  // First every moment puts its own things away, then whatever is left over goes too.
+  for (const f of [...w.tidy]) f();
+  p.tidy?.();
+  p.tidy = null;
+  tidyUp();
+  takeAway();
+  daylight();
+  removeProps(w);
   w.sweep();
+  w.breathes = true;
   w.town.clear();
   w.stands = [];
   w.front = NO_STORM;
@@ -22,6 +35,7 @@ export function clean(p: Play) {
   w.rover.visible = false;
   w.loads.clear();
   w.rope.hide();
+  w.camp.hide();
   w.ship.visible = true;
   w.target.visible = true;
   w.passengers.percival.visible = false;
@@ -61,6 +75,7 @@ export function openTitle(p: Play) {
     placePeople(p);
   }
   p.title = true;
+  p.talk.clear();
   w.hour(mine ? 17.95 : 17.2);
   tune('title');
   p.light();

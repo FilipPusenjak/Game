@@ -10,7 +10,7 @@ import { blend, gait, glide, holding, POSES, standing, stride, type Stance } fro
 export interface Round { x: number; z: number; r: number }
 /** Something that comes along: the rover, or the player. */
 export interface Mover { x: number; z: number; vx: number; vz: number; r: number }
-export type Holds = 'lamp' | 'bigLamp' | 'orange' | 'blue' | 'broom' | 'bowl' | 'suitcase' | 'box' | 'violin' | 'accordion' | 'drum' | 'trumpet' | 'baby' | 'tool' | null;
+export type Holds = 'lamp' | 'bigLamp' | 'orange' | 'blue' | 'broom' | 'bowl' | 'suitcase' | 'box' | 'violin' | 'accordion' | 'drum' | 'trumpet' | 'baby' | 'tool' | 'own' | null;
 export interface Ground { at(x: number, z: number): number }
 
 /** Nobody holds a lamp while doing one of these. */
@@ -152,6 +152,12 @@ export class Somebody {
     this.put(x, z, turn);
     this.seat = { high: y, floor };
     this.do('sit');
+  }
+
+  /** Other clothes for a while, and their own again with null. */
+  wears(look: Partial<Look> | null) {
+    this.look = { ...lookOf(this.id), ...look };
+    this.doll.wears(this.look);
   }
 
   // ---------- every moment ----------
@@ -319,7 +325,7 @@ export class Somebody {
     if (this.talks > 0) s.open = Math.max(s.open, clamp(0.35 + 0.5 * Math.sin(this.time * 17) * Math.sin(this.time * 6.3)));
     // The head turns to what they look at, and the eyes go a little ahead of it.
     const g = this.gaze;
-    const much = this.last === 'sleep' || this.last === 'off' || this.last === 'bow' ? 0 : 1;
+    const much = this.last === 'sleep' || this.last.startsWith('off') || this.last === 'bow' ? 0 : 1;
     const own = smooth(0, 0.5, Math.abs(g.yaw) + Math.abs(g.pitch));
     s.look = mix(s.look, clamp(g.yaw - s.twist, -1.05, 1.05), own * much);
     s.nod += (g.pitch - s.lean * 0.5 * own) * much * (this.last === 'sad' ? 0.3 : 0.8);
@@ -331,7 +337,7 @@ export class Somebody {
     f[1] = clamp(-g.pitch * 1.4, -1, 1);
     this.s = s;
   }
-  /** What one sees in the hands: what the story gave them, or what they need for what they do. */
+  /** What one sees in the hands ("own" is something that the story itself puts between them): what the story gave them, or what they need for what they do. */
   private get inHand(): Holds {
     if (this.holds) return this.holds;
     if (this.last === 'work' && this.kind === 'person') return 'tool';

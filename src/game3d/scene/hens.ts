@@ -71,6 +71,8 @@ const COATS = ['#fffaf2', '#4a3a44', '#f2d3a0', '#fffaf2', '#8a4a2c', '#fffaf2',
 export class Flock {
   hens: Hen[] = [];
   group = new THREE.Group();
+  /** 1 is a small hen */
+  size = 1;
   /** called when one is startled, for a sound */
   onFlutter: (h: Hen) => void = () => {};
   private mesh: THREE.InstancedMesh;
@@ -81,26 +83,40 @@ export class Flock {
   private e = new THREE.Euler();
   private turns: number[] = [];
 
-  constructor(public yard: Yard, count: number, seed = 5) {
+  /** "helmets": outside, where there is no air, every one of them wears a glass bowl over her head */
+  constructor(public yard: Yard, count: number, seed = 5, helmets = false) {
     this.roll = luck(seed);
     const g = henShape();
     this.act = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
     g.setAttribute('act', this.act);
     const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
-    paint.customProgramCacheKey = () => 'hens';
-    paint.onBeforeCompile = s => {
+    const moves = (s: { vertexShader: string }) => {
       s.vertexShader = s.vertexShader
         .replace('#include <common>', `#include <common>\n${MOVES}`)
         // Beaks, eyes and combs keep their own colour.
-        .replace('#include <color_vertex>', 'vColor = vec4(color, 1.0); if (fract(part + 0.01) < 0.3) vColor.rgb *= instanceColor.rgb;')
+        .replace('#include <color_vertex>', 'vColor = vec4(color, 1.0);\n#ifdef USE_INSTANCING_COLOR\nif (fract(part + 0.01) < 0.3) vColor.rgb *= instanceColor.rgb;\n#endif')
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(normal); vec3 henAt = vec3(position); henMoves(henAt, objectNormal);')
         .replace('#include <begin_vertex>', 'vec3 transformed = henAt;');
     };
+    paint.customProgramCacheKey = () => 'hens';
+    paint.onBeforeCompile = moves;
     this.mesh = new THREE.InstancedMesh(g, paint, count);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.group.add(this.mesh);
+    if (helmets) {
+      const bowl = mergeGeometries([piece(ball(0.27, 14, 10), [0, 0.9, 0.29], 1, '#ffffff'), piece(new THREE.TorusGeometry(0.2, 0.03, 6, 16), [0, 0.72, 0.25], 1, '#ff8a3a', [Math.PI / 2, 0, 0])]);
+      bowl.setAttribute('act', this.act);
+      const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, transparent: true, opacity: 0.3, depthWrite: false });
+      glass.customProgramCacheKey = () => 'hen helmets';
+      glass.onBeforeCompile = moves;
+      const all = new THREE.InstancedMesh(bowl, glass, count);
+      all.instanceMatrix = this.mesh.instanceMatrix;
+      all.frustumCulled = false;
+      all.renderOrder = 3;
+      this.group.add(all);
+    }
     for (let i = 0; i < count; i++) {
       const [a, r] = [this.roll() * 6.283, Math.sqrt(this.roll()) * yard.r * 0.8];
       const h = newHen(yard.x + Math.cos(a) * r, yard.z + Math.sin(a) * r, yard, this.roll);
@@ -110,10 +126,11 @@ export class Flock {
     }
   }
 
-  move(dt: number, time: number, scares: Scare[] = []) {
+  /** Who scares them: the same for all, or somebody else for every one of them. */
+  move(dt: number, time: number, scares: Scare[] | ((h: Hen, i: number) => Scare[]) = []) {
     this.hens.forEach((h, i) => {
       const was = h.what;
-      moveHen(h, dt, this.yard, scares, this.roll);
+      moveHen(h, dt, this.yard, typeof scares === 'function' ? scares(h, i) : scares, this.roll);
       if (h.what === 'flies' && was !== 'flies') this.onFlutter(h);
       const d = Math.atan2(Math.sin(h.turn - this.turns[i]), Math.cos(h.turn - this.turns[i]));
       this.turns[i] += d * Math.min(1, dt * 9);
@@ -133,7 +150,7 @@ export class Flock {
     this.e.set(flies ? -0.18 - h.vy * 0.06 : h.alarm * 0.12 * (h.what === 'walks' ? 1 : 0), this.turns[i], roll, 'YXZ');
     const up = h.y + (h.what === 'walks' ? Math.abs(Math.sin(step)) * 0.03 : 0);
     const fat = 1 + Math.sin(t * 2.3) * 0.012;
-    this.m.compose(new THREE.Vector3(h.x, up, h.z), this.q.setFromEuler(this.e), new THREE.Vector3(fat, 2 - fat, fat).multiplyScalar(0.92));
+    this.m.compose(new THREE.Vector3(h.x, up, h.z), this.q.setFromEuler(this.e), new THREE.Vector3(fat, 2 - fat, fat).multiplyScalar(0.92 * this.size));
     this.mesh.setMatrixAt(i, this.m);
   }
 

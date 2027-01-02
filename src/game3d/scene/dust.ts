@@ -57,8 +57,8 @@ export function puffTexture(): THREE.Texture {
   return puffPicture;
 }
 
-interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; life: number; size: number; grows: number; falls: number; drag: number; r: number; g: number; b: number; a: number }
-export interface Puff { at: THREE.Vector3; speed?: THREE.Vector3; spread?: number; n?: number; size?: number; grows?: number; life?: number; color?: string; a?: number; falls?: number; drag?: number }
+interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; life: number; size: number; grows: number; falls: number; drag: number; lit: number; r: number; g: number; b: number; a: number }
+export interface Puff { at: THREE.Vector3; speed?: THREE.Vector3; spread?: number; n?: number; size?: number; grows?: number; life?: number; color?: string; a?: number; falls?: number; drag?: number; /** how bright it stays by night, 0 to 1 */ lit?: number }
 
 const MANY = 1700;
 /** All small things that fly about share one cloud of points. */
@@ -80,7 +80,7 @@ export class Dust {
     this.points.frustumCulled = false;
     this.points.renderOrder = 6;
   }
-  puff({ at, speed, spread = 1, n = 1, size = 1, grows = 1.5, life = 1.5, color = '#d98a5f', a = 0.5, falls = 0, drag = 1 }: Puff) {
+  puff({ at, speed, spread = 1, n = 1, size = 1, grows = 1.5, life = 1.5, color = '#d98a5f', a = 0.5, falls = 0, drag = 1, lit = 0 }: Puff) {
     this.c.set(color);
     for (let i = 0; i < n; i++) {
       if (this.bits.length >= MANY) this.bits.shift();
@@ -92,11 +92,11 @@ export class Dust {
       this.bits.push({
         x: at.x + rx * spread * 0.3, y: at.y + Math.abs(ry) * spread * 0.1, z: at.z + rz * spread * 0.3,
         vx: (speed?.x ?? 0) + rx * spread, vy: (speed?.y ?? 0) + ry * spread * 0.5, vz: (speed?.z ?? 0) + rz * spread,
-        age: 0, life: life * k, size: size * k, grows, falls, drag, r: this.c.r * shade, g: this.c.g * shade, b: this.c.b * shade, a,
+        age: 0, life: life * k, size: size * k, grows, falls, drag, lit, r: this.c.r * shade, g: this.c.g * shade, b: this.c.b * shade, a,
       });
     }
   }
-  move(dt: number, land: Land, high: number, light: number) {
+  move(dt: number, land: Pick<Land, 'at'>, high: number, light: number) {
     this.uniforms.high.value = high;
     let k = 0;
     this.bits = this.bits.filter(b => {
@@ -114,7 +114,8 @@ export class Dust {
       const t = b.age / b.life;
       this.pos.set([b.x, b.y, b.z], k * 3);
       this.size[k] = b.size + b.grows * b.age;
-      this.tint.set([b.r * light, b.g * light, b.b * light, b.a * Math.min(1, t * 8) * (1 - t)], k * 4);
+      const l = Math.max(light, b.lit);
+      this.tint.set([b.r * l, b.g * l, b.b * l, b.a * Math.min(1, t * 8) * (1 - t)], k * 4);
       k++;
       return true;
     });

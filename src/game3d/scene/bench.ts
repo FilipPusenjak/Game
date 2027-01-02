@@ -142,7 +142,9 @@ export class Bench {
     this.opens = null;
     this.group.visible = true;
   }
-  clear() { this.fill([]); this.group.visible = false; this.paper.count = 0; this.bits = []; }
+  /** the table belongs to the camp, and stands there also when nobody looks at the boxes */
+  stays = false;
+  clear() { this.fill([]); this.group.visible = this.stays; this.paper.count = 0; this.bits = []; }
   open(at = 0) { if (this.opens === null) this.opens = at; }
   /** 0 to 1: all of them are open */
   get isOpen() { return this.opens !== null && this.opens > this.presents.length * 0.35 + 0.7; }

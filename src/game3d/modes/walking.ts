@@ -1,13 +1,12 @@
 // On foot. The camera stays behind and above, turns gently along, and never stands in a house or in a hill.
 import { ding as sound } from '../music';
-import mars from '../data/mars.json';
-import people from '../data/people.json';
 import type { Play } from '../play';
 import { clamp, mix, smooth } from '../rules/noise';
 import { around, newWalker, noSteps, roomNear, walk, type Air, type Floor, type Steps, type Walker } from '../rules/walk';
 import { firstTime } from '../save';
 import type { Card, Mark } from '../view';
 import type { Somebody } from '../scene/people';
+import { fill, nameOf } from '../story/words';
 import { V, type World } from '../world';
 import { Mode, type Noise, type Shot } from './mode';
 
@@ -49,16 +48,19 @@ export interface Stroll {
   talk?: boolean;
   /** no building view here */
   noBuild?: boolean;
+  /** nobody drives now, even if the rover stands right there */
+  noRover?: boolean;
+  /** nobody is in a hurry: a part of the usual pace, unless one runs */
+  slow?: number;
 }
-const names = { ...people.speakers, ...mars.crew } as Record<string, { name: string }>;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const TALK = 'talk:';
 
 export class Walking extends Mode<string> {
   /** the camera: where it looks, how steep, and how far away it is */
-  private yaw = 0;
+  protected yaw = 0;
   private tip = 0;
-  private far = 8.6;
+  protected far = 8.6;
   private low = 0.26;
   private over = 0;
   private overTo = 0;
@@ -120,6 +122,7 @@ export class Walking extends Mode<string> {
       // Whoever touches a key walks by hand again.
       if (s.ahead || s.right || s.jump) this.pilot = false;
       if (trip.pilot && this.pilot) s = trip.pilot(w.me);
+      if (trip.slow && !s.run) s = { ...s, ahead: s.ahead * trip.slow, right: s.right * trip.slow };
     } else w.me = { ...w.me, held: h.is('Space') || w.me.held };
     const air = trip.air?.(w.me);
     w.me = this.busy ? { ...walk(w.me, s, w.floor, dt, air), held: h.is('Space') } : walk(w.me, s, w.floor, dt, air);
@@ -184,8 +187,8 @@ export class Walking extends Mode<string> {
     const all = (trip.things?.() ?? []).filter(t => !t.off);
     if (trip.talk === false) return all;
     for (const p of w.people.values()) {
-      if (!p.model.visible || all.some(t => Math.hypot(t.x - p.x, t.z - p.z) < 0.8)) continue;
-      all.push({ id: TALK + p.id, x: p.x, z: p.z, r: 2.7, says: `Talk to ${names[p.id]?.name ?? 'them'}` });
+      if (!p.model.visible || p.pose === 'off' || all.some(t => Math.hypot(t.x - p.x, t.z - p.z) < 0.8)) continue;
+      all.push({ id: TALK + p.id, x: p.x, z: p.z, r: 2.7, says: `Talk to ${fill(this.p.game, nameOf(p.id))}` });
     }
     return all;
   }
@@ -207,7 +210,7 @@ export class Walking extends Mode<string> {
       if (score < least) { least = score; best = t; }
     }
     this.near = best;
-    this.rover = !this.busy && w.rover.visible && Math.hypot(w.r.x - me.x, w.r.z - me.z) < 4.8;
+    this.rover = !this.busy && !this.trip.noRover && w.rover.visible && Math.hypot(w.r.x - me.x, w.r.z - me.z) < 4.8;
   }
   use() {
     const { w, near } = this;
