@@ -3,6 +3,7 @@ import crew from './data/crew.json';
 import { FINES } from './engine';
 import type { Game } from './game';
 import { clock } from './hud';
+import { ahead } from './keep';
 import type { Phase } from './missions/fall';
 import type { Why } from './missions/water';
 import { daysOf, type Water } from './rules/water';
@@ -41,6 +42,7 @@ export const menu = {
     g.hud.page('<div class="label">Missed Window</div><h1>The First<br>Fleet</h1><p>Two ships fall towards Mars, with twelve people in each. You command one of them.</p>', [
       ...(k.night ? [{ text: k.water ? 'Play the water again' : 'Go on: the water', small: 'Two kilometres down a canyon wall, to the ice. About fifteen minutes', main: true, go: () => go.water() }] : []),
       k.down ? { text: k.night ? 'Play the first night again' : 'Go on: the first night', small: 'The reactor is two kilometres away, and the batteries will not last', main: !k.night, go: () => go.night() } : { text: 'Begin', small: 'The fall, and the first night. About twenty minutes', main: true, go: () => go.fall() },
+      ...(k.night ? [] : [{ text: 'Skip ahead to the water', small: 'What comes before it counts as gone well. You can still play it later', go: () => { g.save(ahead(k)); go.water(); } }]),
       ...(k.down ? [{ text: 'The fall', small: 'Play the landing again from the beginning', go: () => go.fall() }] : []),
       { text: 'Settings', go: () => settings(g, page) },
     ], 'title');

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import crew from '../src/epic/data/crew.json';
 import words from '../src/epic/data/words.json';
-import { check } from '../src/epic/keep';
+import { ahead, check } from '../src/epic/keep';
 import { above, descend, DOWN, newDescent, steerDown, type Descent } from '../src/epic/rules/descent';
 import { act, helper, LATE, newErrand, over, REST, type Errand, type Event, type Moves, type Place } from '../src/epic/rules/errand';
 import { burn, FIRE, newFire, steerFire, STILL, way, type Fire } from '../src/epic/rules/fire';
@@ -339,6 +339,16 @@ describe('Words and saved games', () => {
     expect(check({ ...wet, water: { litres: 'much', dead: [] } }).water).toBeUndefined();
     expect(check({ ...wet, night: undefined }).water).toBeUndefined();
     for (const bad of [null, 7, 'x', [], { down: { x: 'far' } }, { down: { x: 1, z: 2, hull: 4, hard: false, touch: 1 } }, { night: { dead: [], park: true, warm: 3 } }]) { const k = check(bad); expect(k.down).toBeUndefined(); expect(k.night).toBeUndefined(); expect(k.v).toBe(1); }
+  });
+  it('whoever skips ahead to the water gets a saved game that opens, and keeps what they have played', () => {
+    const none = check(null);
+    const k = { ...none, ...ahead(none) };
+    expect(check(JSON.parse(JSON.stringify(k)))).toEqual(k);
+    expect(k.night!.dead).toEqual([]);
+    const down = { x: 320, z: -410, hull: 0.6, hard: true, touch: 8 };
+    expect(ahead({ ...none, down }).down).toEqual(down);
+    const night = { dead: ['ito'], park: false, warm: 5 };
+    expect(ahead({ ...none, down, night }).night).toEqual(night);
   });
   it('the rules know nothing of pictures, the browser, the clock or chance', () => {
     for (const f of all('src/epic/rules')) { const s = readFileSync(f, 'utf8'); expect(s, f).not.toMatch(/from 'three'|Math\.random|Date\.now|performance\.|document\.|window\.|localStorage/); }

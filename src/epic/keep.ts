@@ -33,6 +33,8 @@ export function check(x: unknown): Kept {
   if (k.night && w && num(w.litres, 0, 5000) && Array.isArray(w.dead) && w.dead.every(q => typeof q === 'string')) k.water = { litres: w.litres as number, dead: w.dead as string[] };
   return k;
 }
+/** Somebody wants to play a later mission at once. What they have not played counts as gone well, and what they have played stays. */
+export const ahead = (k: Kept): Pick<Kept, 'down' | 'night'> => ({ down: k.down ?? { x: 200, z: -500, hull: 1, hard: false, touch: 4 }, night: k.night ?? { dead: [], park: true, warm: 100 } });
 export const KEEP = {
   read(): Kept { try { return check(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return fresh(); } },
   write(k: Kept) { try { localStorage.setItem(KEY, JSON.stringify(k)); } catch { /* then it is only for today */ } },

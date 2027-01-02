@@ -80,7 +80,7 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - **Measure with clumsy hands.** Whatever is played by hand is also tried with a pretend player who has only keys that are up or down, sees everything a third to half a second late, and brakes late. Home from the wreck that player needs about 145 to 155 seconds now, and needed about 180 before.
 - **Known from the owner:** it runs smoothly on a real computer. **Not known yet:** how it sounds. The picture becomes simpler by itself when the computer is too slow. Settings has four levels, and can show the number of pictures a second.
 
-**The water (step 3, first mission).** Day six. The ship has water for nine more days. Ice was seen from orbit, two kilometres down in a canyon. About thirteen minutes, and it opens when the first night is over.
+**The water (step 3, first mission).** Day six. The ship has water for nine more days. Ice was seen from orbit, two kilometres down in a canyon. About thirteen minutes, and it opens when the first night is over. Whoever has not finished the night can skip ahead from the first page (`ahead` in `keep.ts`): what was not played counts as gone well. The owner could not find the water without that button, so **every new mission gets one**.
 
 | Part | What one does | What is dangerous |
 |---|---|---|
