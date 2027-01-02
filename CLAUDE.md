@@ -88,7 +88,7 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - **Between missions** the player builds the base and decides what the next ships bring. It grows from a dozen people to a city.
 - **What goes:** toy people, suppers, wishes, most of the small talk. **What stays:** landing, driving, towing, the cave, storms, and that every world has its own job.
 - The chapter that is online now stays there until the new one is better. Its saved game cannot go on in the new chapter. The owner knows.
-- **Steps:** 1. a look test: pictures of a suit, a ship and the land. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time. Step 1 is done, and the owner said "I think this is the look". Step 2 is done. The owner played it: "It ran smoothly, it feels like the space epic", but "the driving with the reactor was kinda weirdly hard" (mended, see `docs/epic-missions.md`). Step 3 has begun: the water and the dark (the storm) are done, and the owner has played neither yet. Next is the fleet.
+- **Steps:** 1. a look test: pictures of a suit, a ship and the land. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time. Step 1 is done, and the owner said "I think this is the look". Step 2 is done. The owner played it: "It ran smoothly, it feels like the space epic", but "the driving with the reactor was kinda weirdly hard" (mended, see `docs/epic-missions.md`). Step 3 has begun: the water and the dark (the storm) are done. The owner played both and sent a list of mistakes. Everything on it that could not wait is mended (see `docs/epic-missions.md`). The big graphics round (horizon, the coming storm, everything sharper and richer) is put off and written down in `docs/next-mission.md`. Next is the fleet.
 - **Mars is the first chapter of this epic, not the whole of it.** The owner asked, and the answer is yes: the plan of chapters in the table further up still stands, one world after the other up to the long silence, every world with its own job, and all of them in this style.
 - **The look test** is in `src/epic`, with a page of its own (`look/index.html`, `vite.look.config.ts`). `npm run build` leaves it out, so nobody meets it in the game. `scripts/look.cjs` takes its five pictures. Nothing in it is a photograph or a painting: the land (36 km wide, worn down by rain that the computer lets fall), the ship, the suit, the fire and the light are all worked out by the code. Its land took 15 seconds to make. In the game it is made once, when the page is built (see below).
 
@@ -97,8 +97,8 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 | Mission | Minutes | In one line | The owner |
 |---|---|---|---|
 | The fall, the first night | 20 | Two ships, the Resolute and the Amity. The Amity breaks apart. Tow its reactor home before the cold takes people | "It feels like the space epic" |
-| The water | 13 | Down a canyon on a rope, drill for ice, race out of it. One tank or two? | Not heard yet |
-| The dark | 15 | Batteries before the storm, a switch box with too little power, the line, the search, the black start | Not heard yet |
+| The water | 13 | Down a canyon on a rope, drill for ice, race out of it. One tank or two? | Too blurry, rough cuts, rocks from nowhere. Mended, not played again yet |
+| The dark | 15 | Batteries before the storm, a switch box with too little power, the line, the search, the black start | The coming storm does not look good enough (later). The talk was clunky (mended) |
 
 **Rules for every mission**
 - The computer can play it (T), and always gets through with everybody. So nobody is ever stuck.
@@ -106,6 +106,8 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - Every mission gets a "Skip ahead to ..." button on the first page (`keep.ts`). Every part of it is a place to begin again.
 - People with names can die and stay dead. Every job in the story goes to somebody who is still alive (`castOf`), and it has to work with everybody dead but the player.
 - There is one real choice in it, with a price that the player sees before.
+- **No clicks, no jumps, nothing from nowhere.** Every press of E is a movement that one sees (`doing.ts`), no hard cut between two places, and whatever falls is seen from its start.
+- **People talk like a real crew**: short, "don't" and "it's", hardly any "Commander", no counting of people.
 - No life on Mars. Nothing cozy, nothing that looks like a toy. Real Mars: thin air, no flames outside, nobody without a helmet.
 - At most about 1.4 million triangles in the heaviest moment.
 - `air.ts`, `noise.ts`, `paints.ts`, `relief.ts`, `suit.ts`, `bake.ts` and `pack.ts` are part of the land that is made beforehand. Changing one of them costs 40 seconds at the next build.
@@ -117,8 +119,8 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 | `rules` | The fire, the landing, walking, driving, the rope, the cold, the reactor, where everything lies, and the computer that plays. For the water: `deep.ts` (the canyon), `hang.ts` (the rover on the winch), `drill.ts` (drill and pump) and `water.ts` (the whole mission). For the storm: `power.ts` (switch box and black start) and `dark.ts` (the whole mission). No pictures, no browser, no clock, no chance |
 | `missions` | `fall.ts`, `night.ts`, `water.ts` and `dark.ts` show the rules and tell the story. `camp.ts` is everything that stands around on the first night, `below.ts` everything in the canyon, `haven.ts` everything in the storm |
 | `data` | `crew.json` (the 24 people, and in which order the cold takes them), `words.json` (every word that is spoken or shown), `deep.json` (the shape of the canyon), `dark.json` (the switches and the days of the storm) |
-| `engine.ts`, `air.ts`, `ground.ts`, `carve.ts`, `pebbles.ts`, `lens.ts`, `chase.ts` | The picture: camera and lamps, sun, dust and fog, the land around the camera, the canyon that is cut into it, the stones, the last touches, and the camera that follows the rover in the canyon. `FINES` in `engine.ts` holds the four levels |
-| `ship.ts`, `suit.ts`, `things.ts`, `posts.ts`, `wall.ts`, `fx.ts`, `smoke.ts`, `space.ts` | What one sees: ships, people, rover and reactor, the things of the camp in the storm, the wall of dust, fire, dust, Mars from outside |
+| `engine.ts`, `air.ts`, `ground.ts`, `carve.ts`, `pebbles.ts`, `lens.ts`, `chase.ts`, `pace.ts` | The picture: camera and lamps, sun, dust and fog, the land around the camera, the canyon that is cut into it, the stones, the last touches, the camera that follows the rover in the canyon, and how sharp the picture can be (`pace.ts`). `FINES` in `engine.ts` holds the four levels |
+| `ship.ts`, `suit.ts`, `gait.ts` (how people move), `doing.ts` (what one sees when E is pressed), `things.ts`, `posts.ts`, `wall.ts`, `fx.ts`, `smoke.ts`, `space.ts` | What one sees: ships, people, rover and reactor, the things of the camp in the storm, the wall of dust, fire, dust, Mars from outside |
 | `game.ts`, `script.ts`, `hud.ts`, `menu.ts`, `keys.ts`, `keep.ts`, `sound.ts` | What all missions share: the clock, the story as a list of steps, the display, the pages, the keys, the saved game and the sound |
 | `bake.ts`, `pack.ts`, `scripts/bake.ts` | The land, the patterns and the suits take half a minute to work out. So they are made when the page is built, and lie beside it as one file of 6 MB (`world.bin`). If nothing that they depend on has changed, the file is taken from `node_modules/.cache/epic` |
 

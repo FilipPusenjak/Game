@@ -63,4 +63,18 @@ Moved here from CLAUDE.md, word for word. The plan, the rules for every mission 
 - **The story goes on:** Earth says that four ships are on their way, which cannot turn round. That is the fleet. Whoever had the radio off on day ten hears nothing, and is surprised by them.
 - **Measured.** The computer came through in all of 11 storms without losing anybody, in about six and a half minutes, also when 5 to 11 people had died before. A pretend player with slow hands (0.4 to 0.5 seconds late) managed it at the first try in 17 of 17, eight of them with somebody to cut free. In the real page too.
 - **Found while building this:** the wall of dust first looked like a painted cliff. It needed soft round clouds, light from the side, and wings that get lost in the haze. And when nobody was left who could get lost, the computer planned with one stop too many, and the fuse blew.
-- The heaviest moment has 1.27 million triangles.
+- The heaviest moment has 1.2 million triangles.
+
+## The owner's first list, after playing all of it
+| What the owner saw | Why it was so | What is done |
+|---|---|---|
+| The reactor can be knocked away by driving into it | Only the rope knew about its bands | While the bands hold, it stands like a rock. Loose, but not on the rope, it stops the rover (`haul` in `tow.ts`) |
+| The rover flies at the first ledge | Holding S fed the rope faster than the rover could fall, so it swung up to 80 m away from the wall | Only a kick (Space) leaves the wall. Otherwise the rope lays the rover back on the rock within a moment (`leaps` in `hang.ts`) |
+| Shadows jump in the gully | The ground around the camera changes its shape as one drives, and this ground also threw the shadows | The shadows of the land come from a ground of their own, which never changes (`cast` in `ground.ts`) |
+| Once at the rope, one is on the wall at once | A cut | Somebody hooks the rope on, the winch pulls the rover up the gully, and it goes dark for a moment: three hours later |
+| Rocks in the race come from nowhere | They began close by, in the air | They break out of the wall more than 100 m up, with a crack and dust, and need seven seconds to come down |
+| No last pull over the edge | It was left out | The winch pulls the rover over the edge on to the plain, and then the talk begins |
+| Blurred | The picture got simpler at every stutter, and never sharper again | It goes both ways now (`pace.ts`), draws more points, and is sharpened a little at the end (`lens.ts`) |
+| Actions are only clicks | The rules change in one moment | `doing.ts` stands between the keys and the rules: first the movement, then what happens. The door of the rover opens, and one climbs in and out. The camera glides along |
+| Running is strange, above all the hands | The arms were turned outwards by a wrong sign, and the steps were short and quick as on Earth | Long slow steps with a flight between them (`stride` in `foot.ts`), arms close to the body, and hands that really hold what they carry (`gait.ts`) |
+| The talk is clunky, with all the counting, and "Air of Luis" | Written too carefully | Every line is new |

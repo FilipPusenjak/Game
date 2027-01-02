@@ -26,5 +26,15 @@ It went well twice in this order. Each step is a commit that runs.
 
 Good examples to copy from: `rules/dark.ts`, `missions/dark.ts`, `missions/haven.ts`, and for the landing `rules/descent.ts` and `missions/fall.ts`.
 
-## Seen, and not mended yet
-- Whoever begins the storm again at "The race" reads "You have lost the lamps" at once, because the rover stands 50 m from the first post there.
+## Later: the big graphics round
+The owner played everything up to the storm and sent a list. What could be mended at once is done (see "The owner's first list" in `epic-missions.md`). These were put off on purpose, in the owner's words "a lateer". They are one job of their own, for all missions together, and not part of the next mission:
+- **The horizon is too low poly.** The far land (36 km, `ground.ts`, `relief.ts`) needs finer shapes and a better edge.
+- **The coming storm does not look good enough** (`wall.ts`): the wall of dust in the field, before it arrives. It should be darker, deeper and always moving, with a foot that swallows the ground.
+- **Everything should look better in general**: light, ground close by, metal, faces of rock. Keep under 1.4 million triangles, and try it on a laptop.
+- A faint bright line at the very top of the gully, when one looks up from the rope to the edge.
+
+## Rules that came out of that list
+- Nobody presses E and it has simply happened. Every new action gets a short movement in `ACTS` (`doing.ts`).
+- No hard jump from one place to another. Something has to be seen between them, or the picture goes dark for a moment and says how much time has passed.
+- Whatever falls or comes has to be seen from where it starts.
+- People speak like a crew: short, with "don't" and "it's", hardly any "Commander", no numbers of people being counted, nothing that sounds like a saying. Read every line aloud.
