@@ -49,7 +49,7 @@ export function givesAt(id: string, s: Spot, others: Stands[]): { gives: Record<
 }
 
 export interface Sums { has: Record<Good, number>; needs: Record<Good, number>; enough: boolean }
-export function sums(town: Stands[]): Sums {
+export function sums(town: Stands[], people = PEOPLE): Sums {
   const has = { beds: 0, air: 0, food: 0, power: 0 };
   let uses = 0;
   for (const t of town) {
@@ -57,7 +57,7 @@ export function sums(town: Stands[]): Sums {
     for (const g of GOODS) has[g] += gives[g];
     uses += buildingOf(t.id).uses;
   }
-  const needs = { beds: PEOPLE, air: PEOPLE, food: PEOPLE, power: uses };
+  const needs = { beds: people, air: people, food: people, power: uses };
   return { has, needs, enough: GOODS.every(g => has[g] >= needs[g]) };
 }
 

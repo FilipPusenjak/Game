@@ -1,9 +1,13 @@
 // The cards on top of the picture. There are as few as possible, and only for what happens right now.
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { change, getSettings, onChange } from '../../ui/sound/player';
-import { Play, type View } from '../play';
+import type { Building } from '../modes/building';
+import type { Driving } from '../modes/driving';
+import type { Look } from '../modes/look';
+import { Play } from '../play';
 import { SOFT } from '../rules/flight';
-import { BUILDINGS, GOODS, PEOPLE } from '../rules/town';
+import { buildingOf, GOODS } from '../rules/town';
+import type { CardOf, Page, View } from '../view';
 import { jobOf, nameOf, Portrait, Small, Stars } from './faces';
 
 const Key = ({ children }: { children: ReactNode }) => <kbd>{children}</kbd>;
@@ -44,24 +48,19 @@ export function App() {
 
 function Screen({ play }: { play: Play }) {
   const v = useSyncExternalStore(play.subscribe, play.getView);
-  const talking = v.say?.waits;
+  const talking = !!v.say?.waits;
+  const c = v.card;
   return (
     <>
-      {v.phase === 'title' && <Title v={v} play={play} />}
-      {v.phase !== 'title' && <Corner v={v} play={play} />}
-      {v.goal && v.phase !== 'storm' && <div className="goal">{v.goal}</div>}
-      {v.flight && !talking && <FlightCard v={v.flight} play={play} />}
-      {v.town && <TownCard v={v.town} talking={!!talking} play={play} />}
-      {v.drive && !talking && <DriveCard v={v.drive} phase={v.phase} goal={v.goal} play={play} />}
-      {v.say && v.phase !== 'title' && <Bubble v={v.say} raised={!!v.town} low={!!v.drive || !!v.flight} next={play.next} />}
+      {v.title ? <Title v={v} play={play} /> : <Corner v={v} play={play} />}
+      {v.goal && !(c?.kind === 'drive' && c.behind !== null) && <div className="goal">{v.goal}</div>}
+      {c?.kind === 'flight' && !talking && <FlightCard v={c} play={play} />}
+      {c?.kind === 'build' && <BuildCard v={c} talking={talking} play={play} />}
+      {c?.kind === 'drive' && !talking && <DriveCard v={c} goal={v.goal} play={play} />}
+      {c?.kind === 'look' && !talking && <LookCard play={play} />}
+      {v.say && !v.title && <Bubble v={v.say} raised={c?.kind === 'build'} low={c?.kind === 'drive' || c?.kind === 'flight'} next={play.next} />}
       {v.choices && <Choices v={v.choices} play={play} />}
-      {v.phase === 'end' && <TheEnd v={v} play={play} />}
-      {v.phase === 'free' && !v.say?.waits && (
-        <div className="foot">
-          <div className="card row"><span className="hint"><Key>drag</Key> turn <Key>wheel</Key> closer <Key>W A S D</Key> move. Click on somebody to talk.</span>
-            <button type="button" className="btn small" onClick={play.getIn}>Drive the rover</button><button type="button" className="btn small quiet" onClick={play.toTitle}>First page</button></div>
-        </div>
-      )}
+      {v.page && <PageCard v={v.page} play={play} />}
       {v.paused && <Pause v={v} play={play} />}
     </>
   );
@@ -88,7 +87,7 @@ function Corner({ v, play }: { v: View; play: Play }) {
   return (
     <div className="corner">
       <Loud />
-      {v.phase !== 'end' && <button type="button" className="icon" onClick={play.togglePause} aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 3h3.6v14H5zM11.4 3H15v14h-3.6z" fill="currentColor" /></svg></button>}
+      {!v.page && <button type="button" className="icon" onClick={play.togglePause} aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 3h3.6v14H5zM11.4 3H15v14h-3.6z" fill="currentColor" /></svg></button>}
     </div>
   );
 }
@@ -115,7 +114,7 @@ function Bubble({ v, raised, low, next }: { v: NonNullable<View['say']>; raised:
   );
 }
 
-function FlightCard({ v, play }: { v: NonNullable<View['flight']>; play: Play }) {
+function FlightCard({ v, play }: { v: CardOf<'flight'>; play: Play }) {
   const fine = v.sink <= SOFT;
   return (
     <>
@@ -139,12 +138,13 @@ function FlightCard({ v, play }: { v: NonNullable<View['flight']>; play: Play })
 }
 
 const NAMES = { beds: 'Beds', air: 'Air and water', food: 'Food', power: 'Power' };
-function TownCard({ v, talking, play }: { v: NonNullable<View['town']>; talking: boolean; play: Play }) {
-  const empty = Object.values(v.left).every(n => n <= 0);
+function BuildCard({ v, talking, play }: { v: CardOf<'build'>; talking: boolean; play: Play }) {
+  const mode = play.mode as Building;
+  const b = v.picked ? buildingOf(v.picked) : null;
   return (
     <>
       <div className="card needs">
-        <h2>{PEOPLE} people need</h2>
+        <h2>{v.people} people need</h2>
         {GOODS.map(g => {
           const [has, needs] = [v.sums.has[g], v.sums.needs[g]];
           const ok = has >= needs && needs > 0;
@@ -159,45 +159,52 @@ function TownCard({ v, talking, play }: { v: NonNullable<View['town']>; talking:
         </div>
       )}
       <div className="foot">
-        {v.picked && !talking && <p className="about">{BUILDINGS.find(b => b.id === v.picked)!.note} {BUILDINGS.find(b => b.id === v.picked)!.uses > 0 && <>Uses <b>{BUILDINGS.find(b => b.id === v.picked)!.uses}</b> power.</>}</p>}
-        {!v.picked && !talking && !empty && <p className="about">Pick a crate. Drag to turn, use the wheel to come closer, and W A S D to move.</p>}
+        {b && !talking && <p className="about">{b.note} {b.uses > 0 && <>Uses <b>{b.uses}</b> power.</>}</p>}
+        {!b && !talking && v.left > 0 && <p className="about">Pick a crate. Drag to turn, use the wheel to come closer, and W A S D to move.</p>}
         <div className="card row tray">
-          {!empty && BUILDINGS.map((b, i) => {
-            const n = v.left[b.id] ?? 0;
-            return (
-              <button type="button" key={b.id} className={`crate${v.picked === b.id ? ' on' : ''}`} disabled={n <= 0} onClick={() => play.pick(b.id)} aria-pressed={v.picked === b.id}>
-                <Small of={b.id} size={44} /><span>{b.name}</span>{n > 1 && <em>{n}</em>}<kbd>{i + 1}</kbd>
-              </button>
-            );
-          })}
-          {empty && <span className="hint">{v.done ? 'Click on a building to move it. Drag to look around.' : v.sums.enough ? 'They are building.' : 'Something is missing. Click on a building to move it.'}</span>}
-          {v.done ? <button type="button" className="btn" onClick={play.finishTown}>This is our town</button> : !empty && <button type="button" className="btn small quiet" onClick={play.buildForMe}>Let Uma build it</button>}
+          {v.left > 0 && v.tray.map(({ id, n }, i) => (
+            <button type="button" key={id} className={`crate${v.picked === id ? ' on' : ''}`} disabled={n <= 0} onClick={() => mode.pick(id)} aria-pressed={v.picked === id}>
+              <Small of={id} size={44} /><span>{buildingOf(id).name}</span>{n > 1 && <em>{n}</em>}<kbd>{i + 1}</kbd>
+            </button>
+          ))}
+          {v.left === 0 && <span className="hint">{v.ready ? 'Click on a building to move it. Drag to look around.' : v.sums.enough ? 'They are building.' : 'Something is missing. Click on a building to move it.'}</span>}
+          {v.ready ? <button type="button" className="btn" onClick={mode.finish}>{v.done}</button> : v.left > 0 && v.helper && <button type="button" className="btn small quiet" onClick={mode.helper}>Let Uma build it</button>}
         </div>
       </div>
     </>
   );
 }
 
-function DriveCard({ v, phase, goal, play }: { v: NonNullable<View['drive']>; phase: string; goal: string | null; play: Play }) {
+function DriveCard({ v, goal, play }: { v: CardOf<'drive'>; goal: string | null; play: Play }) {
+  const mode = play.mode as Driving;
   const close = v.behind !== null && v.behind < 45;
   return (
     <>
       {v.behind !== null && goal && (
         <div className={`goal storm${close ? ' close' : ''}`}>{goal}<b>{v.behind <= 0 ? 'It has got you!' : `${Math.round(v.behind)} m behind you`}</b></div>
       )}
-      {phase !== 'roam' && <div className="card stones"><Small of="stone" size={30} /><b>{v.stones}</b><small>of {v.all}</small></div>}
+      {v.all > 0 && <div className="card stones"><Small of="stone" size={30} /><b>{v.stones}</b><small>of {v.all}</small></div>}
       <div className="card speed">
         <div className="n">{Math.round(v.speed)}<small> km/h</small></div>
-        {phase !== 'roam' && <><label>Battery</label><Bar value={v.power} color={v.power < 0.3 ? '#cf4520' : '#4f9a3f'} name="Battery" /><label>{phase === 'storm' ? 'To the town' : 'To the light'}: <b>{Math.round(v.far)} m</b></label></>}
+        {v.power !== null && <><label>Battery</label><Bar value={v.power} color={v.power < 0.3 ? '#cf4520' : '#4f9a3f'} name="Battery" /></>}
+        {v.far !== null && <label>To {v.to}: <b>{Math.round(v.far)} m</b></label>}
       </div>
       <div className="foot left"><div className="card row">
-        <span className="hint"><Key>W A S D</Key> drive. <Key>Space</Key> brake. <Key>Q</Key> look back. <Key>R</Key> back on the way.{phase === 'roam' && <> <Key>E</Key> get out.</>}</span>
-        {phase === 'roam' ? <button type="button" className="btn small quiet" onClick={play.getIn}>Get out</button> : <button type="button" className="btn small quiet" onClick={play.togglePilot}>{v.pilot ? 'I drive myself' : 'Let Biscuit drive'}</button>}
+        <span className="hint"><Key>W A S D</Key> drive. <Key>Space</Key> brake. <Key>Q</Key> look back. <Key>R</Key> back on the way.{v.free && <> <Key>F</Key> get out.</>}</span>
+        {v.free && <button type="button" className="btn small quiet" onClick={mode.getOut}>Get out</button>}
+        {v.pilot !== null && <button type="button" className="btn small quiet" onClick={play.togglePilot}>{v.pilot ? 'I drive myself' : 'Let Biscuit drive'}</button>}
       </div></div>
       {v.stuck && <div className="shout soft-shout">Stuck? Press R</div>}
     </>
   );
 }
+
+const LookCard = ({ play }: { play: Play }) => (
+  <div className="foot">
+    <div className="card row"><span className="hint"><Key>drag</Key> turn <Key>wheel</Key> closer <Key>W A S D</Key> move. Click on somebody to talk.</span>
+      <button type="button" className="btn small" onClick={(play.mode as Look).getIn}>Drive the rover</button><button type="button" className="btn small quiet" onClick={play.toTitle}>First page</button></div>
+  </div>
+);
 
 const Choices = ({ v, play }: { v: NonNullable<View['choices']>; play: Play }) => (
   <div className="middle low"><div className="choices">
@@ -205,26 +212,14 @@ const Choices = ({ v, play }: { v: NonNullable<View['choices']>; play: Play }) =
   </div></div>
 );
 
-const ENDINGS: Record<string, string> = {
-  friend: 'Percival lives with you now. He has asked where the brooms are kept.',
-  battery: 'Percival is still out there, in the dark. Somebody will have to go back.',
-  warm: 'There is warm water under the canyon, and every eleven minutes it breathes.',
-};
-function TheEnd({ v, play }: { v: View; play: Play }) {
-  const r = v.result;
-  return (
-    <div className="middle"><section className="card big">
-      <h1>The first day is over</h1>
-      <ul className="score">
-        {r.land > 0 && <li><span>Landing</span><Stars n={r.land} /></li>}
-        {r.town > 0 && <li><span>The town</span><Stars n={r.town} /></li>}
-        <li><span>The storm <small>{r.stones} of 7 crystals</small></span><Stars n={r.drive} /></li>
-      </ul>
-      <p>{ENDINGS[r.choice ?? 'friend']}</p>
-      <div className="row"><button type="button" className="btn" onClick={play.lookAround}>Look around the town</button><button type="button" className="btn quiet" onClick={play.toTitle}>Play again</button></div>
-    </section></div>
-  );
-}
+const PageCard = ({ v, play }: { v: Page; play: Play }) => (
+  <div className="middle"><section className="card big">
+    <h1>{v.title}</h1>
+    {v.rows && <ul className="score">{v.rows.map(r => <li key={r.name}><span>{r.name}{r.note && <> <small>{r.note}</small></>}</span>{r.stars !== undefined && <Stars n={r.stars} />}</li>)}</ul>}
+    {v.text && <p>{v.text}</p>}
+    <div className="row">{v.buttons.map(b => <button type="button" key={b.id} className={`btn${b.quiet ? ' quiet' : ''}`} onClick={() => play.turn(b.id)}>{b.label}</button>)}</div>
+  </section></div>
+);
 
 function Pause({ v, play }: { v: View; play: Play }) {
   const s = useSyncExternalStore(onChange, getSettings);

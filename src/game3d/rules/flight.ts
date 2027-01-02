@@ -16,6 +16,16 @@ export interface Flight {
   /** how fast it was on the ground, and how far from the middle of the landing place */
   hit: { speed: number; off: number } | null;
 }
+/** Where a ship should come down, and what the air is like there. */
+export interface Pad {
+  x: number; z: number;
+  /** the ring is this wide */
+  r: number;
+  /** 1 is the usual soft wind */
+  wind?: number;
+  /** a heavy ship falls faster than its engine likes */
+  heavy?: number;
+}
 export interface Hands { /** 0 to 1 */ engine: number; /** -1 to 1, in the directions of the land */ x: number; z: number }
 
 const FALLS = 3.7;
@@ -27,11 +37,11 @@ const TANK = 24;
 export const SOFT = 5;
 export const HARD = 9.5;
 
-export const newFlight = (): Flight => ({ x: PAD.x - 96, y: 175, z: PAD.z + 74, vx: 11, vy: -9, vz: -9, leanX: 0, leanZ: 0, burn: 0, fuel: 1, time: 0, how: 'flying', hit: null });
+export const newFlight = (pad: Pad = PAD): Flight => ({ x: pad.x - 96, y: 175, z: pad.z + 74, vx: 11, vy: -9, vz: -9, leanX: 0, leanZ: 0, burn: 0, fuel: 1, time: 0, how: 'flying', hit: null });
 
 export const heightOver = (f: Flight, land: Land) => f.y - land.at(f.x, f.z);
 
-export function fly(f: Flight, hands: Hands, land: Land, dt: number): Flight {
+export function fly(f: Flight, hands: Hands, land: Land, dt: number, pad: Pad = PAD): Flight {
   if (f.how !== 'flying') return f;
   const n = { ...f, time: f.time + dt };
   const wish = f.fuel > 0 ? clamp(hands.engine) : 0;
@@ -39,13 +49,13 @@ export function fly(f: Flight, hands: Hands, land: Land, dt: number): Flight {
   n.fuel = Math.max(0, f.fuel - (n.burn * dt) / TANK);
   n.leanX += (clamp(hands.x, -1, 1) * LEANS - f.leanX) * Math.min(1, dt * 3.4);
   n.leanZ += (clamp(hands.z, -1, 1) * LEANS - f.leanZ) * Math.min(1, dt * 3.4);
-  const push = n.burn * PUSH;
+  const push = (n.burn * PUSH) / (pad.heavy ?? 1);
   // Close to the ground the ship stands itself up, and small jets stop it from sliding when nobody leans it.
   const low = 1 - clamp((f.y - land.at(f.x, f.z) - 2) / 9);
   n.leanX *= 1 - 0.5 * low * Math.min(1, dt * 8);
   n.leanZ *= 1 - 0.5 * low * Math.min(1, dt * 8);
   // Wind comes in slow waves, and small jets hold against it.
-  const wind = (hills(f.time * 0.22, 7.7, 5, 2) - 0.5) * 2.2;
+  const wind = (hills(f.time * 0.22, 7.7, 5, 2) - 0.5) * 2.2 * (pad.wind ?? 1);
   const calm = Math.abs(hands.x) + Math.abs(hands.z) < 0.05 ? 0.75 : 0.2 + 0.4 * low;
   const level = 1 / Math.sqrt(1 + n.leanX * n.leanX + n.leanZ * n.leanZ);
   n.vx += (push * n.leanX * level + wind - f.vx * calm) * dt;
@@ -59,10 +69,10 @@ export function fly(f: Flight, hands: Hands, land: Land, dt: number): Flight {
   n.y = ground;
   const side = Math.sqrt(n.vx * n.vx + n.vz * n.vz);
   const speed = Math.sqrt(side * side + n.vy * n.vy);
-  const off = Math.sqrt((n.x - PAD.x) * (n.x - PAD.x) + (n.z - PAD.z) * (n.z - PAD.z));
+  const off = Math.sqrt((n.x - pad.x) * (n.x - pad.x) + (n.z - pad.z) * (n.z - pad.z));
   n.hit = { speed, off };
   const tipped = Math.max(Math.abs(n.leanX), Math.abs(n.leanZ)) > 0.36 || land.up(n.x, n.z)[1] < 0.95 || side > 6.5;
-  n.how = speed > HARD || tipped ? 'broken' : off > PAD.r + 6 ? 'far' : 'down';
+  n.how = speed > HARD || tipped ? 'broken' : off > pad.r + 6 ? 'far' : 'down';
   n.vx = n.vy = n.vz = 0;
   n.burn = 0;
   if (n.how === 'down') n.leanX = n.leanZ = 0;
@@ -70,14 +80,14 @@ export function fly(f: Flight, hands: Hands, land: Land, dt: number): Flight {
 }
 
 /** What a good pilot would do now. Also the button for whoever does not feel like flying. */
-export function autopilot(f: Flight, land: Land): Hands {
+export function autopilot(f: Flight, land: Land, pad: Pad = PAD): Hands {
   const high = heightOver(f, land);
-  const dx = PAD.x - f.x;
-  const dz = PAD.z - f.z;
+  const dx = pad.x - f.x;
+  const dz = pad.z - f.z;
   const off = Math.sqrt(dx * dx + dz * dz);
   // Far away it stays high, and above the landing place it comes down, slower and slower.
   const sink = off > 30 && high < 45 ? 0 : off > 9 && high < 14 ? 0 : -clamp(high * 0.3, 2, 17);
-  const engine = clamp((FALLS + (sink - f.vy) * 2.4) / PUSH);
+  const engine = clamp(((FALLS + (sink - f.vy) * 2.4) * (pad.heavy ?? 1)) / PUSH);
   const side = (gap: number, v: number) => clamp((clamp(gap * 0.34, -12, 12) - v) * 0.62, -1, 1);
   const upright = high < 3 ? 0.25 : 1;
   // Leaning does nothing without the engine.
