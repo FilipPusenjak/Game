@@ -21,6 +21,8 @@ export interface Follow {
 export class Chase {
   yaw = 0; pitch = 0.16; calm = 9;
   private far = 4; private close = 4; private up = 0; private at = V();
+  /** what is left of a small jump, when somebody gets in or out */
+  private slip = V();
   constructor(private high: (x: number, z: number) => number) {}
   /** It stands somewhere else at once. */
   jump(yaw: number, pitch = 0.16) { this.yaw = yaw; this.pitch = pitch; this.calm = 9; this.at.set(1e6, 0, 0); }
@@ -32,12 +34,14 @@ export class Chase {
     const { high } = this;
     if (this.calm > f.rest) { if (f.yaw !== undefined) this.yaw += turnTo(this.yaw, f.yaw) * Math.min(1, dt * f.quick); this.pitch += (f.pitch - this.pitch) * Math.min(1, dt * Math.min(1.6, f.quick)); }
     const jump = this.at.distanceTo(f.at) > 12;
+    const leap = V(this.at.x - f.at.x, 0, this.at.z - f.at.z);
+    if (jump) this.slip.set(0, 0, 0); else if (leap.length() > 0.9 + dt * 40) this.slip.add(leap); else this.slip.multiplyScalar(Math.exp(-dt * 4.5));
     this.at.set(f.at.x, jump ? f.at.y : this.at.y + (f.at.y - this.at.y) * Math.min(1, dt * 9), f.at.z);
     this.far += (f.far - this.far) * Math.min(1, dt * 3.2);
     if (jump) { this.far = this.close = f.far; this.up = 0; }
     const [sn, cs, sp, cp] = [Math.sin(this.yaw), Math.cos(this.yaw), Math.sin(this.pitch), Math.cos(this.pitch)];
     const side = f.side ?? 0;
-    const from = V(this.at.x - cs * side, this.at.y, this.at.z + sn * side);
+    const from = V(this.at.x + this.slip.x - cs * side, this.at.y, this.at.z + this.slip.z + sn * side);
     // Nothing solid between the eye and whoever is being followed
     let d = this.far;
     for (let i = 1; i <= 8 && f.solids; i++) { const q = (this.far * i) / 8; const [x, z, y] = [from.x - sn * cp * q, from.z - cs * cp * q, from.y + sp * q]; if (f.solids.some(s => outOf(s, x, z)[2] < 0.35 && (s.high === undefined || y < high(s.x, s.z) + s.high + 0.4))) { d = Math.max(0.9, q - this.far / 8); break; } }

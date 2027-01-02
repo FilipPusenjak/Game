@@ -1,4 +1,5 @@
 // The new Mars chapter: the fall, the first night, the water, its words, and its saved game.
+import { Pace } from '../src/epic/pace';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import crew from '../src/epic/data/crew.json';
@@ -194,6 +195,20 @@ describe('The first night', () => {
     expect(r.t).toBeLessThan(200);
     expect(r.count('slipped')).toBe(0);
   });
+  // The owner drove into it and knocked it out of the wreck.
+  it('nobody drives the reactor away: in its bands it stands like a rock, and loose it hardly moves', () => {
+    const p = place();
+    for (const bands of [[0, 0, 0], [1, 1, 1]]) {
+      const e0 = newErrand(p);
+      // from where nothing of the wreck stands in between
+      const from = [0, 1, 2, 3, 4, 5, 6, 7].map(i => (i * Math.PI) / 4).find(a => { for (let q = 4; q < 32; q++) if (p.land.solids.some(s => outOf(s, CORE.x - Math.sin(a) * q, CORE.z - Math.cos(a) * q)[2] < 2.6)) return false; return true; })!;
+      let e: Errand = { ...e0, mode: 'car', car: newRover(CORE.x - Math.sin(from) * 30, CORE.z - Math.cos(from) * 30, from, p.land), n: { ...e0.n, bands } };
+      let close = 99;
+      for (let t = 0; t < 12; t += dt) { [e] = act(e, { ...REST, drive: { ahead: 1, side: 0, burn: false } }, p, dt); close = Math.min(close, Math.hypot(e.car.x - e.core.x, e.car.z - e.core.z)); }
+      expect(close).toBeLessThan(6); expect(close).toBeGreaterThan(2);
+      expect(Math.hypot(e.core.x - CORE.x, e.core.z - CORE.z), `${bands}`).toBeLessThan(bands[0] ? 2.5 : 0.01);
+    }
+  });
   it('the rope is shorter than the way to somebody who stands too far off', () => { expect(ROPE.long).toBeLessThan(ROPE.reach); });
 });
 
@@ -251,6 +266,22 @@ describe('The water', () => {
     // The race alone, with reactions between a quarter and half a second. Most of them get away at the first try.
     const away = [16, 20, 22, 24, 26, 28].filter(late => goes({ ...startOf(p, cast, 'race', 800), left: 30 }, slow(late), w => w.part !== 'race', 200).w.part === 'up').length;
     expect(away).toBeGreaterThanOrEqual(4);
+  });
+  // The owner saw the rover fly at the first ledge.
+  it('on the way down the wheels stay on the rock, over every ledge, unless one kicks', () => {
+    for (const hand of [good, () => only({ ropes: { down: 1, side: 0, kick: false } })] as Hand[]) {
+      let [most, over] = [0, 0];
+      goes(startOf(p, cast, 'rope'), (w, t) => { const h = w.hang; if (h.on) most = 0; else most += dt; over = Math.max(over, most); return { ...hand(w, t), ...(hand === good ? { ropes: { ...hand(w, t).ropes, kick: false } } : {}) }; }, w => w.part !== 'rope', 200);
+      expect(over).toBeLessThan(0.9);
+    }
+  });
+  it('every rock of the race breaks out far up on the wall, and comes down for seconds before it is here', () => {
+    let w: Water = { ...startOf(p, cast, 'race', 800), left: 30 }; let [many, old] = [0, 0];
+    for (let t = 0; t < 90 && w.part === 'race'; t += dt) {
+      [w] = W.act(w, good(w, t), p, dt);
+      for (const q of w.rolling) { if (q.t <= dt * 1.5 && w.n !== old) { many++; old = w.n; expect(q.z - w.car.z).toBeGreaterThan(100); } }
+    }
+    expect(many).toBeGreaterThan(4);
   });
   it('whoever lets the rope run without a brake breaks the rover', () => {
     const g = goes(startOf(p, cast, 'rope'), () => only({ ropes: { down: 1, side: 0, kick: true } }), w => w.part !== 'rope', 200);
@@ -471,5 +502,26 @@ describe('Words and saved games', () => {
   });
   it('the rules know nothing of pictures, the browser, the clock or chance', () => {
     for (const f of all('src/epic/rules')) { const s = readFileSync(f, 'utf8'); expect(s, f).not.toMatch(/from 'three'|Math\.random|Date\.now|performance\.|document\.|window\.|localStorage/); }
+  });
+});
+describe('the picture finds its own quality', () => {
+  const run = (p: Pace, seconds: number, ms: (rung: number) => number) => { let t = 0; while (t < seconds * 1000) { const d = ms(p.rung); p.add(d); t += d; } };
+  it('gets simpler only as far as it helps', () => {
+    const p = new Pace();
+    run(p, 30, r => [40, 30, 20][Math.min(2, r)]);
+    expect(p.rung).toBe(2);
+  });
+  it('stays sharp when the browser paints 30 times a second anyway', () => {
+    const p = new Pace();
+    run(p, 60, () => 33.3);
+    expect(p.rung).toBe(0);
+  });
+  it('comes back when it was slow only for a moment, and does not go up and down all the time', () => {
+    const p = new Pace();
+    run(p, 6, () => 40); expect(p.rung).toBeGreaterThan(0);
+    run(p, 90, () => 16.6); expect(p.rung).toBe(0);
+    const q = new Pace(); let changes = 0, last = 0;
+    run(q, 300, r => { if (q.rung !== last) { changes++; last = q.rung; } return r ? 16.6 : 30; });
+    expect(changes).toBeLessThan(12);
   });
 });

@@ -14,6 +14,8 @@ export interface Foot {
 }
 export const LEGS = { walk: 2.3, run: 5.4, slow: 1.5, jump: 3.2, falls: 3.71, r: 0.36 };
 export const newFoot = (x: number, z: number, turn: number, l: Land): Foot => ({ x, y: l.at(x, z), z, vx: 0, vy: 0, vz: 0, turn, ground: true, steps: 0, lands: 0 });
+/** How long one step is. On Mars one does not run as on Earth: everything weighs a third, so the steps get long and slow, and between them one flies. */
+export const stride = (v: number) => 0.6 + v * 0.17 + Math.max(0, v - 2.3) * 0.2;
 /** "x" and "z" say where one wants to go, in the world, at most 1 long. */
 export interface Go { x: number; z: number; run: boolean; jump: boolean; /** carries something heavy */ load?: boolean }
 export function walk(f: Foot, g: Go, l: Land, dt: number): Foot {
@@ -50,7 +52,7 @@ export function walk(f: Foot, g: Go, l: Land, dt: number): Foot {
   }
   const v = Math.hypot(n.vx, n.vz);
   if (v > 0.25 && long > 0.01) { const want = Math.atan2(g.x, g.z) - f.turn; n.turn += Math.atan2(Math.sin(want), Math.cos(want)) * Math.min(1, dt * 8); }
-  if (n.ground) n.steps += (v * dt) / (0.62 + v * 0.16);
+  if (n.ground) n.steps += (v * dt) / stride(v);
   return n;
 }
 /** Is something big between here and there? Then this is the next place on the shortest way round everything, found on squares of 70 centimetres. */

@@ -5,9 +5,10 @@ import { Chase } from '../chase';
 import crew from '../data/crew.json';
 import type { Lamp } from '../engine';
 import { text, type Game, type Mission } from '../game';
+import { Doing } from '../doing';
 import { clock } from '../hud';
 import { clamp, mix, smooth } from '../noise';
-import { bedFor, CARVING, carved, EDGE, END, freeOf, ICE, iceAt } from '../rules/deep';
+import { along, bedFor, CARVING, carved, EDGE, END, freeOf, ICE, iceAt } from '../rules/deep';
 import { DRILL, PUMP, soilAt } from '../rules/drill';
 import { Around } from '../rules/field';
 import { newFoot } from '../rules/foot';
@@ -39,13 +40,14 @@ export class Water implements Mission {
   private done = false;
   private t = 0;
   private cam: Chase;
-  private film?: { t: number; show: (t: number, c: THREE.PerspectiveCamera) => void; stand?: Parameters<Below['show']>[1]['stand']; car?: { x: number; z: number; turn: number } };
+  private film?: { t: number; show: (t: number, c: THREE.PerspectiveCamera) => void; stand?: Parameters<Below['show']>[1]['stand']; car?: { x: number; z: number; turn: number }; pulls?: number };
   private skip = false;
   private high: number;
   private kneel = 0;
   private up = 0;
   private raise = 0;
   private told = new Set<string>();
+  private doing = new Doing();
   private since = 0;
   private was = '';
   private stride = 0;
@@ -118,7 +120,7 @@ export class Water implements Mission {
     g.sound.play('space', 0.45);
     yield 0.2;
     g.teller.run((function* (): Scene { yield 1.6; g.hud.caption('The water', 'The edge of the canyon, minus ninety degrees'); yield 4; g.hud.caption(); yield g.radio.say('water'); })());
-    yield* this.shot(13.5, (t, c) => { const q = smooth(0, 15, t); const [x, z] = [E.x + mix(44, 36, q), E.z + mix(37, 29, q)]; c.position.set(x, h(x, z) + mix(6.5, 5, q), z); c.fov = 50; c.lookAt(E.x - 24, mix(-16, -24, q), E.z - 60); }, { car });
+    yield* this.shot(13.5, (t, c) => { const q = smooth(0, 15, t); const [x, z] = [E.x + mix(15, 11.5, q), E.z + mix(25, 22, q)]; c.position.set(x, h(x, z) + mix(2.6, 2.1, q), z); c.fov = 47; c.lookAt(E.x - 9, mix(-1, -4, q), E.z - 32); }, { car });
     if (!this.skip) {
       yield* g.black(0.4);
       yield* this.shot(40, (t, c) => { const q = smooth(0, 16, t); const [x, z] = [E.x - 11.5 + q * 1.5, E.z + mix(6.4, 4.6, q)]; c.position.set(x, h(x, z) + mix(2.6, 4.4, q), z); c.fov = 62; c.lookAt(E.x + 12, mix(-34, -58, q), E.z - 54); if (t > 3 && g.radio.quiet) this.skip = true; }, { car });
@@ -202,26 +204,60 @@ export class Water implements Mission {
     for (let i = 0, n = 0; i < 90 && n < places; i++) { const p = below.seen(from, -Math.PI / 2 + 0.05 + r() * 0.85, r() * 0.22, 60, 330, 0.5); if (!p || Math.hypot(p.x - this.e.car.x, p.z - this.e.car.z) < 34) continue; n++; below.breaks(p, 4, size, 0.9); for (let k = 0; k < 4; k++) below.dust(p.x + (r() - 0.5) * 20, p.y + r() * 9, p.z + (r() - 0.5) * 20, 9 + r() * 14, 0.6, 4, -4 - r() * 6, 7); }
   }
   private *upAgain(): Scene {
-    const { g } = this;
+    const { g, e } = this;
+    const h = this.p.land.at;
     this.play = false;
     this.quietHud();
-    g.radio.say(this.e.with === 'rides' ? 'atRope' : 'atRopeAlone', { now: true });
+    const rides = e.with === 'rides';
+    const long = carved.long[0];
+    // Backwards up the gully, as the rope pulls it: so far along, and its front looks down.
+    const on = (s: number) => { const q = along(s); return { x: q.x, z: q.z, turn: q.turn }; };
+    const side = (s: number, off: number, up: number) => { const q = along(s, off); return V(q.x, h(q.x, q.z) + up, q.z); };
+    yield* g.black(0.35);
     g.sound.play('grief', 0.3);
-    yield 1.6;
-    yield* g.black(1.4);
-    yield () => g.radio.quiet;
+    g.radio.say(rides ? 'atRope' : 'atRopeAlone', { now: true });
+    // ---- the end of the rope: somebody hooks it on
+    const start = long - 30;
+    const car = on(start);
+    const b = [Math.sin(car.turn), Math.cos(car.turn)];
+    const me = { ...newFoot(car.x - b[0] * 4.15 + b[1] * 0.5, car.z - b[1] * 4.15 - b[0] * 0.5, car.turn, this.p.land) };
+    let bites = false;
+    yield* this.shot(rides ? 4.6 : 4.2, (t, c) => {
+      const q = smooth(0, 5, t);
+      c.position.set(car.x - b[0] * mix(6.6, 6.1, q) + b[1] * mix(3.6, 3.2, q), 0, car.z - b[1] * mix(6.6, 6.1, q) - b[0] * mix(3.6, 3.2, q)); c.position.y = h(c.position.x, c.position.z) + 1.25;
+      c.fov = 50; c.lookAt(car.x - b[0] * 3.1, h(car.x, car.z) + 1.25, car.z - b[1] * 3.1);
+      if (t > 2.7 && !bites) { bites = true; g.sound.clank(1.1); g.shake = 0.2; }
+    }, { car, stand: { me, does: 'kneels' }, pulls: start });
+    yield* g.black(0.3);
+    // ---- the winch pulls
+    g.sound.hold('motor', 0.1, 70);
+    let s = long - 260;
+    const eye = side(s - 46, 0.9, 3.4);
+    const f1: NonNullable<Water['film']>['show'] = (t, c) => { s = long - 260 - t * 4.6; Object.assign(this.film!, { car: on(s), pulls: s }); const q = this.below.rover.position; c.position.copy(eye); c.fov = 50; c.lookAt(q.x, q.y + 1.6, q.z); };
+    yield* this.shot(6.5, f1, { car: on(s), pulls: s });
+    yield* g.black(0.5);
     g.sound.still();
-    this.high = this.e.high;
-    g.smoke.clear(); this.below.reset(); this.below.whole(this.e.pump.litres);
-    g.hud.caption('Three hours later', 'The winch has pulled them up the gully');
-    yield 2.6;
+    yield () => g.radio.quiet;
+    // ---- three hours later, where the wall begins
+    this.high = e.high;
+    g.smoke.clear(); this.below.reset(); this.below.whole(e.pump.litres);
+    g.sound.play('late', 0.5);
+    g.sound.hold('motor', 0.1, 70);
+    // Out of the gully and up against the wall, until it begins to hang.
+    const way = (t: number) => { const k = clamp(t / 8); const s = 30 * (1 - k); const q = along(Math.max(1, s)); const z = Math.max(q.z, mix(q.z, EDGE.z - 203, smooth(0.55, 1, k))); return { x: mix(q.x, e.hang.x, smooth(0.5, 1, k)), z, turn: mix(q.turn, Math.PI, smooth(0.4, 1, k)) }; };
+    const from = side(36, -0.8, 7);
+    g.teller.run((function* (): Scene { yield 0.5; g.hud.caption('Three hours later', 'The foot of the wall'); yield 4; g.hud.caption(); })());
+    yield* this.shot(8.4, (t, c) => { Object.assign(this.film!, { car: way(t) }); const q = this.below.rover.position; const k = smooth(0, 9, t); c.position.copy(from); c.fov = 54; c.lookAt(q.x, q.y + mix(2.5, 11, k), q.z); }, { car: way(0) });
     g.hud.caption();
-    yield 1;
+    g.sound.hold('motor', 0);
+    yield* g.black(0.5);
+    this.film = undefined;
+    this.below.reset(); this.below.whole(e.pump.litres);
     this.safe = mark(this.e); this.e = this.safe;
     this.play = true;
+    this.turn.calm = 9;
     this.cut();
-    g.sound.play('late', 0.5);
-    yield* g.clear(1.4);
+    yield* g.clear(0.9);
     g.radio.say(tanks(this.e) > 1.05 ? 'upHeavy' : 'upLight', { once: true });
   }
   private *top(): Scene {
@@ -232,7 +268,23 @@ export class Water implements Mission {
     this.quietHud();
     const litres = Math.round(e.pump.litres);
     g.save({ water: { litres, dead: e.dead }, dark: undefined });
-    yield* g.black(1);
+    // ---- the last pull: over the edge, and onto the plain
+    const over = (t: number) => { const k = smooth(0.2, 6.4, t); return { x: mix(e.hang.x, E.x, smooth(0, 0.5, k)), z: E.z + mix(-3.4, 8.2, k), turn: Math.PI }; };
+    const eye = V(E.x + 9.4, h(E.x + 9.4, E.z + 10.5) + 1.5, E.z + 10.5);
+    let [lands, puffs] = [false, 0];
+    yield* g.black(0.3);
+    g.sound.hold('motor', 0.14, 62);
+    yield* this.shot(7.6, (t, c) => {
+      Object.assign(this.film!, { car: over(t) });
+      const q = this.below.rover.position; const k = smooth(0, 7, t);
+      c.position.copy(eye).add(V(k * 1.2, k * 0.4, k * 2.5)); c.fov = 50; c.lookAt(mix(q.x, E.x, 0.5), Math.max(q.y, E.h - 3) + 1.4, q.z - 1 + k);
+      // Its belly comes down on the plain.
+      if (t > 3.5 && !lands) { lands = true; g.sound.thud(1.1); g.shake = 0.35; }
+      if (t > 0.6 && t < 6 && t - puffs > 0.16) { puffs = t; const r = () => g.smoke.chance() - 0.5; this.below.dust(E.x + r() * 4, E.h + 0.4, E.z - 0.5 + r() * 3, 0.9 + r() * 0.5, 0.3, 0, -1, 2.4); }
+      if (t > 6.3) g.sound.hold('motor', 0);
+    }, { car: over(0) });
+    g.sound.hold('motor', 0);
+    yield* g.black(0.6);
     g.radio.clear(); g.radio.cast = { ...this.cast }; for (const id of [...this.before, ...e.dead]) g.radio.silent.add(id);
     g.sound.still();
     g.sound.play('dawn', 0.7);
@@ -288,7 +340,7 @@ export class Water implements Mission {
     if (this.coast) { const w = this.e; const [e] = act(w, helper(w, this.p, this.t), this.p, dt); this.e = { ...e, slide: { ...w.slide, at: e.car.x - RUN.soon }, hull: w.hull, left: w.left, rolling: [], next: w.next, part: w.part }; }
     if (!this.play) return;
     const was = this.e;
-    const [e, list] = act(was, this.moves(), this.p, dt);
+    const [e, list] = act(was, this.doing.pass(this.moves(), offer(was)?.what, was.foot, was.car, () => undefined, dt), this.p, dt);
     this.e = e;
     for (const x of list) this.happens(x, was);
     if (e.part !== was.part && e.part !== 'up' && e.part !== 'done') { this.safe = mark(e); this.e = this.safe; this.since = 0; }
@@ -324,6 +376,8 @@ export class Water implements Mission {
     switch (x) {
       case 'bump': { const hard = was.hull - e.hull; g.shake = Math.max(g.shake, Math.min(1, 0.15 + hard * 0.05)); if (this.quiet <= 0) { g.sound.thud(Math.min(1.3, 0.35 + hard * 0.07)); if (hard > 5) g.sound.clank(0.9); this.quiet = 0.2; } break; }
       case 'stone': g.shake = 1; g.sound.thud(1.3); g.sound.clank(1.3); break;
+      // It breaks out of the wall with a cloud and a crack, so that one looks up in time.
+      case 'rolls': { const q = e.rolling.at(-1)!; const y = this.p.land.at(q.x, q.z); for (let i = 0; i < 7; i++) below.dust(q.x + (g.smoke.chance() - 0.5) * 9, y + g.smoke.chance() * 6, q.z + (g.smoke.chance() - 0.5) * 9, 4 + g.smoke.chance() * 6, 0.6, 0, -4, 4); below.breaks(V(q.x, 0, q.z), 3, 0.6, 0.8); g.sound.thud(0.8); break; }
       case 'shower': g.sound.alarm(); if (!g.radio.said.has('shower')) say('shower', { now: true }); else if (e.shower === 3) say('shower2'); break;
       case 'ledge': say('ledge'); break;
       case 'foot': g.sound.ping(); say('shelf', { now: true }); this.cam.jump(Math.PI, 0.3); break;
@@ -375,15 +429,18 @@ export class Water implements Mission {
     c.matrixWorldInverse.copy(c.matrixWorld).invert();
     const lamps: Lamp[] = [];
     const lit = this.lit;
+    this.below.doing = this.doing;
     this.below.beam += ((e.mode === 'car' && !this.film ? 1 : 0.3) - this.below.beam) * Math.min(1, dt * 2.5);
-    this.below.show(e, { t: this.t, dt, eye: c.position, kneel: this.kneel, lamps, lit, thick: 0.02 + U.uFog.value.z * (c.position.y > -2000 && c.position.y < -1600 ? 9 : 2.5), up: this.up, car: this.film?.car, stand: this.film?.stand });
+    this.below.show(e, { t: this.t, dt, eye: c.position, kneel: this.kneel, lamps, lit, thick: 0.02 + U.uFog.value.z * (c.position.y > -2000 && c.position.y < -1600 ? 9 : 2.5), up: this.up, car: this.film?.car, stand: this.film?.stand, pulls: this.film?.pulls });
     g.engine.lamps = lamps;
     this.spots(lit);
     this.weather(dt);
     this.noise();
-    const at = this.film ? (this.film.car ? V(EDGE.x - 4, EDGE.h, EDGE.z + 6) : c.position) : this.below.rover.position;
+    const at = this.film ? (this.film.car ? this.below.rover.position.clone() : c.position) : this.below.rover.position.clone();
+    // Whoever drives sees further ahead than behind, and the shadows have to be there before one comes.
+    if (!this.film && e.mode === 'car' && e.part !== 'rope' && e.part !== 'up') at.copy(this.below.rover.position).add(V(Math.sin(e.car.turn), 0, Math.cos(e.car.turn)).multiplyScalar(20));
     g.engine.shade.at.copy(e.mode === 'foot' && !this.film ? V(e.foot.x, e.foot.y, e.foot.z) : at);
-    g.engine.shade.wide = this.film ? (this.film.car ? 46 : 160) : e.part === 'rope' || e.part === 'up' ? 46 : 38;
+    g.engine.shade.wide = this.film ? (this.film.car ? 40 : 160) : e.part === 'rope' || e.part === 'up' ? 46 : e.mode === 'foot' ? 34 : 58;
     if (this.play) this.signs();
   }
   /** How much one needs lamps. */
@@ -563,7 +620,7 @@ export class Water implements Mission {
     }
     if (e.part === 'race' || (e.part === 'pump' && e.mode === 'car')) say('rope', END, 5, text('ropeMark'));
     if (e.slide.on && e.part !== 'up') { const gap = Math.max(0, me.x - e.slide.at); if (gap < 400) side.push([text('slideBar'), `${Math.round(gap)} m`, gap < 45 ? 'bad' : gap < 80 ? 'warn' : '', clamp(gap / 200)]); if (gap < 45) alarm = text('faster'); }
-    if (e.part === 'race') e.rolling.forEach((f, i) => { if (!f.hit && f.t < 5 && Math.hypot(f.x - e.car.x, f.z - e.car.z) > 12 && (f.x - e.car.x) > 0) h.mark(`roll${i}`, { at: V(f.x, y(f.x, f.z) + f.r * 2.4, f.z), hot: true }); });
+    if (e.part === 'race') e.rolling.forEach((f, i) => { if (!f.hit && f.z > e.car.z - 4 && Math.hypot(f.x - e.car.x, f.z - e.car.z) > 12 && (f.x - e.car.x) > 0) h.mark(`roll${i}`, { at: V(f.x, y(f.x, f.z) + f.r * 2.4, f.z), hot: true }); });
     if (e.part !== 'drill' && e.part !== 'pump') side.push([text('roverShort'), `${Math.round(e.hull)}%`, bar(e.hull), e.hull / 100]);
     h.side(side);
     if (e.part !== 'drill') h.alarm(alarm);

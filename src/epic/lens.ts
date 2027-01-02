@@ -76,7 +76,16 @@ const UP = /* glsl */`
   }`;
 const LAST = /* glsl */`
   varying vec2 vUv; uniform sampler2D tMap; uniform sampler2D tSoft; uniform sampler2D tCorner; uniform sampler2D tGlow; uniform vec2 uSize;
-  uniform float uGlow; uniform float uBlur; uniform float uLight; uniform float uBlack; uniform float uFlash; uniform float uTime; uniform float uRich; uniform vec3 uTint; uniform float uBars;
+  uniform float uGlow; uniform float uBlur; uniform float uLight; uniform float uBlack; uniform float uFlash; uniform float uTime; uniform float uRich; uniform vec3 uTint; uniform float uBars; uniform float uSharp;
+  // A picture that is stretched over a large screen gets soft. This gives the small edges back, and leaves alone what is sharp already.
+  vec3 tame(vec2 uv) { vec3 c = min(texture2D(tMap, uv).rgb, 200.0); return sqrt(c / (1.0 + max(c.r, max(c.g, c.b)))); }
+  vec3 crisp(vec2 uv) {
+    vec2 e = 1.0 / uSize; vec3 c = tame(uv), a = tame(uv + vec2(0.0, e.y)), b = tame(uv - vec2(0.0, e.y)), d = tame(uv + vec2(e.x, 0.0)), f = tame(uv - vec2(e.x, 0.0));
+    vec3 low = min(c, min(min(a, b), min(d, f))), high = max(c, max(max(a, b), max(d, f)));
+    vec3 w = -sqrt(clamp(min(low, 1.0 - high) / max(high, 0.0001), 0.0, 1.0)) * uSharp;
+    c = clamp((c + (a + b + d + f) * w) / (1.0 + 4.0 * w), 0.0, 0.995); c *= c;
+    return c / (1.0 - max(c.r, max(c.g, c.b)));
+  }
   // The film curve that cinemas use (ACES, after Stephen Hill): bright things lose their colour slowly, and dark ones keep their depth.
   vec3 film(vec3 c) {
     c = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * c;
@@ -84,7 +93,7 @@ const LAST = /* glsl */`
     return clamp(mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602) * c, 0.0, 1.0);
   }
   void main(){
-    vec3 c = texture2D(tMap, vUv).rgb; float top = max(c.r, c.b);
+    vec3 c = crisp(vUv); float top = max(c.r, c.b);
     c *= mix(texture2D(tCorner, vUv).r, 1.0, smoothstep(1.0, 3.0, top));
     if (uBlur > 0.0) { vec4 s = texture2D(tSoft, vUv); c = mix(c, s.rgb, smoothstep(0.7, 1.8, s.a)); }
     c += texture2D(tGlow, vUv).rgb * uGlow;
@@ -94,7 +103,7 @@ const LAST = /* glsl */`
     c = min(vec3(1.0), film(c * 1.25) + vec3(1.0, 0.72, 0.45) * uFlash) * (1.0 - uBlack);
     c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0031308)), vec3(0.41667)) - 0.055, step(0.0031308, c));
     vec3 m = fract(vec3(gl_FragCoord.xyx + mod(floor(uTime * 24.0), 61.0) * vec3(5.0, 11.0, 5.0)) * vec3(0.1031, 0.1030, 0.0973)); m += dot(m, m.yzx + 33.33);
-    c += (fract((m.x + m.y) * m.z) - 0.5) * 0.026;
+    c += (fract((m.x + m.y) * m.z) - 0.5) * 0.018;
     if (abs(q.y) > 0.5 - uBars) c = vec3(0.0);
     gl_FragColor = vec4(c, 1.0);
   }`;
@@ -116,6 +125,8 @@ export class Lens {
   flash = 0;
   bars = 0;
   reach = 1.1;
+  /** how much of the small edges it gives back. More than 0.15 draws lines around everything */
+  sharp = 0.1;
   private main: THREE.WebGLRenderTarget;
   private half: THREE.WebGLRenderTarget;
   private soft: THREE.WebGLRenderTarget;
@@ -131,7 +142,7 @@ export class Lens {
   private pBokeh = pass(BOKEH, { tMap: map(), uSize: v2() }, { REACH: '26.0' });
   private pDown = pass(DOWN, { tMap: map(), uSize: v2(), uOver: { value: 1 } });
   private pUp = pass(UP, { tMap: map(), uSize: v2(), uPart: { value: 0.5 } });
-  private pLast = pass(LAST, { tMap: map(), tSoft: map(), tCorner: map(), tGlow: map(), uSize: v2(), uGlow: { value: 0 }, uBlur: { value: 0 }, uLight: { value: 1 }, uBlack: { value: 0 }, uFlash: { value: 0 }, uTime: { value: 0 }, uRich: { value: 1 }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uBars: { value: 0 } });
+  private pLast = pass(LAST, { tMap: map(), tSoft: map(), tCorner: map(), tGlow: map(), uSize: v2(), uGlow: { value: 0 }, uBlur: { value: 0 }, uLight: { value: 1 }, uBlack: { value: 0 }, uFlash: { value: 0 }, uTime: { value: 0 }, uRich: { value: 1 }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uBars: { value: 0 }, uSharp: { value: 0.1 } });
   constructor(private renderer: THREE.WebGLRenderer) {
     const make = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
     this.main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
@@ -178,8 +189,9 @@ export class Lens {
     this.glows.forEach((g, i) => { this.pDown.uniforms.tMap.value = from.texture; this.pDown.uniforms.uOver.value = i ? 0 : 1.1; size(this.pDown, from); this.paint(this.pDown, g); from = g; });
     for (let i = this.glows.length - 1; i > 0; i--) { this.pUp.uniforms.tMap.value = this.glows[i].texture; this.pUp.uniforms.uPart.value = 0.66; size(this.pUp, this.glows[i]); this.paint(this.pUp, this.glows[i - 1]); }
     const u = this.pLast.uniforms;
+    size(this.pLast, this.main);
     u.tMap.value = this.main.texture; u.tSoft.value = this.soft.texture; u.tCorner.value = this.corner[0].texture; u.tGlow.value = this.glows[0].texture;
-    u.uGlow.value = this.glow; u.uBlur.value = this.open ? 1 : 0; u.uLight.value = this.light; u.uBlack.value = this.black; u.uFlash.value = this.flash; u.uTime.value = time; u.uRich.value = this.rich; u.uBars.value = this.bars;
+    u.uGlow.value = this.glow; u.uBlur.value = this.open ? 1 : 0; u.uLight.value = this.light; u.uBlack.value = this.black; u.uFlash.value = this.flash; u.uTime.value = time; u.uRich.value = this.rich; u.uBars.value = this.bars; u.uSharp.value = this.sharp;
     (u.uTint.value as THREE.Vector3).copy(this.tint);
     this.paint(this.pLast, null);
     r.autoClear = true;

@@ -4,6 +4,7 @@ import crew from '../data/crew.json';
 import { LIGHTS, U } from '../air';
 import type { Lamp } from '../engine';
 import { text, type Game, type Mission } from '../game';
+import { ACTS, Doing } from '../doing';
 import { clock } from '../hud';
 import { clamp, mix, smooth } from '../noise';
 import { act, aim, beside, helper, newErrand, offer, over, REST, type Errand, type Event, type Moves, type Place } from '../rules/errand';
@@ -12,6 +13,7 @@ import type { Foot } from '../rules/foot';
 import { outOf, type Land } from '../rules/land';
 import { COLD, decks, GREEN, lost, type Night } from '../rules/night';
 import { camp, freeOf, LEVEL, NOSE, PARK, TAIL, WRECKS } from '../rules/place';
+import { hookOf } from '../rules/tow';
 import type { Scene } from '../script';
 import { Camp } from './camp';
 
@@ -34,12 +36,14 @@ export class FirstNight implements Mission {
   private play = false;
   private t = 0;
   private storm = 0;
-  private cam = { yaw: 0, pitch: 0.16, far: 4, near: 4, calm: 9, at: V(), up: 0 };
+  private cam = { yaw: 0, pitch: 0.16, far: 4, near: 4, calm: 9, at: V(), up: 0, slip: V() };
   private film?: { t: number; show: (t: number, c: THREE.PerspectiveCamera) => void };
   private kneel = 0;
   /** the lamps of the rover: full for whoever drives, low for whoever walks in front of them */
   private beam = 0.16;
   private told = new Set<string>();
+  doing = new Doing();
+  acts = ACTS;
   private was = '';
   private since = 0;
   private stride = 0;
@@ -202,7 +206,7 @@ export class FirstNight implements Mission {
     this.t += dt;
     if (!this.play) { if (this.dawn < 0 && this.e.n.start.on) this.e.n = { ...this.e.n, t: this.e.n.t + dt }; return; }
     const was = this.e;
-    const [e, list] = act(was, this.moves(dt), this.p, dt);
+    const [e, list] = act(was, this.doing.pass(this.moves(dt), offer(was, this.p)?.what, was.foot, was.car, w => this.where(w), dt), this.p, dt);
     this.e = e;
     for (const x of list) this.happens(x, was);
     const { g } = this;
@@ -246,6 +250,12 @@ export class FirstNight implements Mission {
   /** Some time after something sad, the night goes on. */
   private *later(s: number): Scene { yield s; if (!this.e.n.start.on && !this.e.n.dead.length) this.g.sound.play(this.e.n.warm < 150 ? 'late' : 'night', 0.5); }
 
+  /** What the hand goes to. */
+  where(what: string): THREE.Vector3 | undefined {
+    const { car, core } = this.e; const h = this.p.land.at;
+    const q = what === 'rope' ? { ...hookOf(car), up: 0.95 } : what === 'hook' || what === 'plug' ? { x: mix(this.e.foot.x, core.x, 0.5), z: mix(this.e.foot.z, core.z, 0.5), up: what === 'hook' ? 0.55 : 1.05 } : what === 'cable' ? { ...this.p.camp.plug, up: 1 } : what === 'park' ? { x: PARK.x, z: PARK.z, up: 0.6 } : undefined;
+    return q && V(q.x, h(q.x, q.z) + q.up, q.z);
+  }
   // ------------------------------------------------------------------ the picture
   private moment = 0;
   show(dt: number) {
@@ -265,6 +275,7 @@ export class FirstNight implements Mission {
     this.beam += ((e.mode === 'car' ? 1 : 0.16) - this.beam) * Math.min(1, dt * 2.5);
     this.camp.beam = this.beam;
     const lamps: Lamp[] = [];
+    this.camp.doing = this.doing;
     this.camp.show(e, this.t, dt, this.storm, c.position, this.kneel, lamps, this.dawn >= 0 ? 0 : 1);
     g.engine.lamps = lamps;
     this.spots();
@@ -312,6 +323,8 @@ export class FirstNight implements Mission {
     const want = car ? V(e.car.x, e.car.y + 2.5, e.car.z) : e.mode === 'rods' ? V(mix(e.foot.x, e.core.x, 0.6), e.core.y + 1.5, mix(e.foot.z, e.core.z, 0.6)) : V(e.foot.x, e.foot.y + 1.52, e.foot.z);
     // Up and down it follows softly, so that the picture does not shake over every stone.
     const jump = cam.at.distanceTo(want) > 12;
+    const leap = V(cam.at.x - want.x, 0, cam.at.z - want.z);
+    if (jump) cam.slip.set(0, 0, 0); else if (leap.length() > 0.9 + dt * 40) cam.slip.add(leap); else cam.slip.multiplyScalar(Math.exp(-dt * 4.5));
     cam.at.x = want.x; cam.at.z = want.z;
     cam.at.y = jump ? want.y : cam.at.y + (want.y - cam.at.y) * Math.min(1, dt * 9);
     const far = e.mode === 'rods' ? 4.9 : car ? (e.rope.on ? 28 : 9.4) + Math.min(3.4, fast * 0.15) : 3.5 + Math.min(0.7, fast * 0.12);
@@ -319,7 +332,7 @@ export class FirstNight implements Mission {
     if (jump) cam.far = cam.near = far;
     const [sn, cs, sp, cp] = [Math.sin(cam.yaw), Math.cos(cam.yaw), Math.sin(cam.pitch), Math.cos(cam.pitch)];
     const side = car || e.mode === 'rods' ? 0 : 0.52;
-    const from = V(cam.at.x - cs * side, cam.at.y, cam.at.z + sn * side);
+    const from = V(cam.at.x + cam.slip.x - cs * side, cam.at.y, cam.at.z + cam.slip.z + sn * side);
     const high = this.p.land.at;
     // Nothing solid between the eye and whoever is being followed
     const [cs2, sn2] = [Math.cos(e.car.turn) * 1.8, Math.sin(e.car.turn) * 1.8];

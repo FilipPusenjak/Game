@@ -5,7 +5,9 @@ import { beam, lump } from '../fx';
 import { Props } from '../game';
 import { Kit, slab } from '../hardware';
 import { clamp, dice, mix } from '../noise';
+import { doors, type Doing } from '../doing';
 import { gait } from '../gait';
+import type { Foot } from '../rules/foot';
 import type { Stone } from '../rules/field';
 import type { Land } from '../rules/land';
 import { CAR } from '../rules/rover';
@@ -29,6 +31,9 @@ export class Camp {
   props: Props;
   ship = new Ship('01', 'RESOLUTE', { dust: 1 });
   rover = rover();
+  /** what the player's hands are busy with */
+  doing?: Doing;
+  private door = doors(this.rover);
   core = reactor();
   me = new Person('#b5431c', 0.55, 14, 1, true);
   park = new Person('#3f6f8f', 1, 10, 2, true);
@@ -187,8 +192,14 @@ export class Camp {
     this.straps.forEach((s, i) => { const b = e.n.bands[i]; s.rotation.x += ((b >= 1 ? 1.45 : 0) - s.rotation.x) * Math.min(1, dt * 7); s.rotation.z = b > 0 && b < 1 ? Math.sin(t * 40) * 0.02 : 0; });
     // The player
     const me = this.me;
-    me.group.visible = e.mode !== 'car';
-    if (me.group.visible) me.stand(gait(e.foot, t, e.mode === 'rods' ? 'hands' : kneel > 0.02 ? 'kneels' : e.carry ? 'holds' : 'free', kneel), high);
+    const busy = e.mode !== 'car' || this.doing?.now?.what === 'in' && !this.doing.now.done;
+    me.group.visible = busy;
+    this.door(this.doing?.door ?? { k: 0, side: 1 });
+    if (me.group.visible) {
+      const make = (f: Foot) => gait(f, t, e.mode === 'rods' ? 'hands' : kneel > 0.02 ? 'kneels' : e.carry ? 'holds' : 'free', kneel);
+      const a = this.doing?.show(e.foot, g, make, high);
+      if (a) me.stand(a.pose, a.ground); else me.stand(make(e.foot), high);
+    }
     const hand = V(-0.04, -0.1, 0.02).applyMatrix4(me.bones.wristR.matrixWorld);
     // Yuna Park
     const q = e.n.park;

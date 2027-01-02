@@ -68,7 +68,8 @@ function slide(c: Load, l: Land, dt: number, fx: number, fy: number, fz: number,
   return n;
 }
 
-export function haul(r: Rover, h: Hands, c: Load, p: Rope, l: Land, dt: number, extra: Extra = {}): { r: Rover; c: Load; p: Rope } {
+/** "fixed" says that the bands still hold the reactor: then it stands like a rock, whatever drives against it. */
+export function haul(r: Rover, h: Hands, c: Load, p: Rope, l: Land, dt: number, extra: Extra = {}, fixed = false): { r: Rover; c: Load; p: Rope } {
   const rope: Rope = { ...p, tight: 0, stretch: 0, off: p.off + dt };
   let pull = { x: 0, y: 0, z: 0 };
   if (p.on) {
@@ -87,7 +88,7 @@ export function haul(r: Rover, h: Hands, c: Load, p: Rope, l: Land, dt: number, 
   }
   const n = drive(r, h, l, dt, p.on ? { ...extra, gear: CAR.gear * (extra.gear ?? 1), pull, tows: true } : extra);
   const still = !p.on && c.ground && c.vx * c.vx + c.vz * c.vz < 0.0004 && Math.hypot(c.x - n.x, c.z - n.z) > 7;
-  const m = still ? c : slide(c, l, dt, -pull.x, -pull.y, -pull.z, !p.on || rope.tight < 0.12);
+  const m = still || fixed ? { ...c, bump: 0 } : slide(c, l, dt, -pull.x, -pull.y, -pull.z, !p.on || rope.tight < 0.12);
   // The two never stand in the same place.
   const along = clamp((m.x - n.x) * Math.sin(n.turn) + (m.z - n.z) * Math.cos(n.turn), -1.8, 1.8);
   const [ex, ez] = [m.x - n.x - Math.sin(n.turn) * along, m.z - n.z - Math.cos(n.turn) * along];
@@ -95,9 +96,10 @@ export function haul(r: Rover, h: Hands, c: Load, p: Rope, l: Land, dt: number, 
   const room = 1.7 + SLED.r * 0.85 - d;
   if (room > 0 && Math.abs(m.y - n.y) < 2.4) {
     const out = Math.min(room, 0.3);
-    m.x += (ex / d) * out; m.z += (ez / d) * out;
+    // On the rope it is the reactor that gives way. Standing alone it is as heavy as the rover, and the rover stops.
+    if (p.on) { m.x += (ex / d) * out; m.z += (ez / d) * out; } else { n.x -= (ex / d) * out; n.z -= (ez / d) * out; }
     const into = ((Math.sin(n.turn) * n.speed - m.vx) * ex + (Math.cos(n.turn) * n.speed - m.vz) * ez) / d;
-    if (into > 0) { m.vx += (ex / d) * into * 0.7; m.vz += (ez / d) * into * 0.7; n.speed -= into * 0.45 * Math.sign(n.speed); if (into > 1) m.bump = clamp(into / 11); }
+    if (into > 0 && !p.on) { if (!fixed) { m.vx += (ex / d) * into * 0.12; m.vz += (ez / d) * into * 0.12; } n.speed -= into * 1.15 * Math.sign(n.speed); if (into > 1) { m.bump = clamp(into / 11); n.bump = Math.max(n.bump, clamp(into / 11)); } } else if (into > 0) { m.vx += (ex / d) * into * 0.7; m.vz += (ez / d) * into * 0.7; n.speed -= into * 0.45 * Math.sign(n.speed); if (into > 1) m.bump = clamp(into / 11); }
   }
   if (rope.tight > 0.05) {
     const want = Math.atan2(pull.x, pull.z) + Math.PI - m.turn;

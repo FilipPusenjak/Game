@@ -5,6 +5,7 @@ import { Chase } from '../chase';
 import crew from '../data/crew.json';
 import type { Lamp } from '../engine';
 import { text, type Game, type Mission } from '../game';
+import { Doing, sideOf } from '../doing';
 import { clock } from '../hud';
 import { clamp, mix, smooth } from '../noise';
 import { act, castOf, freeOf, held, helper, inside, newDark, offer, online, REST, ROPE, SIGHT, solidsOf, spotsOf, stop, stowed, SWEEP, TIMES, WIND, type Cast, type Dark as D, type Event, type Moves, type Part, type Place } from '../rules/dark';
@@ -47,6 +48,7 @@ export class Dark implements Mission {
   private skip = false;
   private kneel = 0; private ground = 0;
   private told = new Set<string>();
+  private doing = new Doing();
   private was = '';
   private stride = 0; private quiet = 0; private click = 0;
   /** how deep the eye is in the storm, and how dark the days are: 0 is the morning of the race, 1 the weeks, 2 the night */
@@ -201,7 +203,7 @@ export class Dark implements Mission {
     this.play = false;
     this.quietHud();
     yield* g.black(part === 'box' && this.e.power.day > DAYS.first ? 0.7 : 1);
-    if (part === 'box' && this.e.power.day === DAYS.first) { g.sound.still(); yield () => g.radio.quiet; g.hud.caption(text('daySmall').replace('{d}', '2'), 'Outside it is as dark as in a cellar'); yield 3; g.hud.caption(); yield 0.8; }
+    if (part === 'box' && this.e.power.day === DAYS.first) { g.sound.still(); yield () => g.radio.quiet; g.hud.caption(text('daySmall').replace('{d}', '2'), 'Noon, and pitch dark outside'); yield 3; g.hud.caption(); yield 0.8; }
     this.safe = this.e;
     yield* this.enter(part, false);
   }
@@ -295,6 +297,14 @@ export class Dark implements Mission {
   private quietHud() { const h = this.g.hud; h.lines(''); h.keys(); h.ask(); h.task(); h.side([]); h.alarm(); h.board(); h.caption(); }
 
   // ------------------------------------------------------------------ the rules
+  /** What the hand goes to. */
+  private where(what: string): THREE.Vector3 | undefined {
+    const { car, hurt, who, part } = this.e; const h = this.p.land.at;
+    if (what === 'lift') { const q = part === 'lost' ? who : hurt.foot; return V(q.x, h(q.x, q.z) + 0.25, q.z); }
+    if (what === 'stow') return V(0, 1.45, -3.9).applyMatrix4(this.haven.rover.matrixWorld);
+    if (what === 'seat') { const s = sideOf(car, this.e.foot); return V(s * 1.4, 1.6, -1.55).applyMatrix4(this.haven.rover.matrixWorld); }
+    return undefined;
+  }
   private moves(): Moves {
     const k = this.g.keys;
     if (this.g.auto || this.coast) return helper(this.e, this.p, this.t);
@@ -311,7 +321,7 @@ export class Dark implements Mission {
     this.t += dt;
     if (!this.play && !this.coast) return;
     const was = this.e;
-    const m = this.moves();
+    const m = this.doing.pass(this.moves(), offer(was, this.p)?.what, was.foot, was.car, w => this.where(w), dt);
     const [q, list] = act(was, m, this.p, dt);
     const e = held(q, m);
     this.e = e;
@@ -350,7 +360,7 @@ export class Dark implements Mission {
       case 'free': g.sound.whoosh(0.7); this.haven.fly(e.hurt); say('cutFree', { now: true }); break;
       case 'lifted': g.sound.thud(0.4); if (e.part === 'lost') say('brings'); break;
       case 'hurtIn': g.sound.clank(0.7); say('hurtIn', { now: true, names: { air: `${Math.max(1, Math.round(e.leak / 60))}` } }); break;
-      case 'calls': g.sound.clank(0.5); say(this.cast.mate ? 'calls' : 'calledAlone'); this.cam.jump(e.car.turn, 0.14); break;
+      case 'calls': g.sound.clank(0.5); say(this.cast.mate ? 'calls' : 'calledAlone'); this.cam.calm = 9; break;
       case 'out': g.sound.clank(0.4); break;
       case 'aboard': g.sound.clank(0.6); break;
       case 'left': { const id = e.dead[e.dead.length - 1]; g.radio.silent.add(id); g.radio.say('leaves', { now: true, names: { name: first(id) } }); break; }
@@ -412,6 +422,7 @@ export class Dark implements Mission {
     if ((e.part === 'line' || e.part === 'lost') && !this.film) { const b = V(-0.25, 0.95, -1.15).applyMatrix4(this.haven.me.group.matrixWorld); lamps.push({ at: b, color: [1, 0.74, 0.5], power: 2.6, reach: 7 }); }
     const glow = e.part === 'line' && this.play ? Math.max(smooth(SWEEP.warn, 0.4, e.flash), e.charge ** 3 * 0.5) : 0;
     this.haven.beam += ((e.mode === 'car' ? 1 : 0.3) - this.haven.beam) * Math.min(1, dt * 2.5);
+    this.haven.doing = this.doing;
     this.haven.show(e, { t: this.t, dt, eye: c.position, lamps, storm: this.storm * (1 - this.clears), lit: this.lit, kneel: this.kneel, ground: this.ground, on: this.on, decks: this.decks, stand: this.film?.stand, glow, rope: e.part === 'lost' && !e.carry && this.roped(), front: this.film?.front });
     const bolt = this.haven.bolt; bolt.visible = this.bright > 0.02; (bolt.material as THREE.ShaderMaterial).uniforms.uK.value = this.bright * (0.6 + 0.4 * Math.sin(this.t * 90));
     if (this.bright > 0.02) lamps.push({ at: c.position.clone().add(V(0, 9, 0)), color: [0.75, 0.82, 1], power: 900 * this.bright, reach: 70 });
@@ -583,7 +594,7 @@ export class Dark implements Mission {
       side.push([text('shipBar'), d > 950 ? `${(d / 1000).toFixed(1)} km` : `${Math.round(d / 10) * 10} m`]);
       if (this.storm > 0.5) side.push([text('motorBar'), `${Math.round((e.clog / TIMES.clog) * 100)}%`, bar(e.clog / TIMES.clog), e.clog / TIMES.clog]);
       if (e.power.hurt) side.push([put('airHurt', name.hurt), clock(e.leak), bar(e.leak / TIMES.leak), e.leak / TIMES.leak]);
-      if (e.off > 17) { alarm = text('offLine'); const q = at.road[Math.min(at.road.length - 1, Math.ceil(online(at.road, e.car).i + 0.5))]; mark('post', q, 2, text('lampMark'), true, 2); } else if (e.clog < 40) alarm = text('stallAlarm');
+      if (e.off > (online(at.road, e.car).i > 0 ? 17 : 70)) { alarm = text('offLine'); const q = at.road[Math.min(at.road.length - 1, Math.ceil(online(at.road, e.car).i + 0.5))]; mark('post', q, 2, text('lampMark'), true, 2); } else if (e.clog < 40) alarm = text('stallAlarm');
     }
     if (e.part === 'line') {
       const n = e.power.fins.filter(f => f >= 1).length;

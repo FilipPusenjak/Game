@@ -30,7 +30,7 @@ export class Glows {
   end() { this.g.instanceCount = this.n; this.at.needsUpdate = this.col.needsUpdate = true; }
 }
 
-const [LONG, ROUND] = [26, 6];
+const [LONG, ROUND] = [64, 6];
 /** A rope between two places. Its points are given anew for every picture. */
 export class Strand {
   mesh: THREE.Mesh;

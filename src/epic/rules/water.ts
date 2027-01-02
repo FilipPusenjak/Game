@@ -18,7 +18,7 @@ export function castOf(dead: string[]): Cast {
 }
 export const PARTS = ['rope', 'gully', 'floor', 'drill', 'pump', 'race', 'up', 'done'] as const;
 export type Part = (typeof PARTS)[number];
-export interface Rolling { x: number; z: number; vx: number; vz: number; r: number; t: number; hit: boolean }
+export interface Rolling { x: number; z: number; vx: number; vz: number; r: number; t: number; hit: boolean; /** how far beside the rover it is going to cross the way */ off: number }
 export interface Water {
   part: Part;
   t: number;
@@ -255,13 +255,20 @@ function rolls(w: Water, w0: Water, dt: number, ev: Event[], more: boolean) {
   const c = w.car;
   if (w.next <= 0 && more && w.part === 'race' && c.speed > 5) {
     const r = dice(w.n * 7919 + 17); r();
-    const [v, size, from] = [13 + r() * 6, 1.1 + r() * 1.1, 62 + r() * 20];
+    // It breaks out high up on the wall, where one can see it, and needs seven or eight seconds to come down.
+    const [v, size, from, off] = [19 + r() * 5, 1.1 + r() * 1.1, 150 + r() * 45, (r() - 0.5) * 42];
     const t = from / v;
-    w.rolling = [...w.rolling.filter(q => q.t < 9), { x: c.x + Math.sin(c.turn) * c.speed * t + (r() - 0.5) * 42, z: c.z + Math.cos(c.turn) * c.speed * t + from, vx: 1 + r() * 4, vz: -v, r: size, t: 0, hit: false }];
+    w.rolling = [...w.rolling.filter(q => q.t < 13), { x: c.x + Math.sin(c.turn) * c.speed * t + off, z: c.z + Math.max(130, Math.cos(c.turn) * c.speed * t + from), vx: 0, vz: -v, r: size, t: 0, hit: false, off }];
     w.next = 2.9 + r() * 2.1; w.n++;
     ev.push('rolls');
   }
-  w.rolling = w.rolling.map(q => ({ ...q, x: q.x + q.vx * dt, z: q.z + q.vz * dt, vz: q.vz * (1 - 0.06 * dt), t: q.t + dt }));
+  w.rolling = w.rolling.map(q => {
+    // While it is still far up, it drifts to where the rover is going to be. From then on it goes straight, and one can steer round it.
+    const left = (q.z - c.z - Math.cos(c.turn) * c.speed * 3) / -q.vz;
+    const to = c.x + Math.sin(c.turn) * c.speed * Math.max(0, left + 3) + q.off;
+    const vx = left > 0.6 ? q.vx + (Math.max(-9, Math.min(9, (to - q.x) / (left + 3))) - q.vx) * Math.min(1, dt * 1.5) : q.vx;
+    return { ...q, vx, x: q.x + vx * dt, z: q.z + q.vz * dt, t: q.t + dt };
+  });
   for (const q of w.rolling) {
     if (q.hit || far(q, c) > q.r + 2) continue;
     q.hit = true;

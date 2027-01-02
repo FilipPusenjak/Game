@@ -65,6 +65,7 @@ export class Game {
     this.space.mesh.visible = false;
     this.engine.land = true;
     this.engine.lens.open = 0;
+    this.engine.fresh();
     this.engine.camera.up.set(0, 1, 0);
     this.auto = false;
     this.shake = this.flash = 0;
