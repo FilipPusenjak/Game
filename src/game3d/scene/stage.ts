@@ -38,12 +38,17 @@ const STORM: Look = {
   zenith: '#6b2c16', horizon: '#b85426', away: '#98431f', glow: '#ffb27a', halo: '#c77a48', sun: '#ffa468', above: '#b5684a', below: '#5f2c1c',
   power: 0.8, fill: 1.25, fog: 0.0044, mist: 0.006, light: 1.12, glowing: 0.18, rich: 1.06, cool: '#fff4ec', warm: '#fffaf2',
 };
+// When a storm has gone, the finest dust still hangs in the air: everything is pale, blue and very quiet.
+const HUSH: Look = {
+  zenith: '#5f7ba6', horizon: '#c3d2de', away: '#9fb0c8', glow: '#eef6ff', halo: '#9fd0ff', sun: '#dbe9ff', above: '#a9c2f4', below: '#8f5a52',
+  power: 2.3, fill: 1.35, fog: 0.0019, mist: 0.0022, light: 1.04, glowing: 0.16, rich: 0.98, cool: '#e6eeff', warm: '#fbfcff',
+};
 
 /** A look as plain numbers, so that two of them can be mixed sixty times a second. */
 type Mixed = number[];
 const C = new THREE.Color();
 const plain = (l: Look): Mixed => [...COLOURS.flatMap(k => C.set(l[k]).toArray() as number[]), ...NUMBERS.map(k => l[k])];
-const [day, morning, gold, dusk, night, storm] = [DAY, MORNING, GOLD, DUSK, NIGHT, STORM].map(plain);
+const [day, morning, gold, dusk, night, storm, hush] = [DAY, MORNING, GOLD, DUSK, NIGHT, STORM, HUSH].map(plain);
 const blend = (a: Mixed, b: Mixed, t: number): Mixed => t <= 0 ? a : t >= 1 ? b : a.map((x, i) => x + (b[i] - x) * t);
 const colour = (l: Mixed, k: (typeof COLOURS)[number]) => COLOURS.indexOf(k) * 3;
 const number = (l: Mixed, k: (typeof NUMBERS)[number]) => l[COLOURS.length * 3 + NUMBERS.indexOf(k)];
@@ -61,6 +66,8 @@ export class Stage {
   hour = 10;
   /** 0 is clear air and 1 the middle of a dust storm */
   storm = 0;
+  /** The blue quiet after a storm, 0 to 1. A storm brings it by itself, and it is gone after about a minute. A story may also set it. */
+  hush = 0;
   /** how much the picture looks like a small model, 0 to 1 */
   model = 1;
   /** How many metres away the sharpest thing is. 0 means: whatever the light follows. */
@@ -79,6 +86,7 @@ export class Stage {
   private finish: Finish;
   private look: Mixed = day;
   private time = 0;
+  private lastHour = 10;
   private sharpest = 60;
   private flashes = 0;
   private dark = 0;
@@ -200,6 +208,11 @@ export class Stage {
     const calm = 1 - this.storm;
     let l = this.hour < 12 ? blend(day, morning, 1 - smooth(0.5, 0.95, high)) : day;
     l = blend(blend(blend(l, gold, low), dusk, late), night, dark);
+    // When the clock jumps, a new scene has begun, and the old storm is forgotten.
+    if (Math.abs(this.hour - this.lastHour) > 1) this.hush = 0;
+    this.lastHour = this.hour;
+    this.hush = this.storm > 0.7 ? 1 : Math.max(0, this.hush - dt / 60);
+    l = blend(l, hush, smooth(0, 0.7, this.hush) * 0.8 * (1 - dark));
     l = this.look = blend(l, blend(storm, night, dark * 0.6), this.storm);
     this.lamps = Math.max((1 - smooth(0.05, 0.42, high)) * 0.9, dark, this.storm * 0.9);
     poolsAt(this.lamps);
