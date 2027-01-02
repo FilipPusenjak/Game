@@ -1,0 +1,21 @@
+{
+  "about": "The storm. What needs power, how much, and how long it lives without it. 'days' is how many days it stands the cold, 'seconds' how long it lasts in the night when everything goes out.",
+  "reactor": 38,
+  "dust": 0.08,
+  "battery": 5,
+  "first": 2,
+  "sweep": 8,
+  "call": 10,
+  "lost": 11,
+  "night": 13,
+  "sun": 20,
+  "switches": [
+    { "id": "air", "kw": 12, "seconds": 62 },
+    { "id": "sick", "kw": 5, "days": 0, "seconds": 34 },
+    { "id": "water", "kw": 4, "days": 3, "seconds": 84 },
+    { "id": "garden", "kw": 9, "days": 2, "seconds": 100 },
+    { "id": "radio", "kw": 4 },
+    { "id": "beds", "kw": 6 },
+    { "id": "lamps", "kw": 3 }
+  ]
+}

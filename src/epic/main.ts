@@ -4,8 +4,11 @@ import { Game, type Mission } from './game';
 import { menu, type Goes } from './menu';
 import { Fall, type Phase } from './missions/fall';
 import { FirstNight } from './missions/night';
+import { Dark } from './missions/dark';
 import { Water } from './missions/water';
 import { mix } from './noise';
+import { startOf as darkOf, type Part as Dim } from './rules/dark';
+import type { Power } from './rules/power';
 import { startOf, type Part } from './rules/water';
 import { Ship } from './ship';
 import * as THREE from 'three';
@@ -85,6 +88,13 @@ async function begin() {
       canvas.focus();
       g.keys.grab();
     },
+    dark(from) {
+      g.sound.wake();
+      again = () => go.dark(from);
+      g.begin(() => { const m = new Dark(g, from); m.onDone = () => { g.keys.free(); g.hud.show(false); menu.light(g, go); }; m.onLost = (why, state) => { g.keys.free(); g.hud.show(false); menu.dimmed(g, go, why, state); }; return m; });
+      canvas.focus();
+      g.keys.grab();
+    },
     night() {
       g.sound.wake();
       again = () => go.night();
@@ -128,7 +138,8 @@ async function begin() {
   setTimeout(() => wait.remove(), 1000);
   /** A test can begin in the middle. */
   const from = (part: Part, litres = 0) => { go.water(); const m = g.mission as Water; go.water(startOf(m.p, m.e.cast, part, litres)); };
-  if (testing) Object.assign(window, { game: g, go, from, tick: async (ms = 50, times = 1) => { for (let i = 0; i < times; i++) { g.step(ms); if (!g.engine.ready) { await new Promise(r => setTimeout(r, 4)); } } } });
+  const storm = (part: Dim, power: Partial<Power> = {}) => { go.dark(); const m = g.mission as Dark; go.dark(darkOf(m.p, { ...m.e, power: { ...m.e.power, store: 100, room: 100, ...power } }, part)); };
+  if (testing) Object.assign(window, { game: g, go, from, storm, tick: async (ms = 50, times = 1) => { for (let i = 0; i < times; i++) { g.step(ms); if (!g.engine.ready) { await new Promise(r => setTimeout(r, 4)); } } } });
   else requestAnimationFrame(loop);
 }
 begin().catch(e => { console.error(e); wait.textContent = 'Mars could not be loaded. Please open the page again.'; });

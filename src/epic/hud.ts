@@ -25,6 +25,12 @@ const CSS = `
 .side div { margin-bottom: 14px; } .side span { display: block; font-size: 27px; line-height: 1.15; font-weight: 300; font-variant-numeric: tabular-nums; }
 .side .warn, .warn { color: #ff8a4f; } .side .bad, .bad { color: #ff5b40; }
 .side .bar { margin: 6px 0 0 auto; width: 150px; }
+.board:not(:empty) ~ .radio { left: 41%; width: 46vw; }
+.board { position: absolute; right: 30px; top: 26px; width: min(350px, 31vw); font-size: 14.5px; line-height: 1.3; } .board:empty { display: none; }
+.board .top { display: flex; gap: 22px; margin-bottom: 8px; } .board .top span { display: block; font-size: 23px; font-weight: 300; line-height: 1.2; font-variant-numeric: tabular-nums; } .board .bar { width: 100%; margin: 4px 0 12px; height: 5px; position: relative; } .board .bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #ff8a4f; }
+.board .row { display: grid; grid-template-columns: 16px 1fr auto; column-gap: 10px; padding: 7px 11px; border: 1px solid transparent; border-radius: 4px; background: rgba(10,7,5,.42); margin-bottom: 3px; } .board .row em { grid-column: 2 / 4; font-style: normal; font-size: 12.5px; opacity: .74; } .board .row > i { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; border: 1.5px solid rgba(239,233,223,.55); }
+.board .row.lit > i { background: #ffd28c; border-color: #ffd28c; box-shadow: 0 0 9px #ffb45a; } .board .row.off { opacity: .8; } .board .row.off b { opacity: .7; } .board .row b { font-weight: 500; } .board .row.now { border-color: #ff8a4f; background: rgba(46,22,10,.62); opacity: 1; } .board .row.lost { opacity: .45; } .board .row em.bad, .board .row em.warn { opacity: 1; }
+.board .says { margin-top: 11px; padding: 0 2px; } .board .says kbd { font-family: inherit; font-weight: 600; font-size: 12.5px; padding: 5px 8px; border: 1px solid rgba(239,233,223,.65); border-radius: 4px; margin-right: 6px; background: rgba(10,9,8,.45); } .board .says p { margin: 0 0 12px; }
 .cap { position: absolute; left: 0; right: 0; top: 40vh; text-align: center; letter-spacing: .34em; text-transform: uppercase; font-weight: 300; font-size: clamp(20px, 2.7vw, 38px); opacity: 0; transition: opacity 1.2s; }
 .cap em { display: block; font-style: normal; font-size: 13px; letter-spacing: .26em; margin-top: 12px; opacity: .78; } .cap.on { opacity: 1; }
 .alarm { position: absolute; left: 50%; top: 15vh; transform: translateX(-50%); color: #ff5a38; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; font-size: 16px; white-space: nowrap; }
@@ -42,6 +48,8 @@ const CSS = `
 .list { columns: 3; column-gap: 22px; margin: 0 0 20px; font-size: 14.5px; } .list div { break-inside: avoid; padding: 2px 0; } .list .gone { opacity: .5; } .list .gone b { text-decoration: line-through; font-weight: 400; } .list small { display: block; opacity: .62; font-size: 12px; margin-top: -3px; }
 .rows { margin: 0 0 20px; max-width: 460px; } .rows div { display: flex; justify-content: space-between; gap: 20px; border-bottom: 1px solid rgba(239,233,223,.16); padding: 6px 0; } .rows b { font-weight: 500; text-align: right; }
 .wait { position: fixed; inset: 0; background: #000; color: #efe9df; display: flex; align-items: center; justify-content: center; letter-spacing: .3em; text-transform: uppercase; font: 300 13px "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; transition: opacity 1s; }
+@media (max-height: 760px) { .board { top: 16px; font-size: 13.5px; } .board .row { padding: 4px 10px; } .board .row em { font-size: 11.5px; } .board .top { margin-bottom: 4px; } .board .bar { margin-bottom: 8px; } .board .says { margin-top: 7px; } .board .says p { margin-bottom: 8px; } }
+@media (max-height: 640px) { .board .row:not(.now) em:not(.bad):not(.warn) { display: none; } }
 @media (max-height: 620px) { .radio { bottom: 4vh; } .ask { bottom: 20vh; } .keys { font-size: 12px; bottom: 16px; } }
 `;
 export interface Mark { at: THREE.Vector3; label?: string; hot?: boolean; /** stays at the edge of the picture when it is behind somebody */ always?: boolean }
@@ -60,7 +68,7 @@ export class Hud {
     document.head.append(s);
     this.root.className = 'hud off';
     this.root.append(this.svg);
-    for (const k of ['task', 'side', 'keys', 'ask', 'radio', 'cap', 'alarm']) { const e = document.createElement('div'); e.className = k; this.parts.set(k, e); this.root.append(e); }
+    for (const k of ['task', 'side', 'board', 'keys', 'ask', 'radio', 'cap', 'alarm']) { const e = document.createElement('div'); e.className = k; this.parts.set(k, e); this.root.append(e); }
     this.parts.get('radio')!.setAttribute('role', 'status');
     document.body.append(this.root);
   }
@@ -76,6 +84,8 @@ export class Hud {
   caption(text?: string, small = '') { const c = this.parts.get('cap')!; if (text) this.put('cap', `${text}<em>${small}</em>`); c.classList.toggle('on', !!text); }
   /** Numbers on the right: name, value, how bad it is, and a bar. */
   side(list: [string, string, ('warn' | 'bad' | '')?, number?][]) { this.put('side', list.map(([n, v, c, b]) => `<div class="${c ?? ''}"><small>${n}</small><span>${v}</span>${b === undefined ? '' : `<div class="bar"><i style="width:${Math.round(b * 100)}%${c ? ';background:currentColor' : ''}"></i></div>`}</div>`).join('')); }
+  /** The switch box, as one reads it. Without words it is gone. */
+  board(html = '') { this.put('board', html); }
   mark(k: string, m: Mark) { this.wanted.set(k, m); }
   /** Where a place in the world is on the glass, in points. z below 0: behind the camera. */
   at(p: THREE.Vector3, camera: THREE.PerspectiveCamera): [number, number, number] {
@@ -86,6 +96,7 @@ export class Hud {
   }
   draw(camera: THREE.PerspectiveCamera) {
     for (const [k, e] of this.marks) if (!this.wanted.has(k)) { e.remove(); this.marks.delete(k); }
+    const taken: [number, number][] = [];
     for (const [k, m] of this.wanted) {
       let e = this.marks.get(k);
       if (!e) { e = document.createElement('div'); e.innerHTML = '<div><i></i><span></span></div>'; this.marks.set(k, e); this.root.append(e); }
@@ -96,6 +107,8 @@ export class Hud {
       if (z < 0 || x < b || x > w - b || y < b || y > h - 150) { edge = true; if (z < 0) x = x > w / 2 ? w - b : b; x = Math.min(w - b, Math.max(b, x)); y = Math.min(h - 170, Math.max(b + 90, z < 0 ? h * 0.5 : y)); }
       // Not across the words in the two upper corners.
       y = Math.max(y, b + 90 * Math.min(1, Math.max(0, Math.max(450 - x, x - w + 290) / 90)));
+      // Two signs at the edge would lie on top of each other.
+      if (edge && m.always) { while (taken.some(([a, c]) => Math.abs(a - x) < 110 && Math.abs(c - y) < 46)) y += 48; taken.push([x, y]); }
       e.style.display = edge && !m.always ? 'none' : '';
       e.className = `mark${m.hot ? ' hot' : ''}${edge ? ' edge' : ''}`;
       e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
@@ -106,7 +119,7 @@ export class Hud {
   }
   /** Lines over the picture. */
   lines(html: string) { if (this.was.get('svg') !== html) { this.was.set('svg', html); this.svg.innerHTML = html; } }
-  clear() { this.task(); this.ask(); this.keys(); this.radio(); this.alarm(); this.caption(); this.side([]); this.lines(''); this.wanted.clear(); }
+  clear() { this.task(); this.ask(); this.keys(); this.radio(); this.alarm(); this.caption(); this.side([]); this.board(); this.lines(''); this.wanted.clear(); }
 
   private card?: HTMLElement;
   /** A page with buttons. The first button is ready for the Enter key. */

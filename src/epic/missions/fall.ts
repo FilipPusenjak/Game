@@ -270,7 +270,7 @@ export class Fall implements Mission {
     g.sound.thud(s.done === 'hard' ? 1.4 : 0.8);
     if (s.done === 'hard') g.sound.clank(1.5);
     g.hud.task(); g.hud.keys(); g.hud.side([]); g.hud.lines(''); g.hud.alarm();
-    g.save({ down: { x: s.x, z: s.z, hull: this.hull, hard: s.done === 'hard', touch: s.touch ?? 0 }, night: undefined, water: undefined });
+    g.save({ down: { x: s.x, z: s.z, hull: this.hull, hard: s.done === 'hard', touch: s.touch ?? 0 }, night: undefined, water: undefined, dark: undefined });
     g.teller.run(this.standing());
   }
   onDone?: () => void;

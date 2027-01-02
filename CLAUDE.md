@@ -65,7 +65,7 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - **Between missions** the player builds the base and decides what the next ships bring. It grows from a dozen people to a city.
 - **What goes:** toy people, suppers, wishes, most of the small talk. **What stays:** landing, driving, towing, the cave, storms, and that every world has its own job.
 - The chapter that is online now stays there until the new one is better. Its saved game cannot go on in the new chapter. The owner knows.
-- **Steps:** 1. a look test: pictures of a suit, a ship and the land. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time. Step 1 is done, and the owner said "I think this is the look". Step 2 is done. The owner played it: "It ran smoothly, it feels like the space epic", but "the driving with the reactor was kinda weirdly hard" (mended, see below). Step 3 has begun: the water is done, and the owner has not played it yet. Next is the dark (the storm).
+- **Steps:** 1. a look test: pictures of a suit, a ship and the land. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time. Step 1 is done, and the owner said "I think this is the look". Step 2 is done. The owner played it: "It ran smoothly, it feels like the space epic", but "the driving with the reactor was kinda weirdly hard" (mended, see below). Step 3 has begun: the water and the dark (the storm) are done, and the owner has played neither yet. Next is the fleet.
 - **Mars is the first chapter of this epic, not the whole of it.** The owner asked, and the answer is yes: the plan of chapters in the table further up still stands, one world after the other up to the long silence, every world with its own job, and all of them in this style.
 - **The look test** is in `src/epic`, with a page of its own (`look/index.html`, `vite.look.config.ts`). `npm run build` leaves it out, so nobody meets it in the game. `scripts/look.cjs` takes its five pictures. Nothing in it is a photograph or a painting: the land (36 km wide, worn down by rain that the computer lets fall), the ship, the suit, the fire and the light are all worked out by the code. Its land took 15 seconds to make. In the game it is made once, when the page is built (see below).
 
@@ -101,22 +101,53 @@ The owner called the Mars chapter "a ton of fun" and the right direction, but al
 - **Found while building this:** whoever hammered on E in a panic got in and fell out of the rover again. Now one sits for a second and a half before E means "out". The glow of the sun stood in the fog like a white pillar, because looking down showed the sky above it.
 - **For the next mission:** at the end there is a brown line in the west. That is the storm.
 
+**The dark (step 3, second mission).** The storm. About fifteen minutes. It opens when the water is over, or with "Skip ahead to the storm" on the first page (`further` in `keep.ts`).
+
+| Part | Day | What one does | What is dangerous |
+|---|---|---|---|
+| The field | 1 | Ten solar sails stand 1.2 km from the ship, with a battery under each. Fetch as many as there is time for, with two others | The wall of dust comes in 132 seconds. Whoever stays too long sees a sail tear, and somebody lies under it |
+| The race | 1 | Drive home along posts with lamps. The wall catches everybody half way | One sees two lamps far. Dust stops the motors after 165 seconds |
+| The switch box | 2, 8, 11 | Seven switches, and not enough power for all. Choose what goes dark, and let the days pass | See below |
+| The line | 8 | On foot, along a rope, to the reactor, and brush the dust off its four fins | Warmth for 205 seconds. Running charges the suit. When the posts glow blue, a flash is coming: one hand on the ground (Space) |
+| The search | 11 | Somebody went out to mend the line, and it tore. Look for them on a rope of 42 m. When the rope touches something, follow it | Their air, and one's own warmth. One may give up, and then they are dead |
+| The night | 13 | A flash hits the line, and everything goes out. Push the reactor (Space) and switch on one thing after the other | Who pushes too hard trips it. Without air somebody dies after 62 seconds, and then one more every 14 |
+| The sun | 20 | Look at it | |
+
+- **The switch box is the heart of it** (`rules/power.ts`, its numbers in `data/dark.json`). The reactor gives 36 kW on day two, and every day less, because dust chokes it. Everything together needs 43.
+
+| Switch | kW | Without it |
+|---|---|---|
+| Air | 12 | Cannot be switched off |
+| Sick bay | 5 | Whoever was hurt dies on the first day |
+| Heater of the water tank | 4 | The tank splits after three days, and half of the water is gone |
+| Garden | 9 | Dead after two days |
+| Radio | 4 | Earth calls on day ten, and only then |
+| Warm beds | 6 | The suits begin colder: 50 seconds less outside |
+| Lamps outside | 3 | The posts are nearly dark |
+
+- Batteries fill the gap. The card says before every choice what will be lost, and on which day the fuse goes. A test checks that exactly this happens. With eight batteries everything that matters can be saved by somebody who changes the switches on the right days. With none the garden dies.
+- **Who does what** depends on who is alive (`castOf` in `rules/dark.ts`): somebody who helps in the field, somebody who gets hurt there, somebody who gets lost, one at the reactor and a doctor. In `words.json` such lines belong to `mate`, `hurt`, `lost`, `watt` and `doc`. Also somebody who is completely alone can play it to the end.
+- **The story goes on:** Earth says that four ships are on their way, which cannot turn round. That is the fleet. Whoever had the radio off on day ten hears nothing, and is surprised by them.
+- **Measured.** The computer came through in all of 11 storms without losing anybody, in about six and a half minutes, also when 5 to 11 people had died before. A pretend player with slow hands (0.4 to 0.5 seconds late) managed it at the first try in 17 of 17, eight of them with somebody to cut free. In the real page too.
+- **Found while building this:** the wall of dust first looked like a painted cliff. It needed soft round clouds, light from the side, and wings that get lost in the haze. And when nobody was left who could get lost, the computer planned with one stop too many, and the fuse blew.
+- The heaviest moment has 1.27 million triangles.
+
 **How its code is organised** (`src/epic`, with its page in `epic/index.html` and its own `vite.epic.config.ts`)
 
 | Part | What is in it |
 |---|---|
-| `rules` | The fire, the landing, walking, driving, the rope, the cold, the reactor, where everything lies, and the computer that plays. For the water: `deep.ts` (the canyon), `hang.ts` (the rover on the winch), `drill.ts` (drill and pump) and `water.ts` (the whole mission). No pictures, no browser, no clock, no chance |
-| `missions` | `fall.ts`, `night.ts` and `water.ts` show the rules and tell the story. `camp.ts` is everything that stands around on the first night, `below.ts` everything in the canyon |
-| `data` | `crew.json` (the 24 people, and in which order the cold takes them), `words.json` (every word that is spoken or shown), `deep.json` (the shape of the canyon) |
+| `rules` | The fire, the landing, walking, driving, the rope, the cold, the reactor, where everything lies, and the computer that plays. For the water: `deep.ts` (the canyon), `hang.ts` (the rover on the winch), `drill.ts` (drill and pump) and `water.ts` (the whole mission). For the storm: `power.ts` (switch box and black start) and `dark.ts` (the whole mission). No pictures, no browser, no clock, no chance |
+| `missions` | `fall.ts`, `night.ts`, `water.ts` and `dark.ts` show the rules and tell the story. `camp.ts` is everything that stands around on the first night, `below.ts` everything in the canyon, `haven.ts` everything in the storm |
+| `data` | `crew.json` (the 24 people, and in which order the cold takes them), `words.json` (every word that is spoken or shown), `deep.json` (the shape of the canyon), `dark.json` (the switches and the days of the storm) |
 | `engine.ts`, `air.ts`, `ground.ts`, `carve.ts`, `pebbles.ts`, `lens.ts`, `chase.ts` | The picture: camera and lamps, sun, dust and fog, the land around the camera, the canyon that is cut into it, the stones, the last touches, and the camera that follows the rover in the canyon. `FINES` in `engine.ts` holds the four levels |
-| `ship.ts`, `suit.ts`, `things.ts`, `fx.ts`, `smoke.ts`, `space.ts` | What one sees: ships, people, rover and reactor, fire, dust, Mars from outside |
+| `ship.ts`, `suit.ts`, `things.ts`, `posts.ts`, `wall.ts`, `fx.ts`, `smoke.ts`, `space.ts` | What one sees: ships, people, rover and reactor, the things of the camp in the storm, the wall of dust, fire, dust, Mars from outside |
 | `game.ts`, `script.ts`, `hud.ts`, `menu.ts`, `keys.ts`, `keep.ts`, `sound.ts` | What all missions share: the clock, the story as a list of steps, the display, the pages, the keys, the saved game and the sound |
 | `bake.ts`, `pack.ts`, `scripts/bake.ts` | The land, the patterns and the suits take half a minute to work out. So they are made when the page is built, and lie beside it as one file of 6 MB (`world.bin`). If nothing that they depend on has changed, the file is taken from `node_modules/.cache/epic` |
 
-- The saved game is under `missed-window-fleet` in the browser: how the ship came down, how the night ended, how much water came home and who did not, and the wishes. Whoever plays an earlier mission again has to play the later ones again too.
-- With `#test` at the end of the address, the page does not run by itself. `window.tick(ms, times)` moves it, `window.go` opens a mission, `window.from('race', 800)` begins the water at any part, `window.game` is everything.
+- The saved game is under `missed-window-fleet` in the browser: how the ship came down, how the night ended, how much water came home and who did not, how the storm ended, and the wishes. Whoever plays an earlier mission again has to play the later ones again too.
+- With `#test` at the end of the address, the page does not run by itself. `window.tick(ms, times)` moves it, `window.go` opens a mission, `window.from('race', 800)` begins the water at any part, `window.storm('black')` the storm, `window.game` is everything.
 - People are drawn with a middle number of corners, and a much simpler figure throws their shadow. Before that, the camp on the first night had nearly 4 million triangles in every picture. Now it has about one million.
-- `tests/epic.test.ts` checks the rules, the words and the saved game, and plays all three missions with the computer, and the water with slow hands too.
+- `tests/epic.test.ts` checks the rules, the words and the saved game, and plays all four missions with the computer, and the water and the storm with slow hands too.
 
 **How the first day works (step 1).** About ten minutes, in one go or as three parts from the first page, with up to three stars each.
 - **Landing.** The ship falls, Space burns, W A S D lean it as seen from the camera. A landing slower than 5 in the middle of the ring is a good one, 9.5 breaks the ship. A crash was "only a rehearsal", and one tries again at once. Near the ground the ship stands itself up, because in the measurements 22 of 60 slow-handed computer pilots tipped over. Now none of them does.

@@ -3,7 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import crew from '../src/epic/data/crew.json';
 import words from '../src/epic/data/words.json';
-import { ahead, check } from '../src/epic/keep';
+import { ahead, check, further } from '../src/epic/keep';
+import * as D from '../src/epic/rules/dark';
+import * as P from '../src/epic/rules/power';
 import { above, descend, DOWN, newDescent, steerDown, type Descent } from '../src/epic/rules/descent';
 import { act, helper, LATE, newErrand, over, REST, type Errand, type Event, type Moves, type Place } from '../src/epic/rules/errand';
 import { burn, FIRE, newFire, steerFire, STILL, way, type Fire } from '../src/epic/rules/fire';
@@ -308,18 +310,127 @@ describe('The water', () => {
   });
 });
 
+describe('The dark', () => {
+  const ship = { x: PAD.x, z: PAD.z };
+  const at = D.spotsOf(ship);
+  const p: D.Place = { land: { at: hill, stones: () => [], solids: [...camp(ship).solids, ...D.solidsOf(at)] }, at };
+  const fresh = (n = 3, dead: string[] = []) => D.newDark(p, D.castOf(dead), n, crew.cold.filter(x => !dead.includes(x)));
+  type Hand = (e: D.Dark, t: number) => D.Moves;
+  const goes = (e: D.Dark, hand: Hand, until: (e: D.Dark) => boolean, most = 900) => {
+    const list: [number, D.Event][] = []; let t = 0;
+    while (t < most && !until(e)) { const m = hand(e, t); const [n, ev] = D.act(e, m, p, dt); e = D.held(n, m); t += dt; for (const x of ev) list.push([t, x]); if (ev.some(x => x === 'stalled' || x === 'frozen' || x === 'dark')) break; }
+    return { e, t, list, count: (x: D.Event) => list.filter(l => l[1] === x).length };
+  };
+  const good: Hand = (e, t) => D.helper(e, p, t);
+  const only = (more: Partial<D.Moves>): D.Moves => ({ ...D.REST, ...more });
+  /** Somebody who sees everything almost half a second late, has keys that are only up or down, and needs a moment for every switch. */
+  const slow = (late = 26, stays = false): Hand => {
+    const seen: D.Dark[] = []; let cool = 0;
+    const s = (x: number) => (Math.abs(x) < 0.25 ? 0 : Math.sign(x));
+    return (e, t) => {
+      seen.push(e);
+      const o = seen[Math.max(0, seen.length - late)]; const box = e.part === 'box' || e.part === 'black';
+      let m = D.helper(box || o.part !== e.part ? e : { ...o, was: e.was }, p, t);
+      if (m.press || m.pick) { if (t < cool) m = { ...m, press: false, pick: 0 }; else cool = t + 0.7; }
+      if (stays && e.part === 'field' && e.t < 97 && m.press && D.offer(e, p)?.what === 'call') m = D.REST;
+      return { ...m, drive: { ahead: s(m.drive.ahead), side: s(m.drive.side), burn: m.drive.burn } };
+    };
+  };
+  const part = (k: D.Part, more: Partial<P.Power> = {}) => D.startOf(p, { ...fresh(), power: { ...P.newPower(8, false), ...more } }, k);
+  it('the computer brings everybody through it, whoever is still alive at the beginning', () => {
+    for (const [n, dead] of [[1, []], [2, []], [5, ['tuilagi', 'strand', 'arrieta', 'weir', 'lindqvist']], [6, crew.cold.slice(0, 10)], [7, crew.cold]] as [number, string[]][]) {
+      const r = goes(fresh(n, dead), good, e => e.part === 'sun');
+      expect(r.e.part, `${n}`).toBe('sun'); expect(r.e.dead, `${n}`).toEqual([]); expect(r.e.power.gone).toEqual([]); expect(r.e.power.heard).toBe(true);
+    }
+  });
+  it('somebody with slow hands does it too, also with somebody hurt', () => {
+    const r = goes(fresh(4), slow(), e => e.part === 'sun');
+    expect(r.e.part).toBe('sun'); expect(r.e.dead).toEqual([]);
+    const h = goes(fresh(6), slow(28, true), e => e.part === 'sun');
+    expect(h.count('torn')).toBe(1); expect(h.count('hurtIn')).toBe(1); expect(h.e.part).toBe('sun'); expect(h.e.dead).toEqual([]); expect(h.e.power.hurt).toBe(true);
+  });
+  it('whoever drives off alone leaves the others behind, and they are dead', () => {
+    const e = fresh(); const r = goes({ ...e, mode: 'car', seat: 9 }, () => only({ drive: { ahead: 1, side: 0, burn: false } }), x => x.part === 'race', 60);
+    expect(r.count('left')).toBe(2); expect(r.e.dead.sort()).toEqual([e.cast.hurt, e.cast.mate].sort());
+  });
+  it('dust stops the motors of whoever does not drive on', () => {
+    let e = goes(fresh(), good, x => x.part === 'race').e;
+    e = goes(e, good, x => D.inside(x, x.car, at) > 0.9).e;
+    expect(goes(e, () => only({ drive: { ahead: 0, side: 0, burn: true } }), () => false, 240).count('stalled')).toBe(1);
+  });
+  it('the switch box: what the card says about the coming days is what comes', () => {
+    const r = (n: number) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+    for (let i = 0; i < 60; i++) {
+      let q = P.newPower(Math.floor(r(i) * 11), r(i + 500) < 0.5);
+      for (const [k, id] of (['water', 'garden', 'radio', 'beds', 'lamps', 'sick'] as P.Id[]).entries()) if (r(i * 7 + k) < 0.4) q = P.flip(q, id);
+      for (const day of [P.DAYS.sweep, P.DAYS.lost, P.DAYS.night]) {
+        const says = P.ahead(q, day); const list = P.until(q, day); const end = list[list.length - 1];
+        expect(says.store).toBe(end.store); expect(says.fuse === undefined).toBe(!end.dark.length); expect(end.gone).toEqual(expect.arrayContaining(says.gone));
+        expect(says.fuse === undefined ? end.day === day : end.day === says.fuse + 1).toBe(true);
+        for (const x of list) { expect(x.store).toBeGreaterThanOrEqual(0); expect(x.store).toBeLessThanOrEqual(x.room); }
+        q = { ...end, dark: [] };
+      }
+    }
+  });
+  it('the switch box is a real choice: not everything can stay on, and with few batteries something is lost', () => {
+    const all = P.newPower(10, true);
+    expect(P.ahead(all, P.DAYS.sweep).fuse).toBeDefined();
+    const ends = (n: number, hurt: boolean) => { let q = P.newPower(n, hurt); for (const day of [P.DAYS.sweep, P.DAYS.lost, P.DAYS.night]) { q = { ...q, on: P.best(q) }; expect(P.ahead(q, day).fuse, `${n} ${day}`).toBeUndefined(); q = P.until(q, day).pop()!; if (day === P.DAYS.sweep) q = { ...q, fins: [1, 1, 1, 1] }; } return q; };
+    expect(ends(8, false).gone).toEqual([]); expect(ends(8, true).gone).toEqual([]);
+    expect(ends(0, true).gone).toContain('garden');
+    // Whoever lies in the sick bay dies without power, and air cannot be switched off.
+    expect(P.until(P.flip(P.newPower(8, true), 'sick'), P.DAYS.sweep)[0].hurt).toBe(false);
+    expect(P.flip(all, 'air').on.air).toBe(true);
+  });
+  it('on the line: a hand on the ground saves one from a flash, and running charges the suit', () => {
+    const e = { ...part('line'), flash: 1.5 };
+    expect(goes(e, () => only({ push: true }), () => false, 3).count('spark')).toBe(0);
+    expect(goes(e, () => D.REST, () => false, 3).count('spark')).toBe(1);
+    const run = goes({ ...part('line'), flash: 99 }, x => only({ go: { ...steps(x.foot, at.core, p.land, true) } }), () => false, 12).e.charge;
+    const walks = goes({ ...part('line'), flash: 99 }, x => only({ go: { ...steps(x.foot, at.core, p.land, false) } }), () => false, 12).e.charge;
+    expect(run).toBeGreaterThan(walks * 1.8);
+    expect(goes(part('line'), () => D.REST, () => false, 300).count('frozen')).toBe(1);
+  });
+  it('the rope holds: nobody gets further than it is long, and whoever lies there is always within it', () => {
+    const s = at.line[at.torn];
+    for (let n = 0; n < 40; n++) { const q = D.whereLost(n, at); expect(Math.hypot(q.x - s.x, q.z - s.z)).toBeLessThan(D.ROPE.long - 2); }
+    const r = goes(part('lost'), () => only({ go: { x: D.WIND.x, z: D.WIND.z, run: true, jump: false } }), () => false, 25);
+    expect(Math.hypot(r.e.foot.x - s.x, r.e.foot.z - s.z)).toBeLessThan(D.ROPE.long + 1);
+    const waits = goes(part('lost', { on: { ...P.newPower(8, false).on } }), () => D.REST, e => e.dead.length > 0, 230);
+    expect(waits.e.dead).toEqual([waits.e.cast.lost]);
+  });
+  it('the black start: whoever pushes without a rest trips it, and whoever does nothing loses one after the other', () => {
+    expect(goes(part('black'), () => only({ push: true }), () => false, 30).count('trip')).toBeGreaterThan(0);
+    const r = goes(part('black'), () => D.REST, () => false, 400);
+    expect(r.count('dark')).toBe(1); expect(r.e.dead).toEqual(r.e.cold); expect(new Set(r.e.dead).size).toBe(r.e.dead.length);
+    const s = P.newStart(P.newPower(8, false), false);
+    expect(P.restart(s, false, 'air', dt)[1].map(x => x.what)).toEqual(['refused']);
+  });
+  it('one can begin again with every part, and the rules never change what they were given', () => {
+    for (const k of D.PARTS.slice(0, -2)) { if (k === 'days') continue; const e = part(k); const was = JSON.stringify(e); D.act(e, D.helper(e, p, 1), p, dt); expect(JSON.stringify(e), k).toBe(was); expect(e.dead, k).toEqual([]); }
+  });
+  it('everybody has one job at most, whoever is still alive', () => {
+    for (let i = 0; i < 12; i++) { const dead = crew.cold.slice(0, i); const c = Object.values(D.castOf(dead)).filter(Boolean); expect(new Set(c).size).toBe(c.length); for (const x of c) expect(dead).not.toContain(x); }
+  });
+});
+
 describe('Words and saved games', () => {
   const code = all('src/epic').map(f => readFileSync(f, 'utf8')).join('\n');
   const { lines, text, names } = words as { lines: Record<string, { who: string; text: string }[]>; text: Record<string, string>; names: Record<string, string> };
   it('everybody who speaks has a name, and nobody speaks longer than two lines', () => {
     // In the water a line can belong to a job. Whoever is alive and does it says it.
-    for (const c of Object.values(castOf([]))) expect(names[c], c).toBeTruthy();
-    for (const [k, list] of Object.entries(lines)) { expect(list.length, k).toBeGreaterThan(0); for (const l of list) { expect(names[l.who] ?? ['guide', 'rig', 'eyes'].includes(l.who), `${k}: ${l.who}`).toBeTruthy(); expect(l.text.length, `${k}: ${l.text}`).toBeLessThan(135); } }
+    for (const c of [...Object.values(castOf([])), ...crew.resolute.map(p => p.id)]) expect(names[c], c).toBeTruthy();
+    for (const [k, list] of Object.entries(lines)) { expect(list.length, k).toBeGreaterThan(0); for (const l of list) { expect(names[l.who] ?? ['guide', 'rig', 'eyes', 'mate', 'hurt', 'lost', 'watt', 'doc'].includes(l.who), `${k}: ${l.who}`).toBeTruthy(); expect(l.text.length, `${k}: ${l.text}`).toBeLessThan(135); } }
   });
   it('whatever the code says has words', () => {
     for (const m of code.matchAll(/radio\.say\('(\w+)'/g)) expect(lines[m[1]], m[1]).toBeTruthy();
     const wet = readFileSync('src/epic/missions/water.ts', 'utf8');
     for (const m of wet.matchAll(/(?:radio\.say|\bonce)\('(\w+)'/g)) if (!text[m[1]]) expect(lines[m[1]], m[1]).toBeTruthy();
+    const dim = readFileSync('src/epic/missions/dark.ts', 'utf8');
+    for (const m of dim.matchAll(/(?:\bsay|\bonce|\bput|\btext)\('(\w+)'/g)) expect(lines[m[1]] ?? text[m[1]], m[1]).toBeTruthy();
+    for (const k of ['box', 'boxTwo', 'boxThree', 'light', 'lightAlone', 'count', 'countAll', 'ships', 'surprise', 'earth', 'unheard', 'tears', 'tearsAlone', 'calls', 'calledAlone', 'swallowed', 'swallowedAlone', 'sickDies', 'hurtDies', 'airOn', 'airOnFew', 'firstDies', 'moreDies', 'leaveLost', 'lostAir']) expect(lines[k], k).toBeTruthy();
+    for (const k of ['Air', 'Sick', 'Water', 'Garden', 'Radio', 'Beds', 'Lamps']) { expect(text[`sw${k}`], k).toBeTruthy(); expect(text[`no${k}`], k).toBeTruthy(); if (k !== 'Air' && k !== 'Radio') expect(text[`has${k}`], k).toBeTruthy(); }
+    for (const k of ['unhook', 'stow', 'cutIt', 'liftUp', 'seatIn', 'callIn', 'outAgain', 'brush', 'goIn', 'giveUp', 'darkHome', 'darkFins', 'darkLine', 'darkFollow', 'darkSearch', 'darkBox', 'darkBlack']) expect(text[k], k).toBeTruthy();
     for (const k of ['topFull', 'topHalf', 'topLittle', 'topLost', 'atRopeAlone', 'upLight', 'bolt1', 'bolt2', 'torn', 'leftBehind']) expect(lines[k], k).toBeTruthy();
     for (const k of ['bolts0', 'bolts1', 'bolts2', 'sand', 'gravel', 'rock', 'frost2', 'gas', 'ice']) expect(text[k], k).toBeTruthy();
     for (const m of code.matchAll(/\btext\('(\w+)'\)/g)) expect(text[m[1]], m[1]).toBeTruthy();
@@ -338,6 +449,10 @@ describe('Words and saved games', () => {
     expect(check(JSON.parse(JSON.stringify(wet)))).toEqual(wet);
     expect(check({ ...wet, water: { litres: 'much', dead: [] } }).water).toBeUndefined();
     expect(check({ ...wet, night: undefined }).water).toBeUndefined();
+    const dim = { ...wet, dark: { dead: ['mbeki'], garden: false, litres: 400, heard: true } };
+    expect(check(JSON.parse(JSON.stringify(dim)))).toEqual(dim);
+    expect(check({ ...dim, water: undefined }).dark).toBeUndefined();
+    expect(check({ ...dim, dark: { dead: [], garden: 1, litres: 2, heard: true } }).dark).toBeUndefined();
     for (const bad of [null, 7, 'x', [], { down: { x: 'far' } }, { down: { x: 1, z: 2, hull: 4, hard: false, touch: 1 } }, { night: { dead: [], park: true, warm: 3 } }]) { const k = check(bad); expect(k.down).toBeUndefined(); expect(k.night).toBeUndefined(); expect(k.v).toBe(1); }
   });
   it('whoever skips ahead to the water gets a saved game that opens, and keeps what they have played', () => {
@@ -345,6 +460,10 @@ describe('Words and saved games', () => {
     const k = { ...none, ...ahead(none) };
     expect(check(JSON.parse(JSON.stringify(k)))).toEqual(k);
     expect(k.night!.dead).toEqual([]);
+    const f = { ...none, ...further(none) };
+    expect(check(JSON.parse(JSON.stringify(f)))).toEqual(f);
+    expect(f.water!.litres).toBe(800);
+    expect(further({ ...k, water: { litres: 400, dead: ['bielak'] } }).water).toEqual({ litres: 400, dead: ['bielak'] });
     const down = { x: 320, z: -410, hull: 0.6, hard: true, touch: 8 };
     expect(ahead({ ...none, down }).down).toEqual(down);
     const night = { dead: ['ito'], park: false, warm: 5 };

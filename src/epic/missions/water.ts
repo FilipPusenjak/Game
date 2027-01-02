@@ -231,7 +231,7 @@ export class Water implements Mission {
     this.play = false;
     this.quietHud();
     const litres = Math.round(e.pump.litres);
-    g.save({ water: { litres, dead: e.dead } });
+    g.save({ water: { litres, dead: e.dead }, dark: undefined });
     yield* g.black(1);
     g.radio.clear(); g.radio.cast = { ...this.cast }; for (const id of [...this.before, ...e.dead]) g.radio.silent.add(id);
     g.sound.still();

@@ -98,6 +98,12 @@ export class Sound {
   alarm() { for (const i of [0, 1]) { this.tone(0.075, 0.16, 740, 740, 'square', i * 0.22); } }
   ping() { this.tone(0.045, 1.1, 1318, 1318, 'sine', 0, true); }
   whoosh(size = 1) { this.burst(0.5 * size, 0.9, 300, 2200, 'bandpass', 0.7); this.burst(0.45 * size, 1.5, 1700, 130, 'bandpass', 0.6, 0.35, true); }
+  /** A spark jumps, close by. */
+  crack(size = 1) { this.burst(0.8 * size, 0.07, 6500, 1800, 'highpass', 0.4); for (let i = 1; i < 6; i++) this.burst(0.3 * size * Math.random(), 0.03, 4000 + Math.random() * 3000, 2000, 'bandpass', 0.9, i * 0.035 + Math.random() * 0.03); this.burst(0.7 * size, 1.9, 1200, 70, 'lowpass', 0.5, 0.05, true); this.tone(0.5 * size, 1.1, 90, 30, 'sine', 0.05, true); }
+  /** The air is charged: small ticks, close to the ear. */
+  tick(loud = 1) { this.burst(0.07 * loud, 0.018, 5200 + Math.random() * 2500, 3000, 'bandpass', 1.4); }
+  /** A heavy switch. */
+  lever(on: boolean) { this.burst(0.3, 0.035, 2600, 900, 'bandpass', 0.8); this.tone(0.2, 0.12, on ? 190 : 130, on ? 120 : 60, 'triangle', 0.01); this.burst(0.2, 0.05, 1500, 500, 'bandpass', 0.8, 0.06); }
   /** A breaker falls, and a deck goes dark. */
   dark() { this.tone(0.3, 1.6, 62, 30, 'sine', 0, true); this.burst(0.3, 0.07, 1800, 500); this.tone(0.1, 2.4, 196, 92, 'triangle', 0.05, true); }
   light() { this.burst(0.2, 0.05, 2200, 800); this.tone(0.14, 1.3, 98, 146.8, 'triangle', 0.02, true); this.tone(0.06, 2.2, 293.7, 293.7, 'sine', 0.1, true); }

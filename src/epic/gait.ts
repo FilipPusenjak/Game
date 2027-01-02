@@ -3,7 +3,9 @@ import { clamp, mix, smooth } from './noise';
 import type { Foot } from './rules/foot';
 import type { Pose } from './suit';
 
-export type Does = 'free' | 'holds' | 'kneels' | 'sits' | 'hands';
+export type Does = 'free' | 'holds' | 'kneels' | 'sits' | 'hands' | 'carries' | 'lies' | 'limp' | 'grounds';
+/** how high the hips are */
+const HIPS = 0.98;
 const V3 = (a: number, b: number, c: number): [number, number, number] => [a, b, c];
 /** "t" is the time, for breathing. "does" changes what the arms are for. */
 export function gait(f: Foot, t: number, does: Does = 'free', k = 1): Pose {
@@ -12,6 +14,9 @@ export function gait(f: Foot, t: number, does: Does = 'free', k = 1): Pose {
   const run = smooth(2.6, 4.8, v);
   const breath = Math.sin(t * 1.9) * 0.012;
   if (does === 'sits') return { at: V3(f.x, f.y, f.z), turn: f.turn, low: 0.73, lean: [-0.22, 0.04], left: [0.17, 0.62], right: [0.12, 0.44], bones: { spine: V3(0.12, 0, 0), chest: V3(0.1 + breath, 0, 0), head: V3(0.16 + Math.sin(t * 0.4) * 0.06, Math.sin(t * 0.23) * 0.2, 0), shoulderL: V3(-0.62, 0, -0.1), elbowL: V3(-0.9, 0.5, 0), shoulderR: V3(-0.5, 0, 0.12), elbowR: V3(-1.0, -0.5, 0) } };
+  // On the back in the sand, or in somebody's arms. These two are not for "stand", because their feet do not look for the ground.
+  if (does === 'lies') return { at: V3(f.x, f.y, f.z), turn: f.turn, low: HIPS - 0.2, lean: [-1.48, 0.1], bones: { spine: V3(0.06, 0, 0), chest: V3(0.05 + breath, 0, 0), head: V3(0.1, 0.35 + Math.sin(t * 0.7) * 0.1, 0), thighL: V3(-0.25, 0, 0.14), kneeL: V3(0.5, 0, 0), thighR: V3(0.02, 0, -0.1), kneeR: V3(0.08, 0, 0), shoulderL: V3(-0.5 + Math.sin(t * 2.3) * 0.12, 0, -0.5), elbowL: V3(-0.9, 0.3, 0), shoulderR: V3(0.1, 0, 0.7), elbowR: V3(-0.5, 0, 0) } };
+  if (does === 'limp') return { at: V3(f.x + Math.sin(f.turn) * 0.44, f.y + 1.02, f.z + Math.cos(f.turn) * 0.44), turn: f.turn + Math.PI / 2, low: HIPS, lean: [-1.15, 0], bones: { spine: V3(0.3, 0, 0), chest: V3(0.22, 0, 0), head: V3(0.1, 0.5, 0), thighL: V3(-1.05, 0, 0), kneeL: V3(1.25, 0, 0), thighR: V3(-0.9, 0, 0), kneeR: V3(1.35, 0, 0), shoulderL: V3(-0.5, 0, -0.1), elbowL: V3(-1.3, 0.5, 0), shoulderR: V3(-0.3, 0, 0.2), elbowR: V3(-1.1, -0.5, 0) } };
   const long = 0.62 + v * 0.16;
   const stance = mix(0.58, 0.34, run);
   const reach = Math.min(0.46, long * stance) * go;
@@ -36,6 +41,9 @@ export function gait(f: Foot, t: number, does: Does = 'free', k = 1): Pose {
   if (!f.ground) { const h = clamp(f.vy / 3); left = [0.12, 0.2, 0.12 + h * 0.1]; right = [0.12, -0.16, 0.2]; low = 0.06; bones = { ...bones, shoulderL: V3(-0.5, 0, -0.55), elbowL: V3(-0.7, 0, 0), shoulderR: V3(-0.3, 0, 0.6), elbowR: V3(-0.6, 0, 0) }; }
   if (does === 'holds') { lean += 0.16; low += 0.03; bones = { ...bones, head: V3(-0.22, 0, 0), shoulderL: V3(-0.72 + swing * 0.08, 0, -0.06), elbowL: V3(-1.15, 0.45, 0), shoulderR: V3(0.2, 0, 0.26), elbowR: V3(-1.5, -0.3, 0) }; }
   if (does === 'kneels') { low = mix(low, 0.34, k); lean = mix(lean, 0.42, k); left = [0.15, 0.3, 0]; right = [0.13, -0.28, 0.1]; const w = Math.sin(t * 7) * 0.12; bones = { spine: V3(0.14, 0, 0), chest: V3(0.1, w * 0.4, 0), head: V3(-0.2, 0, 0), shoulderL: V3(-1.0 + w, 0, 0.05), elbowL: V3(-0.55 - w, 0.2, 0), shoulderR: V3(-1.1 - w, 0, -0.05), elbowR: V3(-0.5 + w, -0.2, 0) }; }
+  if (does === 'carries') { lean = Math.max(-0.04, lean - 0.12); low += 0.02; bones = { ...bones, chest: V3(-0.06 + breath, swing * 0.05, 0), head: V3(0.02, calm * Math.sin(t * 0.31) * 0.12, 0), shoulderL: V3(-0.62 + swing * 0.04, 0, 0.1), elbowL: V3(-1.05, 0.35, 0), shoulderR: V3(-0.62 - swing * 0.04, 0, -0.1), elbowR: V3(-1.05, -0.35, 0) }; }
+  // One knee and one hand on the ground, so that the charge runs off
+  if (does === 'grounds') { low = mix(low, 0.47, k); lean = mix(lean, 0.72, k); left = [0.16, 0.34, 0]; right = [0.13, -0.3, 0.1]; bones = { spine: V3(0.3 * k, 0, 0), chest: V3(0.2 * k, 0, 0), head: V3(-0.35 * k, 0, 0), shoulderL: V3(-0.5 * k, 0, -0.2), elbowL: V3(-1.1 * k, 0.4, 0), shoulderR: V3(-1.05 * k, 0, 0.05), elbowR: V3(-0.12, 0, 0) }; }
   if (does === 'hands') { const w = Math.sin(t * 2.1) * 0.05; bones = { spine: V3(0.08, 0, 0), chest: V3(0.06 + breath, 0, 0), head: V3(0.12, 0, 0), shoulderL: V3(-1.05 + w, 0, 0.02), elbowL: V3(-0.5, 0.25, 0), shoulderR: V3(-1.0 - w, 0, -0.02), elbowR: V3(-0.6, -0.25, 0) }; }
   return { at: V3(f.x, f.y + (f.ground ? run * (1 - bob) * 0.05 : 0), f.z), turn: f.turn, low, lean: [lean, Math.sin(f.steps * Math.PI) * 0.035 * go], left, right, bones };
 }

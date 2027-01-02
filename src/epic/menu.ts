@@ -3,12 +3,14 @@ import crew from './data/crew.json';
 import { FINES } from './engine';
 import type { Game } from './game';
 import { clock } from './hud';
-import { ahead } from './keep';
+import { ahead, further } from './keep';
 import type { Phase } from './missions/fall';
+import type { Result, Why as Dims } from './missions/dark';
 import type { Why } from './missions/water';
+import type { Dark } from './rules/dark';
 import { daysOf, type Water } from './rules/water';
 
-export interface Goes { title(): void; fall(from?: Phase): void; night(): void; water(from?: Water): void }
+export interface Goes { title(): void; fall(from?: Phase): void; night(): void; water(from?: Water): void; dark(from?: Dark): void }
 const WHY: Record<string, string> = {
   burnt: 'The hull did not hold. Outside the rings the air is too hot, and every piece of the Amity that hits you tears something open.',
   fast: 'You were too fast. Turn the ship a little earlier, and hold the space bar until you fall slower than 5 metres a second.',
@@ -23,6 +25,11 @@ const FELL: Record<Why, [string, string]> = {
   buried: ['The wall has come down on you', 'The sun does not wait. Be in the rover before the clock says zero, with one full tank if it has to be.'],
   race: ['The rover is a wreck', 'It hit too many rocks in front of the falling wall. Look far ahead, and steer a little at a time.'],
   up: ['The rover is a wreck', 'The way up is long, and the bolts are weak. Rest on the ledges, and drop a tank before the rope tears the winch out.'],
+};
+const DIMMED: Record<Dims, [string, string]> = {
+  stalled: ['The rover has stopped', 'Dust eats the motors, and they last less than three minutes in it. Drive from lamp to lamp without stopping. R puts you back beside the last lamp.'],
+  frozen: ['You did not come back', 'The heater of a suit lasts a little more than three minutes out there, and less if nobody had a warm bed. Walk steadily, and put one hand on the ground before a flash comes.'],
+  dark: ['It is quiet on the Resolute', 'Air comes first. Push the reactor to 12 kilowatts, switch the air on, and only then push on for the rest. Let go of Space before the heat reaches the end.'],
 };
 const settings = (g: Game, back: () => void) => {
   const k = g.kept;
@@ -40,9 +47,11 @@ export const menu = {
     const k = g.kept;
     const page = () => menu.title(g, go);
     g.hud.page('<div class="label">Missed Window</div><h1>The First<br>Fleet</h1><p>Two ships fall towards Mars, with twelve people in each. You command one of them.</p>', [
-      ...(k.night ? [{ text: k.water ? 'Play the water again' : 'Go on: the water', small: 'Two kilometres down a canyon wall, to the ice. About fifteen minutes', main: true, go: () => go.water() }] : []),
+      ...(k.water ? [{ text: k.dark ? 'Play the storm again' : 'Go on: the storm', small: 'Weeks without the sun, and not enough power. About fifteen minutes', main: true, go: () => go.dark() }] : []),
+      ...(k.night ? [{ text: k.water ? 'Play the water again' : 'Go on: the water', small: 'Two kilometres down a canyon wall, to the ice. About fifteen minutes', main: !k.water, go: () => go.water() }] : []),
       k.down ? { text: k.night ? 'Play the first night again' : 'Go on: the first night', small: 'The reactor is two kilometres away, and the batteries will not last', main: !k.night, go: () => go.night() } : { text: 'Begin', small: 'The fall, and the first night. About twenty minutes', main: true, go: () => go.fall() },
       ...(k.night ? [] : [{ text: 'Skip ahead to the water', small: 'What comes before it counts as gone well. You can still play it later', go: () => { g.save(ahead(k)); go.water(); } }]),
+      ...(k.water ? [] : [{ text: 'Skip ahead to the storm', small: k.night ? 'The water counts as gone well. You can still play it later' : 'What comes before it counts as gone well. You can still play it later', go: () => { g.save(further(k)); go.dark(); } }]),
       ...(k.down ? [{ text: 'The fall', small: 'Play the landing again from the beginning', go: () => go.fall() }] : []),
       { text: 'Settings', go: () => settings(g, page) },
     ], 'title');
@@ -75,7 +84,7 @@ export const menu = {
     const all = crew.resolute;
     const alive = all.length - n.dead.length + 1 + (n.park ? 1 : 0);
     const row = (name: string, job: string, gone: boolean) => `<div class="${gone ? 'gone' : ''}"><b>${name}</b><small>${gone ? 'died in the first night' : job}</small></div>`;
-    g.hud.page(`<div class="label">The first night</div><h2>${alive} of 24 are alive</h2><p>${n.dead.length ? 'The reactor runs, and the ship is warm again. It was too late for some of them.' : 'The reactor runs, and the ship is warm.'} ${n.park ? 'Yuna Park is the only one who is left of the Amity.' : 'Nobody is left of the Amity.'}</p><div class="list"><div><b>You</b><small>commander</small></div>${all.map(p => row(p.name, p.job, n.dead.includes(p.id))).join('')}${row('Yuna Park', 'flight engineer, Amity', !n.park)}</div>${n.dead.length ? '' : `<div class="rows"><div>Warmth that was left<b>${clock(n.warm)}</b></div></div>`}`, [
+    g.hud.page(`<div class="label">The first night</div><h2>${alive} of 24 ${alive === 1 ? 'is' : 'are'} alive</h2><p>${n.dead.length ? 'The reactor runs, and the ship is warm again. It was too late for some of them.' : 'The reactor runs, and the ship is warm.'} ${n.park ? 'Yuna Park is the only one who is left of the Amity.' : 'Nobody is left of the Amity.'}</p><div class="list"><div><b>You</b><small>commander</small></div>${all.map(p => row(p.name, p.job, n.dead.includes(p.id))).join('')}${row('Yuna Park', 'flight engineer, Amity', !n.park)}</div>${n.dead.length ? '' : `<div class="rows"><div>Warmth that was left<b>${clock(n.warm)}</b></div></div>`}`, [
       { text: n.dead.length ? 'Live with it' : 'Go on', small: 'The water. There is enough for nine days', main: true, go: () => go.water() },
       { text: 'Play the night again', go: () => go.night() },
       { text: 'Again from the fall', go: () => go.fall() },
@@ -88,7 +97,7 @@ export const menu = {
     const alive = crew.resolute.length - gone.length + 1 + (n.park ? 1 : 0);
     const row = (name: string, job: string, why: string) => `<div class="${why ? 'gone' : ''}"><b>${name}</b><small>${why || job}</small></div>`;
     g.hud.page(`<div class="label">The water</div><h2>${w.litres} litres</h2><div class="rows"><div>Water for everybody<b>${daysOf(w.litres, alive)} days more</b></div><div>Alive<b>${alive} of 24</b></div></div><p>${w.litres >= 1.95 * 400 ? 'Both tanks are full, and now everybody knows where the ice is.' : w.litres >= 0.95 * 400 ? 'It is not much, but everybody knows where the ice is now.' : 'It is very little. Somebody will have to go down again soon.'} ${w.dead.length ? `${crew.resolute.find(p => p.id === w.dead[0])?.name} did not come home.` : 'Everybody who went has come home.'}</p><div class="list"><div><b>You</b><small>commander</small></div>${crew.resolute.map(p => row(p.name, p.job, n.dead.includes(p.id) ? 'died in the first night' : w.dead.includes(p.id) ? 'died for the water' : '')).join('')}${n.park ? row('Yuna Park', 'flight engineer, Amity', '') : ''}</div>`, [
-      { text: w.dead.length ? 'Live with it' : 'Go on', small: 'This is as far as the story goes for now. The next mission is the storm', main: true, go: () => go.title() },
+      { text: w.dead.length ? 'Live with it' : 'Go on', small: 'The storm. That brown line in the west is not hills', main: true, go: () => go.dark() },
       { text: 'Play the water again', go: () => go.water() },
       { text: 'To the first page', go: () => go.title() },
     ]);
@@ -98,6 +107,27 @@ export const menu = {
     g.hud.page(`<h2>${head}</h2><p>${text}</p>`, [
       { text: 'Try again', small: { rope: 'From the edge', gully: 'From the foot of the wall', floor: 'From the floor of the canyon', drill: 'From the drilling', pump: 'From the first litre', race: 'From the falling wall', up: 'From the foot of the rope', done: '' }[from.part], main: true, go: () => go.water(from) },
       { text: 'Play the water from the beginning', go: () => go.water() },
+      { text: 'To the first page', go: () => go.title() },
+    ]);
+  },
+  /** What the storm has left. */
+  light(g: Game, go: Goes) {
+    const [n, w, d] = [g.kept.night!, g.kept.water!, g.kept.dark as Result];
+    const gone = [...n.dead, ...w.dead, ...d.dead];
+    const alive = crew.resolute.length - gone.filter(x => x !== 'park').length + 1 + (n.park && !gone.includes('park') ? 1 : 0);
+    const row = (name: string, job: string, why: string) => `<div class="${why ? 'gone' : ''}"><b>${name}</b><small>${why || job}</small></div>`;
+    const why = (id: string) => (n.dead.includes(id) ? 'died in the first night' : w.dead.includes(id) ? 'died for the water' : d.dead.includes(id) ? 'died in the storm' : '');
+    g.hud.page(`<div class="label">The dark</div><h2>${alive} of 24 ${alive === 1 ? 'is' : 'are'} alive</h2><div class="rows"><div>The garden<b>${d.garden ? 'alive' : 'dead'}</b></div><div>Water<b>${d.litres} litres, ${daysOf(d.litres, alive)} days</b></div><div>Earth<b>${d.heard ? 'heard on day ten' : 'not heard'}</b></div></div><p>${d.garden ? 'There will be fresh food, and some of the air makes itself.' : 'There will be no fresh food until the next ships come.'} ${d.litres < w.litres ? 'The tank froze and split, and half of the water is gone.' : ''} ${d.heard ? 'Four ships are on their way, and they cannot turn round.' : 'Four new stars move across the sky. Those are ships, and nobody knew that they were coming.'}</p><div class="list"><div><b>You</b><small>commander</small></div>${crew.resolute.map(p => row(p.name, p.job, why(p.id))).join('')}${n.park ? row('Yuna Park', 'flight engineer, Amity', why('park')) : ''}</div>`, [
+      { text: d.dead.length ? 'Live with it' : 'Go on', small: 'This is as far as the story goes for now. The next mission is the fleet', main: true, go: () => go.title() },
+      { text: 'Play the storm again', go: () => go.dark() },
+      { text: 'To the first page', go: () => go.title() },
+    ]);
+  },
+  dimmed(g: Game, go: Goes, why: Dims, from: Dark) {
+    const [head, text] = DIMMED[why];
+    g.hud.page(`<h2>${head}</h2><p>${text}</p>`, [
+      { text: 'Try again', small: { field: 'From the sails', race: 'From the moment the wall comes', box: 'From the switch box', line: 'From the door of the ship', lost: 'From the torn line', black: 'From the moment it went dark', days: '', sun: '', done: '' }[from.part], main: true, go: () => go.dark(from) },
+      { text: 'Play the storm from the beginning', go: () => go.dark() },
       { text: 'To the first page', go: () => go.title() },
     ]);
   },

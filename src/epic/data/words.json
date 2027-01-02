@@ -8,7 +8,12 @@
   "hale": "Marcus Hale, aboard the Amity",
   "park": "Yuna Park, Amity",
   "bielak": "Tomasz Bielak, geologist",
-  "tuilagi": "Sefa Tuilagi, rigger"
+  "tuilagi": "Sefa Tuilagi, rigger",
+  "arrieta": "Luis Arrieta, machinist",
+  "mbeki": "Grace Mbeki, builder",
+  "ito": "Hana Ito, chemist",
+  "haddad": "Noor Haddad, botanist",
+  "earth": "Earth, eleven minutes ago"
  },
  "text": {
   "now": "Now",
@@ -64,7 +69,7 @@
   "warmth": "Warmth left",
   "frost": "No warmth",
   "airLeft": "Yuna's air",
-  "ropeBar": "Rope",
+  "ropeBar": "Rope left",
   "power": "Reactor power",
   "waterDown": "Go down the wall on the rope. Stop before the ledges",
   "waterGully": "Follow the gully down to the floor of the canyon",
@@ -124,7 +129,103 @@
   "gas": "gas",
   "ice": "ice",
   "radar": "Radar",
-  "skipKey": "skip"
+  "skipKey": "skip",
+  "darkField": "Fetch the batteries before the wall is here",
+  "darkFieldLast": "Get into the rover",
+  "darkCut": "Cut {name} free",
+  "darkLift": "Bring {name} to the rover",
+  "darkWait": "Wait for the others",
+  "darkGo": "Drive home along the lamps",
+  "darkRace": "Follow the lamps to the ship",
+  "darkBox": "Choose what keeps its power",
+  "darkDays": "Day {n}",
+  "darkLine": "Follow the rope to the reactor",
+  "darkFins": "Brush all four fins",
+  "darkHome": "Back along the rope to the ship",
+  "darkSearch": "Walk a circle at the end of the rope",
+  "darkFollow": "The rope has caught. Follow it",
+  "darkBring": "Carry {name} home along the lamps",
+  "darkBlack": "Bring the reactor back, and switch everything on again",
+  "unhook": "Hold to unhook the battery",
+  "stow": "Put it on the rover",
+  "cutIt": "Hold to cut the sail",
+  "liftUp": "Pick {name} up",
+  "seatIn": "Put {name} into the rover",
+  "callIn": "Call everybody, and get in",
+  "outAgain": "Get out",
+  "brush": "Hold to brush the dust off",
+  "goIn": "Go in",
+  "giveUp": "Go in without {name}",
+  "wallBar": "The wall",
+  "boxesBar": "Batteries",
+  "motorBar": "Motors",
+  "shipBar": "To the ship",
+  "chargeBar": "Charge in the suit",
+  "warmBar": "Warmth in the suit",
+  "airLost": "Air of {name}",
+  "airHurt": "Air of {name}",
+  "finsBar": "Clean fins",
+  "handDown": "One hand on the ground!",
+  "offLine": "You have lost the lamps",
+  "windAlarm": "The sails are tearing",
+  "stallAlarm": "The motors are choking",
+  "toGround": "one hand on the ground",
+  "choose": "choose",
+  "switchIt": "switch",
+  "letPass": "let the days pass",
+  "push": "push the reactor",
+  "carRover": "The rover",
+  "hurtMark": "{name}",
+  "lastPost": "Last post",
+  "reactorMark": "Reactor",
+  "swAir": "Air",
+  "swSick": "Sick bay",
+  "swWater": "Heater of the water tank",
+  "swGarden": "Garden",
+  "swRadio": "Radio to Earth",
+  "swBeds": "Warm beds",
+  "swLamps": "Lamps outside",
+  "noAir": "Never off",
+  "noSick": "{name} dies on the first day without it",
+  "noWater": "The tank splits in {n}",
+  "noGarden": "The plants die in {n}",
+  "noRadio": "Earth calls on day {d}",
+  "noRadioLate": "Earth has called already",
+  "noBeds": "Cold suits: less time outside",
+  "noLamps": "The posts outside are nearly dark",
+  "isGone": "Lost",
+  "hasSick": "{name} lives on it",
+  "hasWater": "Keeps {l} litres from freezing",
+  "hasGarden": "Fresh food, and some of the air",
+  "hasBeds": "People sleep, and their suits get warm",
+  "hasLamps": "One finds the way outside",
+  "aDay": "1 day",
+  "someDays": "{n} days",
+  "makes": "Reactor",
+  "uses": "In use",
+  "stores": "Batteries",
+  "daySmall": "Day {d} of the storm",
+  "fuseOn": "On day {d} the batteries are empty, and the fuse goes: one day without anything but air.",
+  "lossOn": "Until day {d} you lose: {what}.",
+  "enough": "Enough until day {d}. Then {p}% is left in the batteries.",
+  "full": "Enough until day {d}, and the batteries stay full.",
+  "heatBar": "Heat of the reactor",
+  "freeBar": "free",
+  "needs": "needs {kw} kW",
+  "secondsLeft": "{s} s",
+  "isOn": "on",
+  "tripBar": "Too hot. Wait {s}",
+  "skipStorm": "Skip ahead to the storm",
+  "no": "nothing",
+  "isHere": "Here",
+  "darkLiftOut": "Pick {name} up",
+  "shipMark": "Ship",
+  "lampMark": "Next lamp",
+  "toLamps": "lost? Back to the lamps",
+  "halfWater": "half of the water",
+  "theGarden": "the garden",
+  "eleven": "eleven",
+  "twelve": "twelve"
  },
  "lines": {
   "space": [
@@ -926,6 +1027,428 @@
    {
     "who": "eyes",
     "text": "Hills do not come closer."
+   }
+  ],
+  "dark": [
+   {
+    "who": "okafor",
+    "text": "It was a line yesterday. Now it is a wall, and it is five kilometres away.",
+    "rest": 0.2
+   },
+   {
+    "who": "watt",
+    "text": "Nobody knows how long these last. Two weeks. Eight. In there the sails see no sun, and they make nothing.",
+    "rest": 0.3
+   },
+   {
+    "who": "mate",
+    "text": "Then we take what they have saved up. Ten batteries, one under each sail. Two minutes, commander."
+   }
+  ],
+  "sails": [
+   {
+    "who": "mate",
+    "text": "I start at the far end. The box under the sail, unhook it, and back to the rover."
+   }
+  ],
+  "warned": [
+   {
+    "who": "okafor",
+    "text": "One minute. I can see the top of it from here, and I am standing under a ship."
+   },
+   {
+    "who": "hurt",
+    "text": "One more on my side. I have it, I have it."
+   }
+  ],
+  "tears": [
+   {
+    "who": "mate",
+    "text": "Sail is gone! {hurt} is under it!"
+   },
+   {
+    "who": "hurt",
+    "text": "I am fine. No. No, I am not. Something is hissing."
+   }
+  ],
+  "tearsAlone": [
+   {
+    "who": "okafor",
+    "text": "A sail has come down on {hurt}. Commander, you are the closest."
+   }
+  ],
+  "cutFree": [
+   {
+    "who": "hurt",
+    "text": "My leg. I think the mast was in a hurry, too."
+   }
+  ],
+  "hurtIn": [
+   {
+    "who": "doc",
+    "text": "Patch over the hole, and press on it. The patch is not good. That suit has about {air} minutes left."
+   }
+  ],
+  "calls": [
+   {
+    "who": "mate",
+    "text": "Everybody in. Leave the rest."
+   }
+  ],
+  "calledAlone": [
+   {
+    "who": "okafor",
+    "text": "Good. Come home."
+   }
+  ],
+  "leaves": [
+   {
+    "who": "okafor",
+    "text": "Commander. {name} was still out there."
+   }
+  ],
+  "drives": [
+   {
+    "who": "okafor",
+    "text": "Follow the lamps. When you cannot see the next one, stop looking for the ship, and look for the next one."
+   }
+  ],
+  "swallowed": [
+   {
+    "who": "mate",
+    "text": "There goes the sun."
+   }
+  ],
+  "swallowedAlone": [
+   {
+    "who": "okafor",
+    "text": "I have lost you. I am still here. Follow the lamps."
+   }
+  ],
+  "dusty": [
+   {
+    "who": "watt",
+    "text": "The motors are breathing dust. Do not stop now, or they will not start again."
+   }
+  ],
+  "lights": [
+   {
+    "who": "okafor",
+    "text": "I see your lamps. I see them. Slowly, there is a ship here."
+   }
+  ],
+  "hurtDies": [
+   {
+    "who": "doc",
+    "text": "{name} has stopped breathing. I am sorry. Nobody could have been quicker."
+   }
+  ],
+  "box": [
+   {
+    "who": "watt",
+    "text": "This is all of it, commander. Seven switches. The reactor makes {kw} kilowatts, and every day a little less.",
+    "rest": 0.2
+   },
+   {
+    "who": "watt",
+    "text": "The batteries can fill the gap for a while. If you ask for more than there is, the fuse goes, and then it is dark."
+   }
+  ],
+  "boxHurt": [
+   {
+    "who": "doc",
+    "text": "{name} lies in the sick bay, on a machine that breathes. I will not say twice which switch that is."
+   }
+  ],
+  "fused": [
+   {
+    "who": "watt",
+    "text": "That was the fuse. We asked for more than there is, and for a day there was only air."
+   }
+  ],
+  "lineOut": [
+   {
+    "who": "watt",
+    "text": "The reactor is choking. It cools itself with four fins, and there is a hand of dust on each of them.",
+    "rest": 0.2
+   },
+   {
+    "who": "okafor",
+    "text": "It is a hundred and seventy metres, along the rope. Walk. Whoever runs in this gets charged up like a battery."
+   },
+   {
+    "who": "okafor",
+    "text": "One hand on the ground lets it out again."
+   }
+  ],
+  "blue": [
+   {
+    "who": "watt",
+    "text": "The posts are glowing blue. That is a flash on its way. Down, commander, one hand on the ground!"
+   }
+  ],
+  "hitYou": [
+   {
+    "who": "doc",
+    "text": "That one went through the heater of your suit. You will be cold sooner now."
+   }
+  ],
+  "fin": [
+   {
+    "who": "watt",
+    "text": "Temperature is falling. That is good. That is the first good number today."
+   }
+  ],
+  "fins": [
+   {
+    "who": "watt",
+    "text": "Listen to it. It breathes again. Now come home before you stop."
+   }
+  ],
+  "coldHands": [
+   {
+    "who": "doc",
+    "text": "Your fingers are at minus four, commander. They are needed here."
+   }
+  ],
+  "boxTwo": [
+   {
+    "who": "okafor",
+    "text": "Day ten is the day when Earth looks at us. If the radio has power on that day, we will hear them. If it has not, we will not."
+   }
+  ],
+  "earth": [
+   {
+    "who": "earth",
+    "text": "Resolute, this is Earth. We cannot see you. We do not know if anybody hears this.",
+    "rest": 0.2
+   },
+   {
+    "who": "earth",
+    "text": "Four ships are on their way to you. They cannot turn round. Please be there.",
+    "rest": 0.4
+   }
+  ],
+  "unheard": [
+   {
+    "who": "okafor",
+    "text": "Day ten. That was the hour of Earth. Nobody will ever tell us what they said."
+   }
+  ],
+  "gone": [
+   {
+    "who": "okafor",
+    "text": "{name} went out to mend the line, and the line has torn. That was nine minutes ago.",
+    "rest": 0.2
+   },
+   {
+    "who": "lost",
+    "text": "I let go of it for one second. I have been walking back to it ever since."
+   },
+   {
+    "who": "okafor",
+    "text": "Tie yourself to the last post. Go out as far as the rope lets you, and then walk a circle. It will catch on whoever lies there."
+   }
+  ],
+  "goneTalk": [
+   {
+    "who": "lost",
+    "text": "I am going to sit down for a bit. It is warmer when one sits."
+   },
+   {
+    "who": "doc",
+    "text": "It is not. Stand up. Stand up, and tell me the names of everybody you went to school with."
+   }
+  ],
+  "goneTalk2": [
+   {
+    "who": "lost",
+    "text": "There was a Peter. There were two Peters."
+   }
+  ],
+  "feels": [
+   {
+    "who": "okafor",
+    "text": "Your rope has caught on something. Follow it."
+   }
+  ],
+  "finds": [
+   {
+    "who": "lost",
+    "text": "Is that a lamp? I have made up quite a few of those."
+   }
+  ],
+  "brings": [
+   {
+    "who": "doc",
+    "text": "Alive, very cold, and very sorry. Both of you, inside."
+   }
+  ],
+  "lostAir": [
+   {
+    "who": "doc",
+    "text": "There is no more air in that suit. Come in, commander. You have to come in."
+   }
+  ],
+  "leaveLost": [
+   {
+    "who": "okafor",
+    "text": "Nobody could have stayed out longer. I want you to know that I said so."
+   }
+  ],
+  "boxThree": [
+   {
+    "who": "watt",
+    "text": "Two more days, and then somebody sweeps again. There is {left} in the batteries."
+   }
+  ],
+  "out": [
+   {
+    "who": "watt",
+    "text": "It has hit the line. The reactor has switched itself off. Everything is off.",
+    "rest": 0.1
+   },
+   {
+    "who": "okafor",
+    "text": "No fans. What we have in here is what we are breathing."
+   },
+   {
+    "who": "watt",
+    "text": "I bring it back by hand. Space pushes it. Push too hard, and it gets too hot and stops."
+   },
+   {
+    "who": "watt",
+    "text": "Switch things on as soon as it can carry them. Air first."
+   }
+  ],
+  "tripped": [
+   {
+    "who": "watt",
+    "text": "Too hot! It has stopped. Five seconds, and we begin again."
+   }
+  ],
+  "airOn": [
+   {
+    "who": "doc",
+    "text": "The fans are turning. I can hear {n} people being very quiet."
+   }
+  ],
+  "airOnFew": [
+   {
+    "who": "doc",
+    "text": "The fans are turning. Somebody is crying, and that needs air, so that is good."
+   }
+  ],
+  "firstDies": [
+   {
+    "who": "okafor",
+    "text": "{name}. {name}! Commander, we need air, now."
+   }
+  ],
+  "moreDies": [
+   {
+    "who": "okafor",
+    "text": "We have lost {name}."
+   }
+  ],
+  "sickDies": [
+   {
+    "who": "doc",
+    "text": "The machine has stopped, and {name} with it. I did it by hand as long as I could."
+   }
+  ],
+  "holds": [
+   {
+    "who": "watt",
+    "text": "It holds. Everything that is left is on, and it holds. I am going to sit down on the floor now."
+   }
+  ],
+  "light": [
+   {
+    "who": "okafor",
+    "text": "Commander. Come outside. Leave the lamp.",
+    "rest": 1.2
+   },
+   {
+    "who": "mate",
+    "text": "Look at the ground. I have got a shadow.",
+    "rest": 0.6
+   },
+   {
+    "who": "lost",
+    "text": "Mine is thinner than it was.",
+    "rest": 0.8
+   }
+  ],
+  "lightAlone": [
+   {
+    "who": "okafor",
+    "text": "Commander. Come outside. Leave the lamp.",
+    "rest": 1.2
+   },
+   {
+    "who": "watt",
+    "text": "I have got a shadow again. I never thanked it for anything.",
+    "rest": 0.8
+   }
+  ],
+  "count": [
+   {
+    "who": "doc",
+    "text": "{n} went into the storm. I have counted {m} today. I counted twice.",
+    "rest": 0.8
+   }
+  ],
+  "countAll": [
+   {
+    "who": "doc",
+    "text": "{n} went into the storm, and I have counted {m} today. I counted twice, because I liked it so much.",
+    "rest": 0.8
+   }
+  ],
+  "gardenLost": [
+   {
+    "who": "haddad",
+    "text": "The garden is gone. It is all still standing there, and when one touches it, it falls.",
+    "rest": 0.6
+   }
+  ],
+  "tankLost": [
+   {
+    "who": "watt",
+    "text": "The tank has frozen and split. Half of what you fetched is a very pretty sculpture now.",
+    "rest": 0.6
+   }
+  ],
+  "ships": [
+   {
+    "who": "okafor",
+    "text": "Earth said four ships. Nobody has told them that we have one place to land.",
+    "rest": 0.8
+   }
+  ],
+  "surprise": [
+   {
+    "who": "watt",
+    "text": "Commander, there are four new stars up there, and they are moving.",
+    "rest": 0.6
+   },
+   {
+    "who": "okafor",
+    "text": "Those are ships. So that is what Earth wanted to say.",
+    "rest": 0.8
+   }
+  ],
+  "gardenNow": [
+   {
+    "who": "watt",
+    "text": "The garden has frozen. Noor is standing in there with a lamp, and nobody is going to tell them to come out."
+   }
+  ],
+  "tankNow": [
+   {
+    "who": "watt",
+    "text": "Did you hear that? That was the tank. It sounded like a bell, and half of the water is ice now."
    }
   ]
  }
