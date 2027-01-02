@@ -47,6 +47,27 @@ After Ceres the player chooses the order of the next four.
 - **Steps:** 1. a playable piece of Mars: land a ship, place a few buildings, drive a rover. 2. the whole Mars chapter. 3. the Moon, crew and Vane. 4. Ceres, and flying between worlds. 5. Venus and Mercury. 6. Europa and Titan. 7. the long silence and the ending. 8. sound, difficulty and polish.
 - Step 1 is done. The owner played it, liked it, and asked for the whole Mars chapter, "as good looking and as fun to play as possible". That is step 2, see "The Mars chapter" below.
 
+### The change of style (agreed after the owner played the Mars chapter)
+The owner called the Mars chapter "a ton of fun" and the right direction, but also "slice of life animal crossing on mars". What was wrong: the toy look, the cozy mood, what one does, and that nothing is really dangerous. What it should be: **a big space epic**, "huge ships, dangerous landings, vast landscapes and a serious story, more like Interstellar", and **serious but stylised**: normal body shapes, proper space suits, worn metal, calmer colours. It still has to run well on a laptop. Where this disagrees with "The Mars chapter" below, this counts.
+- **The player commands the first fleet.** Big missions take the place of the village days:
+
+| Mission | What the player does by hand |
+|---|---|
+| The fall | Bring a huge ship through the air of Mars. The ship beside it breaks apart |
+| First night | Get a reactor out of the wreck and running before people freeze |
+| Water | Drive down into a canyon kilometres deep and drill for ice |
+| The dark | A dust storm hides the sun for weeks. Choose what keeps its power |
+| The fleet | Land several ships in one window. One is damaged. Choose the order |
+| The cave | Go down into a cavern big enough for a city |
+| The missed window | 26 months without help from Earth, and then the city lights up |
+
+- **Danger is real.** People with names can die, and stay dead. One can replay a mission, or live with what happened. Air, power, water and heat really run out.
+- **Between missions** the player builds the base and decides what the next ships bring. It grows from a dozen people to a city.
+- **What goes:** toy people, suppers, wishes, most of the small talk. **What stays:** landing, driving, towing, the cave, storms, and that every world has its own job.
+- The chapter that is online now stays there until the new one is better. Its saved game cannot go on in the new chapter. The owner knows.
+- **Steps:** 1. a look test: pictures of a suit, a ship and the land. The owner says yes or no before more is built. 2. one playable piece: the fall and the first night. 3. the rest, a mission or two at a time.
+- **The look test** is in `src/epic`, with a page of its own (`look/index.html`, `vite.look.config.ts`). `npm run build` leaves it out, so nobody meets it in the game. `scripts/look.cjs` takes its five pictures. Nothing in it is a photograph or a painting: the land (36 km wide, worn down by rain that the computer lets fall), the ship, the suit, the fire and the light are all worked out by the code. Not known yet: how fast it runs on a laptop while somebody plays. The land takes about 15 seconds to make, which is too long for a game.
+
 **How the first day works (step 1).** About ten minutes, in one go or as three parts from the first page, with up to three stars each.
 - **Landing.** The ship falls, Space burns, W A S D lean it as seen from the camera. A landing slower than 5 in the middle of the ring is a good one, 9.5 breaks the ship. A crash was "only a rehearsal", and one tries again at once. Near the ground the ship stands itself up, because in the measurements 22 of 60 slow-handed computer pilots tipped over. Now none of them does.
 - **The town.** Six crates for eight people. The ground matters: ice, high ground and neighbours. Before a building is placed, a label shows what it gives there and why. Drones carry the crates, and the buildings unfold. Everything can be moved. Homes beside the loud ice works cost a star, and homes beside the greenhouse earn one.
