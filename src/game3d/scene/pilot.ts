@@ -180,6 +180,8 @@ export interface Around {
   eye: THREE.Vector3;
   /** how dark it is, 0 to 1 */
   dark: number;
+  /** how far light gets from here in this direction before something stands in its way, at most this far */
+  free?: (from: THREE.Vector3, way: THREE.Vector3, far: number) => number;
   /** a sound */
   ding?: (name: 'step' | 'jump' | 'thump') => void;
 }
@@ -248,6 +250,7 @@ export class Pilot extends THREE.Group {
   private hauls = { much: 0, side: 0 };
   private askedPose: Pose = STAND;
   private lit = 0;
+  private reach = { beam: 40, spot: 40 };
   private fresh = true;
 
   constructor() {
@@ -401,12 +404,28 @@ export class Pilot extends THREE.Group {
     this.boots.material.color.set('#ffffff').lerp(C.set('#c0643c'), this.dusty * 0.85);
     this.lit += (this.lamp - this.lit) * ease(5);
     this.spot.intensity = this.lit * 62;
+    if (this.lit > 0.02) this.shines(ease(14), a);
     this.glow.emissiveIntensity = 0.45 + this.lit * 5;
     this.stripe.emissiveIntensity = smooth(0.35, 0.9, a.dark) * 2.2;
     this.beam.visible = this.lit > 0.02;
     this.beam.material.uniforms.a.value = this.lit * 0.1 * clamp(a.dark + 0.1);
     this.was.set(w.x, w.y, w.z);
     this.fresh = false;
+  }
+
+  /** The light ends where it meets a wall. Before, it came out again on the other side of the ship. */
+  private shines(ease: number, a: Around) {
+    if (!a.free) return;
+    this.spot.getWorldPosition(FROM);
+    const look = (side: number) => a.free!(FROM, this.spot.target.getWorldPosition(WAY).sub(FROM).normalize().applyAxisAngle(UP, side), 40);
+    const ahead = look(0);
+    // Whoever stands at the corner of a house still lights the way beside it.
+    const most = Math.max(ahead, look(0.3), look(-0.3));
+    const k = this.fresh ? 1 : ease;
+    this.reach.beam += (ahead - this.reach.beam) * (ahead < this.reach.beam ? 1 : k);
+    this.reach.spot += (most - this.reach.spot) * k;
+    this.beam.material.uniforms.end.value = this.reach.beam / SIZE;
+    this.spot.distance = Math.min(55, this.reach.spot * 1.25 + 2);
   }
 
   // ---------- what the body does ----------
@@ -640,6 +659,8 @@ const E = new THREE.Euler();
 const C = new THREE.Color();
 const NIGHT = new THREE.Color('#3b2434');
 const UP = new THREE.Vector3(0, 1, 0);
+const FROM = new THREE.Vector3();
+const WAY = new THREE.Vector3();
 
 /** A strip of cloth: a chain of points that the wind pulls along. */
 class Ribbon {
@@ -733,9 +754,9 @@ function makeBeam() {
   const long = 13;
   const g = new THREE.ConeGeometry(long * Math.tan(0.44), long, 30, 1, true).rotateX(-Math.PI / 2).translate(0, 0, long / 2);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, uniforms: { a: { value: 0 } },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, uniforms: { a: { value: 0 }, end: { value: 40 } },
     vertexShader: 'varying float vFar; varying vec3 vN; varying vec3 vV; void main(){ vFar = position.z / 13.0; vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
-    fragmentShader: 'varying float vFar; varying vec3 vN; varying vec3 vV; uniform float a; void main(){ float e = pow(abs(dot(normalize(vN), normalize(vV))), 1.5); gl_FragColor = vec4(vec3(1.0, 0.86, 0.62), a * e * pow(1.0 - vFar, 1.6) * smoothstep(0.0, 0.06, vFar)); }',
+    fragmentShader: 'varying float vFar; varying vec3 vN; varying vec3 vV; uniform float a; uniform float end; void main(){ float e = pow(abs(dot(normalize(vN), normalize(vV))), 1.5); float z = vFar * 13.0; gl_FragColor = vec4(vec3(1.0, 0.86, 0.62), a * e * pow(1.0 - vFar, 1.6) * smoothstep(0.0, 0.06, vFar) * (1.0 - smoothstep(end * 0.6, end, z))); }',
   }));
   m.renderOrder = 5;
   m.visible = false;

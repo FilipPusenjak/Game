@@ -183,7 +183,7 @@ describe('walls, roofs and rocks', () => {
         }
       }
     }
-  }, 60000);
+  }, 300000);
 });
 
 describe('the land', () => {

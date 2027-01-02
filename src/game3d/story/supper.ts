@@ -11,6 +11,7 @@ import { middle, yards, type Stands } from '../rules/town';
 import { AHEAD } from '../scene/camp';
 import { NightSky, type Night } from '../scene/nights';
 import type { Somebody } from '../scene/people';
+import { hallDoor } from '../scene/hall';
 import type { Seat } from '../scene/tables';
 import { V } from '../world';
 import { atTable, bed, CAMP, houseOf, keep } from './home';
@@ -80,7 +81,7 @@ export function* hear(p: Play, all: Line[]): Scene {
 }
 const sitDown = (s: Somebody, q: Seat) => {
   s.sit(q.x, q.z, q.turn, q.high || 0.5, q.floor);
-  if (!q.high) { s.put(q.x, q.z, q.turn); s.holds = 'bowl'; s.do(''); } else s.do('eat');
+  if (!q.high) { s.put(q.x, q.z, q.turn); s.holds = 'flask'; s.do(''); } else s.do('eat');
   s.hurry = false;
 };
 // ---------- supper ----------
@@ -101,11 +102,14 @@ export function* gather(p: Play, laid: Laid | Supper, more: string[] = []): Scen
   p.leave = null;
   tune('night');
   layers(0.35 + Math.min(0.65, g.town.length / 36));
-  const { tables, seats, view, ground } = laid;
+  const { tables, seats, view, ground, hall } = laid;
   const stage = 'from' in laid ? laid : null;
   const roll = luck(g.seed * 5 + g.day * 11);
   const all = atTable(g).map(id => w.person(id));
-  w.camp.tables(tables, ground, stage?.away);
+  w.camp.tables(tables, ground, stage?.away, hall);
+  // Inside the Golden Nose the lamp hangs over the table, and lights all faces.
+  if (stage?.inside && !hall) w.camp.glowAt = { ...stage.from(0.7, 0), y: ground(laid.at.x, laid.at.z) + 2.2, power: 15 };
+  const air = (i: number) => !!hall || i < (stage?.inside ?? 0);
   w.rover.visible = false;
   w.pilot.visible = false;
   // The sun of Mars goes down blue, and the lamps are warm.
@@ -122,6 +126,18 @@ export function* gather(p: Play, laid: Laid | Supper, more: string[] = []): Scen
     s.sees = null;
     s.holds = s.id === 'tom' ? 'bowl' : i % 7 === 3 ? 'box' : i % 7 === 5 && !child ? 'bowl' : 'lamp';
     s.hurry = child || roll() < 0.35;
+    s.helmet = true;
+    if (hall) {
+      // Some are always there before the others. The rest come in a long line with their lamps, and in at the door.
+      if (i % 2 === 0 && q.high) { s.holds = null; s.helmet = false; sitDown(s, q); return; }
+      const door = hallDoor(hall, 1.7);
+      const a = door.turn + 0.85 - roll() * 0.7;
+      const far = 2 + i * 0.42 + roll() * 2;
+      s.put(door.x + Math.sin(a) * far, door.z + Math.cos(a) * far);
+      s.face(door.x, door.z);
+      s.walkBy([door], () => s.hide());
+      return;
+    }
     if (!stage) {
       // Nobody has to walk for longer than the picture lasts.
       const home = houseDoor(p, s.id);
@@ -132,11 +148,11 @@ export function* gather(p: Play, laid: Laid | Supper, more: string[] = []): Scen
       s.go(q.x, q.z, () => sitDown(s, q));
       return;
     }
-    // Some are always there before the others, and more of them in a big town, or they would jam in front of the camera.
-    if ((i < 8 || all.length > 24) && i % 2 === 0) { s.holds = null; s.helmet = !stage.inside; sitDown(s, q); return; }
+    // Some are always there before the others, or they would jam in front of the camera.
+    if (i < 8 && i % 2 === 0) { s.holds = null; s.helmet = !air(i); sitDown(s, q); return; }
     // Whoever still has to pass the camera keeps away from it.
     const ahead = stage.long + (s.hurry ? 7 : 1) + roll() * 5 + (i % 3) * 1.5;
-    const at = stage.from(ahead, stage.side(q) * (ahead > stage.long + 4 ? 5 + roll() * 3 : 3 + roll() * 4));
+    const at = stage.from(ahead, (stage.lies(q)[1] < 0 ? -1 : 1) * (ahead > stage.long + 4 ? 5 + roll() * 3 : 3 + roll() * 4));
     s.put(at.x, at.z, 0);
     const to = open && i < 8 ? open : q;
     s.face(to.x, to.z);
@@ -164,7 +180,7 @@ export function* gather(p: Play, laid: Laid | Supper, more: string[] = []): Scen
     const [dx, dz] = [laid.at.x - eye.x, laid.at.z - eye.z];
     const d = Math.hypot(dx, dz) || 1;
     for (const s of all) {
-      if (!s.walking) continue;
+      if (!s.walking || hall) continue;
       const ahead = ((s.x - eye.x) * dx + (s.z - eye.z) * dz) / d;
       const right = ((s.z - eye.z) * dx - (s.x - eye.x) * dz) / d;
       const wants = 1.7 + Math.max(0, ahead) * 0.26 - Math.abs(right);
@@ -178,12 +194,26 @@ export function* gather(p: Play, laid: Laid | Supper, more: string[] = []): Scen
   yield 3.4;
 
   // Then they sit. One or two are always late.
-  const late = new Set(all.filter((s, i) => s.walking && i >= (stage?.inside ?? 0) && (s.hurry || i % 5 === 1)).slice(-3));
+  const late = new Set(all.filter((s, i) => {
+    if (!s.walking || i < (stage?.inside ?? 0)) return false;
+    // Through the hall they come in at the door, and only to a place that is not far from it.
+    return hall && stage ? stage.long - stage.lies(seats[i % seats.length])[0] < 5.5 : s.hurry || i % 5 === 1;
+  }).slice(-3));
+  const come = [...late];
   all.forEach((s, i) => {
     const q = seats[i % seats.length];
     s.holds = null;
-    s.helmet = !(stage && i < stage.inside);
-    if (late.has(s)) {
+    s.helmet = !air(i);
+    if (late.has(s) && hall && stage) {
+      // In at the door, and round the end of the table.
+      const [ahead, right] = stage.lies(q);
+      const lane = Math.sign(right) * (Math.abs(right) < 3.1 ? 0.9 : hall.wide - 0.95);
+      const k = come.indexOf(s);
+      const from = hallDoor(hall, -0.7 - k * 1.1);
+      s.put(from.x, from.z, from.turn + Math.PI);
+      s.hurry = true;
+      s.walkBy([stage.from(stage.long + 0.3, lane), stage.from(ahead, lane), q], () => sitDown(s, q));
+    } else if (late.has(s)) {
       const d = Math.hypot(s.x - q.x, s.z - q.z) || 1;
       const far = Math.min(d, 5.5);
       s.put(q.x + ((s.x - q.x) / d) * far, q.z + ((s.z - q.z) / d) * far);
@@ -214,13 +244,13 @@ export function* gather(p: Play, laid: Laid | Supper, more: string[] = []): Scen
 }
 
 /** Uma counts. Whoever is counted looks up, one after the other. In the end all of them look towards the ship. */
-function* count(p: Play, all: Somebody[], { seats, uma: at, counts, ground }: Supper, told: Line[]): Scene {
+function* count(p: Play, all: Somebody[], { hall, uma: at, counts, ground }: Supper, told: Line[]): Scene {
   const w = p.world;
   const uma = w.person('uma');
   const pen = { x: counts.aim.x, z: counts.aim.z };
   uma.put(at.x, at.z);
   uma.face(pen.x, pen.z);
-  uma.helmet = true;
+  uma.helmet = !hall;
   uma.do('');
   p.enter(new Look(p, (shot, time, side) => {
     shot.eye = from(counts, counts.a + side * 0.5, counts.up, counts.r - 0.5 * smooth(0, 5, time));
@@ -274,7 +304,7 @@ const houseDoor = (p: Play, id: string) => {
 
 // ---------- to bed ----------
 
-/** Who stands at the fire for a moment longer and lifts a hand. Another one every evening. */
+/** Who stays at the cooker for a moment longer and lifts a hand. Another one every evening. */
 const WAVES = ['tom', 'uma', 'rosa', 'noor', 'ada', 'pip', 'sami', 'olga', 'nadia', 'tom', 'uma', 'lotte', 'ben', 'jun', 'ada', 'pip', 'rosa'];
 
 /** The pilot climbs the ladder alone, a small figure on a big dark ship. */
@@ -431,7 +461,7 @@ export function* lightsOn(p: Play): Scene {
   w.rover.visible = false;
   for (const s of g.town) w.town.light(s.n, 0);
   last.light(0);
-  w.camp.fire = 0.55;
+  w.camp.heat = 0.55;
   w.hour(19.35);
   w.hour(20, 8);
   layers(0.3);
@@ -440,7 +470,7 @@ export function* lightsOn(p: Play): Scene {
 
   for (const s of w.people.values()) if (s.id !== 'percival') s.hide();
   w.pilot.visible = false;
-  w.camp.fire = 0.2;
+  w.camp.heat = 0.2;
   w.hour(21.6);
   const homes = g.town.filter(s => s.id !== 'shipHouse' && s.id !== 'solarField').sort((a, b) => a.n - b.n);
   const far = 52 + Math.min(30, homes.length * 1.1);

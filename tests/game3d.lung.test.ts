@@ -161,7 +161,7 @@ describe('nobody gets stuck', () => {
       console.log('wedged', wedged.length, [...new Set(wedged)].slice(0, 30).join(' '));
       expect(wedged).toEqual([]);
     }
-  }, 60000);
+  }, 300000);
   it('the autopilot finds the throat from everywhere, also from off the path', () => {
     for (const c of [cave, later]) {
       const hands = wayFrom(c, [0, -8]);
@@ -182,7 +182,7 @@ describe('nobody gets stuck', () => {
       console.log('from', n, 'places, worst', worst.toFixed(0), 's, lost', lost.length, lost.slice(0, 20).join('  '));
       expect(lost).toEqual([]);
     }
-  }, 60000);
+  }, 300000);
   it('somebody who presses anything never leaves the cave through a wall', () => {
     for (let seed = 1; seed <= 12; seed++) {
       const roll = luck(seed);

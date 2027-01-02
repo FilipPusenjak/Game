@@ -84,6 +84,19 @@ export function makeDrone(): Model {
   return g;
 }
 
+/** How far the door of the ship reaches to each side, as an angle. */
+const DOOR = Math.PI / 8;
+/** The wall of the ship, with a hole where its door is. */
+function doorway(g: THREE.BufferGeometry) {
+  const at = g.attributes.position;
+  const inside = (i: number) => at.getZ(i) > 0 && Math.abs(Math.atan2(at.getX(i), at.getZ(i))) < DOOR + 0.01 && at.getY(i) > 0.32 && at.getY(i) < 4.28;
+  const all = [...g.index!.array];
+  const left: number[] = [];
+  for (let i = 0; i < all.length; i += 3) if (!(inside(all[i]) && inside(all[i + 1]) && inside(all[i + 2]))) left.push(all[i], all[i + 1], all[i + 2]);
+  g.setIndex(left);
+  return g;
+}
+
 /** The ship. Its feet stand at 0. */
 export function makeShip(body = COLOURS.cream, trim = COLOURS.orange): Model {
   const g = group();
@@ -93,8 +106,9 @@ export function makeShip(body = COLOURS.cream, trim = COLOURS.orange): Model {
   const hull = new THREE.Group();
   hull.position.y = 3;
   const line = [[0, 0], [2.3, 0], [2.75, 0.8], [2.9, 3], [2.9, 9], [2.6, 11.6], [1.95, 13.8], [1, 15.5], [0.3, 16.2], [0, 16.3]].map(([x, y]) => new THREE.Vector2(x, y));
-  put(hull, new THREE.LatheGeometry(new THREE.SplineCurve(line.slice(1, -1)).getPoints(40), 48), cream, {});
-  put(hull, ring(2.92, 0.16, 48), red, { y: 3.1, rx: Math.PI / 2 });
+  put(hull, doorway(new THREE.LatheGeometry(new THREE.SplineCurve(line.slice(1, -1)).getPoints(64), 48)), cream, {});
+  // The red stripe stops on both sides of the door.
+  put(hull, new THREE.TorusGeometry(2.92, 0.16, 10, 48, Math.PI * 2 - DOOR * 2), red, { y: 3.1, rx: Math.PI / 2, rz: Math.PI / 2 + DOOR });
   put(hull, can(2.96, 2.96, 1.5, 48), red, { y: 8.7 });
   put(hull, new THREE.LatheGeometry([[1.98, 13.75], [1.55, 14.7], [1.02, 15.52], [0.32, 16.24], [0, 16.35]].map(([x, y]) => new THREE.Vector2(x, y)), 40), red, {});
   for (let i = 0; i < 3; i++) {
@@ -113,8 +127,21 @@ export function makeShip(body = COLOURS.cream, trim = COLOURS.orange): Model {
   put(hatch, box(2, 3.6, 0.26, 0.1), red, { y: 1.8 });
   for (let i = 0; i < 5; i++) put(hatch, box(1.7, 0.12, 0.1, 0.04), dark, { y: 0.5 + i * 0.65, z: -0.16 });
   hull.add(hatch);
-  put(hull, box(2.3, 3.9, 0.9, 0.16), cream, { y: 2.3, z: 2.42 });
-  put(hull, box(1.7, 3.3, 0.3, 0.1), paint('#2a1b26'), { y: 2.3, z: 2.76 });
+  // Behind it is a small room for the air, with a second door that has a round window.
+  for (const s of [-1, 1]) put(hull, box(0.34, 3.96, 0.56, 0.1), cream, { x: s * 1.02, y: 2.3, z: 2.7 });
+  for (const s of [-1, 1]) put(hull, box(2.38, 0.34, 0.56, 0.1), cream, { y: 2.3 + s * 1.82, z: 2.7 });
+  const room = new THREE.BoxGeometry(1.9, 3.5, 1.7);
+  room.index!.array.reverse();
+  for (let i = 0, n = room.attributes.normal; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
+  // The side towards the open air is left out. It is the fifth of the six, so the second after turning them round.
+  room.setIndex([...room.index!.array].filter((_, i) => i < 6 || i >= 12));
+  put(hull, room, paint('#c9b3a6', { rough: 0.8 }), { y: 2.3, z: 1.85, shadow: false });
+  put(hull, box(1.36, 2.9, 0.16, 0.07), red, { y: 2.06, z: 1.1, shadow: false });
+  put(hull, ring(0.34, 0.07, 22), cream, { y: 2.72, z: 1.2, shadow: false });
+  put(hull, can(0.33, 0.33, 0.06, 20), paint('#ffc27a', { glow: 0.9 }), { y: 2.72, z: 1.18, rx: Math.PI / 2, shadow: false });
+  put(hull, box(0.14, 0.5, 0.1, 0.04), dark, { x: 0.48, y: 1.95, z: 1.22, shadow: false });
+  put(hull, box(1.2, 0.08, 0.3, 0.03), paint('#fff1d2', { glow: 1.1 }), { y: 4.0, z: 1.9, shadow: false });
+  for (const s of [-1, 1]) put(hull, box(0.1, 1.2, 0.1, 0.05), paint('#ffb52e', { rough: 0.4 }), { x: s * 0.86, y: 2.1, z: 2.3, shadow: false });
   const legs: THREE.Group[] = [];
   for (let i = 0; i < 4; i++) {
     const leg = new THREE.Group();

@@ -542,16 +542,21 @@ clay.onBeforeCompile = s => {
     .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = cGlow;');
 };
 
-/** Thin clear glass: one looks through it from the front, and sees it only at its edges and where the sun shines on it. */
-export const clearGlass = new THREE.MeshStandardMaterial({ color: '#d5f2f7', roughness: 0.09, metalness: 0, transparent: true, depthWrite: false });
-clearGlass.onBeforeCompile = s => {
-  s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+/** Thin clear glass: one looks through it from the front, and sees it only at its edges and where the sun shines on it. "milk" is how much one sees of it everywhere. */
+function clear(color: string, milk: number, edges: number, roughness: number) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+  m.onBeforeCompile = s => {
+    s.uniforms.milk = { value: milk };
+    s.uniforms.edges = { value: edges };
+    s.fragmentShader = `uniform float milk; uniform float edges;\n${s.fragmentShader}`.replace('#include <opaque_fragment>', `
     float edge = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
     vec3 sheen = reflectedLight.directSpecular + reflectedLight.indirectSpecular;
-    outgoingLight = outgoingLight * (0.05 + 0.3 * edge * edge * edge) + min(sheen, vec3(1.6)) * 0.35;
-    diffuseColor.a = clamp(0.05 + 0.3 * edge * edge * edge + max(sheen.r, sheen.g) * 0.2, 0.0, 0.8);
+    outgoingLight = outgoingLight * (milk + edges * edge * edge * edge) + min(sheen, vec3(1.6)) * 0.35;
+    diffuseColor.a = clamp(milk + edges * edge * edge * edge + max(sheen.r, sheen.g) * 0.2, 0.0, 0.8);
     #include <opaque_fragment>`);
-};
-clearGlass.blending = THREE.CustomBlending;
-clearGlass.blendSrc = THREE.OneFactor;
-clearGlass.blendDst = THREE.OneMinusSrcAlphaFactor;
+  };
+  return m;
+}
+export const clearGlass = clear('#d5f2f7', 0.05, 0.3, 0.09);
+/** What the hall for supper is made of. */
+export const foil = clear('#ffe9d2', 0.07, 0.55, 0.42);

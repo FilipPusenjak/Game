@@ -7,6 +7,9 @@ import { ball, box, can, pane, pot, ring } from './shapes';
 export interface Table { x: number; z: number; /** true: it stands along x */ along: boolean }
 export interface Seat { x: number; z: number; turn: number; /** how high one sits, and how high the floor is there */ high: number; floor: number }
 
+/** The round table inside the Golden Nose, seen from the middle of its square. Nobody sits in front of the window, and everybody has the face to it. */
+export const NOSE = { x: -0.3, z: -0.45, r: 1.72, sits: 2.3, high: 0.6, floor: 0.41, turns: Array.from({ length: 8 }, (_, i) => 1.12 + (i * (2 * Math.PI - 2.24)) / 7) };
+
 const LONG = 4.9;
 const BENCH = { out: 0.98, high: 0.56 };
 

@@ -5,6 +5,7 @@ import { luck } from '../rules/noise';
 import { alone, clearGlass, Heap, State, WISH_COLOURS, type Part } from './clay';
 import { COLOURS, type Model } from './models';
 import { archBand, archBlock, archPane, ball, box, can, cone, dome, hat, heart, pane, pill, pot, ring, round, rows, sheet, slab, upright } from './shapes';
+import { NOSE } from './tables';
 
 const C = { ...COLOURS, brick: '#b9482a', pale: '#efd2ae', wood: '#a8683c', rust: '#c4622f', iron: '#55464c', soil: '#6b3526', straw: '#e8b652', sun: '#ffd79a', pink: '#ff86c4', pond: '#3fd0cf', leaf: '#4f9a3f', leaf2: '#7cb544', leaf3: '#2f7d45' };
 /** Half of the slab that a building stands on, and how high it is. */
@@ -587,24 +588,24 @@ function canteen(p: Plan) {
     h.put(ring(R - 0.05, 0.1, 36), C.gold, { rx: PI / 2, y: -0.22, metal: 0.4, rough: 0.3 });
     for (const y of [2.4, 5.3]) { const r = y < 3 ? R * 0.985 : R * 0.735; h.put(ring(r, 0.09, 36), '#c8842a', { rx: PI / 2, y, metal: 0.4, rough: 0.35 }); }
     for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2; h.put(ball(0.11, 5), C.gold, { x: Math.sin(a) * (R + 0.02), z: Math.cos(a) * (R + 0.02), y: 0.9, metal: 0.4, rough: 0.3 }); }
-    // The window: a cross of slim bars like the ones in front of an old shop.
-    for (let i = 0; i < 4; i++) h.put(can(0.055, 0.055, R * 2, 6), C.gold, { rz: PI / 2, ry: (i * PI) / 4 + 0.2, y: 0.02, metal: 0.4, rough: 0.3 });
-    h.put(ring(R * 0.5, 0.055, 28), C.gold, { rx: PI / 2, y: 0.02, metal: 0.4, rough: 0.3 });
+    // The window: short bars all round, like a cog, so that nothing stands in front of the faces.
+    for (let i = 0; i < 12; i++) h.put(can(0.05, 0.05, 0.78, 6), C.gold, { rz: PI / 2, ry: (i * PI) / 6 - PI / 2, x: Math.sin((i * PI) / 6) * (R - 0.42), z: Math.cos((i * PI) / 6) * (R - 0.42), y: 0.02, metal: 0.4, rough: 0.3 });
+    h.put(ring(R - 0.82, 0.05, 34), C.gold, { rx: PI / 2, y: 0.02, metal: 0.4, rough: 0.3 });
     glass.put(new THREE.CircleGeometry(R - 0.05, 36), C.glass, { rx: PI / 2, y: -0.02 });
     h.put(ball(0.36, 12), C.violet, { y: 8.25, rough: 0.3 });
   });
   // Inside: a floor, a round table, a lamp over it, and something warm in every bowl.
-  h.at({ x: -0.3, z: 0.3, y: 0.3 }, () => {
-    h.put(can(3.35, 3.35, 0.16, 28), C.wood, { of: 'wood', uv: [6, 6] });
-    h.put(can(2.9, 2.9, 0.05, 28), '#c9512f', { y: 0.1 });
-    h.put(ring(2.55, 0.05, 30), C.amber, { y: 0.13, rx: PI / 2 });
-    h.put(slabRound(1.95), '#b9743f', { y: 1.02, of: 'paint', rough: 0.45 });
+  h.at({ x: NOSE.x, z: NOSE.z, y: 0.3 }, () => {
+    h.put(can(3.3, 3.3, 0.16, 28), C.wood, { z: 0.35, of: 'wood', uv: [6, 6] });
+    h.put(can(2.75, 2.75, 0.05, 28), '#c9512f', { y: 0.1 });
+    h.put(ring(2.66, 0.05, 30), C.amber, { y: 0.13, rx: PI / 2 });
+    h.put(slabRound(NOSE.r), '#b9743f', { y: 1.02, of: 'paint', rough: 0.45 });
     h.put(can(0.25, 0.7, 0.9, 12), C.dark, { y: 0.5 });
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * PI * 2 + 0.2;
-      h.put(can(0.3, 0.24, 0.62, 10), i % 2 ? C.orange : C.teal, { x: Math.sin(a) * 2.5, z: Math.cos(a) * 2.5, y: 0.4 });
-      h.put(pot('bowl2', [[0, 0], [0.12, 0], [0.24, 0.16], [0.2, 0.16], [0, 0.05]], 10), C.cream, { x: Math.sin(a) * 1.5, z: Math.cos(a) * 1.5, y: 1.1 });
-      h.put(can(0.17, 0.17, 0.02, 9), C.orange, { x: Math.sin(a) * 1.5, z: Math.cos(a) * 1.5, y: 1.2 });
+    for (const [i, a] of NOSE.turns.entries()) {
+      const [x, z] = [Math.sin(a), Math.cos(a)];
+      h.put(can(0.3, 0.24, 0.62, 10), i % 2 ? C.orange : C.teal, { x: x * NOSE.sits, z: z * NOSE.sits, y: 0.4 });
+      h.put(pot('bowl2', [[0, 0], [0.12, 0], [0.24, 0.16], [0.2, 0.16], [0, 0.05]], 10), C.cream, { x: x * 1.32, z: z * 1.32, y: 1.1 });
+      h.put(can(0.17, 0.17, 0.02, 9), C.orange, { x: x * 1.32, z: z * 1.32, y: 1.2 });
     }
     h.put(can(0.44, 0.38, 0.5, 14), C.dark, { y: 1.35 });
     h.put(can(0.38, 0.38, 0.03, 12), '#ef8a3a', { y: 1.59 });

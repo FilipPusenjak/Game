@@ -1,36 +1,13 @@
 // A figure like a wooden toy: its joints, what it is made of, and what it holds. People, Percival and Biscuit are all built this way.
 import * as THREE from 'three';
-import looks from '../data/looks.json';
 import { clamp, mix } from '../rules/noise';
+import { lookOf, read, type Look } from './looks';
 import { blend, POSES, standing, type Stance } from './poses';
 import { Piles, type Bit, type Painted, type Shape, type V3 } from './piles';
 
 /** The joints that things hang on. */
 export const BONE = { body: 0, torso: 1, head: 2, upL: 3, loL: 4, upR: 5, loR: 6, thL: 7, shL: 8, thR: 9, shR: 10, skirt: 11, item: 12, other: 13 } as const;
 type Bone = (typeof BONE)[keyof typeof BONE];
-
-// ---------- how somebody looks ----------
-
-/** One entry of data/looks.json. The number is the same as for the little portraits, and decides skin, hair and glasses. */
-export interface Look {
-  look: number; suit: string; trim?: string; thing?: string; plays?: string;
-  /** the building where they are mostly found */
-  works?: string;
-  tall?: number; wide?: number; age?: number; child?: number; mood?: number; beard?: boolean; glasses?: boolean; lips?: boolean;
-  skin?: string; hair?: string; style?: string;
-}
-const SKIN = ['#f6d3b3', '#e9b88c', '#c98d5f', '#9a6240', '#6e4530'];
-const HAIR = ['#3a2230', '#6b3e26', '#a4582b', '#d9a441', '#c9c3bd', '#1f2733', '#b3402a'];
-const STYLES = ['short', 'long', 'cloud', 'bun', 'bald', 'puffs', 'spiky'];
-export const lookOf = (id: string): Look => (looks as Record<string, Look>)[id] ?? { look: [...id].reduce((n, c) => n * 7 + c.charCodeAt(0), 3) % 1470, suit: '#1f8a9c' };
-function read(l: Look) {
-  const of = (list: string[], step: number) => list[Math.floor(l.look / step) % list.length];
-  const extra = Math.floor(l.look / 1470) % 5;
-  return {
-    skin: l.skin ?? of(SKIN, 1), hair: l.hair ?? of(HAIR, 5), style: l.style ?? of(STYLES, 35),
-    glasses: l.glasses ?? extra === 1, beard: l.beard ?? extra === 2, trim: l.trim ?? '#fffaf4', wide: l.wide ?? 1, age: l.age ?? 35,
-  };
-}
 
 // ---------- pieces ----------
 
@@ -218,7 +195,7 @@ export class Doll {
     const item = this.bones[BONE.item];
     const body = this.bones[BONE.body];
     const [l, r] = [this.handL, this.handR];
-    if (what === 'box' || what === 'bowl' || what === 'baby') item.makeRotationX(what === 'baby' ? 0 : s.lean * 0.5).setPosition((l.x + r.x) / 2, (l.y + r.y) / 2, (l.z + r.z) / 2);
+    if (what === 'box' || what === 'bowl' || what === 'flask' || what === 'baby') item.makeRotationX(what === 'baby' ? 0 : s.lean * 0.5).setPosition((l.x + r.x) / 2, (l.y + r.y) / 2, (l.z + r.z) / 2);
     else if (what === 'broom' && l.z > 0.2 && l.y > r.y + 0.15) hang(item, l, r, P.set(0, 0.3, 1));
     else if (what === 'accordion') {
       X.copy(l).sub(r);
@@ -457,6 +434,21 @@ const ITEMS: Record<string, (k: Kit) => void> = {
     k.can(BONE.item, '#fffaf4', [0, 0.03, 0], 0.19, 0.17, { taper: 0.38, rough: 0.35 });
     k.can(BONE.item, '#e4572e', [0, 0.075, 0], 0.225, 0.07, { rough: 0.35 });
     k.can(BONE.item, '#d98a2a', [0, 0.108, 0], 0.205, 0.03, { rough: 0.3 });
+  },
+  flask: k => {
+    // A warm flask with a hose that goes up to the helmet.
+    const I = BONE.item;
+    k.can(I, '#e4572e', [0, 0.02, 0], 0.15, 0.3, { rough: 0.45 });
+    k.can(I, '#fffaf4', [0, 0.02, 0], 0.157, 0.09, { rough: 0.35 });
+    k.can(I, INK, [0, 0.2, 0], 0.1, 0.07, { rough: 0.4 });
+    const way = [[0, 0.22, 0], [0.01, 0.34, 0.05], [0.03, 0.46, 0.03], [0.03, 0.55, -0.06]];
+    for (let i = 1; i < way.length; i++) {
+      const [a, b] = [new THREE.Vector3(...way[i - 1]), new THREE.Vector3(...way[i])];
+      const d = b.clone().sub(a);
+      const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()));
+      const m = a.add(b).multiplyScalar(0.5);
+      k.pill(I, '#ffb52e', [m.x, m.y, m.z], 0.035, d.length(), { rot: [e.x, e.y, e.z] });
+    }
   },
   suitcase: k => {
     k.ring(BONE.item, GOLD, [0, -0.04, 0], [0.1, 0.07, 0.14], { metal: 0.3, fine: true });

@@ -46,6 +46,7 @@ export interface Act {
   seat: number;
   /** what they play */
   plays?: string;
+  helmet?: boolean;
 }
 const { sin, cos, abs, PI } = Math;
 /** 0, then up to 1 and down again, as after a jump where little pulls one down */
@@ -145,6 +146,13 @@ export const POSES: Record<string, (s: Stance, t: number, k: Act) => void> = {
   },
   eat: (s, t, k) => {
     POSES.sit(s, t, k);
+    if (k.helmet) {
+      // Both hands hold the flask, and now and then they lift it a little.
+      const up = smooth(0.2, 0.9, sin(t * 0.9 + k.own * 12)) * 0.05;
+      hands(s, 0.15, 0.27 + up, 0.43, 0.7);
+      s.nod = 0.1 - up * 2;
+      return;
+    }
     const u = loop(t + k.own * 6, 2.7);
     const up = smooth(0.1, 0.35, u) * smooth(0.72, 0.55, u);
     left(s, 0.12, 0.26, 0.4, 0.6);

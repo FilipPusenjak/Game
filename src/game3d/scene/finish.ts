@@ -5,7 +5,10 @@ import { AIR } from './air';
 const VERTEX = 'varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const FAR = `
   uniform sampler2D tDepth; uniform vec2 uRange;
-  float metres(vec2 uv) { float z = textureLod(tDepth, uv, 0.0).r; return uRange.x * uRange.y / (uRange.y - z * (uRange.y - uRange.x)); }
+  // A half as fine picture asks for a point just between two dots. Which of them is read would then be a matter of rounding, another one in
+  // every row, and on real graphics cards that drew level lines over the sand. So the dot itself is always named.
+  float far(ivec2 n) { float z = texelFetch(tDepth, clamp(n, ivec2(0), textureSize(tDepth, 0) - 1), 0).r; return uRange.x * uRange.y / (uRange.y - z * (uRange.y - uRange.x)); }
+  float metres(vec2 uv) { return far(ivec2(floor(uv * vec2(textureSize(tDepth, 0)) + 0.25))); }
   float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }`;
 /** How many pixels a point is spread over. Below zero it is nearer than what one looks at. */
 const SPREAD = `
@@ -22,7 +25,13 @@ const SPREAD = `
 
 const CORNERS = `
   varying vec2 vUv; ${FAR} uniform vec2 uSize; uniform vec2 uView;
-  vec3 place(vec2 uv) { float d = metres(uv); return vec3((uv * 2.0 - 1.0) * uView * d, -d); }
+  // The place keeps its own number also beyond the edge, or two places there would be the same.
+  vec3 place(vec2 uv) {
+    vec2 full = vec2(textureSize(tDepth, 0));
+    ivec2 n = ivec2(floor(uv * full + 0.25));
+    float d = far(n);
+    return vec3(((vec2(n) + 0.5) / full * 2.0 - 1.0) * uView * d, -d);
+  }
   void main(){
     vec3 p = place(vUv);
     if (-p.z > 230.0) { gl_FragColor = vec4(1.0, -p.z, 0.0, 1.0); return; }

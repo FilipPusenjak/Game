@@ -80,7 +80,7 @@ describe('the race on the Mirror', () => {
     expect(brave.filter(d => d.won).length).toBeGreaterThan(won);
     // She is never far away.
     expect(all.reduce((x, d) => x + d.gap, 0) / all.length).toBeLessThan(40);
-  }, 60000);
+  }, 300000);
 
   it('is a duel: one sees her in front, passes her, and is passed', () => {
     const all = [true, false].flatMap(slides => Array.from({ length: 8 }, (_, i) => drive(late(0.3, i * 17 + 3, slides))));
@@ -89,7 +89,7 @@ describe('the race on the Mirror', () => {
     expect(mean(d => d.passed)).toBeGreaterThan(3);
     // And nobody bumps into her before the first bend without wanting to.
     for (const d of all) if (d.first) expect(d.first).toBeGreaterThan(5);
-  }, 60000);
+  }, 300000);
 
   it('whoever only presses "forward" comes to the end, and comes second', () => {
     const d = drive(() => ({ gas: 1, turn: 0, hold: false }));

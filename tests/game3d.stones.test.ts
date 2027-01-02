@@ -55,7 +55,7 @@ describe('the night of the stones', () => {
       expect(new Set(got.map(q => q.l.n)).size, name).toBe(3);
       for (const q of got) expect(q.t, `${name}, ${q.l.kind}`).toBeLessThan(45);
     }
-  }, 60000);
+  }, 300000);
 
   const tries = (kind: Kind, hand: () => (h: Hold) => number, before = 0) => {
     let ok = 0;

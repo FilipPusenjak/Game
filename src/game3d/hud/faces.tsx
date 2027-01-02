@@ -1,9 +1,8 @@
 // The pictures of whoever speaks, and small pictures for goods and buildings.
 import type { ReactNode } from 'react';
-import looks from '../data/looks.json';
 import mars from '../data/mars.json';
 import people from '../data/people.json';
-import { Face } from '../../ui/scene/Face';
+import { Likeness } from './likeness';
 
 const INK = '#3a2230';
 const VIOLET = '#7b3fc4';
@@ -97,7 +96,7 @@ export function Portrait({ who, size = 76 }: { who: string; size?: number }) {
   if (who === 'computer') return <Computer size={size} />;
   if (who === 'young') return <Young size={size} />;
   if (who === 'child') return <Child size={size} />;
-  return <Face look={(looks as unknown as Record<string, { look: number }>)[who]?.look ?? 3} size={size} />;
+  return <Likeness who={who} size={size} />;
 }
 
 const PICTURES: Record<string, ReactNode> = {

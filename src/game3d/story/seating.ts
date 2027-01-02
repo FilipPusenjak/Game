@@ -5,25 +5,26 @@ import { mix } from '../rules/noise';
 import { CELL } from '../rules/land';
 import { allSpots, middle } from '../rules/town';
 import { AHEAD, CAMP, ROUND } from '../scene/camp';
-import { seatsAt, type Seat, type Table } from '../scene/tables';
+import type { Hall } from '../scene/hall';
+import { NOSE, seatsAt, type Seat, type Table } from '../scene/tables';
 import { tableAt } from './home';
 
 interface Point { x: number; y: number; z: number }
 /** The camera stands "r" away from "aim", in the direction "a" and "up" above the ground. */
 export interface View { a: number; up: number; r: number; wide: number; aim: Point }
 /** The tables, a seat for everybody, and from where one sees them. */
-export interface Laid { at: { x: number; z: number }; tables: Table[]; seats: Seat[]; view: View; ground: (x: number, z: number) => number }
+export interface Laid { at: { x: number; z: number }; tables: Table[]; seats: Seat[]; view: View; ground: (x: number, z: number) => number; /** the hall over the tables. In it, as in the Golden Nose, nobody needs a helmet */ hall: Hall | null }
 /** An evening like every other. Everybody comes from the side where the camera stands. */
 export interface Supper extends Laid {
   /** a place that is so far in front of the light, and so far to the right of it */
   from: (ahead: number, right: number) => { x: number; z: number };
-  /** on which side of the way in the middle it is: 1 right, -1 left */
-  side: (q: { x: number; z: number }) => number;
+  /** how far in front of the light a place is, and how far to the right */
+  lies: (q: { x: number; z: number }) => number[];
   /** how far the tables reach */
   long: number;
   /** the pilot's own place, from the day on which there is one */
   mine: Seat;
-  /** inside the Golden Nose there is air */
+  /** how many sit inside the Golden Nose */
   inside: number;
   /** where Uma stands when she counts, and the picture of it */
   uma: { x: number; z: number }; counts: View;
@@ -99,21 +100,20 @@ export function supperPlaces(p: Play, guests: number, own: boolean): Supper {
   const w = p.world;
   const t = tableAt(p);
   const land = (x: number, z: number) => w.land.at(x, z);
-  // A canteen that stands right at the edge has no room in front of it. Then everybody eats at the pot, as on the first evenings.
-  const nose = t.inside && [8, 12, 16].every(d => Math.abs(land(t.x, t.z + d) - land(t.x, t.z)) < 0.8);
-  const o = nose ? { x: t.x - 0.3, z: t.z } : CAMP.pot;
+  // A canteen that stands right at the edge has no room for tables in front of it. Then everybody eats at the cooker, as on the first evening.
+  const level = (d: number) => land(t.x, t.z + d) - land(t.x, t.z);
+  const nose = t.inside && [8, 12, 16].every(d => (many > 8 ? Math.abs(level(d)) < 0.8 : level(d) < 0.8));
+  const o = nose ? { x: t.x + NOSE.x, z: t.z } : CAMP.pot;
   const turn = nose ? 0 : Math.PI / 2;
   const [s, c] = [Math.sin(turn), Math.cos(turn)];
   const at = (ahead: number, right: number) => ({ x: o.x + s * ahead + c * right, z: o.z + c * ahead - s * right });
   const lies = (q: { x: number; z: number }) => [(q.x - o.x) * s + (q.z - o.z) * c, (q.x - o.x) * c - (q.z - o.z) * s];
-  const best = nose ? 8 : 10;
-  const { tables, long } = rows(many - best, nose ? 8 : 6, at, !nose);
+  // Round the cooker one eats with the helmet on. As soon as there are too many for that, all of them sit in the hall.
+  const best = nose ? 8 : many > 10 ? 0 : 10;
+  const { tables, long } = rows(many - best, nose ? 8 : 4, at, !nose);
   const seats = Array.from({ length: best }, (_, i): Seat => {
-    if (nose) {
-      const a = (i / 8) * Math.PI * 2 + 0.2;
-      return { x: o.x + Math.sin(a) * 2.5, z: o.z + 0.3 + Math.cos(a) * 2.5, turn: a + Math.PI, high: 0.6, floor: 0.41 };
-    }
     // The best seats are opposite the camera.
+    if (nose) { const a = NOSE.turns[[3, 4, 2, 5, 1, 6, 0, 7][i]]; return { x: o.x + Math.sin(a) * NOSE.sits, z: o.z + NOSE.z + Math.cos(a) * NOSE.sits, turn: a + Math.PI, high: NOSE.high, floor: NOSE.floor }; }
     const a = ROUND.turn - ROUND.reach + (2 * ROUND.reach * ([4, 5, 3, 6, 2, 7, 1, 8, 0, 9][i] + 0.5)) / 10;
     return { x: o.x + Math.sin(a) * ROUND.r, z: o.z + Math.cos(a) * ROUND.r, turn: a + Math.PI, high: ROUND.high, floor: 0 };
   });
@@ -124,18 +124,19 @@ export function supperPlaces(p: Play, guests: number, own: boolean): Supper {
   const mine = out.length ? out[(out.length - 1) & ~1][7] : seats[best - 1];
   const y = land(o.x, o.z);
   const few = !tables.length;
-  const view: View = nose
-    ? { a: few ? 0.3 : 0.23, up: 0.12, r: few ? 10 : long + 7, wide: few ? 38 : 34, aim: { x: o.x, y: y + (few ? 1.8 : 1.4), z: o.z + (few ? 1 : long * 0.36) } }
-    : { a: Math.atan2(-AHEAD.x, -AHEAD.z) - 0.16, up: few ? -0.02 : 0.1, r: 11.8 + (few ? 0 : long), wide: few ? 54 : 36, aim: { x: o.x + AHEAD.x * 0.6, y: y + 2.5, z: o.z + AHEAD.z * 0.6 } };
+  const hall: Hall | null = few ? null : { ...o, turn, from: nose ? 3.5 : 2.4, to: long + 2.6, wide: tables.length > 1 ? 5.8 : 3.7, nose };
+  const view: View = hall ? { a: turn + 0.23, up: 0.12, r: long + 7, wide: 34, aim: { ...at(long * 0.36, 0), y: y + 0.6 } }
+    : nose ? { a: 0.24, up: 0.06, r: 9.5, wide: 38, aim: { x: o.x, y: y + 1.9, z: o.z + 0.4 } }
+    : { a: Math.atan2(-AHEAD.x, -AHEAD.z) - 0.16, up: -0.02, r: 11.8, wide: 54, aim: { x: o.x + AHEAD.x * 0.6, y: y + 2.5, z: o.z + AHEAD.z * 0.6 } };
   // Uma counts from behind, big and dark at the edge of the light, and everybody looks up at her.
   const counts: View = { a: turn - 0.16, up: 0.05, r: long + (few ? (nose ? 4.5 : 4) : 7.5), wide: 40, aim: { x: o.x, y: y + 2.3, z: o.z } };
   const eye = { x: o.x + Math.sin(counts.a) * counts.r, z: o.z + Math.cos(counts.a) * counts.r };
   const beside = counts.a + Math.PI - 0.3;
-  const uma = { x: eye.x + Math.sin(beside) * 4, z: eye.z + Math.cos(beside) * 4 };
+  const uma = hall ? at(long + 0.9, 1.1) : { x: eye.x + Math.sin(beside) * 4, z: eye.z + Math.cos(beside) * 4 };
   const away = allSpots.filter(q => {
     const [ahead, right] = lies(middle(q));
     // The middle is free, and where the camera stands also the squares beside it.
     return ahead > CELL / 2 && ahead < long + 22 && Math.abs(right) < (ahead > long ? 20 : 11);
   }).map(q => `${q.i},${q.j}`);
-  return { at: at(nose ? 2 : 0, 0), from: at, side: q => (lies(q)[1] < 0 ? -1 : 1), inside: nose ? 8 : 0, tables, mine, seats: seats.filter(q => q !== mine || !own), view, ground: land, uma, counts, away, long };
+  return { at: at(nose ? 2 : 0, 0), from: at, lies, inside: nose ? 8 : 0, tables, hall, mine, seats: seats.filter(q => q !== mine || !own), view, ground: land, uma, counts, away, long };
 }

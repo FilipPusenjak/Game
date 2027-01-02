@@ -1,12 +1,13 @@
-// The camp between the ship and the town: Tom's pot with crates round it, a striped roof, lamps on strings, and the ladder up to the pilot's door.
+// The camp between the ship and the town: Tom's cooker under a warm lamp, with crates round it, a striped roof, lamps on strings, and the ladder up to the pilot's door.
 // It also holds small things that nobody ever explains: Rosa's suitcase, and the stones that Biscuit has counted.
 import * as THREE from 'three';
 import { clamp, luck, smooth } from '../rules/noise';
 import { PAD } from '../rules/land';
 import type { Wall } from '../rules/walk';
 import type { World } from '../world';
-import { Heap, State } from './clay';
+import { foil, Heap, State } from './clay';
 import type { Pool } from './glow';
+import { makeHall, type Hall } from './hall';
 import { COLOURS } from './models';
 import type { Round } from './people';
 import { ball, box, can, cone, dome, pane, pot, ring } from './shapes';
@@ -26,6 +27,9 @@ export const AHEAD = { x: -0.894, z: 0.447 };
 export const RIGHT = { x: -0.447, z: -0.894 };
 /** The crates stand in a ring that is open towards the town. */
 export const ROUND = { r: 3.5, turn: Math.atan2(AHEAD.x, AHEAD.z), reach: 2.45, high: 0.62 };
+/** The side of the cooker that one sees from the town, and how high the warm lamp hangs over it. */
+const FRONT = ROUND.turn + Math.PI;
+const HEATER = 3.05;
 /** Where the ladder is, seen from the door of the ship, and how high the small balcony at its end is. */
 const LADDER = { a: -1.28, r: 3.5, high: 12.1 };
 const MOST_STONES = 206;
@@ -55,24 +59,37 @@ function wire(h: Heap, a: THREE.Vector3, b: THREE.Vector3, sag: number, every = 
 function makeTable(): Heap {
   const h = new Heap();
   const roll = luck(77);
-  for (let i = 0; i < 11; i++) {
-    const a = (i / 11) * Math.PI * 2;
-    h.put(ball(0.27, 8), ['#b6603f', '#8f4a38', '#c9805c'][i % 3], { x: Math.sin(a) * 1.02, z: Math.cos(a) * 1.02, y: 0.12, ry: a, s: [1.2, 0.8, 0.9], rough: 0.95 });
-  }
-  // A cooker with three glowing rings. From a few steps away it is a camp fire.
-  h.put(can(0.86, 0.9, 0.12, 20), C.dark, { y: 0.06 });
-  for (const r of [0.25, 0.47, 0.69]) h.put(ring(r, 0.055, 20), '#ff6a1e', { y: 0.16, rx: Math.PI / 2, of: 'fire', glow: 2.6 });
-  h.shine('#ff8a3c', 5.5, { y: 0.95 }, { fire: true });
+  // There is no air for a fire. Tom cooks with power: a hotplate, and a steel pot with a lid that is screwed down.
+  h.put(can(1.02, 1.12, 0.14, 26), C.dark, { y: 0.07 });
+  h.put(can(0.72, 0.8, 0.5, 24), C.orange, { y: 0.39 });
+  h.put(box(0.66, 0.26, 0.1, 0.04), C.cream, { x: Math.sin(FRONT) * 0.75, z: Math.cos(FRONT) * 0.75, y: 0.4, ry: FRONT });
+  for (const k of [-1, 0, 1]) h.at({ ry: FRONT + k * 0.25 }, () => h.put(can(0.065, 0.065, 0.06, 10), k ? C.dark : C.teal, { y: 0.4, z: 0.81, rx: Math.PI / 2 }));
+  for (const r of [0.34, 0.56]) h.put(ring(r, 0.05, 22), '#ff6a1e', { y: 0.68, rx: Math.PI / 2, of: 'steady', glow: 2.4 });
+  h.put(pot('cooker', [[0.001, 0], [0.5, 0], [0.62, 0.06], [0.66, 0.16], [0.66, 0.6], [0.72, 0.62], [0.72, 0.7], [0.66, 0.73], [0.5, 0.86], [0.26, 0.93], [0.001, 0.95]], 26), '#b9bec4', { y: 0.72, rough: 0.3, metal: 0.5 });
+  for (let i = 0; i < 6; i++) h.at({ ry: FRONT + 0.5 + i * 1.047 }, () => h.put(box(0.13, 0.2, 0.1, 0.03), C.orange, { y: 1.37, z: 0.72 }));
+  for (const k of [-1, 1]) h.at({ ry: FRONT + k * 1.57 }, () => h.put(ring(0.16, 0.045, 12), C.dark, { y: 1.12, z: 0.7 }));
+  h.at({ ry: FRONT }, () => {
+    h.put(can(0.15, 0.15, 0.06, 16), C.cream, { y: 1.58, z: 0.42, rx: 0.75 });
+    h.put(box(0.02, 0.11, 0.02, 0.005), '#c5442e', { y: 1.63, z: 0.46, rx: -0.8, rz: 0.5 });
+  });
+  h.put(can(0.06, 0.08, 0.16, 10), C.amber, { y: 1.72 }).put(ball(0.09, 10), C.orange, { y: 1.83 });
+  // Over it hangs a lamp that gives warmth, on three legs. Its light comes from above and does not flicker.
   for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.5;
-    h.put(can(0.045, 0.06, 2.95, 7), C.dark, { x: Math.sin(a) * 0.62, z: Math.cos(a) * 0.62, y: 1.38, rx: -0.43 * Math.cos(a), rz: 0.43 * Math.sin(a) });
+    const a = FRONT + 0.62 + (i / 3) * Math.PI * 2;
+    h.put(can(0.045, 0.06, 3.1, 7), C.dark, { x: Math.sin(a) * 0.72, z: Math.cos(a) * 0.72, y: 1.56, rx: -0.2 * Math.cos(a), rz: 0.2 * Math.sin(a) });
   }
-  h.put(ball(0.11, 10), C.amber, { y: 2.74 });
-  h.put(can(0.02, 0.02, 1.2, 4), C.dark, { y: 2.14 });
-  h.put(pot('camp', [[0.001, 0], [0.45, 0.02], [0.66, 0.18], [0.7, 0.42], [0.64, 0.66], [0.7, 0.72], [0.66, 0.77], [0.6, 0.7]]), '#5a4150', { y: 0.72, rough: 0.4, metal: 0.3 });
-  h.put(pane(0.6, 18), '#e8963a', { y: 1.34, rx: -Math.PI / 2, of: 'fire', glow: 0.5 });
-  h.put(ring(0.62, 0.03, 20, 0.5), C.dark, { y: 1.42 });
-  h.put(can(0.03, 0.03, 1.05, 6), '#c98d57', { x: 0.34, y: 1.72, z: 0.12, rz: -0.5 });
+  h.put(pot('hat', [[1.24, 0], [1.2, 0.07], [0.62, 0.34], [0.2, 0.5], [0.001, 0.52]], 28), C.orange, { y: HEATER, rough: 0.5 });
+  h.put(pot('hatIn', [[0.001, 0.4], [0.2, 0.38], [0.6, 0.26], [1.18, 0.02]], 28), '#ffe9cf', { y: HEATER, rough: 0.35 });
+  h.put(ring(1.22, 0.045, 30), C.cream, { y: HEATER + 0.02, rx: Math.PI / 2 }).put(ball(0.12, 10), C.amber, { y: HEATER + 0.58 });
+  for (const r of [0.3, 0.55, 0.8]) h.put(ring(r, 0.04, 24), '#ff7a26', { y: HEATER + 0.02, rx: Math.PI / 2, of: 'steady', glow: 3 });
+  h.shine('#ff9a4c', 5.5, { y: HEATER - 0.3 });
+  // The jar of power that feeds it all, and its cable.
+  const [jx, jz] = [Math.sin(FRONT - 0.62) * 2.25, Math.cos(FRONT - 0.62) * 2.25];
+  h.at({ x: jx, z: jz, ry: FRONT - 0.3 }, () => {
+    h.put(box(0.8, 0.5, 0.52, 0.08), C.cream, { y: 0.29, of: 'panel', uv: [2, 1] }).put(box(0.84, 0.1, 0.56, 0.04), C.teal, { y: 0.52 });
+    h.put(ball(0.05, 8), '#7be06a', { x: 0.24, y: 0.34, z: 0.27, of: 'steady', glow: 2 }).put(ring(0.14, 0.03, 12, 0.5), C.dark, { y: 0.56 });
+  });
+  h.put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.9, 0.3], [0.72, 0.05], [0.5, 0.04], [0.2, 0.06], [0, 0.2]].map(([t, y], i) => new THREE.Vector3(jx * (0.38 + 0.56 * t) + (i % 2 ? 0.12 : -0.1), y, jz * (0.38 + 0.56 * t)))), 18, 0.035, 5), C.dark);
   // Something for everybody to sit on, and no two are alike.
   const paints = [C.orange, C.teal, '#c98d57', C.cream, C.amber, '#c98d57', C.teal, C.orange, '#d8a06a', C.cream];
   for (let i = 0; i < 10; i++) {
@@ -199,48 +216,39 @@ export class Camp {
   rounds: Round[] = [];
   /** puts the warm lamp somewhere else for a while */
   glowAt: { x: number; y: number; z: number; power: number } | null = null;
-  /** how brightly the cooker glows. It sinks when everybody is in bed */
-  fire = 1;
+  /** how much the lamp over the cooker warms. It is turned down when everybody is in bed */
+  heat = 1;
   private lamps = new State();
   private cabin = new State();
   private ladder: THREE.Mesh;
   /** the string of lamps that goes up to the ship */
   private up: THREE.Mesh;
   private suitcase: THREE.Mesh;
-  private flames: THREE.Mesh;
   private stones: THREE.InstancedMesh;
   private pools: { p: Pool; power: number }[] = [];
   private walls: Wall[] = [];
   private cabinTo: number | null = null;
   private steam = 0;
+  private ground: number;
   /** One warm lamp for the faces. It is always there, because a lamp more or less makes the picture stop for a moment. */
   private warm = new THREE.PointLight('#ffb066', 0, 34, 1.3);
   /** what was carried out in front of the canteen for tonight */
-  private supper: { mesh: THREE.Mesh; pools: Pool[]; lamps: State; middle: THREE.Vector3 } | null = null;
+  private supper: { things: THREE.Mesh[]; pools: Pool[]; lamps: State; middle: THREE.Vector3 } | null = null;
 
   constructor(private w: World) {
-    const ground = w.land.at(CAMP.pot.x, CAMP.pot.z);
+    const ground = this.ground = w.land.at(CAMP.pot.x, CAMP.pot.z);
     const table = makeTable().mesh();
     const over = makeRoof();
     const roof = over.roof.mesh();
     this.up = over.up.mesh();
     roof.userData.air = this.up.userData.air = true;
     for (const m of [table, roof, this.up]) { m.position.set(CAMP.pot.x, ground, CAMP.pot.z); this.lamps.listen(m.geometry); }
-    const f = new Heap();
-    for (let i = 0; i < 5; i++) {
-      const a = i * 1.26;
-      f.put(cone(0.17, 0.62, 7), i % 2 ? '#ff7a1e' : '#ffb03a', { x: Math.sin(a) * 0.33, z: Math.cos(a) * 0.33, y: 0.3, of: 'fire', glow: 2.4 });
-    }
-    f.put(cone(0.2, 0.75, 7), '#ffd060', { y: 0.34, of: 'fire', glow: 2.6 });
-    this.flames = f.mesh();
-    this.flames.castShadow = false;
-    this.flames.position.set(CAMP.pot.x, ground + 0.12, CAMP.pot.z);
     this.ladder = makeLadder().mesh();
     this.ladder.userData.air = true;
     this.cabin.listen(this.ladder.geometry);
     this.suitcase = makeSuitcase().mesh();
     this.stones = this.makeStones();
-    this.group.add(table, roof, this.up, this.flames, this.ladder, this.suitcase, this.stones);
+    this.group.add(table, roof, this.up, this.ladder, this.suitcase, this.stones);
     this.group.visible = false;
     w.scene.add(this.group, this.warm);
     w.bench.fill([]);
@@ -286,7 +294,7 @@ export class Camp {
     const w = this.w;
     this.hide();
     this.group.visible = true;
-    this.fire = 1;
+    this.heat = 1;
     for (const o of this.walls) w.solids.add(o);
     this.rounds = [{ ...CAMP.pot, r: 1.5 }, { x: BENCH.x, z: BENCH.z, r: 4 }];
     w.bench.stays = true;
@@ -301,7 +309,7 @@ export class Camp {
     }
     const pool = (x: number, z: number, r: number, color: string, power: number) => this.pools.push({ power, p: w.glow.add({ x, z, r, color, power, still: true }) });
     const [px, pz] = [CAMP.pot.x, CAMP.pot.z];
-    this.pools.push({ power: 1.15, p: w.glow.add({ x: px, z: pz, r: 8.5, color: '#ff9a4a', power: 1.15 }) });
+    pool(px, pz, 8.5, '#ff9f55', 1.15);
     pool(px + RIGHT.x * 6.4, pz + RIGHT.z * 6.4, 5.5, '#ffc56a', 0.9);
     pool(px + AHEAD.x * 4, pz + AHEAD.z * 4, 9, '#ffb765', 0.5);
     pool(px + AHEAD.x * 13, pz + AHEAD.z * 13, 7, '#ffb765', 0.35);
@@ -343,23 +351,28 @@ export class Camp {
     }
   }
 
-  /** Long tables with lanterns stand here until the next morning. Whatever stands on the squares "away" would hide them, and is left out of the picture. */
-  tables(list: Table[], ground: (x: number, z: number) => number, away: string[] = []) {
+  /** Long tables with lanterns stand here until the next morning, and a hall full of air over them. Whatever stands on the squares "away" would hide them, and is left out of the picture. */
+  tables(list: Table[], ground: (x: number, z: number) => number, away: string[] = [], hall: Hall | null = null) {
     this.clear();
     for (const q of away) this.w.town.unseen.add(q);
     if (!list.length) return;
-    const mesh = makeTables(list, ground).mesh();
     const lamps = new State();
-    lamps.listen(mesh.geometry);
-    this.w.scene.add(mesh);
+    const things: THREE.Mesh[] = [makeTables(list, ground).mesh()];
+    if (hall) {
+      const { skin, frame } = makeHall(hall, ground);
+      const clear = new THREE.Mesh(skin, foil);
+      clear.renderOrder = 4;
+      things.push(frame.mesh(), clear);
+    }
+    for (const m of things.slice(0, 2)) lamps.listen(m.geometry);
+    this.w.scene.add(...things);
     const [x, z] = [list.reduce((n, t) => n + t.x, 0) / list.length, list.reduce((n, t) => n + t.z, 0) / list.length];
-    this.supper = { mesh, lamps, middle: new THREE.Vector3(x, ground(x, z) + 6, z), pools: list.map(t => this.w.glow.add({ x: t.x, z: t.z, r: 5.2, long: 1.3, turn: t.along ? 0 : Math.PI / 2, color: '#ffb765', power: 0.9, still: true })) };
+    this.supper = { things, lamps, middle: new THREE.Vector3(x, ground(x, z) + (hall ? 4 : 6), z), pools: list.map(t => this.w.glow.add({ x: t.x, z: t.z, r: 5.2, long: 1.3, turn: t.along ? 0 : Math.PI / 2, color: '#ffb765', power: 0.9, still: true })) };
   }
   clear() {
     this.w.town.unseen.clear();
     if (!this.supper) return;
-    this.w.scene.remove(this.supper.mesh);
-    this.supper.mesh.geometry.dispose();
+    for (const o of this.supper.things) { o.removeFromParent(); o.geometry.dispose(); }
     for (const q of this.supper.pools) this.w.glow.drop(q);
     this.supper = null;
   }
@@ -400,18 +413,14 @@ export class Camp {
     const g = this.glowAt;
     if (g) this.warm.position.set(g.x, g.y + 1, g.z);
     else if (t) this.warm.position.copy(t.middle);
-    else this.warm.position.set(CAMP.pot.x, this.flames.position.y + 1.5, CAMP.pot.z);
-    const flicker = 0.86 + 0.1 * Math.sin(time * 11) * Math.sin(time * 4.3) + 0.06 * Math.sin(time * 23);
-    this.flames.scale.set(1, Math.max(0.05, this.fire) * (flicker + 0.1 * Math.sin(time * 9 + 1)), 1);
-    this.flames.rotation.y = time * 0.7;
-    if (this.pools[0]) this.pools[0].p.power = this.pools[0].power * flicker * (0.25 + 0.75 * this.fire);
-    this.warm.intensity = this.lamps.light[0] * (g ? g.power : t ? 30 : 8.5 * this.fire * flicker);
-    this.steam -= dt * this.fire;
+    else this.warm.position.set(CAMP.pot.x, this.ground + HEATER - 0.45, CAMP.pot.z);
+    if (this.pools[0]) this.pools[0].p.power = this.pools[0].power * (0.25 + 0.75 * this.heat);
+    this.warm.intensity = this.lamps.light[0] * (g ? g.power : t ? 30 : 9 * this.heat);
+    // The valve on the lid lets off steam, in short puffs. In this thin air it is gone at once.
+    this.steam -= dt * this.heat;
     if (this.steam < 0) {
-      this.steam = 0.16;
-      const p = this.flames.position;
-      this.w.dust.puff({ at: new THREE.Vector3(p.x, p.y + 1.35, p.z), speed: new THREE.Vector3(0.25, 0.85, 0.1), spread: 0.35, size: 0.35, grows: 0.75, life: 2.6, a: 0.2, color: '#fff1e0', drag: 0.25 });
-      if (night > 0.3) this.w.dust.puff({ at: new THREE.Vector3(p.x, p.y + 0.5, p.z), speed: new THREE.Vector3(0.1, 1.9, 0), spread: 0.7, size: 0.07, grows: -0.02, life: 1.5, a: 0.95, color: '#ffb04a', drag: 0.4 });
+      this.steam = 0.09;
+      if (Math.sin(time * 2.1) > 0.25) this.w.dust.puff({ at: new THREE.Vector3(CAMP.pot.x, this.ground + 1.95, CAMP.pot.z), speed: new THREE.Vector3(0.3, 1.9, 0.1), spread: 0.1, size: 0.14, grows: 0.75, life: 0.9, a: 0.3, color: '#fff6ec', drag: 1.1 });
     }
   }
 }

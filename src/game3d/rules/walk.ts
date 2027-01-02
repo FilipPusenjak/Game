@@ -124,6 +124,18 @@ function highest(f: Floor, near: Near[], x: number, z: number, below = Infinity)
   return h;
 }
 export const heightAt = (f: Floor, x: number, z: number, below = Infinity) => highest(f, around(f, x, z, 0), x, z, below);
+/** How far light gets from a place in this direction (of length 1) before a wall or a hill stands in its way, at most this far. Masts and wires do not count. */
+export function lightEnds(f: Floor, from: { x: number; y: number; z: number }, way: { x: number; y: number; z: number }, far: number): number {
+  const near = around(f, from.x + (way.x * far) / 2, from.z + (way.z * far) / 2, far / 2);
+  for (let d = 0.2; d < far; d += d < 8 ? 0.25 : 0.6) {
+    const [x, y, z] = [from.x + way.x * d, from.y + way.y * d, from.z + way.z * d];
+    if (f.at(x, z) > y) return d;
+    for (const { w, base } of near) {
+      if ((x - w.x) ** 2 + (z - w.z) ** 2 <= w.r * w.r && base + (w.bulk ?? w.top ?? (() => w.high))(x, z) > y) return d;
+    }
+  }
+  return far;
+}
 
 /** Which way is up under the feet. On a roof it is measured, and a roof does not get steep only because it ends. */
 function upAt(f: Floor, near: Near[], x: number, z: number, y: number): [number, number, number] {

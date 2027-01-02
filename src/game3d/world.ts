@@ -9,7 +9,7 @@ import { clamp, smooth } from './rules/noise';
 import type { Stands } from './rules/town';
 import { Bench } from './scene/bench';
 import { Camp } from './scene/camp';
-import { around, heightAt, newWalker, type Floor, type Walker, type Wall } from './rules/walk';
+import { around, heightAt, lightEnds, newWalker, type Floor, type Walker, type Wall } from './rules/walk';
 import { Dust, Storm, Tracks } from './scene/dust';
 import { makeCanyonEnd } from './scene/canyonEnd';
 import { makeGround, makeStones } from './scene/ground';
@@ -281,6 +281,7 @@ export class World {
       const near: Floor = { at: this.floor.at, up: this.floor.up, walls: around(this.floor, this.me.x, this.me.z, 2).map(n => n.w) };
       this.pilot.move(dt, this.time, this.me, {
         height: (x, z, below) => heightAt(near, x, z, below), land: this.floor.at, dust: this.dust, eye: this.stage.camera.position, dark: this.stage.lamps, ding,
+        free: (from, way, far) => lightEnds(this.floor, from, way, far),
       });
     } else this.pilot.loose.children.forEach(o => { o.visible = o === this.pilot.prints.mesh; });
     this.pilot.prints.move(dt, this.floor.at);

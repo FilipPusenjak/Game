@@ -62,8 +62,10 @@ export class Feast {
     const sets = tables.map(t => seatsAt(t, () => 0).map(s => ({ ...s, floor: ground - land.at(s.x, s.z) })));
     // Whoever finds no seat stands round the floor with a bowl. That happens when one plays the feast again years later.
     const stand = Array.from({ length: 16 }, (_, i) => { const a = band + 0.7 + i * 0.34; return { x: floor.x + Math.sin(a) * (floor.r + 1), z: floor.z + Math.cos(a) * (floor.r + 1), turn: a + Math.PI, high: 0, floor: 0 }; });
+    // The hall stands over them until the dance begins. Its door is on the side from which one looks.
+    const hall = { x: floor.x, z: floor.z, turn: Math.cos(band) < 0 ? 0 : Math.PI, from: -4.9, to: 4.9, wide: 6.5 };
     return {
-      at: floor, tables, seats: [...[0, 1, 2, 3, 4, 5, 6, 7].flatMap(k => sets.map(s => s[k])), ...stand], ground: () => ground,
+      hall, at: floor, tables, seats: [...[0, 1, 2, 3, 4, 5, 6, 7].flatMap(k => sets.map(s => s[k])), ...stand], ground: () => ground,
       view: { a: band + Math.PI + 0.2, up: 0.2, r: 14, wide: 44, aim: { x: floor.x, y: ground + 1.5, z: floor.z } },
     };
   }
@@ -237,6 +239,8 @@ export function* dancing(p: Play, all: Feast, here: Somebody[], sings: boolean):
   tom.free = false;
   tom.sees = null;
   tom.holds = null;
+  // At the tables there was air. Out here there is none, not even for the cook.
+  tom.helmet = true;
   tom.do(sings ? 'tell' : '');
   const singing = sings ? w.also(() => { tom.talks = 0.3; }) : null;
   const guests = here.map(s => s.id).filter(id => id !== 'tom' && !BAND.includes(id)).slice(0, 15);
@@ -280,16 +284,17 @@ export function* dancing(p: Play, all: Feast, here: Somebody[], sings: boolean):
   lights.bright = 0.45;
   w.hour(22.4);
   if (sings) {
-    // The tables are back, with all the bowls on them, and he is at his fire.
-    const { tables, ground } = all.laid();
-    w.camp.tables(tables, ground);
+    // The tables are back, with all the bowls on them, and he is at his cooker.
+    const { tables, ground, hall } = all.laid();
+    w.camp.tables(tables, ground, [], hall);
     const at = { x: CAMP.pot.x + 1.4, z: CAMP.pot.z - 1.5 };
     tom.put(at.x, at.z, 0.9);
     tom.holds = 'bowl';
     tom.free = false;
     tom.do('');
     w.camp.glowAt = { x: CAMP.pot.x, y: w.land.at(at.x, at.z) + 1.2, z: CAMP.pot.z, power: 3.5 };
-    const e = on(Math.PI, floor.r + 1.5);
+    // Beside the hall, not before its wall, or one would look through the whole of it.
+    const e = { x: at.x + 8.5, z: at.z + 1.5 };
     w.standUp(e.x, e.z, Math.atan2(at.x - e.x, at.z - e.z));
     p.light();
   }

@@ -3,14 +3,15 @@ import * as THREE from 'three';
 import { blocks, findPath, inside, type Place } from '../rules/paths';
 import { clamp, luck, mix, smooth } from '../rules/noise';
 import type { Spot } from '../rules/town';
-import { Doll, lookOf, type Look } from './doll';
+import { Doll } from './doll';
+import { lookOf, type Look } from './looks';
 import type { Model } from './models';
 import { blend, gait, glide, holding, POSES, standing, stride, type Stance } from './poses';
 
 export interface Round { x: number; z: number; r: number }
 /** Something that comes along: the rover, or the player. */
 export interface Mover { x: number; z: number; vx: number; vz: number; r: number }
-export type Holds = 'lamp' | 'bigLamp' | 'orange' | 'blue' | 'broom' | 'bowl' | 'suitcase' | 'box' | 'violin' | 'accordion' | 'drum' | 'trumpet' | 'baby' | 'tool' | 'own' | null;
+export type Holds = 'lamp' | 'bigLamp' | 'orange' | 'blue' | 'broom' | 'bowl' | 'flask' | 'suitcase' | 'box' | 'violin' | 'accordion' | 'drum' | 'trumpet' | 'baby' | 'tool' | 'own' | null;
 export interface Ground { at(x: number, z: number): number }
 
 /** Nobody holds a lamp while doing one of these. */
@@ -139,6 +140,8 @@ export class Somebody {
     this.way = findPath(this, { x, z }, town);
     this.then = then;
   }
+  /** Goes from one of these places to the next, in straight lines. */
+  walkBy(places: { x: number; z: number }[], then: (() => void) | null = null) { this.stay(); this.way = [...places]; this.then = then; }
   /** Runs straight to a place nearby. */
   dash(x: number, z: number) { this.way = [{ x, z }]; this.then = null; }
   /** The buildings that stand now, for everybody. The crowd keeps it up to date. */
@@ -306,7 +309,7 @@ export class Somebody {
     const s = standing();
     s.smile = this.mood * 0.9;
     s.brow = this.mood < 0 ? this.mood : 0;
-    (POSES[what] ?? POSES[''])(s, this.time, { on: since, own: this.own, seat: (this.seat?.high ?? 0.5) / this.doll.size, plays: this.holds ?? this.look.plays });
+    (POSES[what] ?? POSES[''])(s, this.time, { on: since, own: this.own, seat: (this.seat?.high ?? 0.5) / this.doll.size, plays: this.holds ?? this.look.plays, helmet: this.helmet });
     return s;
   }
   /** Works out where every part of the body is. Only needed when a picture is painted. */
@@ -344,7 +347,8 @@ export class Somebody {
     if (this.last === 'play') return (this.look.plays as Holds) ?? 'violin';
     if (this.last === 'sweep') return 'broom';
     if (this.last === 'carry') return 'box';
-    if (this.last === 'eat') return 'bowl';
+    // Nobody gets a spoon into a helmet. Outside the soup comes through a hose.
+    if (this.last === 'eat') return this.helmet && this.kind === 'person' ? 'flask' : 'bowl';
     if (this.last === 'rock') return 'baby';
     return this.nightLamp && !TWO_HANDS.includes(this.last) ? 'lamp' : null;
   }
